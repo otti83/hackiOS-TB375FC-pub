@@ -1,0 +1,38 @@
+version = 1
+[boot]
+timeout = 5
+default = "n"
+[kits]
+autoload = false
+entry
+id = "n"
+title = "HakiOS v9 (normal)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150"
+entry
+id = "b"
+title = "B: hakios-wdt=0 (WDT test)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150 hakios-wdt=0"
+entry
+id = "c"
+title = "C: PSCI reset at k3=60 s (reset test)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150 hakios-test-reset=60"
+entry
+id = "reset"
+title = "Restart"
+type = "action"
+action = "reset"
+entry
+id = "shutdown"
+title = "Power off"
+type = "action"
+action = "shutdown"
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v9/payload.img: 9 files, 99828/129022 clusters

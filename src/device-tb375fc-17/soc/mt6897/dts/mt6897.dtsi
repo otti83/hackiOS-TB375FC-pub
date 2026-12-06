@@ -1,0 +1,131 @@
+/*
+ * Shared resources of the MediaTek MT6897 (Dimensity 8300 family), HakiOS stage 2.
+ *
+ * Every value is from OUR TB375FC's live device tree (/sys/firmware/fdt, HakiOS
+ * device-images/live-fdt.dts) and our xnu-kernel-mtk-helio soc/mt6897.toml; fbdiag measured
+ * GICv3 with 0x20000 redistributor frames and CNTFRQ 13 MHz on the unit. They agree with
+ * billyham07/UniXNU-tb375fc soc/mt6897/dts/mt6897.dtsi. Layout follows
+ * UniXNU-mt6835-common dts/mt6835.dtsi (694324c).
+ *
+ *   CPUs   4x Cortex-A510 MPIDR 0x000-0x300 (E), 4x Cortex-A715 0x400-0x700 (P, 0x700 = prime)
+ *   GIC    GICv3, GICD 0x0c400000 (0x40000), GICR 0x0c440000 (0x200000, 8 frames of 0x20000)
+ *   timer  13 MHz (0xc65d40), PPIs 13/14/11/10
+ *   PSCI   arm,psci-1.0, smc
+ */
+
+/ {
+	#address-cells = <2>;
+	#size-cells = <2>;
+	interrupt-parent = <&gic>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		/* 13 MHz, live tree /timer clock-frequency 0xc65d40. */
+		timebase-frequency = <13000000>;
+
+		/* The boot CPU must be first: LK enters on cpu@0 (MPIDR 0x000, A510). */
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x000>;
+			enable-method = "psci";
+			unixnu,cluster-type = "E";
+		};
+
+		cpu1: cpu@100 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x100>;
+			enable-method = "psci";
+			unixnu,cluster-type = "E";
+		};
+
+		cpu2: cpu@200 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x200>;
+			enable-method = "psci";
+			unixnu,cluster-type = "E";
+		};
+
+		cpu3: cpu@300 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x300>;
+			enable-method = "psci";
+			unixnu,cluster-type = "E";
+		};
+
+		cpu4: cpu@400 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x400>;
+			enable-method = "psci";
+			unixnu,cluster-type = "P";
+		};
+
+		cpu5: cpu@500 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x500>;
+			enable-method = "psci";
+			unixnu,cluster-type = "P";
+		};
+
+		cpu6: cpu@600 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x600>;
+			enable-method = "psci";
+			unixnu,cluster-type = "P";
+		};
+
+		/* The 3.35 GHz prime core. */
+		cpu7: cpu@700 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x700>;
+			enable-method = "psci";
+			unixnu,cluster-type = "P";
+		};
+	};
+
+	psci {
+		compatible = "arm,psci-1.0";
+		method = "smc";
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupt-parent = <&gic>;
+		interrupts = <1 13 4>,	/* secure physical */
+			     <1 14 4>,	/* non-secure physical */
+			     <1 11 4>,	/* virtual */
+			     <1 10 4>;	/* hypervisor */
+		clock-frequency = <13000000>;
+	};
+
+	/*
+	 * The live tree gives the redistributors as ONE 0x200000 region for 8 cores without a
+	 * stride; fbdiag read GICR_TYPER on the unit: 0x20000 frames (RD_base + SGI_base, no
+	 * VLPI). The stride is exported so ArmCpu does not have to guess it.
+	 */
+	gic: interrupt-controller@c400000 {
+		compatible = "arm,gic-v3";
+		reg = <0x0 0x0c400000 0x0 0x40000>,
+		      <0x0 0x0c440000 0x0 0x200000>;
+		redistributor-stride = <0x0 0x20000>;
+		interrupt-controller;
+		#interrupt-cells = <3>;
+		unixnu,adt-name = "intc";
+	};
+
+	/* serial@11001000 (mediatek,mt6577-uart): no console on production firmware, unclocked. */
+	uart0: serial@11001000 {
+		compatible = "mediatek,mt6577-uart";
+		reg = <0x0 0x11001000 0x0 0x1000>;
+		status = "disabled";
+	};
+};

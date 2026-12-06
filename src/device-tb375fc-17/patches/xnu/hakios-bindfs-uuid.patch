@@ -1,0 +1,72 @@
+# HakiOS v97/v97e: bindfs returns the lower volume UUID (ATTR_VOL_UUID) and keeps VOL_CAP_FMT_PERSISTENTOBJECTIDS / PATH_FROM_ID, so the LaunchServices FSNode works on the /Applications union and its app extensions get registered.
+--- a/bsd/miscfs/bindfs/bind_vfsops.c
++++ b/bsd/miscfs/bindfs/bind_vfsops.c
+@@ -99,6 +99,7 @@
+ 	VFSATTR_WANTED(vfap, f_files);
+ 	VFSATTR_WANTED(vfap, f_ffree);
+ 	VFSATTR_WANTED(vfap, f_capabilities);
++	VFSATTR_WANTED(vfap, f_uuid);   /* HakiOS v97 */
+ 
+ 	return vfs_getattr(mp, vfap, ctx);
+ }
+@@ -405,6 +406,10 @@
+ 	struct vfsstatfs * sp = vfs_statfs(mp);
+ 
+ 	struct timespec tzero = {.tv_sec = 0, .tv_nsec = 0};
++	/* HakiOS v97: the lower volume's UUID. Without ATTR_VOL_UUID, LaunchServices' FSNode fails (-10813) on every file in the
++	 * union, so the app extensions shown through it get no platform and never match their extension point (white widgets). */
++	uuid_t lower_uuid;
++	int have_uuid = 0;
+ 
+ 	BINDFSDEBUG("\n");
+ 
+@@ -414,14 +419,18 @@
+ 	capabilities.valid[VOL_CAPABILITIES_FORMAT]        = VOL_CAP_FMT_FAST_STATFS | VOL_CAP_FMT_HIDDEN_FILES;
+ 
+ 	if (bindfs_vfs_getlowerattr(vnode_mount(bind_mp->bindm_lowerrootvp), &vfa, ctx) == 0) {
++		if (VFSATTR_IS_SUPPORTED(&vfa, f_uuid)) {
++			memcpy(lower_uuid, vfa.f_uuid, sizeof(uuid_t));
++			have_uuid = 1;
++		}
+ 		if (VFSATTR_IS_SUPPORTED(&vfa, f_capabilities)) {
+ 			memcpy(&capabilities, &vfa.f_capabilities, sizeof(capabilities));
+-			/* don't support vget */
+-			capabilities.capabilities[VOL_CAPABILITIES_FORMAT] &= ~(VOL_CAP_FMT_PERSISTENTOBJECTIDS | VOL_CAP_FMT_PATH_FROM_ID);
++			/* HakiOS v97e: keep the lower PERSISTENTOBJECTIDS and PATH_FROM_ID bits (bindfs has no vget, so ID lookups on it end in
++			 * ENOTSUP). CoreFoundation gives _NSURLFileIDKey only on volumes with PATH_FROM_ID; without it LaunchServices' FSNode
++			 * fails on every file in the union and the app extensions there never match their extension point. */
+ 
+ 			capabilities.capabilities[VOL_CAPABILITIES_FORMAT] |= VOL_CAP_FMT_HIDDEN_FILES; /* Always support UF_HIDDEN */
+ 
+-			capabilities.valid[VOL_CAPABILITIES_FORMAT] &= ~(VOL_CAP_FMT_PERSISTENTOBJECTIDS | VOL_CAP_FMT_PATH_FROM_ID);
+ 
+ 			capabilities.valid[VOL_CAPABILITIES_FORMAT] |= VOL_CAP_FMT_HIDDEN_FILES; /* Always support UF_HIDDEN */
+ 
+@@ -497,13 +506,13 @@
+ 		vol_attributes_attr_t * volattr = &vfap->f_attributes;
+ 
+ 		volattr->validattr.commonattr = 0;
+-		volattr->validattr.volattr    = ATTR_VOL_NAME | ATTR_VOL_CAPABILITIES | ATTR_VOL_ATTRIBUTES;
++		volattr->validattr.volattr    = ATTR_VOL_NAME | ATTR_VOL_CAPABILITIES | ATTR_VOL_ATTRIBUTES | (have_uuid ? ATTR_VOL_UUID : 0);
+ 		volattr->validattr.dirattr    = 0;
+ 		volattr->validattr.fileattr   = 0;
+ 		volattr->validattr.forkattr   = 0;
+ 
+ 		volattr->nativeattr.commonattr = 0;
+-		volattr->nativeattr.volattr    = ATTR_VOL_NAME | ATTR_VOL_CAPABILITIES | ATTR_VOL_ATTRIBUTES;
++		volattr->nativeattr.volattr    = ATTR_VOL_NAME | ATTR_VOL_CAPABILITIES | ATTR_VOL_ATTRIBUTES | (have_uuid ? ATTR_VOL_UUID : 0);
+ 		volattr->nativeattr.dirattr    = 0;
+ 		volattr->nativeattr.fileattr   = 0;
+ 		volattr->nativeattr.forkattr   = 0;
+@@ -511,6 +520,11 @@
+ 		VFSATTR_SET_SUPPORTED(vfap, f_attributes);
+ 	}
+ 
++	if (VFSATTR_IS_ACTIVE(vfap, f_uuid) && have_uuid) {   /* HakiOS v97 */
++		memcpy(vfap->f_uuid, lower_uuid, sizeof(uuid_t));
++		VFSATTR_SET_SUPPORTED(vfap, f_uuid);
++	}
++
+ 	if (VFSATTR_IS_ACTIVE(vfap, f_vol_name)) {
+ 		/* The name of the volume is the same as the directory we mounted on */
+ 		coveredvp = vfs_vnodecovered(mp);

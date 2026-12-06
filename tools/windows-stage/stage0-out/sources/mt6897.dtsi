@@ -1,0 +1,56 @@
+/*
+ * MediaTek MT6897 (Dimensity 8300) shared nodes for the TB375FC firmware device tree.
+ *
+ * Created for Stage 0 (HakiOS). The original UniXNU-mt6897-common/dts/mt6897.dtsi that
+ * liimagination's tb375fc.dts includes is unpublished. Every value below was read from our
+ * own live device tree (/sys/firmware/fdt of the stock unit, live-fdt.dtb):
+ *   /cpus/cpu@*        reg 0x000..0x700, cortex-a510 x4 + cortex-a715 x4, enable-method psci
+ *   /psci              "arm,psci-1.0", method "smc"
+ *   /timer             "arm,armv8-timer", interrupts <1 13 4 0>,<1 14 4 0>,<1 11 4 0>,<1 10 4 0>,
+ *                      clock-frequency 0xc65d40 (13 MHz)
+ *   /interrupt-controller  "arm,gic-v3", #interrupt-cells 4,
+ *                      reg <0 0x0c400000 0 0x40000>, <0 0x0c440000 0 0x200000>
+ * Layout follows billyham07 UniXNU-tb375fc soc/mt6897/dts/mt6897.dtsi (cc4da0e), but the GIC
+ * interrupt-cells and timer specifiers keep the live 4-cell form.
+ * Plain dtc /include/ syntax (no cpp), as UniXNU runs dtc without a preprocessor.
+ */
+
+/ {
+	#address-cells = <2>;
+	#size-cells = <2>;
+	interrupt-parent = <&gic>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <13000000>;
+
+		cpu@0   { device_type = "cpu"; compatible = "arm,cortex-a510"; reg = <0x000>; enable-method = "psci"; };
+		cpu@100 { device_type = "cpu"; compatible = "arm,cortex-a510"; reg = <0x100>; enable-method = "psci"; };
+		cpu@200 { device_type = "cpu"; compatible = "arm,cortex-a510"; reg = <0x200>; enable-method = "psci"; };
+		cpu@300 { device_type = "cpu"; compatible = "arm,cortex-a510"; reg = <0x300>; enable-method = "psci"; };
+		cpu@400 { device_type = "cpu"; compatible = "arm,cortex-a715"; reg = <0x400>; enable-method = "psci"; };
+		cpu@500 { device_type = "cpu"; compatible = "arm,cortex-a715"; reg = <0x500>; enable-method = "psci"; };
+		cpu@600 { device_type = "cpu"; compatible = "arm,cortex-a715"; reg = <0x600>; enable-method = "psci"; };
+		cpu@700 { device_type = "cpu"; compatible = "arm,cortex-a715"; reg = <0x700>; enable-method = "psci"; };
+	};
+
+	psci {
+		compatible = "arm,psci-1.0";
+		method = "smc";
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <1 13 4 0>, <1 14 4 0>, <1 11 4 0>, <1 10 4 0>;
+		clock-frequency = <13000000>;
+	};
+
+	gic: interrupt-controller@c400000 {
+		compatible = "arm,gic-v3";
+		reg = <0x0 0x0c400000 0x0 0x40000>,
+		      <0x0 0x0c440000 0x0 0x200000>;
+		interrupt-controller;
+		#interrupt-cells = <4>;
+	};
+};

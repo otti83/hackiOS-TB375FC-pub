@@ -1,0 +1,24 @@
+581252cce0e26b64e2ffcc6e63b805e2e6f4d6ca682d084a8b3b1f8d7d24442c  /mnt/c/Users/<user>/Desktop/HakiOS/stage1d-out/loader-uefi-1d-alpha-boot_a.img
+cb35f365d6536ed26e69826e495b9e79e26abcf8a5f9459655981765fedea066  /mnt/c/Users/<user>/AppData/Local/Temp/s2/stock/vendor_boot_a.bin
+candidate B boot image 14553088 bytes, v4, kernel field 14547461 gzip bytes, ramdisk 0
+inflated blob 43805200 bytes = 0x29c6a10; Image header image_size 0x2a00000; res3 (container offset) 0x21c6a00
+UEFD at blob+0x21c6a00: FD 8388608 bytes, base 0x40000000; FD source 0x421c6a10..0x429c6a10
+(a) blob with payload: 110919680 bytes = 0x69c8000; inflates 0x40000000..0x469c8000 (LK DTB at 0x47c80000: margin 19628032 bytes)
+    payload source in RAM: 0x429c8000..0x469c8000; copy to 0x66f00000..0x6af00000
+    gzip -9: kernel field 24244432 bytes; boot image 24252416 bytes = 23.13 MiB; with vbmeta page + AVB footer 24256512 of 67108864 (free 42852352)
+    gzip -6: kernel field 24310341 bytes; boot image 24317952 bytes = 23.19 MiB; with vbmeta page + AVB footer 24322048 of 67108864 (free 42786816)
+== (b) vendor_boot_a with the payload as vendor ramdisk (framework vendor_boot step, scratch output)
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+unixnu: repacking the stock ramdisk did not reproduce the stock image; the layout of this vendor_boot is not the one this tool assumes
+rc=1
+cat: /root/stage2/measure/vendor_boot.json: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/stage2/measure/vendor_boot-b-scratch.img'
+total 73524
+drwxr-xr-x  2 root root     4096 Nov 28 23:24 .
+drwxr-xr-x 10 root root     4096 Nov 28 23:22 ..
+-rw-r--r--  1 root root 24244432 Nov 28 23:24 a-kernel-field.gz
+-rw-r--r--  1 root root    14080 Nov 28 23:22 kernel.macho.adt
+-rw-r--r--  1 root root 51007488 Nov 28 23:22 payload-kernel.macho
+-rw-r--r--  1 root root      435 Nov 28 23:22 unixnu.toml

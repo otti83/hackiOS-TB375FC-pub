@@ -1,0 +1,47 @@
+From fd8920b398044122028a7164012800a0068b8f41 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 12:55:51 +0800
+Subject: [PATCH 287/319] docs: record Bluetooth startup blockers and local
+ source policy
+
+---
+ docs/drivers/qca-bluetooth.md    | 6 +++++-
+ docs/zh/drivers/qca-bluetooth.md | 5 ++++-
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index 0655fc5..e4af8bb 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -110,7 +110,11 @@ contains the Bluetooth exports, H4/baud properties, signed runtime and preserved
+ Data seed, with automatic reset disabled. Device scanning, pairing, audio,
+ power and coexistence measurements are pending.
+ 
+-Before catalog publication, select the component from the UniXNU checkout:
++The current device boot reaches the overlays, then launchd reports `No service cache`.
++Bluetooth DMA allocation reports ENOSPC before UART startup; startup repair
++precedes device feature and performance measurements.
++
++Select the local component from the UniXNU checkout:
+ 
+ ```sh
+ ./unixnu build kernel payload -D /path/to/UniXNU-sheng --os 27 \
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index 31bb771..75a6874 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -90,7 +90,10 @@ BlueTool 保留原有 Mach 服务，以 root 身份运行并启用事务。Wi-Fi
+ 临时启动镜像均构建成功。实际载荷包含蓝牙入口、H4/波特率属性、签名运行时和
+ 原有 Data 种子，并关闭自动重启。扫描、配对、音频、功耗和共存的上机验证待完成。
+ 
+-组件发布到目录前，在 UniXNU 仓库显式选择本地源码：
++当前设备启动已完成覆盖挂载，随后 launchd 报 `No service cache`。蓝牙 DMA
++分配在 UART 启动前报 ENOSPC，需先修复启动，再测功能和性能。
++
++在 UniXNU 仓库显式选择本地源码：
+ 
+ ```sh
+ ./unixnu build kernel payload -D /path/to/UniXNU-sheng --os 27 \
+-- 
+2.43.0
+

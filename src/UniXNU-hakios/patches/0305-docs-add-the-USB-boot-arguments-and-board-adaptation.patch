@@ -1,0 +1,83 @@
+From 68b52589dad4a3e43c4276185ea4ef4a9b5c6ef2 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Sat, 7 Nov 2026 02:37:16 +0800
+Subject: [PATCH 305/319] docs: add the USB boot arguments and board adaptation
+
+---
+ docs/drivers/qcom-dwc3.md    | 24 ++++++++++++++++++++++++
+ docs/zh/drivers/qcom-dwc3.md | 24 ++++++++++++++++++++++++
+ 2 files changed, 48 insertions(+)
+
+diff --git a/docs/drivers/qcom-dwc3.md b/docs/drivers/qcom-dwc3.md
+index b43d487..15d8a79 100644
+--- a/docs/drivers/qcom-dwc3.md
++++ b/docs/drivers/qcom-dwc3.md
+@@ -28,6 +28,30 @@ The board supplies the eUSB2 repeater, QMP PHY, retimer, rails and SMMU context.
+ 
+ `AppleUSBXDCI` has no personality, so the driver loads the kext before registering its subclass. The prelink roots add the device and host stacks and leave out `AppleOnboardSerial` and `AppleSMC`, which the host stack only names in a metaclass comparison.
+ 
++## Configuration
++
++| Boot argument | Effect |
++| --- | --- |
++| `sheng-usb=1` | Runs the driver |
++| `sheng-usb=2` | Adds register sampling |
++| `sheng-usb=3` | Also takes the controller off the bus and back once |
++| `sheng-usb-host=<s>` | Forces host mode after a delay |
++| `sheng-usb-back=<s>` | Returns to the cable's role after that |
++| `log-sys=1` | Adds the `[usb]` rows of `native_usb_stats` to the boot log |
++
++## Adapting to another board
++
++1. Supply the repeater, PHY, retimer and rail sequences, and the eUSB2 reference rate. With a wrong rate chirp passes and high-speed data fails.
++2. Give the controller's stream a coherent stage 1 context.
++3. Provide `qcom_dwc3_vbus()` and the UCSI channel.
++4. Add the USB stacks to the OS profile's prelink roots.
++5. After a kernelcache change, regenerate the class layouts with `scripts/gen-usb27-abi.py` and `scripts/gen-usb27-host-abi.py`.
++
++Keep these two overrides when the layouts change:
++
++- Slot 179 of `AppleUSBXDCI` stays false without an `IOPort` transport object. True leaves `bNumConfigurations` at 0.
++- In host mode the xHCI subclass answers on for the family's desired power, and the device stack answers 0.
++
+ ## Pairing with a Mac
+ 
+ A Mac and `lockdownd` need these system answers:
+diff --git a/docs/zh/drivers/qcom-dwc3.md b/docs/zh/drivers/qcom-dwc3.md
+index 6df0ea3..4b5aee9 100644
+--- a/docs/zh/drivers/qcom-dwc3.md
++++ b/docs/zh/drivers/qcom-dwc3.md
+@@ -28,6 +28,30 @@ UCSI 通过充电器的 GLINK 通道报告线缆对端：对端是主机时进
+ 
+ `AppleUSBXDCI` 没有 personality，驱动要先加载该 kext，再注册子类。prelink roots 加入设备栈和主机栈，并排除 `AppleOnboardSerial` 和 `AppleSMC`，主机栈只在 metaclass 比较中用到这两者。
+ 
++## 配置
++
++| 启动参数 | 作用 |
++| --- | --- |
++| `sheng-usb=1` | 运行驱动 |
++| `sheng-usb=2` | 增加寄存器采样 |
++| `sheng-usb=3` | 再让控制器离开总线并重新接入一次 |
++| `sheng-usb-host=<s>` | 延时后强制进入主机模式 |
++| `sheng-usb-back=<s>` | 之后回到线缆决定的角色 |
++| `log-sys=1` | 在启动日志中加入 `native_usb_stats` 的 `[usb]` 行 |
++
++## 适配其他板子
++
++1. 提供中继器、PHY、retimer 和电源轨的时序，以及 eUSB2 参考时钟。时钟错误时 chirp 能通过，高速数据失败。
++2. 为控制器的 stream 提供缓存一致的 stage 1 上下文。
++3. 提供 `qcom_dwc3_vbus()` 和 UCSI 通道。
++4. 把 USB 栈加入 OS 配置的 prelink roots。
++5. kernelcache 变化后，用 `scripts/gen-usb27-abi.py` 和 `scripts/gen-usb27-host-abi.py` 重新生成类布局。
++
++布局变化时保留这两处覆盖：
++
++- 没有 `IOPort` 传输对象时，`AppleUSBXDCI` 的 slot 179 保持为 false。为 true 时 `bNumConfigurations` 为 0。
++- 主机模式下，xHCI 子类向 family 的期望电源回答开启，设备栈回答 0。
++
+ ## 与 Mac 配对
+ 
+ Mac 和 `lockdownd` 需要系统给出以下信息：
+-- 
+2.43.0
+

@@ -1,0 +1,41 @@
+From 3e0f66a7a6740429eaaf02dfea7fc0591329c5fa Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 19:46:45 +0800
+Subject: [PATCH 004/319] fix(patches): drop duplicate kern_exec hunk from
+ public-entitlements-header
+
+offline-owner-systemos-mount.patch already switches kern_exec.c to the
+CoreEntitlements header, so the same hunk here no longer applied on a
+clean xnu-10063.141.1 tree. The full series now applies to the pristine
+tag and matches the previously patched tree byte for byte.
+---
+ patches/xnu/public-entitlements-header.patch | 13 -------------
+ 1 file changed, 13 deletions(-)
+
+diff --git a/patches/xnu/public-entitlements-header.patch b/patches/xnu/public-entitlements-header.patch
+index 6fcdbce..f43ad36 100644
+--- a/patches/xnu/public-entitlements-header.patch
++++ b/patches/xnu/public-entitlements-header.patch
+@@ -14,19 +14,6 @@ index 60e7e8f..5831a6c 100644
+  #ifdef __cplusplus
+  extern "C" {
+  #endif
+-diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
+-index 8bba078..7bfca65 100644
+---- a/bsd/kern/kern_exec.c
+-+++ b/bsd/kern/kern_exec.c
+-@@ -183,7 +183,7 @@
+- 
+- #include "kern_exec_internal.h"
+- 
+--#include <CodeSignature/Entitlements.h>
+-+#include <CoreEntitlements/CoreEntitlements.h>
+- 
+- #include <mach/exclaves.h>
+- 
+ diff --git a/bsd/net/necp_client.c b/bsd/net/necp_client.c
+ index 74562d8..c5d1f29 100644
+ --- a/bsd/net/necp_client.c
+-- 
+2.43.0
+

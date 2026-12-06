@@ -1,0 +1,107 @@
+From 335c9793e609aa51e3663c12e42798dc535f128f Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:54:36 +0800
+Subject: [PATCH 031/319] docs: describe the iOS and macOS target and its
+ verification state
+
+---
+ README.md                  | 2 +-
+ docs/.vitepress/config.mts | 4 ++--
+ docs/guide/overview.md     | 2 +-
+ docs/index.md              | 4 ++--
+ docs/zh/guide/overview.md  | 2 +-
+ docs/zh/index.md           | 4 ++--
+ 6 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/README.md b/README.md
+index 1ebd6a7..2248f9d 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,7 @@
+ 
+ # UniXNU
+ 
+-An independent project to run Darwin and XNU userland on non-Apple ARM64 hardware through UEFI.
++An independent project to run iOS and macOS on non-Apple ARM64 hardware through UEFI. iOS and macOS support is not yet verified.
+ 
+ ## Documentation
+ 
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 4c6d308..f6b9ea9 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress'
+ export default defineConfig({
+   lang: 'en-US',
+   title: 'UniXNU',
+-  description: 'Run Darwin and XNU userland on non-Apple ARM64 hardware through UEFI.',
++  description: 'Run iOS and macOS on non-Apple ARM64 hardware through UEFI. Support is not yet verified.',
+   cleanUrls: true,
+   lastUpdated: true,
+   locales: {
+@@ -22,7 +22,7 @@ export default defineConfig({
+     ['meta', { name: 'theme-color', content: '#0b0c0f' }],
+     ['meta', { property: 'og:type', content: 'website' }],
+     ['meta', { property: 'og:title', content: 'UniXNU' }],
+-    ['meta', { property: 'og:description', content: 'Run Darwin and XNU userland on non-Apple ARM64 hardware through UEFI.' }],
++    ['meta', { property: 'og:description', content: 'Run iOS and macOS on non-Apple ARM64 hardware through UEFI. Support is not yet verified.' }],
+   ],
+   themeConfig: {
+     logo: {
+diff --git a/docs/guide/overview.md b/docs/guide/overview.md
+index 63514e0..8c461b2 100644
+--- a/docs/guide/overview.md
++++ b/docs/guide/overview.md
+@@ -1,6 +1,6 @@
+ # Overview
+ 
+-UniXNU starts a Darwin-based operating system on an ARM64 device from a UEFI environment. The stack has six layers. Each layer has a repository, a build output and a handoff contract.
++UniXNU starts iOS or macOS on an ARM64 device from a UEFI environment. iOS and macOS support is not yet verified. The stack has six layers. Each layer has a repository, a build output and a handoff contract.
+ 
+ ## Layer model
+ 
+diff --git a/docs/index.md b/docs/index.md
+index bc1d60b..29abb3e 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -1,8 +1,8 @@
+ ---
+ layout: home
+ hero:
+-  text: Darwin and XNU userland on non-Apple ARM64 hardware
+-  tagline: A UEFI boot manager, a device tree platform, a patched XNU kernel and a complete boot image.
++  text: Run iOS and macOS on non-Apple ARM64 hardware
++  tagline: A UEFI boot manager, a device tree platform, a patched XNU kernel and a complete boot image. iOS and macOS support is not yet verified.
+   image:
+     src: /logo-light.svg
+     alt: UniXNU logo
+diff --git a/docs/zh/guide/overview.md b/docs/zh/guide/overview.md
+index 849657d..481c2ee 100644
+--- a/docs/zh/guide/overview.md
++++ b/docs/zh/guide/overview.md
+@@ -1,6 +1,6 @@
+ # 总览
+ 
+-UniXNU 在 ARM64 设备上从 UEFI 环境启动 Darwin 系操作系统。整个栈分为六层，每一层都有对应的仓库、构建产物和交接约定。
++UniXNU 在 ARM64 设备上从 UEFI 环境启动 iOS 或 macOS。iOS 与 macOS 支持暂未经验证。整个栈分为六层，每一层都有对应的仓库、构建产物和交接约定。
+ 
+ ## 分层模型
+ 
+diff --git a/docs/zh/index.md b/docs/zh/index.md
+index d19aac9..0404d48 100644
+--- a/docs/zh/index.md
++++ b/docs/zh/index.md
+@@ -1,8 +1,8 @@
+ ---
+ layout: home
+ hero:
+-  text: 在非 Apple ARM64 硬件上运行 Darwin 与 XNU 用户态
+-  tagline: UEFI 启动管理器、设备树平台、打过补丁的 XNU 内核和完整启动镜像。
++  text: 在非 Apple ARM64 硬件上运行 iOS 与 macOS
++  tagline: UEFI 启动管理器、设备树平台、打过补丁的 XNU 内核和完整启动镜像。iOS 与 macOS 支持暂未经验证。
+   image:
+     src: /logo-light.svg
+     alt: UniXNU 标志
+-- 
+2.43.0
+

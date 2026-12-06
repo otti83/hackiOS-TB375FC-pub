@@ -1,0 +1,227 @@
+From a885256c53a234d1e9c3cadeaf44299a1ef75fe8 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 08:37:56 +0800
+Subject: [PATCH 167/319] feat(examples): the device template carries the
+ packaging script and action
+
+- scripts/package.sh: the shared script, identical to templates/package.sh.
+- .github/workflows/package.yml: the packaging action of the device repository,
+  with the firmware checkout as the value to replace.
+- board.toml: [package] unixnu, [package.defconfig], and the commented shapes of
+  firmware preflight, [bootimg] dtb and an os_override with its remove list.
+- AGENTS.md, README.md: the one-command build replaces the per-step command list.
+---
+ examples/device/.github/workflows/package.yml | 69 +++++++++++++++++++
+ examples/device/AGENTS.md                     | 19 +++--
+ examples/device/README.md                     |  4 +-
+ examples/device/board.toml                    | 24 +++++++
+ examples/device/scripts/package.sh            | 17 +++++
+ 5 files changed, 121 insertions(+), 12 deletions(-)
+ create mode 100644 examples/device/.github/workflows/package.yml
+ create mode 100755 examples/device/scripts/package.sh
+
+diff --git a/examples/device/.github/workflows/package.yml b/examples/device/.github/workflows/package.yml
+new file mode 100644
+index 0000000..5400c29
+--- /dev/null
++++ b/examples/device/.github/workflows/package.yml
+@@ -0,0 +1,69 @@
++name: package
++
++# The example's copy of the packaging action (docs/porting/packaging.md). Replace the
++# firmware repository below with this board's; the device name appears in the artifact
++# paths. The platform seed comes from the repository secret UNIXNU_UNIQUE_CHIP_ID and is
++# baked into the images, so the run's artifacts belong to one device alone: download
++# them, then delete the run. Run it in a fork of the device repository.
++
++on:
++  workflow_dispatch:
++    inputs:
++      os:
++        description: "OS profile of the images"
++        type: choice
++        options: ["17", "26", "27"]
++        default: "17"
++
++permissions:
++  contents: read
++
++concurrency:
++  group: package-${{ github.ref }}
++  cancel-in-progress: true
++
++jobs:
++  package:
++    runs-on: macos-26
++    timeout-minutes: 180
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          path: device
++          submodules: recursive
++      - uses: actions/checkout@v4
++        with:
++          repository: UniXNU/UniXNU
++          path: UniXNU
++          submodules: recursive
++      - uses: actions/checkout@v4
++        with:
++          repository: REPLACE/uefi-example   # this board's firmware checkout
++          path: uefi-example
++      - name: tools
++        run: brew install dtc llvm
++      - name: platform seed
++        env:
++          seed: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
++        run: |
++          if ! [[ "$seed" =~ ^[0-9a-fA-F]{8}$ ]]; then
++            echo 'Set the repository secret UNIXNU_UNIQUE_CHIP_ID: the platform seed of the device, 8 hex digits.' >&2
++            exit 1
++          fi
++      - name: package
++        working-directory: device
++        env:
++          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
++          GITHUB_TOKEN: ${{ github.token }}
++        run: scripts/package.sh --os "${{ inputs.os }}" --uefi ../uefi-example
++      - name: images
++        uses: actions/upload-artifact@v4
++        with:
++          name: images-${{ inputs.os }}
++          retention-days: 1
++          if-no-files-found: error
++          path: |
++            UniXNU/out/example/*/*/boot/boot.img
++            UniXNU/out/example/*/*/payload/payload.img
++            UniXNU/out/example/*/*/kernel/kernel.macho
++            UniXNU/out/example/*/*/package.manifest.json
+diff --git a/examples/device/AGENTS.md b/examples/device/AGENTS.md
+index 4ff29f3..d363aa4 100644
+--- a/examples/device/AGENTS.md
++++ b/examples/device/AGENTS.md
+@@ -30,20 +30,19 @@ the complete dependency set. Verify memory ranges, CPU affinities, interrupts,
+ firmware hashes, and partition geometry from board evidence. Set `example = false`
+ after completing the inputs. Pin the SoC commit and inspect resolved profiles.
+ 
+-Run from UniXNU, replacing the device path and defconfig:
++Build with the packaging script from the device repository; every value it needs
++comes from board.toml ([package], [os_overrides], the sections the steps read):
+ 
+ ```sh
+-./unixnu defconfig example_defconfig -D ../UniXNU-example
+-./unixnu fetch
+-./unixnu status --json
+-./unixnu tree
+-./unixnu build kernel
+-./unixnu build package
+-./unixnu build firmware --uefi ../uefi-example
+-./unixnu build payload --unique-chip-id <hex> --trust-cache <bundle> --data-ramdisk <seed>
+-./unixnu bootimg --uefi ../uefi-example --dtb <firmware.dtb>
++scripts/package.sh --check --os <profile>              # deps, preflight, patches; stops before building
++scripts/package.sh --os <profile> --uefi ../uefi-example
+ ```
+ 
++The platform seed (`UNIXNU_UNIQUE_CHIP_ID`) and the firmware checkout are not in
++any repository. `.github/workflows/package.yml` runs the same script on a macOS
++runner: run it in a fork, set the seed as the fork's secret, download the images,
++then delete the run.
++
+ For a Mu-Silicium initrd payload, include `UniXNURamDiskDxe`, DiskIoDxe and
+ FAT support in the firmware DSC and FDF. Follow
+ [required firmware integration](https://unixnu.com/porting/uefi-firmware#required-integration)
+diff --git a/examples/device/README.md b/examples/device/README.md
+index 474ada6..a0b1ae3 100644
+--- a/examples/device/README.md
++++ b/examples/device/README.md
+@@ -12,8 +12,8 @@ hardware inputs before building.
+ 5. List firmware sources and hashes in `proprietary-files.txt`.
+ 6. Set partition geometry and payload inputs from the device's records.
+ 7. Match the identity in `porting.toml` to `board.toml`. Cover every selected component and dependency, with board-specific ownership paths, findings and completion criteria.
+-8. Enable the template CI workflow and require its `Porting record` check on the official device branch.
+-9. Set `example = false`, select the defconfig, fetch, and inspect `status --json`. Commit the generated `unixnu.lock`; keep local overrides in the ignored `local.toml`.
++8. Enable the template CI workflows and require the `Porting record` check on the official device branch.
++9. Set `example = false`, then run `scripts/package.sh --check --os <profile>` and fix what it reports. Commit the generated `unixnu.lock`; keep local overrides in the ignored `local.toml`.
+ 10. Complete the shared [repository checklist](https://unixnu.com/porting/device-repository#completion), build and record results, then follow [publication](https://unixnu.com/porting/device-repository#publish). Add the **`unixnu` GitHub topic** and verify it appears in the repository topics.
+ 
+ The zero memory range and `REQUIRED_` values identify inputs to complete.
+diff --git a/examples/device/board.toml b/examples/device/board.toml
+index f8f0fdf..d1ae6c5 100644
+--- a/examples/device/board.toml
++++ b/examples/device/board.toml
+@@ -14,6 +14,8 @@ include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+ 
+ [kernel]
+ defconfig = "example_defconfig"
++
++# The packaging script selects the defconfig of each OS profile from [package.defconfig].
+ config_fragments = ["arch:configs/common.config", "soc:configs/sm8550.config", "os:configs/ipados.config"]
+ patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches/xnu/series", "device:patches/xnu/series"]
+ 
+@@ -22,12 +24,21 @@ source = "device:dts/board.dts"
+ include_dirs = ["soc:dts"]
+ 
+ [firmware]
++# Scripts that run before the firmware build, with UNIXNU_UEFI set to the firmware
++# checkout: build the firmware device tree the boot image carries, check the memory map.
++# preflight = ["scripts/check-example-firmware.py"]
++
+ # Replace with this board's UEFI configuration and paths.
+ config = "example"
+ dsc = "Platforms/Vendor/examplePkg/example.dsc"
+ fd = "Build/examplePkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+ packages = ["{uefi}", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
+ 
++[bootimg]
++# The device tree of the boot image, relative to the build tree; a firmware preflight
++# script builds it (docs/porting/packaging.md).
++# dtb = "build/example/example.dtb"
++
+ [firmware.defines]
+ DEVICE_MODEL = "example"
+ 
+@@ -38,6 +49,19 @@ loader = "firmware"
+ title = "UniXNU"
+ kernel_args = ["-v", "serial=3"]
+ 
++[package]
++# The UniXNU checkout, relative to this repository: scripts/package.sh reads it.
++unixnu = "../UniXNU"
++
++[package.defconfig]
++"ipados-17.7.11-21H461" = "example_defconfig"
++# A second OS profile of the same branch: only the values that differ, merged over the
++# board, with remove listing the dotted keys the board sets and this profile does not.
++# [os_overrides."ipados-26.5.2-23F84".kernel]
++# config_fragments = ["arch:configs/common.config", "os:configs/ipados.config"]
++# [os_overrides."ipados-26.5.2-23F84"]
++# remove = ["payload.root_policies"]
++
+ [payload.adt]
+ # Supply the board's identity seed through --unique-chip-id.
+ chip_id = "207"
+diff --git a/examples/device/scripts/package.sh b/examples/device/scripts/package.sh
+new file mode 100755
+index 0000000..5c8cd68
+--- /dev/null
++++ b/examples/device/scripts/package.sh
+@@ -0,0 +1,17 @@
++#!/usr/bin/env bash
++# Device packaging script, identical in every device repository. Do not edit it: a board changes board.toml
++# ([package] and the sections it names), never this file. Steps (run by "unixnu release"): deps, preflight,
++# patches, build, pack, verify. Documentation: docs/porting/packaging.md in the UniXNU repository.
++# usage: scripts/package.sh [--os 17|26|27|PROFILE] [--no-deps] [--check] [any other unixnu option]
++set -euo pipefail
++DEVICE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
++UNIXNU=$(python3 - "$DEVICE/board.toml" <<'PY'
++import sys, tomllib
++package = tomllib.load(open(sys.argv[1], 'rb')).get('package', {})
++if 'unixnu' not in package:
++    sys.exit('board.toml needs [package] unixnu = "<path of the UniXNU checkout, relative to this repository>"')
++print(package['unixnu'])
++PY
++)
++case "$UNIXNU" in /*) ROOT=$UNIXNU ;; *) ROOT=$(cd "$DEVICE/$UNIXNU" && pwd) ;; esac
++exec python3 "$ROOT/unixnu" release -D "$DEVICE" "$@"
+-- 
+2.43.0
+

@@ -1,0 +1,69 @@
+From ce8f300956ad78011712a1710f5900098a31fe3c Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 2 Nov 2026 17:20:48 +0800
+Subject: [PATCH 210/319] build(gpu): refresh component pins after history
+ normalization
+
+Update the component catalog and submodule references to the rewritten GPU branch commits. Each component retains its source tree.
+---
+ components.toml        | 6 +++---
+ drivers/Adreno740      | 2 +-
+ drivers/AdrenoMetal    | 2 +-
+ drivers/GopFramebuffer | 2 +-
+ 4 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 808d42c..4e69a44 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "4db2aa75415775667a8d1c03058053102183f7de"
++revision = "175ff36dfbf1999f2f129d11fb58d15f0a7bcaa8"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "481e8548e4a922709f1f20f035e60795c676e2fe"
++revision = "390b0ab7b70b0a84f9b5ea50aba9eeb0c3a5b82a"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -211,7 +211,7 @@ kind = "driver"
+ function = "UEFI GOP framebuffer and MobileFramebuffer integration"
+ scope = "display"
+ repository = "https://github.com/UniXNU/GopFramebuffer.git"
+-revision = "d0b4eeefba1c7b4c0e5526497836bf96aad92cfa"
++revision = "5edfc66952c4e0e3260426f213515f5620ce01e1"
+ path = "drivers/GopFramebuffer"
+ hardware = ["UEFI GOP framebuffer"]
+ os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index 4db2aa7..175ff36 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit 4db2aa75415775667a8d1c03058053102183f7de
++Subproject commit 175ff36dfbf1999f2f129d11fb58d15f0a7bcaa8
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 481e854..390b0ab 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 481e8548e4a922709f1f20f035e60795c676e2fe
++Subproject commit 390b0ab7b70b0a84f9b5ea50aba9eeb0c3a5b82a
+diff --git a/drivers/GopFramebuffer b/drivers/GopFramebuffer
+index d0b4eee..5edfc66 160000
+--- a/drivers/GopFramebuffer
++++ b/drivers/GopFramebuffer
+@@ -1 +1 @@
+-Subproject commit d0b4eeefba1c7b4c0e5526497836bf96aad92cfa
++Subproject commit 5edfc66952c4e0e3260426f213515f5620ce01e1
+-- 
+2.43.0
+

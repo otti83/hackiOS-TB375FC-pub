@@ -1,0 +1,15 @@
+{
+  "purpose": "HakiOS stage-2 mockfs RAM-disk root: own static init as /sbin/launchd, own trust cache",
+  "init_sha256": "10be3c072af54e67dc7a7ef4412ba70da6ccc13843e533a5e108e6bb81efcfc6",
+  "init_bytes": 33328,
+  "code_limit": 32832,
+  "code_pages_4k": 9,
+  "identifier": "org.hakios.init",
+  "cdhash": "b51dc6844fc3e9388ccbd01809a9e34f4752eb42",
+  "root_img_bytes": 49152,
+  "root_img_sha256": "3d1449412ae4f4e8d893d2a3b514fe60f10ceb3fa16f6d0338acc776a3c8d41c",
+  "trust_cache_bundle_bytes": 56,
+  "trust_cache_bundle_sha256": "f2bbc322252ef5e9d3c63e70597289ae6cc23c495c509be6af042b9012f7e3ff",
+  "trust_cache_module_uuid": "6CD0B81F-482A-57DC-869C-F2A87EB9A638",
+  "apple_bytes": 0
+}

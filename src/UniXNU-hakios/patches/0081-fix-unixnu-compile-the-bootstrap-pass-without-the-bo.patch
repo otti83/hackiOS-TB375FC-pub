@@ -1,0 +1,84 @@
+From 5f1ddc07809b6109027bb7885f1e9e112201e287 Mon Sep 17 00:00:00 2001
+From: xVanTuring <xVanTuring@foxmail.com>
+Date: Wed, 21 Oct 2026 10:15:29 +0800
+Subject: [PATCH 081/319] fix(unixnu): compile the bootstrap pass without the
+ board's archives
+
+---
+ scripts/build-xnu-4k-baseline.sh | 24 +++++++++++++++++++++---
+ scripts/unixnu/kernel.py         |  7 ++++---
+ 2 files changed, 25 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
+index d994020..c0404ad 100755
+--- a/scripts/build-xnu-4k-baseline.sh
++++ b/scripts/build-xnu-4k-baseline.sh
+@@ -48,6 +48,13 @@ for PATCH in "$ROOT"/patches/xnu/*.patch "$ROOT"/kits/NativePrelink/patches/*.pa
+ done
+ export XNU_AVAILABILITY_PL=$ROOT/.cache/fakeroot/usr/local/libexec/availability.pl
+ python3 scripts/prepare-xnu-source.py
++# The first pass of a new tree (XNU_BOOTSTRAP=1, set by the unixnu driver) only has to leave the compile records and
++# link.filelist for the archive builders that run after it, so it links without their archives.
++BOOTSTRAP=${XNU_BOOTSTRAP:-0}
++if [ "$BOOTSTRAP" != 0 ] && [ "$BOOTSTRAP" != 1 ]; then
++  echo 'XNU_BOOTSTRAP must be 0 or 1' >&2
++  exit 1
++fi
+ BOOT_PROGRESS=${XNU_BOOT_PROGRESS:-0}
+ if [ "$BOOT_PROGRESS" != 0 ] && [ "$BOOT_PROGRESS" != 1 ]; then
+   echo 'XNU_BOOT_PROGRESS must be 0 or 1' >&2
+@@ -524,9 +531,11 @@ else
+   EXTRA_MAKE_ARGS+=("platform_tests.o_CFLAGS_ADD=")
+ fi
+ if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ]; then
++  EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_SOURCE_CORECRYPTO14=1"
++fi
++if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ] && [ "$BOOTSTRAP" = 0 ]; then
+   CRYPTO_ARCHIVE=$ROOT/build/corecrypto-2023/libcorecrypto_kernel_noasm-namespaced.a
+   test -f "$CRYPTO_ARCHIVE"
+-  EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_SOURCE_CORECRYPTO14=1"
+   KERNEL_EXTRA_ARCHIVES="-L$KERNEL_SDKROOT/usr/local/lib/kernel -lfirehose_kernel $CRYPTO_ARCHIVE"
+   KERNEL_ARCHIVE_DEPENDENCIES=$CRYPTO_ARCHIVE
+   if [ "$ADRENO_FIRMWARE_PROBE" = 1 ]; then
+@@ -732,8 +741,17 @@ from pathlib import Path
+ import sys
+ directory = Path('build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837')
+ stamp = directory / '.native-aes-link-input'
+-identity = '|'.join(mode + ':' + (hashlib.sha256(Path(archive).read_bytes()).hexdigest() if mode == '1' else 'disabled')
+-                    for mode, archive in zip(sys.argv[1::2], sys.argv[2::2]))
++
++
++def state(mode, archive):
++    if mode != '1':
++        return 'disabled'
++    # The bootstrap pass of a new tree links before the archive builders have run.
++    path = Path(archive)
++    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else 'missing'
++
++
++identity = '|'.join(mode + ':' + state(mode, archive) for mode, archive in zip(sys.argv[1::2], sys.argv[2::2]))
+ if not stamp.exists() or stamp.read_text() != identity:
+     # Make does not track selection of an older alternative external archive.
+     # Rebuild the conditional personality and relink when this input changes.
+diff --git a/scripts/unixnu/kernel.py b/scripts/unixnu/kernel.py
+index e614f59..3c38159 100644
+--- a/scripts/unixnu/kernel.py
++++ b/scripts/unixnu/kernel.py
+@@ -80,10 +80,11 @@ def build(ctx, modules):
+     record = ctx.tree / 'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/osfmk/DEVELOPMENT/startup.o.json'
+     if not record.is_file():
+         # The archive builders and the boot progress layer read compile records of the XNU build, which only an earlier
+-        # pass leaves behind. A first build from scratch therefore runs one pass without them; it stops at the link,
+-        # which needs their archives, so only the records are required of it.
++        # pass leaves behind. A first build from scratch therefore runs one pass without them; XNU_BOOTSTRAP makes it
++        # skip the archive checks and link without the archives, so it stops at the link and only the records are
++        # required of it.
+         log('kernel: bootstrap pass for the compile records')
+-        subprocess_env = {**env, 'XNU_BOOT_PROGRESS': '0'}
++        subprocess_env = {**env, 'XNU_BOOT_PROGRESS': '0', 'XNU_BOOTSTRAP': '1'}
+         try:
+             run(['bash', script], cwd=ctx.tree, env=subprocess_env, log_file=ctx.logs / 'kernel-bootstrap.log')
+         except Error:
+-- 
+2.43.0
+

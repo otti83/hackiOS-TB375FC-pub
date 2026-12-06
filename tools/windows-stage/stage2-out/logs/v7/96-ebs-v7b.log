@@ -1,0 +1,62 @@
+-rwxr-xr-x 1 root root 7168 Nov 29 13:23 /root/stage2/HakiosEbs.efi
+7d0ac6e7c8f497c127fa85623e2c632e3eee9600d47a819dc70f923118c0aeb1  /root/stage2/HakiosEbs.efi
+== unixnu.toml
+version = 1
+[boot]
+timeout = 5
+default = "xnu"
+[kits]
+autoload = false
+driver
+path = "Drivers/HakiosEbs.efi"
+connect = false
+entry
+id = "xnu"
+title = "UniXNU (TB375FC, RAM root)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150"
+entry
+id = "reset"
+title = "Restart"
+type = "action"
+action = "reset"
+entry
+id = "shutdown"
+title = "Power off"
+type = "action"
+action = "shutdown"
+== files
+ Volume in drive : is TB375FC    
+ Volume Serial Number is 5348-4E47
+Directory for ::/EFI
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+UNIXNU       <DIR>     1980-01-01   0:00  UniXNU
+        3 files                   0 bytes
+Directory for ::/EFI/UniXNU
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+UNIXNU~1 TOM       604 2026-11-29  13:23  unixnu.toml
+PAYLOADS     <DIR>     1980-01-01   0:00  Payloads
+DRIVERS      <DIR>     2026-11-29  13:23  Drivers
+        5 files                 604 bytes
+Directory for ::/EFI/UniXNU/Payloads
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+KERNEL~1 ADT     14080 1980-01-01   0:00  kernel.macho.adt
+SCRATC~1 IMG     49152 1980-01-01   0:00  scratch-data.img
+KERNEL~1 MAC  51027968 1980-01-01   0:00  kernel.macho
+KERNEL~1 TRU        56 1980-01-01   0:00  kernel.macho.trustcache
+        6 files          51 091 256 bytes
+Directory for ::/EFI/UniXNU/Drivers
+.            <DIR>     2026-11-29  13:23 
+..           <DIR>     2026-11-29  13:23 
+HAKIOS~1 EFI      7168 2026-11-29  13:23  HakiosEbs.efi
+        3 files               7 168 bytes
+Total files listed:
+       17 files          51 099 028 bytes
+                         14 956 544 bytes free
+fsck.fat 4.2 (2021-01-31)
+/root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/payload.img: 11 files, 99810/129022 clusters

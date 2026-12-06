@@ -1,0 +1,65 @@
+== inputs: full dfd57a5053f096bfcfa455c338071c3150c06e960839068c1474c6e489b13185, boot img d190c76fa2606c8bd1732764f6e93dba61d6e80ccb155c26ac2dae1912796cdc, stock 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05, FD d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1, loader 14cfef5ecf220002e775ee7adb5bcfb2f63c10d42f919861c89a351dd7af152e
+PASS the candidate is the whole partition: 67108864 bytes, as the stock readback
+PASS boot header: ANDROID!, v4, header_size 1584
+PASS os_version 0x0, reserved words and cmdline as stock (b'')
+PASS ramdisk_size 0 as stock
+PASS boot signature size 0 (stock 0): dropped, it signed the stock kernel
+PASS the ramdisk is the stock ramdisk, byte for byte
+PASS the header page is the boot image's
+PASS footer AVBf v1.0 (stock v1.0)
+PASS footer original size 24252416 == the boot image 24252416 == its layout 24252416
+PASS the partition starts with the boot image, byte for byte
+PASS vbmeta at 0x1721000: 4 KiB aligned, after the image, before the footer
+PASS vbmeta size 1664 (stock 1664): 1,664 bytes
+PASS the AVB0 blob at 0x1721000 is the stock's at 0xfac000, byte for byte (536c200b63a58b45)
+PASS the footer's reserved bytes as stock
+PASS zeros between the image and vbmeta
+PASS zeros between vbmeta and the footer
+PASS kernel field: one complete gzip stream of 24244504 bytes -> 110919680 bytes
+PASS the blob is an arm64 Image (its header: the loader's)
+PASS the loader (48284 bytes) is mtkloader-payload.bin, but for image_size, the UEPL word and res2/res3
+PASS zeros up to CHAIN_OFFSET 0x40000
+PASS the Android Image at 0x40000 is the stock kernel (35154432 bytes, 21f7879f8de4fddc), byte for byte
+PASS "UEFD" at res3 0x21c6a00: size 0x800000, base 0x40000000
+PASS the raw FD in the blob is SILICIUM_UEFI.fd, byte for byte (d25704e2edfeef38)
+PASS "UEPL" offset (header word 0x20) 0x29c7000: the 4 KiB boundary after the FD (ends 0x29c6a10), zeros between
+PASS UEPL header: magic, flags 1 (crc32), data_off 0x1000, size 0x4000000 = the payload, dest 0x66f00000
+PASS UEPL header: sha256 f782847b30ab907f... and CRC-32 0xc019c546 are the payload's
+PASS UEPL header block: zeros after the 64-byte header
+PASS the FAT in the blob is payload.img, byte for byte (f782847b30ab907f)
+PASS the FAT starts with a FAT32 boot sector (55 AA, "FAT32", 512-byte sectors)
+PASS the blob ends with the payload (110919680 bytes); image_size 0x6a00000 covers it
+PASS LK: the inflated kernel field 110919680 B (0x69c8000) fits mb_kernel 0x7c80000 (inflate()'s output room), 19628032 B to spare; image_size ends at 0x46a00000 <= the DTB 0x47c80000
+PASS the boot image 24252416 B + vbmeta + footer fit the 64 MiB partition
+PASS the tb375fc build is linked at 0x40000000 (LK enters 0x40000000)
+PASS the build knows the whole pstore region 0x48090000..0x48170000
+PASS the inflated blob (LK) 0x40000000..0x46a00000 meets none of the reserved areas
+PASS the FD copy target 0x40000000..0x40800000 meets none of the reserved areas
+PASS the FD source in the blob 0x421c6a10..0x429c6a10 meets none of the reserved areas
+PASS the stub + parameters 0x4a000000..0x4a000460 meets none of the reserved areas
+PASS the payload source in the blob 0x429c8000..0x469c8000 meets none of the reserved areas
+PASS the payload copy at 0x66f00000 0x66f00000..0x6af00000 meets none of the reserved areas
+PASS the stub is clear of the whole image LK loaded
+PASS the FD copy stays inside the image LK loaded and runs forward (dst <= src)
+PASS the payload copy is clear of the whole image LK loaded (FD source and target, payload source) and of the stub
+PASS the payload copy 0x66f00000..0x6af00000 lies in LK's mb_ramdisk 0x66f00000 + 64 MiB (the FD map's "Boot Ramdisk")
+PASS the payload source lies above the FD copy target (the FD copy cannot reach it; it is copied first anyway)
+PASS the nonce record 0x4b000800..0x4b0008c0: in the marker's 4 KiB, outside pstore
+PASS stage 1c: the FD carries the SEC ramoops markers (first-instruction marker, boot banner)
+PASS stage 1c: the FD memory map has the whole pstore 0x48090000..0x48170000 as one descriptor
+PASS stage 1c: the FD memory map reserves the loader marker + nonce page 0x4b000000..0x4b001000 (the build's marker)
+PASS stage 1c: the FD keeps the 0xfc16f000 "Display Reserved" framebuffer
+PASS stage 1c: the loader's pmsg zone 0x480f0000+0x80000 is the FD log ring 0x480f0000+0x80000
+PASS stage 1d: SEC's CpuDeadLoop logs a reset line and resets (BaseLib patch present in SEC)
+PASS stage 1d: SEC logs the OVL0/OVL1 layer registers
+INFO  display variant: -alpha (per-pixel alpha switched off in SEC)
+PASS stage 1d: FVMAIN unpacked from the FD (2977800 bytes, _FVH at 0x30)
+PASS stage 1d: the DXE reset library (Tb375fcPsciResetSystemLib) is in FVMAIN
+PASS stage 1d: ArmPsciResetSystemLib (Shutdown = SYSTEM_OFF, Warm = SYSTEM_RESET2) is not linked anywhere
+PASS stage 1d: CpuDeadLoop -> reset in the DXE modules too (43 copies)
+PASS stage 1d: UniXNU logs the GOP mode/framebuffer and the menu entries; BDS logs its fallback
+PASS stage 2b: SEC builds the entry-argument HOB (its log line and GUID in SEC)
+PASS stage 2b: UniXNURamDiskDxe (which reads that HOB) is in FVMAIN
+PASS stage 2b: the FD memory map has "Boot Ramdisk" 0x66f00000 + 64 MiB
+PASS stage 2b: the loader carries the payload path (its log lines)
+== ALL PASSED

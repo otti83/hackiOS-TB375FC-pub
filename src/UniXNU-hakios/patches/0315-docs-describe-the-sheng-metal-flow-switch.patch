@@ -1,0 +1,81 @@
+From 73b35d24d212e291ed23b0dc9c4311eb751e7744 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Sat, 7 Nov 2026 13:50:32 +0800
+Subject: [PATCH 315/319] docs: describe the sheng-metal-flow switch
+
+---
+ docs/drivers/adreno-metal.md    | 8 ++++++--
+ docs/porting/gpu.md             | 2 ++
+ docs/zh/drivers/adreno-metal.md | 8 ++++++--
+ docs/zh/porting/gpu.md          | 2 ++
+ 4 files changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/docs/drivers/adreno-metal.md b/docs/drivers/adreno-metal.md
+index a829835..ac12cc5 100644
+--- a/docs/drivers/adreno-metal.md
++++ b/docs/drivers/adreno-metal.md
+@@ -25,9 +25,13 @@ Unused owned image backing is reused by pooled and dedicated images. Extra spare
+ 
+ Clients with the same UID use `Library/Caches/org.unixnu.metal` under their account home when writable. Sandbox restrictions select a private cache. `NATIVE_METAL_SHARED_CACHE_DIR` selects another shared root; an empty value disables sharing. The cache covers Apple frontend output, runtime artifacts and Turnip IR3. Concurrent pack imports use distinct temporary files. Pipeline journals are per process.
+ 
+-Each program appends its pipeline records to `pipeline-records-<name>.bin` in that cache. A new device makes the recorded pipelines again in the background at the utility class, below every other pipeline making.
++Render encoder calls lower at the call, commits submit through the runtime's scheduler thread, and no pipelines are prepared ahead of use. `sheng-metal-flow=1` enables three metal2vulkan paths for testing:
+ 
+-Render encoder calls are checked at the call and lowered on the runtime's lowering thread. A refusal found while lowering fails the command buffer. A commit submits on the committing thread when no other submission pass is running.
++- Render encoder calls lower on the runtime's lowering thread. A refusal found while lowering fails the command buffer.
++- A commit submits on the committing thread when no other submission pass is running.
++- Each program appends its pipeline records to `pipeline-records-<name>.bin` in the cache. A new device makes the recorded pipelines again in the background at the utility class.
++
++These paths stay off because they showed no measured frame-rate gain on sheng, and one test boot stopped presenting at the logo. Either value of `sheng-metal-flow=` logs the `FL` counts to os_log every ten seconds when they change.
+ 
+ Logical Metal queues share one Vulkan queue and kernel queue per process. The frontend forwards the most urgent **current** request among live queues. Lowering or destroying a queue removes its boost. Getters report each queue's own request; setters report backend acceptance. The kernel chooses foreground or background priority from the task's GPU role. Priority policy does not use process names.
+ 
+diff --git a/docs/porting/gpu.md b/docs/porting/gpu.md
+index 2bce8d6..b9bf950 100644
+--- a/docs/porting/gpu.md
++++ b/docs/porting/gpu.md
+@@ -111,6 +111,8 @@ With `sheng-fb-bgra=1`, the default is `TU_DEBUG=sysmem,nocb`. Passes with an un
+ 
+ `turnip-gmem-mutable-swap.patch` preserves colour byte order on GMEM loads and stores. Attachment sizes, row padding, formats and load/store actions remain part of render-mode selection. `sheng-tu-debug=` selects an explicit experiment. Concurrent binning stays disabled.
+ 
++`sheng-metal-flow=1` enables the metal2vulkan lowering thread, commit submission and pipeline warm pass for testing. The default is off. See [AdrenoMetal](/drivers/adreno-metal).
++
+ Metal clients use one sample by default. `NATIVE_METAL_SINGLE_SAMPLE=0` preserves the requested sample count; texture types, pipeline counts and resolve handling follow that policy.
+ 
+ ### Find where a slow frame goes {#frame-path}
+diff --git a/docs/zh/drivers/adreno-metal.md b/docs/zh/drivers/adreno-metal.md
+index d6a50de..26333cb 100644
+--- a/docs/zh/drivers/adreno-metal.md
++++ b/docs/zh/drivers/adreno-metal.md
+@@ -22,9 +22,13 @@ AdrenoMetal 通过 `MTLAddDevice` 发布 Metal 设备。metal2vulkan 将 AIR 翻
+ 
+ 相同 UID 的客户端在可写时共用账户 home 下的 `Library/Caches/org.unixnu.metal`。沙箱限制写入时使用私有缓存。`NATIVE_METAL_SHARED_CACHE_DIR` 可指定共享目录，空值关闭共享。缓存覆盖 Apple 前端结果、runtime 产物和 Turnip IR3。并发导入使用独立临时文件，管线日志按进程分开。
+ 
+-每个程序把管线记录追加到该缓存的 `pipeline-records-<name>.bin`。新设备在后台以 utility 优先级重新生成记录中的管线，排在其他管线生成之后。
++渲染编码器调用在调用时完成转换，commit 通过 runtime 的调度线程提交，管线不会提前生成。`sheng-metal-flow=1` 打开三条 metal2vulkan 路径，用于测试：
+ 
+-渲染编码器调用在调用时检查，由 runtime 的 lowering 线程完成转换。转换时才发现的拒绝会让命令缓冲失败。没有其他提交流程运行时，commit 直接在提交线程上提交。
++- 渲染编码器调用由 runtime 的 lowering 线程转换。转换时才发现的拒绝会让命令缓冲失败。
++- 没有其他提交流程运行时，commit 直接在提交线程上提交。
++- 每个程序把管线记录追加到缓存的 `pipeline-records-<name>.bin`。新设备在后台以 utility 优先级重新生成记录中的管线。
++
++这些路径默认关闭，因为它们在 sheng 上没有测出帧率提升，还有一次测试启动停在 logo 后不再出帧。`sheng-metal-flow=` 取任一值时，都会在 `FL` 计数变化后写入 os_log，每十秒最多一次。
+ 
+ 同一进程的 Metal 逻辑队列共用一个 Vulkan 队列和内核队列。前端汇总存活队列的当前请求，采用其中最高的优先级；队列降级或销毁后撤回提升。getter 返回各队列自身的请求，setter 返回后端是否接受。内核根据任务的 GPU role 选择前台或后台优先级，策略不使用进程名。
+ 
+diff --git a/docs/zh/porting/gpu.md b/docs/zh/porting/gpu.md
+index c761fb5..7ab25cd 100644
+--- a/docs/zh/porting/gpu.md
++++ b/docs/zh/porting/gpu.md
+@@ -99,6 +99,8 @@ CPU 读取结果前完成缓存同步；fence 超时时先停止队列并确认
+ 
+ `turnip-gmem-mutable-swap.patch` 保持 GMEM 加载与存储的颜色字节序。附件大小、行填充、格式和 load/store 操作参与模式选择。`sheng-tu-debug=` 用于指定对照配置，并发 binning 保持关闭。
+ 
++`sheng-metal-flow=1` 打开 metal2vulkan 的 lowering 线程、commit 直接提交和管线预热，用于测试，默认关闭。详见 [AdrenoMetal](/zh/drivers/adreno-metal)。
++
+ Metal 客户端默认使用单采样。`NATIVE_METAL_SINGLE_SAMPLE=0` 保留请求的采样数；纹理类型、pipeline 采样数和 resolve 处理遵循该策略。
+ 
+ ### 定位慢帧的耗时 {#frame-path}
+-- 
+2.43.0
+

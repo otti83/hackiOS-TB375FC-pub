@@ -1,0 +1,29 @@
+# Brief: how MediaTek's preloader/LK on the TB375FC (MT6897) treat DRAM pstore across reboots, and a reliable design for (1) asking our loader to start XNU once and (2) bringing XNU's log back
+
+Read-only analysis. Do not touch any device. Do not modify files except writing your report.
+
+## Files (all in this folder)
+- `lk_a.bin` — the device's LK (16 MiB partition image; LK is AArch64, loaded around VA 0xffff0000507xxxxx / PA 0x507xxxxx; it contains stock AOSP libavb and MTK's `kedump`, `RAM_CONSOLE`, `aee`, `mrdump` code).
+- `preloader_P98300DA1.bin` — the device's preloader.
+- `mtkloader.c`, `mtkdbg.h`, `board.toml` — our loader. LK loads it as the "kernel" of boot_a at PA 0x40000000 (x0 = DTB at 0x47c80000). It either chains Android's kernel or starts XNU. Relevant code: `pmsg_take()` / `xnu_requested()` / `boot_choice()` (around line 3140-3200), the watchdog arm (`TOPRGU_MODE_KEY | 0x80 | 0x1`, ~line 2496), the run state kept in DRAM (three copies, ~line 167), `rescue_log()` / `rescue_state()` (~1640-1740), writing XNU lines into the pmsg zone (~1206-1256).
+- `expdb-after-loader-fail.bin`, `expdb-after-testA.bin`, `expdb-after-panic.bin` — 128 MiB raw dumps of the `expdb` partition (MTK's log store: LK/preloader logs as text ring, plus kedump records such as SYS_PSTORE_RAW at offset 0x4000 size 0xe0000, SYS_RAMCONSOLE_RAW at 0x3000, KEDUMP_CRC at 0xe4000). `expdb-*.txt` are their printable strings with hex offsets.
+
+## Known facts
+- Linux ramoops (from the kernel cmdline): mem_address 0x48090000, mem_size 0xe0000, record_size 0x1000, console_size 0x40000, ftrace_size 0x1000, pmsg_size 0x80000, ecc 0, mem_type 0. So console at 0x480af000, ftrace at 0x480ef000, pmsg at 0x480f0000. Header struct persistent_ram_buffer {u32 sig 'DBGC'; u32 start; u32 size; data[]}.
+- LK log line: `RAM_CONSOLE pstore_addr:0x48090000, pstore_size:0xE0000, pstore_console_size:0x40000, pstore_pmsg_size:0x80000`; `mrdump_mini_header_addr:0x48170000`; ram_console in SRAM 0x11D000.
+- LK strings: `disable DDR_RSV_MODE when lk2 normal reboot`, `eable DDR_RSV_MODE in normal-boot mode`, `Not enable DDR_RSV_MODE in abnormal-boot mode`, `kedump add: SYS_PSTORE_RAW[1] e0000/e0000@4000`, `kedump: read SYS_PSTORE_RAW from offset 0x4000 size 0xe0000`.
+- The loader writes its own log into the ramoops console zone; Android shows it as `/sys/fs/pstore/console-ramoops-0` (e.g. "boot: Android / starting Android"). So within one boot, loader→Android, the zone works.
+
+## Experiments today (all with our loader in boot_a; Android always came back)
+1. 13:31 Android: `echo HAKIOS:BOOT-XNU > /dev/pmsg0`, then `adb reboot` (LK: bootreason "HW_reboot"). Loader said "boot: Android" (flag not found). After boot, pstore had only the loader's console text: nothing of the previous Android's console or pmsg.
+2. 13:34 Android: same flag, then `echo c > /proc/sysrq-trigger` (kernel panic). Preloader appeared on USB twice (13:34:51, 13:34:58) → two boots before Android (57 s). Loader again "boot: Android". In expdb: one boot `is abnormal boot: 1` + `Not enable DDR_RSV_MODE in abnormal-boot mode` + `kedump: boot_reason(4)`, then a boot `is abnormal boot: 0` + `Succeeded to eable DDR_RSV_MODE in normal-boot mode` + `kedump: read SYS_PSTORE_RAW from offset 0x4000`. The Android panic text exists in expdb (~0x7e80de8). The flag string appears nowhere in expdb. The SYS_PSTORE_RAW copy at expdb 0x4000 starts with 'DBGC' but its zones look garbled when decoded with the layout above.
+3. Earlier (fbdiag, the day before): a TOPRGU watchdog reset armed by our code did reset the tablet (LK: wdt_isr, abnormal boot), but a marker our code had left in DRAM (0x4b000000) was gone on the next boot, so it looped.
+
+## Questions
+1. Exactly what do preloader and LK do with DRAM pstore (0x48090000..0x48170000) and with other DRAM (e.g. 0x4b000000, the XNU region at 0x1_0000_0000+) on (a) a normal reboot (HW_reboot), (b) a kernel-panic reboot, (c) a TOPRGU watchdog reset armed with DDR_RESERVE (0x80)? When is DDR reserve/self-refresh really on; is the data kept or lost/clobbered (by whom: DRAM calibration, preloader memtest, LK memset, kedump restore from expdb)? Why the double boot after a panic? Evidence from disassembly (addresses) and from the expdb logs.
+2. What is the kedump SYS_PSTORE_RAW record format (compressed? encrypted? CRC?) and when is it written/read; is the garbling real data loss or just a format we decoded wrongly? Does LK restore it into DRAM before jumping to the kernel (our loader), and if so, at which address and in which state?
+3. Given that, propose the most reliable way for Android (rooted) to ask our loader to start XNU on the *next* boot only, without relying on DRAM if DRAM is not kept. Candidates: something LK passes to the kernel (bootconfig/cmdline/DT: androidboot.bootreason, boot_mode, reboot reason via `reboot <arg>` stored in an RTC/PMIC spare register or the `misc`/`para` partition), a value in SRAM, an RTC/PMIC spare register the loader can read itself, or the pstore restore path. Our loader has the DTB (x0) and could read LK's /chosen (bootargs, linux,initrd-start/end → bootconfig trailer). Rank by reliability, say what our loader would read and how to verify it read-only from Android first.
+4. Propose the most reliable way to bring XNU's log back to Android after the watchdog reset (XNU runs ~30 s, then TOPRGU resets). E.g. if LK's abnormal-boot kedump copies 0x48090000..0x48170000 into expdb before anything clobbers it, XNU (or the loader) could keep its log there and we read it from expdb in Android. Or SRAM. Or keep it on screen. Which survives, per the evidence?
+5. Anything in our loader's current assumptions (DRAM-kept run state, rescue_log) that is wrong for this device.
+
+Report concisely, with evidence (disassembly addresses, expdb offsets, loader file:line), separating verified facts from inferences. Write the report to the file named in your instructions.

@@ -1,0 +1,70 @@
+--- /root/stage2b/work-v10db/Mu-Silicium/Platforms/Lenovo/tb375fcPkg/Library/MemoryMapLib/MemoryMapLib.c	2026-11-28 20:04:51.359742809 +0900
++++ Mu-Silicium/Platforms/Lenovo/tb375fcPkg/Library/MemoryMapLib/MemoryMapLib.c	2026-12-01 01:00:46.203182995 +0900
+@@ -119,13 +119,19 @@
+   {"ADSP Reserved",      0x7C000000, 0x01230000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},
+ 
+   // 0x7d230000-0x7ebfffff (System RAM, E1)
+-  {"DDR High 1",         0x7D230000, 0x019D0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
++  // HakiOS v21: E2 /reserved-memory/mblock-5-aee_lk 0x7e000000+0x800000 (LK's AEE record, not no-map) lies inside
++  // this run; it is kept Reserved so nothing of ours overwrites what LK reads back after a reset.
++  {"DDR High 1",         0x7D230000, 0x00DD0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0x7d230000-0x7dffffff
++  {"AEE LK",             0x7E000000, 0x00800000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-5-aee_lk
++  {"DDR High 1b",        0x7E800000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0x7e800000-0x7ebfffff
+ 
+   // 0x7ec00000-0x7fdfffff (reserved, E1)
+   {"GPU MPU Table",      0x7EC00000, 0x00600000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-37-me_GPUmputab_PMA
+   {"GPU Reserved",       0x7F200000, 0x00500000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-13-me_gpu_reserved
+   // 0x7f700000-0x7fdfffff (System RAM, E1)
+-  {"DDR High 2",         0x7F700000, 0x00700000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
++  // HakiOS v21: E2 lists 0x7f400000-0x7fcfffff (mblock-23-tee-secmem) and 0x7fd00000-0x7fdfffff (mblock-22-MCUPM-reserved)
++  // as no-map; E1 reported 0x7f700000-0x7fdfffff as System RAM. The device tree is the stricter source: Reserved.
++  {"TEE Secmem MCUPM",   0x7F700000, 0x00700000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-23, mblock-22
+ 
+   // 0x7fe00000-0x7fe6ffff (System RAM, E1)
+   {"DDR High 3",         0x7FE00000, 0x00070000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+@@ -168,6 +174,26 @@
+   {"SSPM Reserved",      0x9FD7F000, 0x00280000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-21-SSPM-reserved
+ 
+   //
++  // --- HakiOS v21: the rest of DRAM (E2 /memory reg <0 0x40000000 2 0>: 8 GiB, to 0x23fffffff) ------------------------
++  // The v10 map stopped at 0x9fffefff. Free runs are what E2 /reserved-memory leaves free; every mblock-* node in this part is
++  // its own Reserved descriptor (no-map or not). Linux's dynamic CMA pools (ssmr, ccci) have no fixed address and are Linux's.
++  //
++  {"DDR High 9",         0x9FFFF000, 0x1EB01000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0x9ffff000-0xbeafffff
++  {"VCP Reserved",       0xBEB00000, 0x00800000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-28-me_vcp_reserved
++  {"SCP Reserved",       0xBF300000, 0x00B00000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-29-SCP-reserved
++  {"ATF Log",            0xBFE00000, 0x00200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-11-atf-log-reserved
++  {"DDR High 10",        0xC0000000, 0x38000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0xc0000000-0xf7ffffff
++  {"ADSP Shared",        0xF8000000, 0x00530000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-41-adsp_shared_reserved
++  {"DDR High 11",        0xF8530000, 0x00ED0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0xf8530000-0xf93fffff
++  {"DFD SoC Dump",       0xF9400000, 0x00300000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-27-platform-debug_dfdsoc_dump
++  {"DDR High 12",        0xF9700000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0xf9700000-0xf97fffff
++  {"DFD MCU Dump",       0xF9800000, 0x00280000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-7-platform-debug_dfdmcu_dump
++  {"DDR High 13",        0xF9A80000, 0x00380000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0xf9a80000-0xf9dfffff
++  {"MTK SMMU PGD",       0xF9E00000, 0x02200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-20-platform_mtksmmu_protpgd
++  {"DDR High 14",        0xFC000000, 0x0012F000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0xfc000000-0xfc12efff
++  {"SLBC Shared",        0xFC12F000, 0x00040000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // E2 mblock-44-platform-debug_slbc_shared
++
++  //
+   // --- Framebuffer handed over by LK -------------------------------------
+   //
+   // LK reserves the whole 62.56 MiB window and reports its base:
+@@ -233,6 +259,18 @@
+   {"Display Reserved",   0xFC16F000, 0x03E90000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN}, // TB375FC_FB_BASE (stage 0b)
+ 
+   //
++  // --- HakiOS v21: the high bank (E2 /memory) -------------------------------------------------------------------------
++  // 0xfffff000-0xffffffff: the last page below 4 GiB (E2 mblock-14-framebuffer ends at 0xffffefff).
++  // 0x100000000-0x23bbfffff: one free run of 4.93 GiB, no reservation inside it (E2). DarwinBoot places the XNU window here.
++  // 0x23bc00000-0x23fffffff: secure world and logs, kept as one Reserved block (E2 mblock-26-security_tee_ree,
++  //   -25-security_tee_log, -19-gz-log, -18-unmap2, -17-mkp, -16-gz, -15-me_cmdq_reserved, -10-log_store, -8-dramc-rk0,
++  //   and the gaps between them).
++  //
++  {"DDR Top Page",       0xFFFFF000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
++  {"DDR Bank 1",        0x100000000,0x13BC00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0x100000000-0x23bbfffff
++  {"Secure Top",        0x23BC00000,0x04400000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // 0x23bc00000-0x23fffffff
++
++  //
+   // --- Register windows ---------------------------------------------------
+   //
+   // Addresses and sizes are the reg properties of the corresponding /soc

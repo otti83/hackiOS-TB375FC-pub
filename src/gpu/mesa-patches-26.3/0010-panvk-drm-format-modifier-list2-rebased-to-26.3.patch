@@ -1,0 +1,17 @@
+From 29ba5a289bdfc8638bf37074d0d821393931708a Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:57:28 +0900
+Subject: panvk-drm-format-modifier-list2 (rebased to 26.3)
+
+MaliMetal mesa-patches/0010-panvk-drm-format-modifier-list2.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+
+Port notes: SUPERSEDED UPSTREAM, no code change. Mesa 26.3
+panvk_GetPhysicalDeviceFormatProperties2() already fills
+VkDrmFormatModifierPropertiesList2EXT with VkFormatFeatureFlags2 for every
+supported modifier (LINEAR and the AFBC/U-interleaved ones, filtered by
+panvk_get_mod_format_caps(), incl. the storage bits above bit 31). Re-adding
+the MaliMetal block would append every modifier a second time. Kept as an
+empty commit so the series numbering stays 1:1 with MaliMetal.
+-- 
+2.43.0
+

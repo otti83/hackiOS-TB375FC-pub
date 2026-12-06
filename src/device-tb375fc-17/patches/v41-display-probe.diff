@@ -1,0 +1,29 @@
+--- /root/stage2/device-tb375fc-17/package/LegacyDisplayProbe.cpp	2026-12-02 12:58:13.066205531 +0900
++++ /root/stage2/try-v41/package/LegacyDisplayProbe.cpp	2026-12-02 13:18:41.481482266 +0900
+@@ -494,12 +494,23 @@
+     }
+     IOLog("K-disp2: shot %u vsync %u Hz events arm %llu tick %llu idle %llu late %llu start %llu attr %llu\n", shot, vsyncHz, vsyncEvents[0],
+           vsyncEvents[1], vsyncEvents[2], vsyncEvents[3], vsyncEvents[4], vsyncEvents[5]);
++    // v41: one consistent copy of the generation statistics (taken under hkGenLock, printed after it).
++    uint32_t genNext;
++    uint64_t cancelled, dropped, failed, revalidated, unknown, stale;
++    HkWait waits[5];
++    {
++        const boolean_t ie = hkGenLock();
++        genNext = hkGenNext;
++        cancelled = hkSwapCancelled; dropped = hkSwapDropped; failed = hkSwapFailed;
++        revalidated = hkSwapRevalidated; unknown = hkSwapUnknown; stale = hkSwapStale;
++        for (unsigned i = 0; i < 5; i++) waits[i] = hkWait[i];
++        hkGenUnlock(ie);
++    }
+     IOLog("K-disp2: shot %u generations %u: cancelled %llu dropped %llu failed-attempts %llu revalidated %llu offer-unknown %llu stale-ends %llu "
+-          "stale-gpu %u\n", shot, hkGenNext, hkSwapCancelled, hkSwapDropped, hkSwapFailed, hkSwapRevalidated, hkSwapUnknown, hkSwapStale,
+-          hakios_gpu_stale_completions);
++          "stale-gpu %u\n", shot, genNext, cancelled, dropped, failed, revalidated, unknown, stale, hakios_gpu_stale_completions);
+     static const char *const pathName[5] = {"direct", "gpu", "cpu", "blank", "retry"};
+     for (unsigned i = 0; i < 5; i++) {
+-        const HkWait &w = hkWait[i];
++        const HkWait &w = waits[i];
+         if (!w.n) continue;
+         IOLog("K-disp2: shot %u %s swaps %llu: submit->offer mean %llu max %llu us, offer->copy-end mean %llu max %llu us\n", shot, pathName[i],
+               w.n, w.offer / w.n, w.offerMax, w.copy / w.n, w.copyMax);

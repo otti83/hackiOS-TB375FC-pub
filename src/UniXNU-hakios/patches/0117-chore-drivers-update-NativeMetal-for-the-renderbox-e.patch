@@ -1,0 +1,23 @@
+From 3ef3e74f1ca3db7e0ddf2607303b946034de24c3 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 12:30:11 +0800
+Subject: [PATCH 117/319] chore(drivers): update NativeMetal for the renderbox
+ entry points
+
+NativeMetal feat/frontend-entry-points adds presentDrawable, the queue
+priorities, the asynchronous pipeline creation forms and a refusing
+newPipelineLibraryWithFilePath.
+---
+ drivers/NativeMetal | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index ff0c70d..fbd282e 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit ff0c70d7249a04ee381d9854c214069324a34d5c
++Subproject commit fbd282e04855e4a1a42e6271c7c75b6913e8768d
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+ff0468cbf26e6d7cbd62ce4960e6af2cd3399546 loader: UEFI request only from live pmsg bytes, with a nonce no replayed snapshot can reuse
+d566739ceedaedf307d8caaf06a7a834d9289e78 loader: start the UEFI firmware once on request ("HAKIOS:BOOT-UEFI"), Android otherwise

@@ -1,0 +1,17 @@
+MaliMetal ed4d549635fe993e3a24c85a63727399521c3ef6, metal2vulkan 720ef1ce9ae2a2068999a8675717418b9416283e + AdrenoMetal d6ca655 patches ( 69 files changed, 1959 insertions(+), 347 deletions(-))
+rustc: rustc 1.98.0 (88d9e12ae 2026-08-18); llvm-as:   LLVM version 22.1.8-rust-1.98.0-stable; clang: clang version 20.1.8
+SDK: /root/stage2/gpu-user/sdk/iPhoneOS.sdk (version 27.2)
+/root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/NativeMaliMetal cdhash e4f058d4c1907ff965bda6dde3ca18893762966b slot 0 version 0x20400 flags 0x20002 ident NativeMaliMetal code slots 3860 (page shift 12, hash type 2, limit 15807232)
+/root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/libvulkan_panfrost.dylib cdhash 2b1f2d3f7990270a99e39f31c71e9c0c1dff4274 slot 0 version 0x20400 flags 0x20002 ident libvulkan_panfrost.dylib code slots 3723 (page shift 12, hash type 2, limit 15245792)
+cb96826edabbb48724a92a8a249ae6ca7d2a4be6a3cb857c95b92d5b887f7972  /root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/NativeMaliMetal
+4eb136a09a5e8b11d7a2d834071b677a21fed51673dff625828f1c6d6efbced6  /root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/Info.plist
+edf062445dbb07f46fa1397e86f1efa2cc692be6e28704f4e4512ecd3a2e5c8b  /root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/libvulkan_panfrost.dylib
+7710adf598bd7214752c22c33f5b0fb6aa232e02e8c47e8d84385fae5a4cad69  /root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.addon
+f7fed19cb1cb4a897b6410dbba134306fbbb32ede24662e837e716bf6c57f81c  /root/stage2/metal-plugin-out/bridge/target/aarch64-apple-ios/release/libnative_metal_bridge.a
+-rw-r--r-- 1 root root 10610320 Dec  5 01:50 /root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.addon
+
+/root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle:
+total 30536
+-rw-r--r-- 1 root root      617 Dec  5 01:50 Info.plist
+-rwxr-xr-x 1 root root 15930880 Dec  5 01:50 NativeMaliMetal
+-rwxr-xr-x 1 root root 15365072 Dec  5 01:50 libvulkan_panfrost.dylib

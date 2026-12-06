@@ -1,0 +1,132 @@
+From 605b78b07c4cd6e323362d686e625a995897039b Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 06:22:39 +0800
+Subject: [PATCH 285/319] docs: record complete Bluetooth image build and local
+ integration
+
+---
+ docs/drivers/qca-bluetooth.md    | 20 ++++++++++++++++++--
+ docs/reference/components.md     |  9 +++++++++
+ docs/zh/drivers/qca-bluetooth.md | 18 ++++++++++++++++--
+ docs/zh/reference/components.md  |  9 +++++++++
+ 4 files changed, 52 insertions(+), 4 deletions(-)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index ec44237..95ae592 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -37,6 +37,10 @@ userland starts. H4 UART.SK encoding and 3.2 Mbaud use four-byte little-endian
+ properties. Both carry the stable private address derived from the platform
+ identity. The Linux boundary converts the public address to bdaddr_t order.
+ 
++The resolved QcaBluetooth checkout supplies both kernel and userland builds.
++UART clock-restore failures end the transport with the original error and stop
++forwarding and retries.
++
+ The worker retains its DMA memory, services bounded batches and sleeps on IRQ,
+ ring-space or deadline events. Hardware faults abort command waiters immediately.
+ The `[bluetooth]` boot-log row records phase, transfers, sleep, power ownership
+@@ -96,10 +100,22 @@ unchanged. Missing code hashes are appended to the preserved trust bundle.
+ `check-bluetooth-runtime.py` validates the packed addon, signatures, firmware,
+ launchd jobs, trust modules and original Data seed. The combined addon verifies
+ 45 files, three signed Bluetooth binaries and 716 launchd jobs. Host libxpc
+-accepts the cache, and the overlay patch compiles for the target. Component
+-registration, the complete image rebuild and device scanning, pairing, audio,
++accepts the cache. The complete kernel, fileset, FAT payload and temporary boot
++image build successfully with the explicit local component. The packed payload
++contains the Bluetooth exports, H4/baud properties, signed runtime and preserved
++Data seed, with automatic reset disabled. Device scanning, pairing, audio,
+ power and coexistence measurements are pending.
+ 
++Before catalog publication, select the component from the UniXNU checkout:
++
++```sh
++./unixnu build kernel payload -D /path/to/UniXNU-sheng --os 27 \
++  --local-module driver:QcaBluetooth=/path/to/QcaBluetooth
++```
++
++Supply the preserved installation inputs from [Runtime inputs](/porting/packaging#runtime-inputs-for-ios-27),
++then follow [Boot image](/concepts/payload) for temporary device startup.
++
+ Sources: [Linux](https://github.com/ianchb/sm8550-mainline),
+ [Debian sheng](https://github.com/ianchb/debian-sheng),
+ [Renoir UART.SK reference](https://github.com/daimile2/renoir_xnu_bluethooth).
+diff --git a/docs/reference/components.md b/docs/reference/components.md
+index 7479375..270756a 100644
+--- a/docs/reference/components.md
++++ b/docs/reference/components.md
+@@ -64,6 +64,15 @@ Search this catalog, the [component pages](/drivers/repositories), the README,
+ and source before implementing a capability. Match interfaces, hardware scope,
+ OS requirements, and board inputs.
+ 
++A new component can use an explicit local source before catalog publication:
++
++```sh
++./unixnu tree -D /path/to/device --local-module driver:QcaBluetooth=/path/to/QcaBluetooth
++```
++
++The new module is linked into the assembled tree. Its consuming board supplies
++the integration recipe. Catalog components still require profile selection.
++
+ ## Source identity
+ 
+ Official compatibility names resolve using the repository identity recorded in
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index 0a2148a..dfc21f6 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -31,6 +31,9 @@ UART 需要启动固件提供协议号为 2 的微码。
+ 3.2 Mbaud 使用四字节小端属性，两者携带从平台标识派生的稳定私有地址。
+ Linux 接口把网络顺序的地址转换为 bdaddr_t 顺序。
+ 
++内核与用户态构建使用同一份已解析的 QcaBluetooth 源码。串口时钟恢复失败时，
++驱动结束当前传输并保留硬件错误，停止转发和重试。
++
+ 工作线程保留 DMA 内存，每次处理有界批量，等待中断、队列空间或期限事件。
+ 硬件错误立即结束命令等待。启动日志的 `[bluetooth]` 行记录阶段、收发、休眠、
+ 供电归属和 SMMU 状态；`log-bluetooth=1` 增加初始化信息。
+@@ -80,8 +83,19 @@ BlueTool 保留原有 Mach 服务，以 root 身份运行并启用事务。Wi-Fi
+ 
+ `check-bluetooth-runtime.py` 检查实际打包内容、签名、固件、启动任务、信任模块
+ 和原有 Data 种子。联合插件通过 45 个文件、3 个签名蓝牙程序及 716 个启动任务
+-验证；宿主 libxpc 接受缓存，覆盖挂载补丁通过目标编译。组件注册、完整镜像重建
+-以及扫描、配对、音频、功耗和共存的上机验证待完成。
++验证，宿主 libxpc 接受缓存。显式选择本地组件后，完整内核、fileset、FAT 载荷和
++临时启动镜像均构建成功。实际载荷包含蓝牙入口、H4/波特率属性、签名运行时和
++原有 Data 种子，并关闭自动重启。扫描、配对、音频、功耗和共存的上机验证待完成。
++
++组件发布到目录前，在 UniXNU 仓库显式选择本地源码：
++
++```sh
++./unixnu build kernel payload -D /path/to/UniXNU-sheng --os 27 \
++  --local-module driver:QcaBluetooth=/path/to/QcaBluetooth
++```
++
++按[运行时输入](/zh/porting/packaging#ios-27-运行输入)提供原有安装输入，再按
++[启动载荷](/zh/concepts/payload)封装临时启动镜像。
+ 
+ 参考：[Linux](https://github.com/ianchb/sm8550-mainline)、
+ [Debian sheng](https://github.com/ianchb/debian-sheng)、
+diff --git a/docs/zh/reference/components.md b/docs/zh/reference/components.md
+index 757baf2..08fc0fc 100644
+--- a/docs/zh/reference/components.md
++++ b/docs/zh/reference/components.md
+@@ -60,6 +60,15 @@ include = ["ArmDTPlatform", "ArmCpu", "Adreno740", "AdrenoMetal", "GopFramebuffe
+ 实现能力前，搜索组件目录、[组件页面](/zh/drivers/repositories)、README 和源码，
+ 核对接口、硬件范围、OS 要求与板级输入。
+ 
++新组件发布到目录前，可以显式选择本地源码：
++
++```sh
++./unixnu tree -D /path/to/device --local-module driver:QcaBluetooth=/path/to/QcaBluetooth
++```
++
++新模块会链接到装配树，由使用它的板级代码提供集成步骤。目录中已有的组件仍需在
++配置中选中。
++
+ ## 源码身份
+ 
+ 官方兼容名称根据目录记录的仓库身份解析。例如，官方 `UniXNU/NativeAdreno` 源码
+-- 
+2.43.0
+

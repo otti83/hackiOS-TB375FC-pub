@@ -1,0 +1,1 @@
+patched kernel.macho: stage 1 blue bar, stage 2 magenta bar, no reset probe, panic screen (0xa2f bytes at 0xfffffff0074145c0; common funnel at 0xfffffff00727ad14)

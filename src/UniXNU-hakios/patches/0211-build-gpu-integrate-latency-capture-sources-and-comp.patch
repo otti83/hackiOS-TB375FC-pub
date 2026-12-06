@@ -1,0 +1,93 @@
+From 9740d5ae02e4d515472687777640aa15355d479d Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 2 Nov 2026 19:44:40 +0800
+Subject: [PATCH 211/319] build(gpu): integrate latency capture sources and
+ component pins
+
+---
+ components.toml                       | 4 ++--
+ drivers/Adreno740                     | 2 +-
+ drivers/AdrenoMetal                   | 2 +-
+ scripts/build-adreno-metal-bridge.py  | 4 +++-
+ scripts/build-sheng-source-storage.py | 7 +++++++
+ 5 files changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 4e69a44..e5b1453 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "175ff36dfbf1999f2f129d11fb58d15f0a7bcaa8"
++revision = "dea9ad9754dafeafa5757330f262f5fce88f5303"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "390b0ab7b70b0a84f9b5ea50aba9eeb0c3a5b82a"
++revision = "7fb4f7162a5f7d7d5f413972e38b11cb1f2aeede"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index 175ff36..dea9ad9 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit 175ff36dfbf1999f2f129d11fb58d15f0a7bcaa8
++Subproject commit dea9ad9754dafeafa5757330f262f5fce88f5303
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 390b0ab..7fb4f71 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 390b0ab7b70b0a84f9b5ea50aba9eeb0c3a5b82a
++Subproject commit 7fb4f7162a5f7d7d5f413972e38b11cb1f2aeede
+diff --git a/scripts/build-adreno-metal-bridge.py b/scripts/build-adreno-metal-bridge.py
+index 496250a..9e8b846 100644
+--- a/scripts/build-adreno-metal-bridge.py
++++ b/scripts/build-adreno-metal-bridge.py
+@@ -68,7 +68,9 @@ PATCHES = [ROOT / 'drivers/AdrenoMetal/bridge/patches' / name for name in [
+     '0024-diagnostics-switch-and-submit-steps.patch',
+     # Preserve specialized link names and source definitions; share large indexed constants and expose Vulkan allocation sizes.
+     '0025-specialized-links-shared-constants-and-allocation-size.patch',
+-    '0026-frame-diagnostic-links.patch']]
++    '0026-frame-diagnostic-links.patch',
++    '0027-bounded-image-reuse-and-retired-release.patch',
++    '0028-guard-memory-release-test-worker.patch']]
+ 
+ 
+ def git_tree(*steps):
+diff --git a/scripts/build-sheng-source-storage.py b/scripts/build-sheng-source-storage.py
+index 43987b7..6c58b12 100644
+--- a/scripts/build-sheng-source-storage.py
++++ b/scripts/build-sheng-source-storage.py
+@@ -204,6 +204,10 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
+         sources.append(device_source('BootWatchdogPolicy.c'))
+         # The diagnostic file export (sheng-diag-export): the unified log, crash reports and a screenshot, read through the VFS.
+         sources.append(device_source('BootDiagExport.c'))
++    latency = next((directory / 'BootLatencyTrace.c' for directory in package_dirs
++                    if (directory / 'BootLatencyTrace.c').is_file()), None)
++    if latency:
++        sources.append(latency)
+     objects, inputs = [], {}
+     objcopy = shutil.which('llvm-objcopy') or '/opt/homebrew/opt/llvm/bin/llvm-objcopy'
+     for source in sources:
+@@ -226,6 +230,9 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
+             output = late
+         objects.append(output)
+         inputs[str(source)] = build.sha(source)
++    if latency:
++        for name in ('BootLatencyStore.h','BootLatencyUnwind.h','BootLatencyTrace.h'):
++            inputs[str(latency.with_name(name))] = build.sha(latency.with_name(name))
+     archive = out / 'libShengSourceStorage.a'
+     archive.unlink(missing_ok=True)
+     subprocess.run(['xcrun', 'ar', 'rcs', archive, *objects], check=True)
+-- 
+2.43.0
+

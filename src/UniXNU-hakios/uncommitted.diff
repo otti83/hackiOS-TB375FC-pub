@@ -1,0 +1,14 @@
+diff --git a/scripts/unixnu/payload.py b/scripts/unixnu/payload.py
+index 0774c8e..fabd1fc 100644
+--- a/scripts/unixnu/payload.py
++++ b/scripts/unixnu/payload.py
+@@ -245,7 +245,8 @@ def build(ctx, kernel=None):
+         os.utime(path, (EPOCH, EPOCH))
+     size = int(spec.get('size_mib', 192))
+     content = sum(p.stat().st_size for p in stage.rglob('*') if p.is_file())
+-    if content > size * 1024 * 1024 * 0.95:
++    # HakiOS v100: board.toml [payload] fill_ratio (default 0.95, the FAT's own room) lets a board fill its fixed-size volume further.
++    if content > size * 1024 * 1024 * float(spec.get('fill_ratio', 0.95)):
+         raise Error(f'the payload files take {content >> 20} MiB; raise size_mib (now {size}) in board.toml [payload]')
+     write_volume(stage, image, spec.get('volume', 'UNIXNU')[:11], size)
+     data_report = {'kernel_sha256': sha256_file(kernel), 'payload_kernel_sha256': sha256_file(payloads / 'kernel.macho'),

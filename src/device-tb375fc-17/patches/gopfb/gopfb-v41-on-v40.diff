@@ -1,0 +1,17 @@
+--- /root/stage2/device-tb375fc-17/drivers/GopFramebuffer/NativeLegacyDisplay.cpp	2026-12-02 12:58:13.037272564 +0900
++++ /root/stage2/try-v41/GopFramebuffer/NativeLegacyDisplay.cpp	2026-12-02 13:18:41.438724977 +0900
+@@ -741,10 +741,10 @@
+     // The GPU client reported its copy (status 0) or lost it. Success retires the swap like a finished copy; anything else uses the CPU copy.
+     void finishGpuSwap(int status,uint64_t sequence) {
+         const OriginalLegacySwapRequest *request=gpuRequest;
+-        if(!request)return;
+-        // HakiOS v40 (review item 4): only the completion of the offer in flight ends it. After a cancel the presenter frees its slot before it
+-        // notifies, so an old notification can arrive after a new offer; it is counted and ignored (the new offer's own completion follows).
+-        if(sequence!=hkGpuSeq){hakios_gpu_stale_completions=hakios_gpu_stale_completions+1;return;}
++        // HakiOS v40/v41 (review items 4): only the completion of the offer in flight ends it. After a cancel the presenter frees its slot
++        // before it notifies, so an old notification can arrive with no offer in flight (v41: counted too) or after a new offer; either is
++        // counted and ignored (the new offer's own completion follows).
++        if(!request || sequence!=hkGpuSeq){hakios_gpu_stale_completions=hakios_gpu_stale_completions+1;return;}
+         hkGpuSeq=0;
+         gpuRequest=nullptr;
+         const uint32_t hkGen=hkGpuGen;hkGpuGen=0;   // HakiOS v40

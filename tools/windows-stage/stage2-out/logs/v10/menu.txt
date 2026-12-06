@@ -1,0 +1,31 @@
+version = 1
+[boot]
+timeout = 5
+default = "n"
+[kits]
+autoload = false
+entry
+id = "n"
+title = "HakiOS v10 (normal, back to Android after ~75 s)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 wfi=0 hakios-stall=45 hakios-stop-after=60 hakios-hold=15"
+entry
+id = "b"
+title = "B: hakios-wdt=0 (watchdog expiry test)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 wfi=0 hakios-stall=45 hakios-stop-after=60 hakios-hold=15 hakios-wdt=0"
+entry
+id = "reset"
+title = "Restart"
+type = "action"
+action = "reset"
+entry
+id = "shutdown"
+title = "Power off"
+type = "action"
+action = "shutdown"
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v10/payload.img: 9 files, 99827/129022 clusters

@@ -1,0 +1,25 @@
+From 7307c26ea5053a9b7a3e58b81a12b6f1d5a2b226 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Fri, 6 Nov 2026 01:14:43 +0800
+Subject: [PATCH 275/319] docs: add distribution notice to Chinese README
+
+---
+ README.zh-CN.md | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/README.zh-CN.md b/README.zh-CN.md
+index ba5b4e6..619c4f4 100644
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -13,6 +13,8 @@
+   <a href="https://x.com/UniXNU_new"><img alt="X" src="https://img.shields.io/badge/X-@UniXNU__new-000000?logo=x&logoColor=white"></a>
+ </p>
+ 
++**本项目始终免费、自由、开源，且不分发 Apple 和任何厂商的私有二进制以合规。请不要通过盈利性质的网盘分发或销售预编译镜像。若您执意如此，请[参见](https://baidu.ma/?q=5a2k5YS/5oCO5LmI5Yqe55CG5oi35Y+j5pys)。**
++
+ <p align="center">
+   <a href="README.md">English</a> | 简体中文
+ </p>
+-- 
+2.43.0
+

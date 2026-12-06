@@ -1,0 +1,10 @@
+# Copy to %UserProfile%\.wslconfig (then `wsl --shutdown` to apply).
+# Host: Intel N100, 4 cores, 15.7 GB RAM. 12 GB leaves ~3.7 GB for Windows;
+# lower to 10GB if Windows becomes sluggish during builds.
+[wsl2]
+memory=12GB
+processors=4
+swap=8GB
+
+[experimental]
+sparseVhd=true

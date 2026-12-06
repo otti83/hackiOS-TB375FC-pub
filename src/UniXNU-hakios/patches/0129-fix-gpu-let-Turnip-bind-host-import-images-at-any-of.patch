@@ -1,0 +1,61 @@
+From aed409d4b10c65ae3b3240265e99c240dad883a2 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 19:04:36 +0800
+Subject: [PATCH 129/319] fix(gpu): let Turnip bind host-import images at any
+ offset
+
+Turnip asked a dedicated allocation of every image made for external
+memory, so an image over a no-copy buffer's host pages could not be
+bound inside the buffer's import and each such texture fell back to a
+shadow image copied in and out per pass. Ask it only for handle types
+that carry per-image metadata, as the host-allocation format query
+already reports.
+---
+ patches/mesa/turnip-host-import-images.patch | 20 ++++++++++++++++++++
+ scripts/data/adreno-compiler-inputs.json     |  3 ++-
+ 2 files changed, 22 insertions(+), 1 deletion(-)
+ create mode 100644 patches/mesa/turnip-host-import-images.patch
+
+diff --git a/patches/mesa/turnip-host-import-images.patch b/patches/mesa/turnip-host-import-images.patch
+new file mode 100644
+index 0000000..e4f8d5b
+--- /dev/null
++++ b/patches/mesa/turnip-host-import-images.patch
+@@ -0,0 +1,20 @@
++diff --git a/src/freedreno/vulkan/tu_image.cc b/src/freedreno/vulkan/tu_image.cc
++index fa2ca90..8b0aef1 100644
++--- a/src/freedreno/vulkan/tu_image.cc
+++++ b/src/freedreno/vulkan/tu_image.cc
++@@ -1169,8 +1169,14 @@ tu_get_image_memory_requirements(struct tu_device *dev, struct tu_image *image,
++       case VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS: {
++          VkMemoryDedicatedRequirements *req =
++             (VkMemoryDedicatedRequirements *) ext;
+++         /* Host pointer imports carry no per-image metadata, so an image
+++          * over one may be bound at any offset of a shared import.
+++          */
+++         const VkExternalMemoryHandleTypeFlags host_types =
+++            VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT |
+++            VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_MAPPED_FOREIGN_MEMORY_BIT_EXT;
++          req->requiresDedicatedAllocation =
++-            image->vk.external_handle_types != 0;
+++            (image->vk.external_handle_types & ~host_types) != 0;
++          req->prefersDedicatedAllocation = req->requiresDedicatedAllocation;
++          break;
++       }
+diff --git a/scripts/data/adreno-compiler-inputs.json b/scripts/data/adreno-compiler-inputs.json
+index a5c5763..b170e8e 100644
+--- a/scripts/data/adreno-compiler-inputs.json
++++ b/scripts/data/adreno-compiler-inputs.json
+@@ -52,7 +52,8 @@
+     "patches/mesa/turnip-darwin-kmd.patch",
+     "patches/mesa/turnip-graphics-cache-feedback.patch",
+     "patches/mesa/turnip-empty-scissor.patch",
+-    "patches/mesa/turnip-builtin-shader-pack.patch"
++    "patches/mesa/turnip-builtin-shader-pack.patch",
++    "patches/mesa/turnip-host-import-images.patch"
+   ],
+   "integer_fma_reference": {
+     "repository": "https://github.com/ucb-bar/berkeley-softfloat-3",
+-- 
+2.43.0
+

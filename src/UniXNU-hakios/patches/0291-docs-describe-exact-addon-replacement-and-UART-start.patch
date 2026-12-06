@@ -1,0 +1,114 @@
+From e336119e451e7d3f05078e9f7dd3f301b6a7f78b Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 14:09:07 +0800
+Subject: [PATCH 291/319] docs: describe exact addon replacement and UART
+ startup
+
+---
+ docs/drivers/qca-bluetooth.md    | 26 ++++++++++++++++----------
+ docs/porting/packaging.md        |  5 +++++
+ docs/zh/drivers/qca-bluetooth.md | 19 +++++++++++--------
+ docs/zh/porting/packaging.md     |  4 ++++
+ 4 files changed, 36 insertions(+), 18 deletions(-)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index 31b18b1..4f776da 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -112,16 +112,22 @@ Data seed, with automatic reset disabled. Device scanning, pairing, audio,
+ power and coexistence measurements are pending.
+ 
+ The device reaches the overlays, then launchd reports `No service cache`.
+-Its parser input is 55 bytes longer than the packed cache and has a different
+-hash; all 715 system jobs remain present in the packed dictionary. Under
+-`sheng-cache-log=1`, the matched 24A446 failure stack publishes a bounded
+-snapshot. A cache-only diagnostic export contains that input, both filesystem
+-cache paths and the loader log. GPU and latency capture stay disabled.
+-
+-The UART uses the board's shared firmware bypass route after private-context
+-register readback fails. This removes 16 KiB of private tables and shared-bank
+-fault polling. The shared-bank fixture and target compilation pass. Device
+-UART startup, native features, power and coexistence measurements are pending.
++The complete parser, system-path and Data-path copies contain the packed cache
++followed by 55 stale bytes. The addon writer explicitly sets the replacement
++file size after successful writes. The ASan/UBSan writer fixture reproduces the
++tail and verifies truncation; device verification is pending.
++
++The firmware-managed UART DMA route and protocol-2 microcode are confirmed.
++The initial version request reports a line error before TX. The board starts RX
++after controller reset release, and GENI clears reset-time IRQ status before
++arming RX. Live fault IRQ values are retained for one error report. This keeps
++16 KiB of private tables and shared-bank polling out of the path. Target
++compilation and the GENI model pass; native features, power and coexistence
++measurements remain pending.
++
++`sheng-cache-log=1` captures the loader log and exports bounded parser and
++filesystem cache snapshots on a matched 24A446 failure. GPU and latency capture
++stay disabled.
+ 
+ Select the local component from the UniXNU checkout:
+ 
+diff --git a/docs/porting/packaging.md b/docs/porting/packaging.md
+index 380307a..1b6f5e7 100644
+--- a/docs/porting/packaging.md
++++ b/docs/porting/packaging.md
+@@ -140,6 +140,11 @@ that seed. The runtime step checks its APFS volume UUID against the generated
+ kernel configuration and records the input SHA-256 values in the package manifest.
+ A payload-only build refuses a different Data UUID and asks for a kernel rebuild.
+ 
++The kernel addon writer sets the replacement file size and mode explicitly.
++Shorter updates remove old tails; identical files skip writes.
++`python3 scripts/check-addon-writer.py` checks this path with simulated VFS
++operations and ASan/UBSan.
++
+ For a **first installation**, `scripts/package.sh --os 27 --init-data` creates an
+ APFS seed from the IPSW's initial `private/var`, uses the board's `data_gib` and
+ Setup preferences, and binds the new UUID into the kernel configuration. This
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index af7dcfe..5b41945 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -91,14 +91,17 @@ BlueTool 保留原有 Mach 服务，以 root 身份运行并启用事务。Wi-Fi
+ 临时启动镜像均构建成功。实际载荷包含蓝牙入口、H4/波特率属性、签名运行时和
+ 原有 Data 种子，并关闭自动重启。扫描、配对、音频、功耗和共存的上机验证待完成。
+ 
+-当前设备已完成覆盖挂载，随后 launchd 报 `No service cache`。实际解析输入比打包
+-缓存多 55 字节，哈希也不同；打包字典中的 715 个系统任务全部保留。开启
+-`sheng-cache-log=1` 后，匹配的 24A446 失败栈会保存有界快照，专用导出包含解析
+-输入、两个文件系统路径下的缓存及加载器日志。GPU 和延迟采样保持关闭。
+-
+-私有上下文的寄存器读回失败后，UART 改用板上的共享固件直通映射，减少 16 KiB
+-私有页表和共享上下文故障轮询。共享映射模型和目标编译通过；设备 UART 启动、
+-原生功能、功耗和共存验证待完成。
++当前设备已完成覆盖挂载，随后 launchd 报 `No service cache`。完整导出确认，解析
++输入、系统路径和 Data 路径下的文件均为新版缓存加上 55 字节旧尾巴。插件写入器
++现已显式设置替换后的文件长度，ASan/UBSan 回归测试验证了截断，待设备验证。
++
++固件管理的 UART DMA 映射和协议号为 2 的微码已确认。首次版本查询在发送前报
++线路错误；板级代码改为控制器退出复位后再开启接收，GENI 启动时清除复位期间
++残留的中断状态，并在真实故障时保留中断值。该路径无需 16 KiB 私有页表或共享
++上下文轮询。目标编译与 GENI 模型通过，原生功能、功耗及共存验证待完成。
++
++`sheng-cache-log=1` 采集加载器日志，并在匹配的 24A446 失败栈上导出有界的解析
++输入及文件系统缓存快照。GPU 和延迟采样保持关闭。
+ 
+ 在 UniXNU 仓库显式选择本地源码：
+ 
+diff --git a/docs/zh/porting/packaging.md b/docs/zh/porting/packaging.md
+index 1487845..020e172 100644
+--- a/docs/zh/porting/packaging.md
++++ b/docs/zh/porting/packaging.md
+@@ -119,6 +119,10 @@ GPU 和音频更新放在 addon 中，不修改 seed。构建会检查 APFS 卷
+ 本次生成的内核配置，并把输入 SHA-256 写入打包清单。只打包 payload 时，若 UUID
+ 与内核配置不同则报错，要求重新编译内核。
+ 
++内核插件写入器显式设置替换后的文件长度与权限，较短的更新会截掉旧尾巴，内容
++相同的文件跳过写入。`python3 scripts/check-addon-writer.py` 使用 VFS 模拟及
++ASan/UBSan 检查该路径。
++
+ **首次安装**可用 `scripts/package.sh --os 27 --init-data`，从 IPSW 的初始
+ `private/var` 生成 APFS seed，采用设备配置的 `data_gib` 和 Setup 偏好，并把新
+ UUID 写入内核配置。该命令只写本机构建文件，不擦除或刷写设备。此后应一直保留
+-- 
+2.43.0
+

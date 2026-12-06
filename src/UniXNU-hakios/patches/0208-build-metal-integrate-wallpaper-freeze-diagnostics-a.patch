@@ -1,0 +1,90 @@
+From 5da80f256b04bece9054e493ca4f846f0daa23a9 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 2 Nov 2026 16:19:40 +0800
+Subject: [PATCH 208/319] build(metal): integrate wallpaper freeze diagnostics
+ and host checks
+
+---
+ components.toml                             |  2 +-
+ drivers/AdrenoMetal                         |  2 +-
+ scripts/check-native-metal-frontend-host.py |  1 +
+ scripts/check-wallpaper-freeze-host.py      | 35 +++++++++++++++++++++
+ 4 files changed, 38 insertions(+), 2 deletions(-)
+ create mode 100644 scripts/check-wallpaper-freeze-host.py
+
+diff --git a/components.toml b/components.toml
+index ee8e37f..808d42c 100644
+--- a/components.toml
++++ b/components.toml
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "b82fa2751d62d3b0a8b9330a58d1506d9cdf0963"
++revision = "481e8548e4a922709f1f20f035e60795c676e2fe"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index b82fa27..481e854 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit b82fa2751d62d3b0a8b9330a58d1506d9cdf0963
++Subproject commit 481e8548e4a922709f1f20f035e60795c676e2fe
+diff --git a/scripts/check-native-metal-frontend-host.py b/scripts/check-native-metal-frontend-host.py
+index 8c5d784..80e159a 100644
+--- a/scripts/check-native-metal-frontend-host.py
++++ b/scripts/check-native-metal-frontend-host.py
+@@ -60,6 +60,7 @@ for mode in ['normal', 'single', 'default']:
+ if QUARTZCORE.is_file():
+     subprocess.run([sys.executable, ROOT / 'scripts/check-quartzcore-blur-host.py'], check=True,
+                    env=dict(os.environ, NMB_HOST_LOADER=loader), timeout=660)
++subprocess.run([sys.executable, ROOT / 'scripts/check-wallpaper-freeze-host.py', '--reuse-bridge'], check=True)
+ # A nil resource in a blit call fails the command buffer; it must not raise (an exception escaping the plugin's worker thread aborted SpringBoard).
+ nilargs = OUT / 'nil_args_host'
+ subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/nil_args_host.mm',
+diff --git a/scripts/check-wallpaper-freeze-host.py b/scripts/check-wallpaper-freeze-host.py
+new file mode 100644
+index 0000000..8e0d6a9
+--- /dev/null
++++ b/scripts/check-wallpaper-freeze-host.py
+@@ -0,0 +1,35 @@
++#!/usr/bin/env python3
++"""Verify first-frame wallpaper freeze with GPU pixels and real callback state."""
++import argparse
++from pathlib import Path
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument('--reuse-bridge', action='store_true', help='use the already built, matching host bridge')
++args = parser.parse_args()
++if not args.reuse_bridge:
++    subprocess.run([sys.executable, ROOT / 'scripts/build-adreno-metal-bridge.py', '--target', 'host'], check=True)
++kit = ROOT / 'drivers/AdrenoMetal'
++out = ROOT / 'build/wallpaper-freeze-host'
++out.mkdir(exist_ok=True, parents=True)
++exe = out / 'MercuryPosterExtension'
++subprocess.run(['xcrun', 'clang++', '-std=c++17', '-fobjc-arc', '-O1', '-Wall', '-Wextra', '-Werror',
++                '-Wno-unused-parameter', '-Wno-deprecated-declarations', '-I', kit,
++                kit / 'NativeBridgeMetalFrontend.mm', kit / 'bridge/wallpaper_freeze_host.mm',
++                ROOT / 'build/adreno-metal-bridge/host/libadreno_metal_bridge.a',
++                '-framework', 'Foundation', '-framework', 'Metal', '-framework', 'IOSurface', '-o', exe], check=True)
++for name, mode in [('MercuryPosterExtension', 'freeze'), ('MercuryPosterExtension', 'disabled'),
++                   ('MercuryPosterExtension', 'absent'), ('backboardd', 'unaffected'), ('PosterBoard', 'unaffected')]:
++    program = out / name
++    if program != exe and not program.exists():
++        program.symlink_to(exe)
++    cache = out / (name + '-' + mode)
++    cache.mkdir(exist_ok=True)
++    result = subprocess.run([program, '/opt/homebrew/lib/libMoltenVK.dylib', cache, mode],
++                            capture_output=True, text=True, timeout=45)
++    (out / (name + '-' + mode + '.log')).write_text(result.stdout + result.stderr)
++    print(result.stdout, end='', flush=True)
++    if result.returncode:
++        raise SystemExit(result.stderr[-4000:] or f'{name}/{mode} exited {result.returncode}')
+-- 
+2.43.0
+

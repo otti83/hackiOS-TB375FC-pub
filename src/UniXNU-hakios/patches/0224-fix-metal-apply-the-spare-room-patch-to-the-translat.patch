@@ -1,0 +1,51 @@
+From 7d3c74668674d6c396c953f54613f229d436b948 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 01:45:58 +0800
+Subject: [PATCH 224/319] fix(metal): apply the spare room patch to the
+ translator
+
+---
+ components.toml                      | 2 +-
+ drivers/AdrenoMetal                  | 2 +-
+ scripts/build-adreno-metal-bridge.py | 5 ++++-
+ 3 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 9130d0c..800aa0d 100644
+--- a/components.toml
++++ b/components.toml
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "e489bc2cc927900156c83aa83ab421f4910dc73c"
++revision = "20cd265533a9dc327a91a588867410ac5c6e8594"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index e489bc2..20cd265 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit e489bc2cc927900156c83aa83ab421f4910dc73c
++Subproject commit 20cd265533a9dc327a91a588867410ac5c6e8594
+diff --git a/scripts/build-adreno-metal-bridge.py b/scripts/build-adreno-metal-bridge.py
+index 7be1c09..c89881a 100644
+--- a/scripts/build-adreno-metal-bridge.py
++++ b/scripts/build-adreno-metal-bridge.py
+@@ -72,7 +72,10 @@ PATCHES = [ROOT / 'drivers/AdrenoMetal/bridge/patches' / name for name in [
+     '0026-frame-diagnostic-links.patch',
+     '0027-bounded-image-reuse-and-retired-release.patch',
+     '0028-guard-memory-release-test-worker.patch',
+-    '0029-latency-stage-selection.patch']]
++    '0029-latency-stage-selection.patch',
++    # Spare image blocks have no byte limit (they age, go when a block cannot be made and on memory pressure), and the room keeper takes
++    # a spare block before it makes a new one: the limit freed spares the render server made again within seconds, each a fresh wiring.
++    '0030-spare-image-blocks-give-room.patch']]
+ 
+ 
+ def git_tree(*steps):
+-- 
+2.43.0
+

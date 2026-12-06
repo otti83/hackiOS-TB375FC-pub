@@ -1,0 +1,141 @@
+From 64f5b7650ba7c183ca87519e891d9610a12d56e3 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:32:24 +0800
+Subject: [PATCH 022/319] docs: add the sheng device support matrix
+
+---
+ docs/.vitepress/theme/custom.css | 18 ++++++++++++++++++
+ docs/devices/index.md            |  6 +++---
+ docs/devices/sheng.md            | 20 ++++++++++++++++++++
+ docs/zh/devices/index.md         |  6 +++---
+ docs/zh/devices/sheng.md         | 20 ++++++++++++++++++++
+ 5 files changed, 64 insertions(+), 6 deletions(-)
+
+diff --git a/docs/.vitepress/theme/custom.css b/docs/.vitepress/theme/custom.css
+index dd5ced7..50aa09e 100644
+--- a/docs/.vitepress/theme/custom.css
++++ b/docs/.vitepress/theme/custom.css
+@@ -54,6 +54,24 @@
+   background: var(--vp-local-search-result-bg);
+ }
+ 
++.status-ok {
++  color: #2e7d32;
++  font-weight: 600;
++}
++
++.status-no {
++  color: #c62828;
++  font-weight: 600;
++}
++
++.dark .status-ok {
++  color: #81c784;
++}
++
++.dark .status-no {
++  color: #ef9a9a;
++}
++
+ .vp-doc table {
+   display: table;
+   width: 100%;
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index fcde801..15d5c53 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -2,9 +2,9 @@
+ 
+ A device entry is a pair of repositories and the values that make the generic stack run on that board. The table records the ports with a public repository. Boards with a similar SoC need their own port and their own entry.
+ 
+-| Device | SoC | Device repository | Firmware |
+-| --- | --- | --- | --- |
+-| Xiaomi Pad 6S Pro (sheng) | SM8550 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| Device | SoC | Support | Device repository | Firmware |
++| --- | --- | --- | --- | --- |
++| Xiaomi Pad 6S Pro (sheng) | SM8550 | Touch | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 2e0a0e0..842bb44 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -255,6 +255,26 @@ fastboot boot out/sheng/boot/boot.img
+ 
+ The board file points at an iPadOS restore image. To boot macOS on the same board, point `[ipsw]` at a macOS restore image and update the product, version, build, device class, chip ID, board ID and member pins. Set `[userdata] windows` to `OS` and `Cryptex1,SystemOS`. The kernel, payload, boot image and userdata steps stay the same.
+ 
++## Device support
++
++The boot chain reaches XNU. This table records user-facing device support from the operating system.
++
++| Feature | State | Notes |
++| --- | --- | --- |
++| Touch | <span class="status-ok">Working</span> | Novatek NT36532E |
++| Display | <span class="status-no">Not working</span> | |
++| Wi-Fi | <span class="status-no">Not working</span> | |
++| Bluetooth | <span class="status-no">Not working</span> | |
++| Camera | <span class="status-no">Not working</span> | |
++| GPU | <span class="status-no">Not working</span> | |
++| USB | <span class="status-no">Not working</span> | |
++| Audio | <span class="status-no">Not working</span> | |
++| Sensors | <span class="status-no">Not working</span> | |
++| Battery and charging | <span class="status-no">Not working</span> | |
++| Suspend and resume | <span class="status-no">Not working</span> | |
++
++Working means the feature is usable from the OS. Not working means no OS driver is present.
++
+ ## Observed state
+ 
+ | Stage | State |
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index b5938c1..a73b5fe 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -2,9 +2,9 @@
+ 
+ 一个设备条目由两个仓库和一组让通用栈在该板子上运行的数值组成。下表记录有公开仓库的移植。采用类似 SoC 的板子需要自己的移植和条目。
+ 
+-| 设备 | SoC | 设备仓库 | 固件 |
+-| --- | --- | --- | --- |
+-| 小米平板 6S Pro（sheng） | SM8550 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| 设备 | SoC | 支持功能 | 设备仓库 | 固件 |
++| --- | --- | --- | --- | --- |
++| 小米平板 6S Pro（sheng） | SM8550 | 触控 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index 901a28a..cd461aa 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -255,6 +255,26 @@ fastboot boot out/sheng/boot/boot.img
+ 
+ 板级文件指向 iPadOS 恢复镜像。要在同一设备上启动 macOS，把 `[ipsw]` 指向 macOS 恢复镜像，并更新产品、版本、build、device class、chip ID、board ID 和成员哈希。把 `[userdata] windows` 设为 `OS` 和 `Cryptex1,SystemOS`。内核、负载、启动镜像和 userdata 步骤保持不变。
+ 
++## 设备支持
++
++启动链可以到达 XNU。下表记录操作系统中用户可见的设备支持。
++
++| 功能 | 状态 | 说明 |
++| --- | --- | --- |
++| 触控 | <span class="status-ok">可用</span> | Novatek NT36532E |
++| 显示 | <span class="status-no">不可用</span> | |
++| Wi-Fi | <span class="status-no">不可用</span> | |
++| 蓝牙 | <span class="status-no">不可用</span> | |
++| 相机 | <span class="status-no">不可用</span> | |
++| GPU | <span class="status-no">不可用</span> | |
++| USB | <span class="status-no">不可用</span> | |
++| 音频 | <span class="status-no">不可用</span> | |
++| 传感器 | <span class="status-no">不可用</span> | |
++| 电池与充电 | <span class="status-no">不可用</span> | |
++| 休眠与唤醒 | <span class="status-no">不可用</span> | |
++
++可用表示操作系统中可以使用。不可用表示尚无操作系统驱动。
++
+ ## 观察状态
+ 
+ | 阶段 | 状态 |
+-- 
+2.43.0
+

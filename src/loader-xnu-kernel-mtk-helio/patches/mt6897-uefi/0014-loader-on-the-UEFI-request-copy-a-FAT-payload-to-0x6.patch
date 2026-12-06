@@ -1,0 +1,1249 @@
+From f0426eb4d9f25a323bbb33a28223917da393a14d Mon Sep 17 00:00:00 2001
+From: HakiOS MT6897 port <mt6897-port@localhost>
+Date: Sun, 29 Nov 2026 00:12:01 +0900
+Subject: [PATCH 14/17] loader: on the UEFI request, copy a FAT payload to
+ 0x66f00000 and point /chosen initrd at it
+
+chainboot.py --uefi-payload FAT puts a "UEPL" container after the UEFD FD, at the next
+4 KiB boundary: {magic, flags (crc32), size, dest 0x66f00000, sha256, crc32, data_off 0x1000},
+then the FAT. The program's header word at 0x20 holds its offset (0: none, the FD alone as before).
+The inflated blob is refused above 0x7c80000, the output room the TB375FC's LK gives inflate()
+(mblock mb_kernel, 0x40000000..0x47c80000).
+
+On a valid UEFI request, boot_uefi() now, before anything is written:
+- checks the container (uefipl.h uepl_check: bounds, alignment, size <= 64 MiB, dest, FAT32 boot sector),
+- checks the window against pstore, the DTB, marker, scratch, XNU's log, the image and the stub,
+- finds LK's /chosen linux,initrd-start/end (4 or 8 bytes each, no resize),
+- checks the CRC-32 of the source (CRC32 instructions, after cleaning its lines);
+any failure starts Android with the reason on the console and screen. Then it cleans the
+window's lines, copies, checks the copy's CRC-32, sets the two cells in place and reads them back;
+a failure there (Android's ramdisk is gone) resets with PSCI SYSTEM_RESET instead. Only then does
+the stub copy the FD over 0x40000000, as before.
+
+The Android path is unchanged: every function on it compiles to the same code (with -fno-inline,
+mtkloader_main too; only boot_uefi differs). tests/uefipl_test.c covers the container checks and the
+tree patch on made-up inputs; chainboot_test.py three UEPL cases.
+
+---
+ loader/chainboot.py     |  68 +++++++-
+ loader/mtkloader.c      | 209 ++++++++++++++++++++++++
+ loader/start.S          |  28 ++++
+ loader/uefipl.h         | 327 +++++++++++++++++++++++++++++++++++++
+ tests/chainboot_test.py |  75 +++++++++
+ tests/run.sh            |   3 +
+ tests/uefipl_test.c     | 347 ++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 1055 insertions(+), 2 deletions(-)
+ create mode 100644 loader/uefipl.h
+ mode change 100755 => 100644 tests/chainboot_test.py
+ mode change 100755 => 100644 tests/run.sh
+ create mode 100644 tests/uefipl_test.c
+
+diff --git a/loader/chainboot.py b/loader/chainboot.py
+index a523677..eb2f066 100644
+--- a/loader/chainboot.py
++++ b/loader/chainboot.py
+@@ -2,13 +2,24 @@
+ """
+ Put a bare-metal program in front of Android's kernel in a boot image (header v2, v3 or v4).
+ 
+-  chainboot.py <android-boot.img> <program.bin> <out.img> [payload.bin] [--uefi FD [--uefi-base ADDR]]
++  chainboot.py <android-boot.img> <program.bin> <out.img> [payload.bin] [--uefi FD [--uefi-base ADDR]
++               [--uefi-payload FAT [--uefi-payload-dest ADDR]]]
+ 
+ --uefi FD: a UEFI firmware volume (the TB375FC UEFI FD) that mtkloader starts on request
+ ("HAKIOS:BOOT-UEFI" in pmsg), as "UEFD" {u32 magic, u32 size, u64 base} + the FD, after the XNU
+ payload (16-aligned) or in its place at res3 when there is none. The base (default 0x40000000) is
+ where the FD runs: the loader moves it there over itself and enters it.
+ 
++--uefi-payload FAT: a FAT32 volume (UniXNU's payload.img) the loader copies, on that same request and
++before the FD starts, to the RAM-disk window (default dest 0x66f00000, at most 64 MiB: the TB375FC's
++LK ramdisk reservation, which the FD's memory map keeps Reserved), and points LK's /chosen
++linux,initrd-start/end at (loader/uefipl.h). After the UEFD container, at the next 4 KiB boundary:
++"UEPL" {u32 magic, u32 flags (1: crc32), u64 size, u64 dest, sha256[32], u32 crc32, u32 data_off
++0x1000} in a 4 KiB block, then the FAT. The program's header word at 0x20 holds the UEPL offset.
++The whole blob is inflated by LK into its kernel reservation: the TB375FC's LK gives inflate() exactly
++mb_kernel's 0x7c80000 bytes (0x40000000..0x47c80000, its DTB after it), so a larger blob is refused
++(HAKIOS_INFLATE_MAX to change that).
++
+ LK decompresses the kernel and enters it where it loads kernels (the board file's kernel_load;
+ the loader relocates itself when LK chose another place, start.S). The new kernel is program.bin,
+ padded to CHAIN_OFFSET, then Android's own (uncompressed) Image; gzip of that when Android's kernel
+@@ -34,6 +45,7 @@ import os
+ import struct
+ import subprocess
+ import sys
++import zlib
+ 
+ CHAIN_OFFSET = 0x40000
+ BOOT_SIZE = {2: 32 << 20, 3: 64 << 20, 4: 64 << 20}
+@@ -105,23 +117,62 @@ def uefi_container(fd, base):
+     return struct.pack('<IIQ', 0x44464555, len(fd), base) + fd
+ 
+ 
++UEPL_MAGIC = 0x4c504555           # "UEPL"
++UEPL_DATA_OFF = 0x1000
++UEPL_DEST = 0x66f00000            # the TB375FC's LK ramdisk window ("mb_ramdisk"), Reserved in the FD's map
++UEPL_MAX = 0x4000000
++INFLATE_MAX = 0x7c80000           # the TB375FC's LK: inflate() gets mb_kernel's size as its output room
++
++
++def uefi_payload_container(fat, dest):
++    # mtkloader.c / uefipl.h uepl_check: the header in its own 4 KiB block, then the FAT
++    if not fat or len(fat) % 512:
++        raise SystemExit(f'UEFI payload of {len(fat)} bytes: its size must be a non-zero multiple of 512')
++    if len(fat) > UEPL_MAX:
++        raise SystemExit(f'UEFI payload of {len(fat)} bytes: larger than the {UEPL_MAX:#x} of the RAM-disk window')
++    if fat[510:512] != b'\x55\xaa' or fat[82:87] != b'FAT32':
++        raise SystemExit('UEFI payload: no FAT32 boot sector (55 AA at 510, "FAT32" at 82) at its start')
++    bps, total = struct.unpack_from('<H', fat, 11)[0], struct.unpack_from('<I', fat, 32)[0]
++    if bps != 512 or not total or total * 512 > len(fat):
++        raise SystemExit(f'UEFI payload: {bps}-byte sectors, {total} of them: not a 512-byte-sector volume inside the file')
++    if dest % 0x1000 or (dest + len(fat)) >> 32:
++        raise SystemExit(f'UEFI payload dest {dest:#x}: must be 4 KiB-aligned and end below 4 GiB (LK\'s 4-byte cells)')
++    head = struct.pack('<IIQQ32sII', UEPL_MAGIC, 1, len(fat), dest, hashlib.sha256(fat).digest(),
++                       zlib.crc32(fat) & 0xffffffff, UEPL_DATA_OFF)
++    return pad(head, UEPL_DATA_OFF) + fat
++
++
+ def main():
+     argv = sys.argv[1:]
+     uefi = b''
+     uefi_base = 0x40000000
++    uepl = b''
++    uepl_dest = UEPL_DEST
+     while '--uefi-base' in argv:
+         i = argv.index('--uefi-base')
+         uefi_base = int(argv[i + 1], 0)
+         del argv[i:i + 2]
++    while '--uefi-payload-dest' in argv:
++        i = argv.index('--uefi-payload-dest')
++        uepl_dest = int(argv[i + 1], 0)
++        del argv[i:i + 2]
++    if '--uefi-payload' in argv:
++        i = argv.index('--uefi-payload')
++        uepl = open(argv[i + 1], 'rb').read()
++        del argv[i:i + 2]
+     if '--uefi' in argv:
+         i = argv.index('--uefi')
+         uefi = open(argv[i + 1], 'rb').read()
+         del argv[i:i + 2]
+     src, prog_path, out = argv[0:3]
+     payload = open(argv[3], 'rb').read() if len(argv) > 3 else b''
++    if uepl and not uefi:
++        raise SystemExit('--uefi-payload needs --uefi (the payload is for the UEFI FD)')
+     if uefi:
+         # after the XNU payload (16-aligned), or alone at res3
+         payload = (pad(payload, 16) if payload else b'') + uefi_container(uefi, uefi_base)
++    if uepl:
++        uepl = uefi_payload_container(uepl, uepl_dest)
+     d = open(src, 'rb').read()
+     assert d[:8] == b'ANDROID!', 'not an Android boot image'
+     hver = struct.unpack_from('<I', d, 40)[0]
+@@ -151,12 +202,24 @@ def main():
+     assert len(prog) <= CHAIN_OFFSET, 'program too large'
+     payload_off = CHAIN_OFFSET + len(pad(image, 16)) if payload else 0
+     total = max(CHAIN_OFFSET + linux_image_size, payload_off + len(payload))
++    uepl_off = 0
++    if uepl:
++        uepl_off = (payload_off + len(payload) + 0xfff) & ~0xfff
++        total = max(total, uepl_off + len(uepl))
+     struct.pack_into('<Q', prog, 0x10, (total + 0xfffff) & ~0xfffff)
++    struct.pack_into('<Q', prog, 0x20, uepl_off)
+     struct.pack_into('<Q', prog, 0x28, len(image))
+     struct.pack_into('<Q', prog, 0x30, payload_off)
+     blob = bytes(prog) + b'\0' * (CHAIN_OFFSET - len(prog)) + image
+     if payload:
+         blob = pad(blob, 16) + payload
++    if uepl:
++        blob = pad(blob, 0x1000) + uepl
++        assert blob[uepl_off:uepl_off + 4] == b'UEPL'
++        inflate_max = int(os.environ.get('HAKIOS_INFLATE_MAX', '0'), 0) or INFLATE_MAX
++        if len(blob) > inflate_max:
++            raise SystemExit(f'{out}: the kernel field inflates to {len(blob)} bytes, more than the {inflate_max:#x} '
++                             f'LK inflates into (mb_kernel): the payload has to shrink')
+     new_kernel = gzip.compress(blob, 9, mtime=0) if gz else blob
+ 
+     img = build_v2(d, page, new_kernel, rest) if hver == 2 else build_v3(d, hver, new_kernel, rest)
+@@ -168,7 +231,8 @@ def main():
+                          f'({len(img) - limit} too many): the payload has to shrink')
+     open(out, 'wb').write(img)
+     print(f'{out}: header v{hver}, {len(img)} bytes (program {len(prog)}, Image {len(image)}, payload {len(payload)}, '
+-          f'kernel {"gz " if gz else ""}{len(new_kernel)})')
++          + (f'UEFI payload {len(uepl) - UEPL_DATA_OFF} at {uepl_off:#x} -> {uepl_dest:#x}, inflated {len(blob)}, ' if uepl else '')
++          + f'kernel {"gz " if gz else ""}{len(new_kernel)})')
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/loader/mtkloader.c b/loader/mtkloader.c
+index 9c20831..9a8cf28 100644
+--- a/loader/mtkloader.c
++++ b/loader/mtkloader.c
+@@ -29,6 +29,7 @@
+ #include "tcm.h"
+ #include "identity.h"
+ #include "pmsgreq.h"
++#include "uefipl.h"
+ 
+ /* XNU's view of memory: one contiguous range that nothing else (LK, Android, TEE, ATF, the
+  * framebuffer) uses: the board file's [loader] xnu_base and xnu_size. */
+@@ -3327,6 +3328,199 @@ static void uefi_durable(uint64_t a, uint64_t n)
+ 	dcache_clean_range(a, n);
+ }
+ 
++/*
++ * The UEFI payload (uefipl.h, chainboot.py --uefi-payload): a FAT volume for UniXNU, copied to the
++ * board's RAM-disk window before the FD starts, and LK's /chosen linux,initrd-start/end pointed at
++ * the copy, so that the FD's UniXNURamDiskDxe publishes it. The window is where the TB375FC's LK keeps
++ * its own ramdisk (mblock "mb_ramdisk", 0x66f00000 + 64 MiB) and what the FD's memory map reserves
++ * ("Boot Ramdisk"): Android's ramdisk is overwritten, so this happens on the UEFI path only, after
++ * every check that can still send us to Android has passed.
++ * The program's arm64 header word at 0x20 (start.S "res2", unused otherwise) holds the UEPL header's
++ * offset from _start; 0 means none, and the FD starts alone, as before.
++ */
++#ifndef HAKIOS_LOADER_UEFI_RAMDISK
++#define HAKIOS_LOADER_UEFI_RAMDISK       0x66f00000ULL
++#define HAKIOS_LOADER_UEFI_RAMDISK_SIZE  0x4000000ULL
++#endif
++
++extern uint32_t crc32_range(uint32_t crc, uint64_t va, uint64_t len);
++extern void copy_range16(uint64_t dst, uint64_t src, uint64_t len);
++
++struct uefi_payload {
++	uint64_t src, dest, size;
++	uint32_t crc;
++	struct fdt_initrd ri;
++};
++
++static uint64_t ms_since(uint64_t t0)
++{
++	return (dbg_ticks() - t0) * 1000u / dbg_freq();
++}
++
++static uint32_t crc32_of(uint64_t va, uint64_t len)
++{
++	return ~crc32_range(~0u, va, len);
++}
++
++/* 0: the image has none (the FD alone); 1: one, and *pl is filled; -1: one that is refused (*why) */
++static int uefi_payload_find(const struct uefi_header *uh, struct uefi_payload *pl, const char **why)
++{
++	const volatile uint64_t *hdr = (const volatile uint64_t *)_start;
++	uint64_t image_size = hdr[2], off = hdr[4];
++	uint64_t fd_end = (uint64_t)(uh + 1) + uh->size - KERNEL_PA;
++	const volatile struct uepl_header *h;
++
++	*why = NULL;
++	if (off == 0) {
++		return 0;
++	}
++	if (off < fd_end) {
++		*why = "lies before the end of the FD";
++		return -1;
++	}
++	h = uepl_check(KERNEL_PA, off, image_size, HAKIOS_LOADER_UEFI_RAMDISK, HAKIOS_LOADER_UEFI_RAMDISK_SIZE, why);
++	if (!h) {
++		return -1;
++	}
++	pl->src = KERNEL_PA + off + h->data_off;
++	pl->dest = h->dest;
++	pl->size = h->size;
++	pl->crc = h->crc32;
++	return 1;
++}
++
++/* Everything that can still lead to Android, nothing written yet: 1 when the payload may be placed. */
++static int uefi_payload_prepare(struct uefi_payload *pl)
++{
++	const volatile uint64_t *hdr = (const volatile uint64_t *)_start;
++	const char *why = NULL, *clash = NULL;
++	uint64_t t0;
++	uint32_t crc;
++
++	if ((clash = uefi_area_clash(pl->dest, pl->size))) {
++		why = "would overwrite ";
++	} else if (ranges_meet(pl->dest, pl->size, KERNEL_PA, hdr[2])) {
++		why = "would land in the image LK loaded (the FD's source and target included)";
++	} else if (ranges_meet(pl->dest, pl->size, CHAIN_STUB_PA, UEFI_STUB_AREA)) {
++		why = "meets the copy stub";
++	} else if (!fdt_initrd_find(lk_entry[0], dtb_size(lk_entry[0]), &pl->ri, &why)) {
++		out("boot: the UEFI payload cannot be handed over: ");
++		out(why);
++		out(": Android\n");
++		return 0;
++	} else if ((pl->ri.start_len == 4 || pl->ri.end_len == 4) && ((pl->dest + pl->size) >> 32)) {
++		why = "ends above 4 GiB, which LK's 4-byte initrd cells cannot say";
++	}
++	if (why) {
++		out("boot: the UEFI payload ");
++		out(why);
++		if (clash) {
++			out(clash);
++		}
++		out(": Android\n");
++		return 0;
++	}
++	/* Its source, as LK inflated it: any line LK left dirty goes to DRAM first (harmless when clean). */
++	t0 = dbg_ticks();
++	dcache_clean_range(pl->src, pl->size);
++	crc = crc32_of(pl->src, pl->size);
++	if (crc != pl->crc) {
++		out("boot: the UEFI payload in the image has CRC-32 ");
++		out_hex(crc);
++		out(", its header says ");
++		out_hex(pl->crc);
++		out(" (a damaged image): Android\n");
++		return 0;
++	}
++	out("UEFI: payload ");
++	out_hex(pl->size);
++	out(" bytes at ");
++	out_hex(pl->src);
++	out(", CRC-32 ");
++	out_hex(crc);
++	out(" checked in ");
++	out_dec(ms_since(t0));
++	out(" ms; LK's /chosen initrd ");
++	out_hex(pl->ri.start);
++	out("..");
++	out_hex(pl->ri.end);
++	out(" (");
++	out_dec(pl->ri.start_len);
++	out("+");
++	out_dec(pl->ri.end_len);
++	out(" bytes)\n");
++	return 1;
++}
++
++/*
++ * Copy, check the copy, point /chosen at it. Android's ramdisk is gone from here on: on a failure this
++ * resets (PSCI SYSTEM_RESET) instead of starting Android, whose ramdisk LK loads again on the next
++ * boot (the request is wiped already). Returns only on success.
++ */
++static void uefi_payload_place(struct uefi_payload *pl)
++{
++	uint64_t t0 = dbg_ticks(), start = pl->dest, end = pl->dest + pl->size;
++	struct fdt_initrd now;
++	const char *why = NULL;
++	uint32_t crc;
++
++	dcache_clean_range(pl->dest, pl->size);   /* no line of LK's ramdisk can come back over the copy */
++	copy_range16(pl->dest, pl->src, pl->size);
++	dcache_clean_range(pl->dest, pl->size);
++	crc = crc32_of(pl->dest, pl->size);
++	if (crc != pl->crc) {
++		out("UEFI: the payload's copy at ");
++		out_hex(pl->dest);
++		out(" has CRC-32 ");
++		out_hex(crc);
++		out(", not ");
++		out_hex(pl->crc);
++		why = "the copy is damaged";
++	} else {
++		out("UEFI: payload ");
++		out_hex(pl->size);
++		out(" -> ");
++		out_hex(pl->dest);
++		out(", copied and checked in ");
++		out_dec(ms_since(t0));
++		out(" ms\n");
++		dcache_clean_range(pl->ri.start_at, pl->ri.start_len);
++		dcache_clean_range(pl->ri.end_at, pl->ri.end_len);
++		if (!fdt_initrd_set(&pl->ri, start, end)) {
++			why = "the initrd cells could not be set";
++		} else {
++			dcache_clean_range(pl->ri.start_at, pl->ri.start_len);
++			dcache_clean_range(pl->ri.end_at, pl->ri.end_len);
++			if (!fdt_initrd_find(lk_entry[0], dtb_size(lk_entry[0]), &now, &why)) {
++				/* why: from fdt_initrd_find */
++			} else if (now.start != start || now.end != end) {
++				why = "the initrd cells do not read back";
++			}
++		}
++	}
++	if (!why) {
++		out("UEFI: LK's /chosen linux,initrd-start/end ");
++		out_hex(pl->ri.start);
++		out("..");
++		out_hex(pl->ri.end);
++		out(" -> ");
++		out_hex(start);
++		out("..");
++		out_hex(end);
++		out("\n");
++		return;
++	}
++	out("\nUEFI: ");
++	out(why);
++	out(": Android's ramdisk is overwritten, so a reset instead (PSCI SYSTEM_RESET); the next boot is Android\n");
++	uefi_durable(RAMOOPS_CONSOLE, RAMOOPS_CONSOLE_SIZE);
++	dbg_delay_ms(3000);
++	psci_system_reset();
++	for (;;) {
++		__asm__ volatile("wfe");
++	}
++}
++
+ /* Returns only when it cannot start the FD (the reason is said): the caller starts Android. */
+ static void boot_uefi(uint64_t nonce)
+ {
+@@ -3366,6 +3560,17 @@ static void boot_uefi(uint64_t nonce)
+ 		out(": Android\n");
+ 		return;
+ 	}
++	struct uefi_payload pl;
++	int has_payload = uefi_payload_find(uh, &pl, &why);
++	if (has_payload < 0) {
++		out("boot: the UEFI payload (UEPL) ");
++		out(why);
++		out(": Android\n");
++		return;
++	}
++	if (has_payload && !uefi_payload_prepare(&pl)) {
++		return;
++	}
+ 	out("UEFI: FD ");
+ 	out_hex(len);
+ 	out(" bytes at ");
+@@ -3393,6 +3598,10 @@ static void boot_uefi(uint64_t nonce)
+ 	fbc.fg = 0xffffffffu;
+ 	dbg_delay_ms(1000);
+ 
++	/* the payload first: the stub then overwrites 0x40000000.. with the FD, never the payload's source or copy */
++	if (has_payload) {
++		uefi_payload_place(&pl);    /* returns only when the copy and /chosen are right */
++	}
+ 	marker_set(0);
+ 	uefi_nonce_record((volatile void *)UEFI_NONCE_PA, nonce);
+ 	uefi_durable(MARKER_PA, 192);
+diff --git a/loader/start.S b/loader/start.S
+index 3a7ecce..d511a61 100644
+--- a/loader/start.S
++++ b/loader/start.S
+@@ -419,6 +419,34 @@ dcache_clean_range:
+     dsb     sy
+     ret
+ 
++/*
++ * crc32_range(crc, va, len): the CRC-32 of zlib (polynomial 0x04c11db7, reflected) over len bytes,
++ * carried on from crc (the caller passes ~0 first and inverts the result). va 16-aligned, len a
++ * multiple of 16. The CRC32 instructions (Armv8.1 and later; MT6897's A510/A715 have them), 16 bytes
++ * a load, as device memory wants: aligned, no SIMD.
++ */
++    .arch_extension crc
++.global crc32_range
++crc32_range:
++    cbz     x2, 2f
++1:  ldp     x3, x4, [x1], #16
++    crc32x  w0, w0, x3
++    crc32x  w0, w0, x4
++    subs    x2, x2, #16
++    b.hi    1b
++2:  ret
++
++/* copy_range16(dst, src, len): forward, 16 bytes a load; both 16-aligned, len a multiple of 16 */
++.global copy_range16
++copy_range16:
++    cbz     x2, 2f
++1:  ldp     x3, x4, [x1], #16
++    stp     x3, x4, [x0], #16
++    subs    x2, x2, #16
++    b.hi    1b
++    dsb     sy
++2:  ret
++
+ /*
+  * irq_wait(ticks): unmask IRQs and wait, so a timer interrupt can be taken; returns the number
+  * of interrupts the handler saw. irq_count and irq_intid are C globals (mtkloader.c).
+diff --git a/loader/uefipl.h b/loader/uefipl.h
+new file mode 100644
+index 0000000..8e4699e
+--- /dev/null
++++ b/loader/uefipl.h
+@@ -0,0 +1,327 @@
++/*
++ * The UEFI path's payload: a FAT volume the loader copies to the board's RAM-disk window before it
++ * starts the UEFI FD, and the two /chosen properties of LK's device tree it points at it, so that the
++ * FD's UniXNURamDiskDxe publishes the volume as a block device (UniXNU's menu then reads
++ * \EFI\UniXNU\unixnu.toml there). Plain C, no hardware: mtkloader.c uses it on the image and LK's
++ * tree, tests/uefipl_test.c on made-up ones.
++ *
++ * In the boot image (chainboot.py --uefi-payload), after the "UEFD" container, at the next 4 KiB
++ * boundary of the blob (which LK inflates to a 4 KiB-aligned address):
++ *   "UEPL" header, 64 bytes, in a 4 KiB block of its own:
++ *     u32 magic "UEPL", u32 flags (bit 0: crc32 is set; required), u64 size (of the FAT, bytes),
++ *     u64 dest (where it must go), u8 sha256[32] (of the FAT, for the host's records),
++ *     u32 crc32 (zlib's CRC-32 of the FAT: the loader checks it), u32 data_off (0x1000: the FAT's
++ *     offset from the header)
++ *   then the FAT, 4 KiB-aligned.
++ *
++ * LK's tree: /chosen linux,initrd-start and linux,initrd-end hold LK's own ramdisk (4-byte cells on
++ * the TB375FC). They are overwritten in place, at the length they have (4 or 8 bytes, the lengths
++ * UniXNURamDiskDxe reads); nothing is added, moved or resized. Missing or of another length: refused.
++ */
++#ifndef UEFIPL_H
++#define UEFIPL_H
++#include <stdint.h>
++
++#define UEPL_MAGIC        0x4c504555u /* "UEPL" */
++#define UEPL_FLAG_CRC32   0x1u
++#define UEPL_FLAGS_KNOWN  UEPL_FLAG_CRC32
++#define UEPL_DATA_OFF     0x1000u
++#define UEPL_ALIGN        0x1000u
++#define UEPL_SECTOR       512u
++
++struct uepl_header {
++	uint32_t magic;
++	uint32_t flags;
++	uint64_t size;
++	uint64_t dest;
++	uint8_t sha256[32];
++	uint32_t crc32;
++	uint32_t data_off;
++};
++
++_Static_assert(sizeof(struct uepl_header) == 64, "UEPL header is 64 bytes");
++
++static inline uint32_t uepl_rd16(const volatile uint8_t *p)
++{
++	return (uint32_t)p[0] | (uint32_t)p[1] << 8;
++}
++
++static inline uint32_t uepl_rd32(const volatile uint8_t *p)
++{
++	return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
++}
++
++/*
++ * The header at offset `off` of an image of image_size bytes whose first byte is at `base` (`base`
++ * itself 4 KiB-aligned), checked: NULL and *why when it is not one this loader may copy to `dest`
++ * (at most max_size bytes). The FAT then starts at the header + data_off.
++ * Every offset is checked against image_size before anything there is read.
++ */
++static inline const volatile struct uepl_header *uepl_check(uint64_t base, uint64_t off, uint64_t image_size,
++                                                            uint64_t dest, uint64_t max_size, const char **why)
++{
++	const volatile struct uepl_header *h;
++	const volatile uint8_t *bs;
++	uint64_t size, total;
++
++	*why = 0;
++	if ((off & (UEPL_ALIGN - 1)) || ((base + off) & (UEPL_ALIGN - 1))) {
++		*why = "its header is not 4 KiB-aligned";
++		return 0;
++	}
++	if (off > image_size || image_size - off < sizeof(struct uepl_header)) {
++		*why = "its header lies outside the image";
++		return 0;
++	}
++	h = (const volatile struct uepl_header *)(base + off);
++	if (h->magic != UEPL_MAGIC) {
++		*why = "has no \"UEPL\" magic";
++		return 0;
++	}
++	if ((h->flags & ~UEPL_FLAGS_KNOWN) || !(h->flags & UEPL_FLAG_CRC32)) {
++		*why = "has unknown flags or no CRC-32";
++		return 0;
++	}
++	if (h->data_off != UEPL_DATA_OFF) {
++		*why = "has its FAT at an offset other than 0x1000";
++		return 0;
++	}
++	size = h->size;
++	if (size == 0 || (size % UEPL_SECTOR)) {
++		*why = "has a size that is not a whole number of 512-byte sectors";
++		return 0;
++	}
++	if (size > max_size) {
++		*why = "is larger than the RAM-disk window";
++		return 0;
++	}
++	if (image_size - off < UEPL_DATA_OFF || image_size - off - UEPL_DATA_OFF < size) {
++		*why = "runs past the end of the image";
++		return 0;
++	}
++	if (h->dest != dest) {
++		*why = "is not meant for the RAM-disk window (dest)";
++		return 0;
++	}
++	/* a FAT32 boot sector: 55 AA at 510, "FAT32   " at 82, 512-byte sectors, the volume inside size */
++	bs = (const volatile uint8_t *)(base + off + UEPL_DATA_OFF);
++	if (bs[510] != 0x55 || bs[511] != 0xaa || bs[82] != 'F' || bs[83] != 'A' || bs[84] != 'T' || bs[85] != '3' ||
++	    bs[86] != '2') {
++		*why = "does not start with a FAT32 boot sector";
++		return 0;
++	}
++	total = uepl_rd32(bs + 32);         /* BPB_TotSec32 */
++	if (uepl_rd16(bs + 11) != UEPL_SECTOR || total == 0 || total * UEPL_SECTOR > size) {
++		*why = "has a FAT volume larger than its size, or sectors other than 512 bytes";
++		return 0;
++	}
++	return h;
++}
++
++/* ---- LK's device tree: /chosen linux,initrd-start / linux,initrd-end, found and set in place ---- */
++
++#define UPL_FDT_MAGIC       0xd00dfeedu
++#define UPL_FDT_BEGIN_NODE  1u
++#define UPL_FDT_END_NODE    2u
++#define UPL_FDT_PROP        3u
++#define UPL_FDT_NOP         4u
++#define UPL_FDT_END         9u
++
++struct fdt_initrd {
++	uint64_t start_at, end_at;  /* the values' addresses */
++	uint32_t start_len, end_len;
++	uint64_t start, end;        /* the values found */
++};
++
++static inline uint32_t fdt_be32(const volatile uint8_t *p)
++{
++	return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
++}
++
++static inline uint64_t fdt_cell(const volatile uint8_t *p, uint32_t len)
++{
++	return len == 8 ? (uint64_t)fdt_be32(p) << 32 | fdt_be32(p + 4) : fdt_be32(p);
++}
++
++/* 1 if the strings block's string at nameoff (bounded by its size) is s */
++static inline int fdt_name_is(const volatile uint8_t *strs, uint32_t strs_size, uint32_t nameoff, const char *s)
++{
++	uint32_t i = 0;
++
++	for (; s[i]; i++) {
++		if (nameoff + i >= strs_size || strs[nameoff + i] != (uint8_t)s[i]) {
++			return 0;
++		}
++	}
++	return nameoff + i < strs_size && strs[nameoff + i] == 0;
++}
++
++/*
++ * Find the two properties directly in /chosen of the flattened tree at fdt (no more than max bytes are
++ * read). 1 and *ri filled when both are there once, each 4 or 8 bytes long; else 0 and *why.
++ */
++static inline int fdt_initrd_find(uint64_t fdt, uint64_t max, struct fdt_initrd *ri, const char **why)
++{
++	const volatile uint8_t *h = (const volatile uint8_t *)fdt;
++	uint32_t total, off_struct, off_strings, size_struct, size_strings, version;
++	const volatile uint8_t *st, *strs;
++	uint32_t pos = 0, depth = 0, in_chosen = 0, chosen_seen = 0, found_start = 0, found_end = 0;
++
++	*why = 0;
++	if (fdt == 0 || (fdt & 3) || max < 40 || fdt_be32(h) != UPL_FDT_MAGIC) {
++		*why = "LK's device tree has no FDT header";
++		return 0;
++	}
++	total = fdt_be32(h + 4);
++	off_struct = fdt_be32(h + 8);
++	off_strings = fdt_be32(h + 12);
++	version = fdt_be32(h + 20);
++	size_strings = fdt_be32(h + 32);
++	size_struct = fdt_be32(h + 36);
++	if (total < 40 || total > max || version < 17 || (off_struct & 3) || off_struct > total ||
++	    size_struct > total - off_struct || off_strings > total || size_strings > total - off_strings) {
++		*why = "LK's device tree has a header that does not hold together";
++		return 0;
++	}
++	st = h + off_struct;
++	strs = h + off_strings;
++	for (;;) {
++		uint32_t tok;
++
++		if (pos + 4 > size_struct) {
++			*why = "LK's device tree ends without UPL_FDT_END";
++			return 0;
++		}
++		tok = fdt_be32(st + pos);
++		pos += 4;
++		if (tok == UPL_FDT_BEGIN_NODE) {
++			uint32_t n = pos;
++			int chosen;
++
++			while (n < size_struct && st[n]) {
++				n++;
++			}
++			if (n >= size_struct) {
++				*why = "LK's device tree has an unterminated node name";
++				return 0;
++			}
++			/* a child of the root named "chosen" (depth 1 once inside it) */
++			chosen = depth == 1 && n - pos == 6 && st[pos] == 'c' && st[pos + 1] == 'h' && st[pos + 2] == 'o' &&
++			         st[pos + 3] == 's' && st[pos + 4] == 'e' && st[pos + 5] == 'n';
++			pos = (n + 1 + 3) & ~3u;
++			depth++;
++			if (chosen) {
++				if (chosen_seen) {
++					*why = "LK's device tree has /chosen twice";
++					return 0;
++				}
++				chosen_seen = 1;
++				in_chosen = depth;
++			}
++			if (depth > 64) {
++				*why = "LK's device tree is nested too deep";
++				return 0;
++			}
++		} else if (tok == UPL_FDT_END_NODE) {
++			if (depth == 0) {
++				*why = "LK's device tree closes more nodes than it opens";
++				return 0;
++			}
++			if (in_chosen == depth) {
++				in_chosen = 0;
++			}
++			depth--;
++		} else if (tok == UPL_FDT_PROP) {
++			uint32_t len, nameoff;
++
++			if (pos + 8 > size_struct) {
++				*why = "LK's device tree has a cut property";
++				return 0;
++			}
++			len = fdt_be32(st + pos);
++			nameoff = fdt_be32(st + pos + 4);
++			pos += 8;
++			if (len > size_struct - pos) {
++				*why = "LK's device tree has a property longer than its structure block";
++				return 0;
++			}
++			if (in_chosen && in_chosen == depth) {
++				int is_start = fdt_name_is(strs, size_strings, nameoff, "linux,initrd-start");
++				int is_end = fdt_name_is(strs, size_strings, nameoff, "linux,initrd-end");
++
++				if ((is_start && found_start) || (is_end && found_end)) {
++					*why = "LK's /chosen has an initrd property twice";
++					return 0;
++				}
++				if ((is_start || is_end) && len != 4 && len != 8) {
++					*why = "LK's /chosen has an initrd property that is neither 4 nor 8 bytes";
++					return 0;
++				}
++				if (is_start) {
++					found_start = 1;
++					ri->start_at = fdt + off_struct + pos;
++					ri->start_len = len;
++					ri->start = fdt_cell(st + pos, len);
++				} else if (is_end) {
++					found_end = 1;
++					ri->end_at = fdt + off_struct + pos;
++					ri->end_len = len;
++					ri->end = fdt_cell(st + pos, len);
++				}
++			}
++			pos = (pos + len + 3) & ~3u;
++		} else if (tok == UPL_FDT_NOP) {
++			continue;
++		} else if (tok == UPL_FDT_END) {
++			break;
++		} else {
++			*why = "LK's device tree has an unknown token";
++			return 0;
++		}
++	}
++	if (depth != 0) {
++		*why = "LK's device tree ends inside a node";
++		return 0;
++	}
++	if (!chosen_seen) {
++		*why = "LK's device tree has no /chosen";
++		return 0;
++	}
++	if (!found_start || !found_end) {
++		*why = "LK's /chosen has no linux,initrd-start or linux,initrd-end";
++		return 0;
++	}
++	return 1;
++}
++
++/* big-endian, at the property's own length; a value that does not fit 4 bytes is refused (0) */
++static inline int fdt_cell_set(uint64_t at, uint32_t len, uint64_t v)
++{
++	volatile uint8_t *p = (volatile uint8_t *)at;
++
++	if (len == 4) {
++		if (v >> 32) {
++			return 0;
++		}
++		p[0] = (uint8_t)(v >> 24);
++		p[1] = (uint8_t)(v >> 16);
++		p[2] = (uint8_t)(v >> 8);
++		p[3] = (uint8_t)v;
++		return 1;
++	}
++	for (int i = 0; i < 8; i++) {
++		p[i] = (uint8_t)(v >> (56 - 8 * i));
++	}
++	return 1;
++}
++
++/* Both values, in place; 1 when both were written (the caller cleans the lines and reads them back) */
++static inline int fdt_initrd_set(const struct fdt_initrd *ri, uint64_t start, uint64_t end)
++{
++	if ((ri->start_len == 4 && (start >> 32)) || (ri->end_len == 4 && (end >> 32))) {
++		return 0;
++	}
++	return fdt_cell_set(ri->start_at, ri->start_len, start) && fdt_cell_set(ri->end_at, ri->end_len, end);
++}
++
++#endif /* UEFIPL_H */
+diff --git a/tests/chainboot_test.py b/tests/chainboot_test.py
+old mode 100755
+new mode 100644
+index 0800a82..a86baaf
+--- a/tests/chainboot_test.py
++++ b/tests/chainboot_test.py
+@@ -181,6 +181,81 @@ class Chainboot(unittest.TestCase):
+         self.assertNotEqual(r.returncode, 0)
+         self.assertIn('_FVH', r.stderr)
+ 
++    @staticmethod
++    def fake_fat(size=0x10000):
++        fat = bytearray((bytes(range(1, 256)) * (size // 255 + 1))[:size])
++        struct.pack_into('<H', fat, 11, 512)
++        struct.pack_into('<I', fat, 32, size // 512)
++        fat[82:90] = b'FAT32   '
++        fat[510:512] = b'\x55\xaa'
++        return bytes(fat)
++
++    def test_uefi_payload_after_the_fd_4k_aligned(self):
++        """--uefi-payload: "UEPL" at the 4 KiB boundary after UEFD, the FAT 0x1000 after it; word 0x20 = its offset."""
++        import hashlib
++        import zlib
++        image = arm64_image(0x9000, 0x20000, 0x36)
++        fd = self.fake_fd(0x2010)
++        fat = self.fake_fat()
++        with tempfile.TemporaryDirectory() as tmp:
++            (Path(tmp) / 'fat.img').write_bytes(fat)
++            r, out, prog = self.run_chain(boot_v4(gzip.compress(image), b''), uefi=fd,
++                                          extra=['--uefi-payload', str(Path(tmp) / 'fat.img')])
++        self.assertEqual(r.returncode, 0, r.stderr)
++        blob = gzip.decompress(out[4096:4096 + struct.unpack_from('<I', out, 8)[0]])
++        res3 = struct.unpack_from('<Q', blob, 0x30)[0]
++        self.assertEqual(blob[res3:res3 + 16], struct.pack('<IIQ', 0x44464555, len(fd), 0x40000000))
++        fd_end = res3 + 16 + len(fd)
++        off = struct.unpack_from('<Q', blob, 0x20)[0]
++        self.assertEqual(off, (fd_end + 0xfff) & ~0xfff)
++        self.assertEqual(blob[fd_end:off], b'\0' * (off - fd_end))
++        magic, flags, size, dest, sha, crc, data_off = struct.unpack_from('<IIQQ32sII', blob, off)
++        self.assertEqual((magic, flags, size, dest, data_off), (0x4c504555, 1, len(fat), 0x66f00000, 0x1000))
++        self.assertEqual(sha, hashlib.sha256(fat).digest())
++        self.assertEqual(crc, zlib.crc32(fat))
++        self.assertEqual(blob[off + 64:off + 0x1000], b'\0' * (0x1000 - 64))
++        self.assertEqual(blob[off + 0x1000:off + 0x1000 + len(fat)], fat)
++        self.assertEqual(len(blob), off + 0x1000 + len(fat))
++        image_size = struct.unpack_from('<Q', blob, 0x10)[0]
++        self.assertGreaterEqual(image_size, len(blob))
++        self.assertEqual(image_size % 0x100000, 0)
++        self.assertIn('UEFI payload 65536', r.stdout)
++
++    def test_uefi_payload_word_is_zero_without_one(self):
++        image = arm64_image(0x9000, 0x20000, 0x37)
++        r, out, _ = self.run_chain(boot_v4(gzip.compress(image), b''), uefi=self.fake_fd())
++        self.assertEqual(r.returncode, 0, r.stderr)
++        blob = gzip.decompress(out[4096:4096 + struct.unpack_from('<I', out, 8)[0]])
++        self.assertEqual(struct.unpack_from('<Q', blob, 0x20)[0], 0)
++
++    def test_uefi_payload_refusals(self):
++        image = arm64_image(0x9000, 0x20000, 0x38)
++        boot = boot_v4(gzip.compress(image), b'')
++        good = self.fake_fat()
++        cases = [
++            ('not FAT32', good[:82] + b'FAT16   ' + good[90:], 'FAT32 boot sector'),
++            ('no 55 AA', good[:510] + b'\0\0' + good[512:], 'FAT32 boot sector'),
++            ('odd size', good + b'x', 'multiple of 512'),
++            ('too big', self.fake_fat(0x4000200), 'larger than'),
++            ('volume past the file', good[:32] + struct.pack('<I', len(good) // 512 + 1) + good[36:], 'inside the file'),
++        ]
++        for what, fat, want in cases:
++            with self.subTest(what), tempfile.TemporaryDirectory() as tmp:
++                (Path(tmp) / 'fat.img').write_bytes(fat)
++                r, _, _ = self.run_chain(boot, uefi=self.fake_fd(), extra=['--uefi-payload', str(Path(tmp) / 'fat.img')])
++                self.assertNotEqual(r.returncode, 0)
++                self.assertIn(want, r.stderr)
++        with tempfile.TemporaryDirectory() as tmp:
++            (Path(tmp) / 'fat.img').write_bytes(good)
++            r, _, _ = self.run_chain(boot, extra=['--uefi-payload', str(Path(tmp) / 'fat.img')])
++            self.assertNotEqual(r.returncode, 0)
++            self.assertIn('needs --uefi', r.stderr)
++            import os
++            env = dict(os.environ, HAKIOS_INFLATE_MAX='0x20000')
++            r, _, _ = self.run_chain(boot, uefi=self.fake_fd(), env=env, extra=['--uefi-payload', str(Path(tmp) / 'fat.img')])
++            self.assertNotEqual(r.returncode, 0)
++            self.assertIn('LK inflates into', r.stderr)
++
+     def test_unknown_versions_and_bad_lz4_are_refused(self):
+         r, _, _ = self.run_chain(boot_v4(b'\x02\x21\x4c\x18' + b'\0' * 100, b''))
+         self.assertIn('LZ4', r.stderr)
+diff --git a/tests/run.sh b/tests/run.sh
+old mode 100755
+new mode 100644
+index 975bcdb..86a6c8b
+--- a/tests/run.sh
++++ b/tests/run.sh
+@@ -76,6 +76,9 @@ fi
+ # the loader's reading of Android's requests in pmsg (loader/pmsgreq.h): live bytes, the ring's wrap, nonces
+ "${CC:-cc}" -std=gnu11 -Wall -Wextra -Werror -O2 -Iloader tests/pmsgreq_test.c -o "$out/pmsgreq_test"
+ "$out/pmsgreq_test"
++# the UEFI payload: the UEPL container's checks and the in-place /chosen initrd patch (loader/uefipl.h)
++"${CC:-cc}" -std=gnu11 -Wall -Wextra -Werror -O2 -Iloader tests/uefipl_test.c -o "$out/uefipl_test"
++"$out/uefipl_test"
+ 
+ # the drivers: each test #includes one driver's .c file and runs it against tests/fakekernel (the kernel
+ # functions it calls, made of ordinary C) and, where it talks to hardware, a model of that hardware.
+diff --git a/tests/uefipl_test.c b/tests/uefipl_test.c
+new file mode 100644
+index 0000000..d41b772
+--- /dev/null
++++ b/tests/uefipl_test.c
+@@ -0,0 +1,347 @@
++/*
++ * loader/uefipl.h on made-up images and device trees: the UEPL container checks (uepl_check) and the
++ * in-place /chosen linux,initrd-start/end patch (fdt_initrd_find, fdt_initrd_set).
++ *
++ *   uefipl_test                       run every case
++ *   uefipl_test patch IN OUT START END   (a tool for the host QEMU runs) set the initrd cells of the
++ *                                     device tree IN, as the loader does, and write OUT
++ */
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include "uefipl.h"
++
++static int failed;
++
++#define CHECK(cond, ...) do { if (!(cond)) { printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); \
++	printf("\n"); failed = 1; } } while (0)
++
++/* ---- a small FDT writer ---- */
++struct fdtw {
++	uint8_t st[4096], strs[512];
++	uint32_t nst, nstrs;
++};
++
++static void put32(uint8_t *p, uint32_t v)
++{
++	p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v;
++}
++
++static void tok(struct fdtw *w, uint32_t t)
++{
++	put32(w->st + w->nst, t);
++	w->nst += 4;
++}
++
++static void node(struct fdtw *w, const char *name)
++{
++	tok(w, UPL_FDT_BEGIN_NODE);
++	size_t n = strlen(name) + 1;
++	memcpy(w->st + w->nst, name, n);
++	w->nst += (uint32_t)((n + 3) & ~3u);
++}
++
++static uint32_t str_off(struct fdtw *w, const char *name);
++
++static void prop(struct fdtw *w, const char *name, const void *v, uint32_t len)
++{
++	tok(w, UPL_FDT_PROP);
++	put32(w->st + w->nst, len);
++	put32(w->st + w->nst + 4, str_off(w, name));
++	w->nst += 8;
++	memcpy(w->st + w->nst, v, len);
++	w->nst += (len + 3) & ~3u;
++}
++
++static uint32_t str_off(struct fdtw *w, const char *name)
++{
++	for (uint32_t i = 0; i < w->nstrs; i += (uint32_t)strlen((char *)w->strs + i) + 1) {
++		if (!strcmp((char *)w->strs + i, name)) {
++			return i;
++		}
++	}
++	uint32_t at = w->nstrs;
++	memcpy(w->strs + at, name, strlen(name) + 1);
++	w->nstrs += (uint32_t)strlen(name) + 1;
++	return at;
++}
++
++static void prop32(struct fdtw *w, const char *name, uint32_t v)
++{
++	uint8_t b[4];
++	put32(b, v);
++	prop(w, name, b, 4);
++}
++
++static void prop64(struct fdtw *w, const char *name, uint64_t v)
++{
++	uint8_t b[8];
++	put32(b, (uint32_t)(v >> 32));
++	put32(b + 4, (uint32_t)v);
++	prop(w, name, b, 8);
++}
++
++/* the blob: header, empty reservation map, structure, strings; 8-aligned in a buffer of 16 KiB */
++static uint8_t *finish(struct fdtw *w, uint32_t *total_out)
++{
++	static uint8_t buf[16384] __attribute__((aligned(8)));
++	uint32_t off_rsv = 40, off_st = 56, off_strs = off_st + w->nst, total = off_strs + w->nstrs;
++
++	memset(buf, 0, sizeof(buf));
++	put32(buf, UPL_FDT_MAGIC);
++	put32(buf + 4, total);
++	put32(buf + 8, off_st);
++	put32(buf + 12, off_strs);
++	put32(buf + 16, off_rsv);
++	put32(buf + 20, 17);
++	put32(buf + 24, 16);
++	put32(buf + 32, w->nstrs);
++	put32(buf + 36, w->nst);
++	memcpy(buf + off_st, w->st, w->nst);
++	memcpy(buf + off_strs, w->strs, w->nstrs);
++	*total_out = total;
++	return buf;
++}
++
++enum { CELLS4, CELLS8, MISSING_END, LEN_2, NO_CHOSEN, IN_SUBNODE, TWICE, CHOSEN_NOT_AT_ROOT };
++
++static uint8_t *make_tree(int kind, uint32_t *total)
++{
++	static struct fdtw w;
++	memset(&w, 0, sizeof(w));
++	node(&w, "");
++	prop32(&w, "#address-cells", 2);
++	tok(&w, UPL_FDT_NOP);
++	node(&w, "cpus");
++	prop32(&w, "linux,initrd-start", 0x11111111);   /* not in /chosen: never taken */
++	tok(&w, UPL_FDT_END_NODE);
++	if (kind == CHOSEN_NOT_AT_ROOT) {
++		node(&w, "soc");
++		node(&w, "chosen");
++		prop32(&w, "linux,initrd-start", 0x66f00000);
++		prop32(&w, "linux,initrd-end", 0x68b246ed);
++		tok(&w, UPL_FDT_END_NODE);
++		tok(&w, UPL_FDT_END_NODE);
++	} else if (kind != NO_CHOSEN) {
++		node(&w, "chosen");
++		prop(&w, "bootargs", "console=ttyS0 androidboot.x=y", 30);
++		if (kind == IN_SUBNODE) {
++			node(&w, "sub");
++		}
++		if (kind == CELLS8) {
++			prop64(&w, "linux,initrd-start", 0x66f00000);
++		} else {
++			prop32(&w, "linux,initrd-start", 0x66f00000);
++		}
++		if (kind == LEN_2) {
++			prop(&w, "linux,initrd-end", "\x68\xb2", 2);
++		} else if (kind == CELLS8) {
++			prop64(&w, "linux,initrd-end", 0x68b246ed);
++		} else if (kind != MISSING_END) {
++			prop32(&w, "linux,initrd-end", 0x68b246ed);
++		}
++		if (kind == TWICE) {
++			prop32(&w, "linux,initrd-end", 0x68b246ed);
++		}
++		if (kind == IN_SUBNODE) {
++			tok(&w, UPL_FDT_END_NODE);
++		}
++		prop(&w, "kaslr-seed", "\0\0\0\0\0\0\0\0", 8);
++		tok(&w, UPL_FDT_END_NODE);
++	}
++	node(&w, "memory@40000000");
++	prop32(&w, "device_type", 0);
++	tok(&w, UPL_FDT_END_NODE);
++	tok(&w, UPL_FDT_END_NODE);
++	tok(&w, UPL_FDT_END);
++	return finish(&w, total);
++}
++
++static void test_fdt(void)
++{
++	struct fdt_initrd ri;
++	const char *why;
++	uint32_t total;
++	uint8_t *t;
++
++	t = make_tree(CELLS4, &total);
++	CHECK(fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why), "4-byte cells found (%s)", why);
++	CHECK(ri.start == 0x66f00000 && ri.end == 0x68b246ed && ri.start_len == 4 && ri.end_len == 4, "4-byte values");
++	uint8_t before[16384];
++	memcpy(before, t, sizeof(before));
++	CHECK(fdt_initrd_set(&ri, 0x66f00000, 0x6af00000), "4-byte set");
++	struct fdt_initrd now;
++	CHECK(fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &now, &why) && now.start == 0x66f00000 && now.end == 0x6af00000,
++	      "4-byte cells read back");
++	int changed = 0;
++	for (uint32_t i = 0; i < total; i++) {
++		changed += t[i] != before[i];
++	}
++	CHECK(changed >= 1 && changed <= 4, "only the end cell's bytes changed (%d)", changed);
++	CHECK(fdt_be32(t + 4) == total, "totalsize unchanged");
++	CHECK(!fdt_initrd_set(&ri, 0x66f00000, 0x16af00000ull), "a 4-byte cell refuses a value above 4 GiB");
++
++	t = make_tree(CELLS8, &total);
++	CHECK(fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why) && ri.start_len == 8 && ri.end_len == 8 &&
++	      ri.start == 0x66f00000 && ri.end == 0x68b246ed, "8-byte cells found");
++	CHECK(fdt_initrd_set(&ri, 0x66f00000, 0x6af00000) && fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &now, &why) &&
++	      now.end == 0x6af00000, "8-byte cells set");
++
++	static const struct { int kind; const char *want; } bad[] = {
++		{ MISSING_END, "no linux,initrd-start or linux,initrd-end" },
++		{ LEN_2, "neither 4 nor 8" },
++		{ NO_CHOSEN, "no /chosen" },
++		{ IN_SUBNODE, "no linux,initrd-start or linux,initrd-end" },
++		{ TWICE, "twice" },
++		{ CHOSEN_NOT_AT_ROOT, "no /chosen" },
++	};
++	for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
++		t = make_tree(bad[i].kind, &total);
++		int ok = fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why);
++		CHECK(!ok && why && strstr(why, bad[i].want), "bad tree %d refused with \"%s\" (got %s)", bad[i].kind, bad[i].want,
++		      why ? why : "(accepted)");
++	}
++
++	/* broken headers and structure */
++	t = make_tree(CELLS4, &total);
++	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, total - 1, &ri, &why), "totalsize beyond the window is refused");
++	put32(t, 0x12345678);
++	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why) && strstr(why, "no FDT header"), "bad magic refused");
++	t = make_tree(CELLS4, &total);
++	put32(t + 36, fdt_be32(t + 36) - 8);   /* the structure block cut before UPL_FDT_END */
++	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why), "a cut structure block is refused");
++	t = make_tree(CELLS4, &total);
++	put32(t + 56 + 12, 0x7fffffff);        /* the root's first property (after its 8-byte BEGIN_NODE): a length far past the block */
++	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why), "an overlong property is refused (%s)", why);
++	t = make_tree(CELLS4, &total);
++	put32(t + 20, 16);
++	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why), "a version-16 tree is refused");
++}
++
++/* ---- UEPL ---- */
++static uint32_t crc32_sw(const uint8_t *p, uint64_t n)
++{
++	uint32_t c = ~0u;
++	while (n--) {
++		c ^= *p++;
++		for (int k = 0; k < 8; k++) {
++			c = c >> 1 ^ (0xedb88320u & -(c & 1));
++		}
++	}
++	return ~c;
++}
++
++#define IMG_SIZE 0x40000u
++static uint8_t img[IMG_SIZE] __attribute__((aligned(4096)));
++
++static void make_image(uint64_t off, uint64_t size)
++{
++	struct uepl_header h = { UEPL_MAGIC, UEPL_FLAG_CRC32, size, 0x66f00000, { 0 }, 0, UEPL_DATA_OFF };
++	uint8_t *fat = img + off + UEPL_DATA_OFF;
++
++	memset(img, 0, sizeof(img));
++	for (uint64_t i = 0; i < size; i++) {
++		fat[i] = (uint8_t)(i * 7 + 3);
++	}
++	fat[11] = 0; fat[12] = 2;                     /* 512-byte sectors */
++	uint32_t tot = (uint32_t)(size / 512);
++	memcpy(fat + 32, &tot, 4);
++	memcpy(fat + 82, "FAT32   ", 8);
++	fat[510] = 0x55; fat[511] = 0xaa;
++	h.crc32 = crc32_sw(fat, size);
++	memcpy(img + off, &h, sizeof(h));
++}
++
++static void test_uepl(void)
++{
++	const char *why;
++	uint64_t base = (uint64_t)(uintptr_t)img, off = 0x3000, size = 0x8000;
++
++	make_image(off, size);
++	CHECK(uepl_check(base, off, IMG_SIZE, 0x66f00000, 0x4000000, &why) != 0, "a good container is taken (%s)", why);
++	CHECK(crc32_sw((uint8_t *)"123456789", 9) == 0xcbf43926u, "the CRC-32 is zlib's");
++
++	struct { const char *what; int field; uint64_t v; const char *want; } bad[] = {
++		{ "magic", 0, 0x4c504556, "magic" },
++		{ "no crc flag", 1, 0, "flags" },
++		{ "unknown flag", 1, 3, "flags" },
++		{ "size 0", 2, 0, "512-byte" },
++		{ "size odd", 2, 0x8001, "512-byte" },
++		{ "size > window", 2, 0x4000200, "larger than" },
++		{ "size past image", 2, IMG_SIZE, "past the end" },
++		{ "dest", 3, 0x67000000, "dest" },
++		{ "data_off", 5, 0x800, "0x1000" },
++	};
++	for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
++		make_image(off, size);
++		struct uepl_header *h = (struct uepl_header *)(img + off);
++		switch (bad[i].field) {
++		case 0: h->magic = (uint32_t)bad[i].v; break;
++		case 1: h->flags = (uint32_t)bad[i].v; break;
++		case 2: h->size = bad[i].v; break;
++		case 3: h->dest = bad[i].v; break;
++		case 5: h->data_off = (uint32_t)bad[i].v; break;
++		}
++		const volatile struct uepl_header *r = uepl_check(base, off, IMG_SIZE, 0x66f00000, 0x4000000, &why);
++		CHECK(!r && why && strstr(why, bad[i].want), "%s refused with \"%s\" (got %s)", bad[i].what, bad[i].want,
++		      why ? why : "(accepted)");
++	}
++	make_image(off, size);
++	CHECK(!uepl_check(base, off + 0x10, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "4 KiB"), "unaligned header refused");
++	CHECK(!uepl_check(base, IMG_SIZE, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "outside"), "header past the image refused");
++	CHECK(!uepl_check(base, off, off + 0x1000 + size - 512, 0x66f00000, 0x4000000, &why) && strstr(why, "past the end"),
++	      "FAT cut by image_size refused");
++	img[off + UEPL_DATA_OFF + 511] = 0;
++	CHECK(!uepl_check(base, off, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "boot sector"), "no 55 AA refused");
++	make_image(off, size);
++	memcpy(img + off + UEPL_DATA_OFF + 82, "FAT16   ", 8);
++	CHECK(!uepl_check(base, off, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "boot sector"), "FAT16 refused");
++	make_image(off, size);
++	uint32_t tot = (uint32_t)(size / 512 + 1);
++	memcpy(img + off + UEPL_DATA_OFF + 32, &tot, 4);
++	CHECK(!uepl_check(base, off, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "larger than its size"),
++	      "a volume larger than the payload refused");
++}
++
++static int patch_file(const char *in, const char *out, uint64_t start, uint64_t end)
++{
++	static uint8_t buf[0x400000] __attribute__((aligned(8)));
++	FILE *f = fopen(in, "rb");
++	struct fdt_initrd ri, now;
++	const char *why;
++
++	if (!f) {
++		perror(in);
++		return 1;
++	}
++	size_t n = fread(buf, 1, sizeof(buf), f);
++	fclose(f);
++	if (!fdt_initrd_find((uint64_t)(uintptr_t)buf, n, &ri, &why)) {
++		fprintf(stderr, "%s: %s\n", in, why);
++		return 1;
++	}
++	if (!fdt_initrd_set(&ri, start, end) || !fdt_initrd_find((uint64_t)(uintptr_t)buf, n, &now, &why) ||
++	    now.start != start || now.end != end) {
++		fprintf(stderr, "%s: could not set the cells\n", in);
++		return 1;
++	}
++	printf("%s: /chosen initrd %#llx..%#llx (%u+%u bytes) -> %#llx..%#llx\n", out, (unsigned long long)ri.start,
++	       (unsigned long long)ri.end, ri.start_len, ri.end_len, (unsigned long long)start, (unsigned long long)end);
++	f = fopen(out, "wb");
++	if (!f || fwrite(buf, 1, n, f) != n || fclose(f)) {
++		perror(out);
++		return 1;
++	}
++	return 0;
++}
++
++int main(int argc, char **argv)
++{
++	if (argc == 6 && !strcmp(argv[1], "patch")) {
++		return patch_file(argv[2], argv[3], strtoull(argv[4], 0, 0), strtoull(argv[5], 0, 0));
++	}
++	test_fdt();
++	test_uepl();
++	printf(failed ? "uefipl_test: FAILED\n" : "uefipl_test: ok (UEPL container checks, /chosen initrd patch)\n");
++	return failed;
++}
+-- 
+2.43.0
+

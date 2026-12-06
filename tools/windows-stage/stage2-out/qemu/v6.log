@@ -1,0 +1,51 @@
+== FD cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94
+== payload c2300477d0b6fbd1488e7e239c2359bce27ce710935e1e304e5f9554d974268a
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
++    8s DARWINBOOT: hand-off to the kernel
++    8s [HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
++    8s [HAKIOS-XNU] K2 boot CPU: MMU and caches on next
++    8s [HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
++    8s [HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
++    8s [HAKIOS-XNU] K4 serial_init
++    8s [HAKIOS-XNU] K5 PE_create_console
++    8s [HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
++    8s [HAKIOS-XNU] K5c no panic region (none in the ADT)
++    8s [HAKIOS-XNU] K5d initialize console: graphics mode
++    8s [HAKIOS-XNU] K6 PE_create_console returned
++    8s [HAKIOS-XNU] K7 PE_init_printf returned
++    8s [HAKIOS-XNU] K8 machine_startup
++    8s [HAKIOS-XNU] K9 kernel_bootstrap
++   11s [HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
++   11s [HAKIOS-XNU] K11 PE_init_iokit
++   11s [HAKIOS-XNU] K12 PE_init_iokit returned
++   11s [HAKIOS-XNU] panic screen drawn; frames 0xfffffff007415cb8 0xfffffff0079dd038 0xfffffff007413894 0xfffffff0074125d8 0xfffffff0079c6e54 0xfffffff0079c75cc 0xffff
++   11s [HAKIOS-XNU] pages=0x000000000000bc43 free=0x000000000000b847
++   11s [HAKIOS-XNU] panic: Kernel data abort. at pc 0xfffffff0079c6e5c, lr 0xfffffff0079c6e54 (saved state: 0xfffffff1d949b770)
++   11s [HAKIOS-XNU] PSCI SYSTEM_RESET in hakios-panic-reset s
+== stopped after 110s
+== qemu -d guest_errors,unimp lines: 3
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0xC40FFE8, size 4, region '(null)', reason: rejected
+== ring: XNU lines
+862
+742:[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+743:[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+745:[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
+746:[HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
+747:[HAKIOS-XNU] K4 serial_init
+748:[HAKIOS-XNU] K5 PE_create_console
+749:[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+750:[HAKIOS-XNU] K5c no panic region (none in the ADT)
+751:[HAKIOS-XNU] K5d initialize console: graphics mode
+752:[HAKIOS-XNU] K6 PE_create_console returned
+753:[HAKIOS-XNU] K7 PE_init_printf returned
+754:[HAKIOS-XNU] K8 machine_startup
+755:[HAKIOS-XNU] K9 kernel_bootstrap
+808:[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+812:[HAKIOS-XNU] K11 PE_init_iokit
+818:[HAKIOS-XNU] K12 PE_init_iokit returned
+855:[HAKIOS-XNU] panic screen drawn; frames 0xfffffff007415cb8 0xfffffff0079dd038 0xfffffff007413894 0xfffffff0074125d8 0xfffffff0079c6e54 0xfffffff0079c75cc 0xfffffff0078f76dc 0xfffffff0078f6d90 0xfffffff0078f0a08 0xfffffff0078f93d4 0xfffffff007417604
+856:[HAKIOS-XNU] pages=0x000000000000bc43 free=0x000000000000b847
+857:[HAKIOS-XNU] panic: Kernel data abort. at pc 0xfffffff0079c6e5c, lr 0xfffffff0079c6e54 (saved state: 0xfffffff1d949b770)
+868:[HAKIOS-XNU] PSCI SYSTEM_RESET in hakios-panic-reset s

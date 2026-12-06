@@ -1,0 +1,58 @@
+From 76a2e1cb6e80d0f5bd6b2e313226cfd192174382 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 22:03:22 +0800
+Subject: [PATCH 182/319] fix(examples): the firmware comes from the official
+ archive
+
+The template names the [firmware.image] table (url, SHA-256, MD5, bytes of the
+official fastboot archive) and the preflight chain that downloads it, retains
+the named inputs, deletes the archive and generates the package binaries; no
+extracted firmware lives in a repository.
+---
+ examples/device/README.md  |  2 +-
+ examples/device/board.toml | 16 +++++++++++++---
+ 2 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/examples/device/README.md b/examples/device/README.md
+index a0b1ae3..d4adec1 100644
+--- a/examples/device/README.md
++++ b/examples/device/README.md
+@@ -9,7 +9,7 @@ hardware inputs before building.
+ 2. Set the board name, description, firmware paths, and complete component selection. Add the shared `UniXNURamDiskDxe` and filesystem dependencies to the firmware DSC and FDF using the [firmware integration guide](https://unixnu.com/porting/uefi-firmware#required-integration).
+ 3. Pin a reviewed SoC commit in `feeds.toml`.
+ 4. Rename `configs/example_defconfig` and `dts/board.dts` for the board, then update `kernel.defconfig` and `device_tree.source`. Fill the DTS model, compatible values, memory map, CPU selection, and peripherals.
+-5. List firmware sources and hashes in `proprietary-files.txt`.
++5. Pin the official firmware archive in `board.toml` `[firmware.image]` and list the extracted inputs and hashes in `proprietary-files.txt`; extracted firmware lives in no repository.
+ 6. Set partition geometry and payload inputs from the device's records.
+ 7. Match the identity in `porting.toml` to `board.toml`. Cover every selected component and dependency, with board-specific ownership paths, findings and completion criteria.
+ 8. Enable the template CI workflows and require the `Porting record` check on the official device branch.
+diff --git a/examples/device/board.toml b/examples/device/board.toml
+index d1ae6c5..1f57d93 100644
+--- a/examples/device/board.toml
++++ b/examples/device/board.toml
+@@ -24,9 +24,19 @@ source = "device:dts/board.dts"
+ include_dirs = ["soc:dts"]
+ 
+ [firmware]
+-# Scripts that run before the firmware build, with UNIXNU_UEFI set to the firmware
+-# checkout: build the firmware device tree the boot image carries, check the memory map.
+-# preflight = ["scripts/check-example-firmware.py"]
++# Scripts that run before the firmware build, with UNIXNU_UEFI (the firmware checkout) and
++# UNIXNU_DEVICE (this repository) in the environment: fetch the official firmware archive, extract
++# the inputs, generate the package binaries, build the firmware device tree, check the memory map.
++# preflight = ["scripts/download-example-firmware.py", "scripts/extract-example-firmware.py --delete-archive", "scripts/check-example-firmware.py"]
++
++# The official fastboot archive the firmware inputs come from: downloaded with concurrent HTTP
++# ranges, streamed, only the named inputs retained, the archive itself deleted after extraction.
++# No extracted firmware lives in a repository.
++# ["firmware"."image"]
++# "url" = "https://cdn.example.com/vendor/device_images_1.0.0.tgz"
++# "sha256" = "0000000000000000000000000000000000000000000000000000000000000000"
++# "md5" = "00000000000000000000000000000000"
++# "bytes" = 0
+ 
+ # Replace with this board's UEFI configuration and paths.
+ config = "example"
+-- 
+2.43.0
+

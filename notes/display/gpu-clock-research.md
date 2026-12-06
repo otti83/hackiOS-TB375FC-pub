@@ -1,0 +1,17 @@
+# GPU core clock: what we can learn from buntOS and Android (2026-12-03)
+
+## 1. buntOS (mainline panthor, same TB375FC)
+- The GPUEB owns all of the GPU's power, clocks and voltage. The kernel sends **only POWER_CONTROL and CMD_COMMIT (target = GPU)** through the mailbox (patch 0073). "No clocks or regulators either: the GPUEB does all of that."; "the buck is shared by the GPU and the stack. The vendor driver does not implement the dual-rail command on this SoC"; "CMD_COMMIT + target GPU is the command the vendor kernel uses for normal DVFS". In other words, **the path buntOS uses is the same as our COMMIT** (the IPI format is also shared).
+- 0191: after power-on the GPUEB comes back at OPP 0 (1400 MHz), and while DVFS_SLEEP (dvfs_state bit 5) is set it silently discards COMMITs (returning success). Wait for the bit to drop and COMMIT again. **We wait for settled after ACTIVE_SLEEP_CONTROL(on) and then COMMIT (since v34), so this is satisfied** (K-gpu: "opp watch commit: settled", cur_oppidx 36, fmeter 820015).
+- Evidence of performance (bringup-checklist.md §8, 2026-11-11): on Linux, in a large outdoor glmark2 loop (2944×1840), `cur_fgpu` is 1400 MHz, **an audible noise (coil whine) appears at 1400 MHz**, "scrolling is latency bound, and raising the clock gives more frames", and capping the OPP at 542 MHz changes how it feels. → On Linux **the clock really does affect speed**.
+- So "just COMMIT to the GPUEB and it gets faster" holds on buntOS. Only we stay at 265 MHz (both the cycle counter and performance). The candidates are **things other than COMMIT that buntOS does on the GPU side (panthor) and we do not**. The MT6897 differences on the panthor side: L2 / coherency settings (we have COHERENCY_ENABLE 0), `GPU_COMMAND` related, "No ASN hash", no dma-coherent (the vendor keeps the DSU through a TF-A call), and so on. These are separate from the clock path.
+- No copy of the vendor source (gpufreq_mt6897.c, `__gpufreq_switch_clksrc`, `mfg_ck_fast_ref`, `CLK_MFG_SEL_MFGPLL`) exists on this PC / WSL (searched: under wireless, gpu-user, upstream). buntOS's patch 0013 defines the topckgen MUXes, but **does not define the two for the GPU (CLK_CFG_30), leaving them to the MFG PLL controller**.
+
+## 2. Correspondence with our logs
+- At boot, topckgen CLK_CFG_3 (0x40) = 0x5058080: the **gates of mfg_ref and mfgsc_ref are set (stopped)**. CLK_CFG_30 (0x1f0) = 0xffff7b00 (byte 0 = 0x00, byte 1 = 0x7b, no gate). In v68t, ungating the reference and selecting parent 1 did not make the counter move.
+- Android (read only): the fmeter / Con1 readings of gpufreq_status look the same as ours (OPP 64: fmeter 264976, con1 265000. Inactive: fmeter 26000). The debugfs `clk_summary` had no GPU clocks (Android then had a kernel panic. Never touch debugfs again).
+
+## 3. Decision this time
+- There is not yet enough to say definitively "switch the parking mux to the MFG PLL": the mux parent mapping table, the meaning of byte 1 (0x7b), and the values of the PLL controllers (0x13fa0000 / 0x13fa0c00) are unknown. **No write will be built.**
+- First, **read the state of the mux and the PLL by measurement** (v71 / v71g: K-gpll). While the GPU is busy, print the MFG PLL and MFGSC PLL controllers (16 words each), the MFG top config (16 words × 2), and CLK_CFG_30 / CLK_CFG_3 together. The PLL frequency can be read from the PLL CON (pcw, postdiv), and the selected parent from the mux value.
+- Once read, we can tell whether the mux is on the reference side (265 MHz) or the PLL side, and what frequency the MFGSC PLL is at.

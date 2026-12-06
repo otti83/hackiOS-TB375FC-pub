@@ -1,0 +1,10 @@
+# XNU patches shared by every MT6897 board, applied in line order by the kernel build.
+#
+# Stage-2 build fix (as the sdm710 SoC series of sirius, docs/devices/sirius-*.md): the ARM64 and OS series
+# assume two framework patches they do not list. Without sheng-platform-power.patch the last OS patch,
+# zzz-boot-progress.patch, fails on bsd_init.c:773 (it quotes that block as context). Its code is guarded by
+# XNU_SHENG_PMGR, which this board does not set, so it compiles to nothing.
+# native-smp-secondary.patch sets MAX_CPUS 8 and Affinity1 core numbering, which is MT6897's MPIDR layout
+# (cores at 0x000, 0x100, ... 0x700).
+arch:../../../patches/xnu/native-smp-secondary.patch
+arch:../../../patches/xnu/sheng-platform-power.patch

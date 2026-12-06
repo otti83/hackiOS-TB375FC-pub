@@ -1,0 +1,202 @@
+From d104c8236ea58d2607682c5d297e9002f8bcef64 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 00:52:05 +0800
+Subject: [PATCH 253/319] build(wifi): integrate native authentication and Data
+ firmware packaging
+
+Stage the signed supplicant, launchd cache and hash-pinned firmware through the existing Data addon and trust bundle. Compile the BSD firmware reader and preserve original jobs, trust modules and Data identity.
+
+Validation: kernel, payload and boot-image builds and packed signatures, firmware hashes and preserved inputs pass verification.
+---
+ scripts/build-boot-runtime.py         | 112 +++++++++++++++++++++++---
+ scripts/build-sheng-source-storage.py |   3 +-
+ scripts/unixnu/runtime.py             |   4 +-
+ 3 files changed, 107 insertions(+), 12 deletions(-)
+
+diff --git a/scripts/build-boot-runtime.py b/scripts/build-boot-runtime.py
+index 3bf7d84..f07ad7f 100644
+--- a/scripts/build-boot-runtime.py
++++ b/scripts/build-boot-runtime.py
+@@ -6,6 +6,7 @@ stored in source control. Existing Data seeds are copied into no writable mount.
+ """
+ import argparse
+ import contextlib
++import hashlib
+ import json
+ import os
+ from pathlib import Path
+@@ -90,6 +91,17 @@ def build_plugin(target):
+     return ROOT / 'build' / ('adreno-metal-plugin27' if target == 'ios27' else 'adreno-metal-plugin')
+ 
+ 
++def verified_cdhash(path, detached=None):
++    options = ['--detached', str(detached)] if detached else []
++    run('codesign', '--verify', '--strict', *options, path)
++    detail = subprocess.run(['codesign', '--display', '--verbose=4', *options, str(path)],
++                            check=True, capture_output=True, text=True).stderr
++    match = re.search(r'^CDHash=([0-9a-f]{40})$', detail, re.M)
++    if not match:
++        raise SystemExit('no CDHash for ' + str(path))
++    return match[1]
++
++
+ def addon_hashes(path, work):
+     data = path.read_bytes()
+     if data[:8] != b'NGPUADD2' or len(data) < 24 or struct.unpack_from('<Q', data, 16)[0] != len(data):
+@@ -114,18 +126,57 @@ def addon_hashes(path, work):
+             executables.append(output)
+     if at != len(data) or not executables:
+         raise SystemExit('invalid addon length or no executables')
+-    hashes = []
+-    for executable in executables:
+-        run('codesign', '--verify', '--strict', executable)
+-        detail = subprocess.run(['codesign', '--display', '--verbose=4', str(executable)],
+-                                check=True, capture_output=True, text=True).stderr
+-        match = re.search(r'^CDHash=([0-9a-f]{40})$', detail, re.M)
+-        if not match:
+-            raise SystemExit('no CDHash for ' + str(executable))
+-        hashes.append(match[1])
++    hashes = [verified_cdhash(executable) for executable in executables]
++    cache = work / 'xpc/launchd.plist'
++    if cache.is_file():
++        signature = cache.with_suffix('.plist.sig')
++        if not signature.is_file():
++            raise SystemExit('owner launchd cache requires its detached signature')
++        hashes.append(verified_cdhash(cache, signature))
+     return sorted(set(hashes))
+ 
+ 
++def merge_launchd_cache(source, daemons, destination):
++    """Add owner jobs to the OS's precompiled launchd service dictionary."""
++    original = plistlib.loads(source.read_bytes())
++    merged = plistlib.loads(source.read_bytes())
++    jobs = merged['LaunchDaemons']
++    added = []
++    for path in sorted(daemons.glob('*.plist')):
++        job = plistlib.loads(path.read_bytes())
++        if not job['Label'].startswith('org.unixnu.'):
++            raise ValueError('owner service label required: ' + str(path))
++        key = '/System/Library/LaunchDaemons/' + path.name
++        if key in jobs:
++            raise ValueError('OS launchd cache already owns ' + key)
++        jobs[key] = job
++        added.append(key)
++    if not added:
++        raise ValueError('no owner launchd jobs')
++    assert all(merged[key] == value for key, value in original.items() if key != 'LaunchDaemons')
++    assert all(jobs[key] == value for key, value in original['LaunchDaemons'].items())
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    # This dictionary is consumed by launchd's private cached-plist parser.
++    # Use the platform serializer for its binary representation.
++    destination.write_bytes(plistlib.dumps(merged, fmt=plistlib.FMT_XML, sort_keys=False))
++    run('plutil', '-convert', 'binary1', destination)
++    assert plistlib.loads(destination.read_bytes()) == merged
++    return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
++                output_sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),
++                original_jobs=len(original['LaunchDaemons']), added_jobs=added,
++                original_entries_preserved=True, serializer='Apple plutil binary1')
++
++
++def sign_launchd_cache(path):
++    """The unchanged OS cache loader checks this signature and its trust hash."""
++    signature = path.with_suffix('.plist.sig')
++    run('codesign', '--force', '--sign', '-', '--pagesize', '4096',
++        '--digest-algorithm', 'sha256', '--identifier', 'org.unixnu.wifi.launchd-cache',
++        '--detached', signature, path)
++    return dict(cdhash=verified_cdhash(path, signature),
++                detached_signature_sha256=hashlib.sha256(signature.read_bytes()).hexdigest())
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('--request', type=Path, required=True)
+@@ -161,6 +212,49 @@ def main():
+                         candidate = combined
+                     addon = out / 'gpuaddon.bin'
+                     candidate.replace(addon)
++        if request.get('wifi_tool'):
++            wifi = work / 'wifi'
++            run(sys.executable, Path(request['device']) / request['wifi_tool'], wifi, request['wifi_target'])
++            extra = []
++            wifi_report = json.loads((wifi / 'report.json').read_text())
++            if wifi_report.get('firmware_prefix'):
++                extra += [wifi_report['firmware_prefix'], wifi / 'firmware']
++            if request.get('wifi_launchd_cache'):
++                cache_work = work / 'launchd-cache'
++                cache_work.mkdir()
++                with os_mount(request['os_image'], cache_work) as mount:
++                    cache_report = merge_launchd_cache(mount / 'System/Library/xpc/launchd.plist',
++                        wifi / 'daemons', wifi / 'xpc/launchd.plist')
++                cache_report.update(sign_launchd_cache(wifi / 'xpc/launchd.plist'))
++                extra += ['xpc', wifi / 'xpc']
++                (out / 'wifi-launchd-cache.json').write_text(json.dumps(cache_report, indent=2) + '\n')
++            candidate = work / 'wifi-addon.bin'
++            script('addon-add-dir.py', addon, candidate, request.get('wifi_bin_prefix', 'bin'), wifi / 'bin',
++                   'etc/wifi', wifi / 'etc/wifi', 'daemons', wifi / 'daemons', *extra)
++            addon = out / 'wifi-addon.bin'
++            candidate.replace(addon)
++            (out / 'wifi-service.json').write_bytes((wifi / 'report.json').read_bytes())
++            if trust is not None:
++                # Keep every original module intact. Append only absent hashes;
++                # rebuilding from a previously integrated addon stays idempotent.
++                hashes = addon_hashes(addon, work / 'signed-addon')
++                data = trust.read_bytes()
++                count = struct.unpack_from('<I', data)[0]
++                offsets = list(struct.unpack_from(f'<{count}I', data, 4)) + [len(data)]
++                known = set()
++                for index in range(count):
++                    module = data[offsets[index]:offsets[index + 1]]
++                    version, _, entries = struct.unpack_from('<I16sI', module)
++                    stride = {0: 20, 1: 22, 2: 24}.get(version)
++                    if stride is None or len(module) != 24 + entries * stride:
++                        raise SystemExit('invalid original trust module')
++                    known.update(module[24 + i * stride:44 + i * stride].hex() for i in range(entries))
++                missing = sorted(set(hashes) - known)
++                if missing:
++                    candidate = work / 'wifi-trust.bundle'
++                    script('trust-append-module.py', trust, candidate, *missing)
++                    trust = out / 'wifi-owner-trust.bundle'
++                    candidate.replace(trust)
+         if trust is None:
+             original = work / 'apple-trust.bundle'
+             script('bundle-ipsw-trust.py', original, *request['trust_modules'])
+diff --git a/scripts/build-sheng-source-storage.py b/scripts/build-sheng-source-storage.py
+index 697f168..d1206c0 100644
+--- a/scripts/build-sheng-source-storage.py
++++ b/scripts/build-sheng-source-storage.py
+@@ -182,7 +182,7 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
+     c = json.loads((obj / 'osfmk/DEVELOPMENT/startup.o.json').read_text().strip().rstrip(','))
+     # BSD sources (sys/proc.h, the system calls) take kern_exec's flags.
+     bsd = json.loads((obj / 'bsd/DEVELOPMENT/kern_exec.o.json').read_text().strip().rstrip(','))
+-    bsd_sources = {'BootWatchdogPolicy.c', 'BootDiagExport.c'}
++    bsd_sources = {'BootWatchdogPolicy.c', 'BootDiagExport.c', 'WifiFirmware.c'}
+     includes = ['-I', str(out / 'headers/include'), '-I', str(ROOT / 'kits/VerifiedRoot/include'),
+                 '-I', str(ROOT / 'drivers/VirtioMmioBlock'), '-I', str(tree / '.cache/xnu-work/osfmk')]
+     flags = ['-DNATIVE_UFS_SOURCE_API=1', '-DNATIVE_VERIFIED_BLOCK=1',
+@@ -204,6 +204,7 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
+         sources.append(device_source('BootWatchdogPolicy.c'))
+         # The diagnostic file export (sheng-diag-export): the unified log, crash reports and a screenshot, read through the VFS.
+         sources.append(device_source('BootDiagExport.c'))
++        sources.append(device_source('WifiFirmware.c'))
+     latency = next((directory / 'BootLatencyTrace.c' for directory in package_dirs
+                     if (directory / 'BootLatencyTrace.c').is_file()), None)
+     if latency:
+diff --git a/scripts/unixnu/runtime.py b/scripts/unixnu/runtime.py
+index 1edb0fd..e62fdbb 100644
+--- a/scripts/unixnu/runtime.py
++++ b/scripts/unixnu/runtime.py
+@@ -70,9 +70,9 @@ def prepare(ctx, kernel_build=False):
+                    data_ramdisk=str(seed), init_data=init,
+                    gpu_addon=str(Path(addon).expanduser().resolve()) if addon else None,
+                    trust_cache=str(Path(trust).expanduser().resolve()) if trust else None)
+-    if not seed.is_file() or not trust or not addon:
++    if not seed.is_file() or not trust or not addon or spec.get('wifi_tool'):
+         source = Ipsw(ctx)
+-        if not seed.is_file() or not addon:
++        if not seed.is_file() or not addon or spec.get('wifi_launchd_cache'):
+             request['os_image'] = str(source.disk_image('OS'))
+         if not trust:
+             request['trust_modules'] = [str(source.extract(name)) for name in spec['trust_components']]
+-- 
+2.43.0
+

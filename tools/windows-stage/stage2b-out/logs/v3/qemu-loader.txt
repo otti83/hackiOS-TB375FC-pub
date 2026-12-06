@@ -1,0 +1,7 @@
+== loader: 60588 bytes + stock GKI Image, entered at 0x40000000 with x0 = 0x47c80000 (as LK)
+== serial: ~/hakios/qemu-loader-serial.txt (317 lines)
+[    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    0.000000][    T0] Linux version 6.1.78-android14-11-gb6577b760481-ab12075023 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Jul 11 07:05:47 UTC 2024
+[    0.000000][    T0] Machine model: linux,dummy-virt
+[    2.561199][    T1] Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)
+== RESULT: loader chained the stock kernel in QEMU

@@ -1,0 +1,10 @@
+schema_version = 2
+
+[soc]
+name = "MT6897"
+description = "MediaTek MT6897 (Dimensity 8300) shared profile, HakiOS stage 2. CPU, GIC, timer and PSCI values from our TB375FC live device tree; peripherals are added per board after hardware verification."
+source_repository = "local: HakiOS device-images/live-fdt.dts (TB375FC /sys/firmware/fdt) and xnu-kernel-mtk-helio soc/mt6897.toml"
+source_revision = "pending"
+
+[components]
+include = []

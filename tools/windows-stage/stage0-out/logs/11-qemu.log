@@ -1,0 +1,53 @@
+The target architecture is set to "aarch64".
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x0000000000000000 in ?? ()
+Restoring binary file /root/stage0/qemu/inner.bin into memory (0x40000000 to 0x40800150)
+Restoring binary file /root/stage0/out/tb375fc.dtb into memory (0x47c80000 to 0x47c80746)
+== start: pc=0x40000000 x0=0x47c80000
+cpsr           0x400003c5          1073742789
+=> 0x40000000:	adr	x1, 0x40000150
+   0x40000004:	b	0x40000040
+   0x40000008:	.inst	0x40000000 ; undefined
+   0x4000000c:	udf	#0
+   0x40000010:	.inst	0x00800150 ; undefined
+   0x40000014:	udf	#0
+Hardware assisted breakpoint 1 at 0x40870000
+
+Breakpoint 1, 0x0000000040870000 in ?? ()
+== reached relocated copy loop: pc=0x40870000 x1(src)=0x40000150
+=> 0x40870000:	mov	x4, x1
+   0x40870004:	mov	x5, #0x40000000            	// #1073741824
+   0x40870008:	mov	x6, #0x800000              	// #8388608
+   0x4087000c:	ldp	x2, x3, [x4], #16
+   0x40870010:	stp	x2, x3, [x5], #16
+   0x40870014:	subs	x6, x6, #0x10
+   0x40870018:	b.ne	0x4087000c  // b.any
+   0x4087001c:	mov	x5, #0x40000000            	// #1073741824
+   0x40870020:	dsb	sy
+   0x40870024:	mrs	x9, ctr_el0
+   0x40870028:	ubfx	x9, x9, #16, #4
+   0x4087002c:	mov	x10, #0x4                   	// #4
+Hardware assisted breakpoint 2 at 0x40000000
+
+Breakpoint 2, 0x0000000040000000 in ?? ()
+== branched to FD_BASE: pc=0x40000000 x5=0x40000000
+=> 0x40000000:	b	0x40009838
+   0x40000004:	udf	#0
+   0x40000008:	udf	#0
+   0x4000000c:	udf	#0
+   0x40000010:	.inst	0x8c8ce578 ; undefined
+   0x40000014:	.inst	0x4f1c8a3d ; undefined
+   0x40000018:	.inst	0x61893599 ; undefined
+   0x4000001c:	.inst	0xd32dc385 ; undefined
+0x00000000400098b8 in ?? ()
+== after 2000 more instructions: pc=0x400098b8
+=> 0x400098b8:	cmp	x3, x5
+   0x400098bc:	b.lt	0x400098b4  // b.tstop
+   0x400098c0:	mov	x0, x3
+qemu-system-aarch64: QEMU: Terminated via GDBstub
+[Inferior 1 (process 1) killed]
+== compare memory at 0x40000000 after the copy with SILICIUM_UEFI.fd
+MATCH: 8 MiB at FD_BASE == SILICIUM_UEFI.fd (shim length 336)
+e7c13122028833bdd077718836773122a4817329afbd83c695c65ab2b28978ea  /root/stage0/qemu/after-copy.bin
+e7c13122028833bdd077718836773122a4817329afbd83c695c65ab2b28978ea  /root/stage0/out/SILICIUM_UEFI.fd

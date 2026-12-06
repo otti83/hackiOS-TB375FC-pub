@@ -1,0 +1,384 @@
+From adf9d2cf3a0a972dd5c7744deeb8d417d9b31c03 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Tue, 20 Oct 2026 18:20:34 +0800
+Subject: [PATCH 043/319] docs: describe module submodules and UFS support
+
+Update clone commands, repository layout and the device pages. Mark the
+native UFS root as available.
+---
+ README.md                            | 4 +++-
+ README.zh-CN.md                      | 4 +++-
+ docs/building.md                     | 7 +++++--
+ docs/contributing/repository.md      | 9 ++++++---
+ docs/devices/index.md                | 2 +-
+ docs/devices/sheng.md                | 8 ++++++--
+ docs/drivers/overview.md             | 2 +-
+ docs/guide/requirements.md           | 2 +-
+ docs/porting/device-repository.md    | 3 ++-
+ docs/reference/cli.md                | 2 +-
+ docs/zh/building.md                  | 7 +++++--
+ docs/zh/contributing/repository.md   | 9 ++++++---
+ docs/zh/devices/index.md             | 2 +-
+ docs/zh/devices/sheng.md             | 8 ++++++--
+ docs/zh/drivers/overview.md          | 4 ++--
+ docs/zh/guide/requirements.md        | 2 +-
+ docs/zh/porting/device-repository.md | 3 ++-
+ docs/zh/reference/cli.md             | 2 +-
+ 18 files changed, 53 insertions(+), 27 deletions(-)
+
+diff --git a/README.md b/README.md
+index 2a7fd87..457fd6f 100644
+--- a/README.md
++++ b/README.md
+@@ -37,10 +37,12 @@ The documentation is at [unixnu.com](https://unixnu.com). It covers the boot cha
+ 
+ | Repository | Contents |
+ | --- | --- |
+-| [UniXNU](https://github.com/UniXNU/UniXNU) | Build driver, UEFI boot manager, DarwinBoot, generic drivers, kits and patches |
++| [UniXNU](https://github.com/UniXNU/UniXNU) | Build driver, UEFI boot manager, module submodules and patches |
+ | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | Device repository for the Xiaomi Pad 6S Pro |
+ | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) | UEFI firmware port for the Xiaomi Pad 6S Pro |
+ 
++Drivers and kits are independent public repositories under the UniXNU organization, included as submodules. Clone with `--recurse-submodules`, or run `git submodule update --init --recursive`.
++
+ Device repositories use the same layout as this repository. Their modules override modules with the same name, and their `package/` becomes a kit in the build tree.
+ 
+ ## Contributing
+diff --git a/README.zh-CN.md b/README.zh-CN.md
+index ec6e19c..dbb3927 100644
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -37,10 +37,12 @@
+ 
+ | 仓库 | 内容 |
+ | --- | --- |
+-| [UniXNU](https://github.com/UniXNU/UniXNU) | 构建驱动、UEFI 启动管理器、DarwinBoot、通用驱动、kit 和补丁 |
++| [UniXNU](https://github.com/UniXNU/UniXNU) | 构建驱动、UEFI 启动管理器、模块子模块和补丁 |
+ | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | 小米平板 6S Pro 的设备仓库 |
+ | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) | 小米平板 6S Pro 的 UEFI 固件移植 |
+ 
++驱动和 kit 是 UniXNU 组织下的独立公开仓库，以子模块形式引入。克隆时使用 `--recurse-submodules`，或运行 `git submodule update --init --recursive`。
++
+ 设备仓库采用与本仓库相同的目录布局。同名模块会覆盖基础仓库的模块，设备仓库的 `package/` 在构建树中成为 kit。
+ 
+ ## 参与贡献
+diff --git a/docs/building.md b/docs/building.md
+index a8213ff..a0ea393 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -5,11 +5,14 @@
+ ## Quick start
+ 
+ ```sh
+-git clone https://github.com/UniXNU/UniXNU
+-git clone https://github.com/UniXNU/UniXNU-sheng
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU-sheng
+ git clone https://github.com/UniXNU/uefi-sheng
+ cd UniXNU
+ 
++# For an existing clone:
++git submodule update --init --recursive
++
+ ./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
+ ./unixnu fetch
+ ./unixnu ipsw fetch
+diff --git a/docs/contributing/repository.md b/docs/contributing/repository.md
+index 49ef5d0..168bac6 100644
+--- a/docs/contributing/repository.md
++++ b/docs/contributing/repository.md
+@@ -14,9 +14,12 @@ UniXNU/
+   docs/                   this site
+   assets/                 logos
+   feeds.toml              pinned external sources
++  .gitmodules             module submodules
+   examples/device/        sample device repository
+ ```
+ 
++Drivers and kits are independent public repositories under the UniXNU organization. They are included as submodules. Clone with `--recurse-submodules`, or run `git submodule update --init --recursive`.
++
+ ## Module kinds
+ 
+ | Kind | Directory | Contents |
+@@ -37,7 +40,7 @@ A device repository can supply any kind. Its module overrides the base module wi
+ 3. `--local DIR`
+ 4. a `local` key in `feeds.toml` or `local.toml`
+ 5. the device repository
+-6. the base repository
++6. the base repository, including its module submodules
+ 7. a git source in `feeds.toml`
+ 
+ ## Build tree
+@@ -59,8 +62,8 @@ The build scripts locate the tree from their own path. A script in `scripts/` ca
+ 
+ ## Add a module
+ 
+-1. Create the directory under the matching kind.
+-2. Add the build or verification logic.
++1. Create a public repository under the UniXNU organization.
++2. Add it as a submodule under `drivers/` or `kits/`.
+ 3. Reference it from the board file or the kernel script.
+ 4. Document the module in the matching section.
+ 
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index c9f2357..94727b2 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -4,7 +4,7 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ | Device | SoC | Support | Device repository | Firmware |
+ | --- | --- | --- | --- | --- |
+-| Xiaomi Pad 6S Pro (sheng) | SM8550 | Display, Touch, GPU (partial) | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| Xiaomi Pad 6S Pro (sheng) | SM8550 | Display, Touch, UFS, GPU (partial) | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index d0a10e8..65d87a4 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -237,11 +237,14 @@ props = [
+ ## Build
+ 
+ ```sh
+-git clone https://github.com/UniXNU/UniXNU
+-git clone https://github.com/UniXNU/UniXNU-sheng
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU-sheng
+ git clone https://github.com/UniXNU/uefi-sheng
+ cd UniXNU
+ 
++# For an existing clone:
++git submodule update --init --recursive
++
+ ./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
+ ./unixnu fetch
+ ./unixnu ipsw fetch
+@@ -286,6 +289,7 @@ The current support table is in the [UniXNU-sheng README](https://github.com/Uni
+ | UniXNU reads the payload volume | works |
+ | XNU and userland | the original iPadOS userland runs from the IPSW; Setup and Hello can be skipped, and SpringBoard, the lock screen, the home screen and Settings are reached |
+ | Touch | accepted by SpringBoard and backboardd |
++| UFS | native UFS root works |
+ | Desktop rendering | GPU-composited through the native Metal plugin; slow on first use |
+ | GPU | partial: commands, native 4 KiB SMMU and scanout copy work; shader compilation is slow and no complete precompiled UI pack exists |
+ 
+diff --git a/docs/drivers/overview.md b/docs/drivers/overview.md
+index 5491dd2..f15d1ce 100644
+--- a/docs/drivers/overview.md
++++ b/docs/drivers/overview.md
+@@ -58,7 +58,7 @@ The `compatible` property selects a driver. `IONameMatch` compares against the p
+ | `package/UniXNUPkg/Driver` | UEFI drivers |
+ | `package/UniXNUPkg/Test` | UEFI test drivers and payloads |
+ 
+-A device repository can override any of these directories with its own version.
++Drivers and kits are independent repositories included as submodules. A device repository can override any of these directories with its own version.
+ 
+ ## Next steps
+ 
+diff --git a/docs/guide/requirements.md b/docs/guide/requirements.md
+index 9b0ca6e..8e5ab0a 100644
+--- a/docs/guide/requirements.md
++++ b/docs/guide/requirements.md
+@@ -18,7 +18,7 @@ The build driver runs on macOS. The kernel step invokes `xcodebuild` with the `i
+ 
+ The driver finds the keg-only Homebrew LLVM at `/opt/homebrew/opt/llvm/bin` without `PATH` changes. Other tools must be on `PATH`.
+ 
+-Network access is required for `unixnu fetch`, which fetches Apple source references and a Mu_Basecore tree.
++Network access is required for `unixnu fetch`, which updates the module submodules and fetches Apple source references and a Mu_Basecore tree.
+ 
+ ## External inputs
+ 
+diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
+index b8b7733..67f2f48 100644
+--- a/docs/porting/device-repository.md
++++ b/docs/porting/device-repository.md
+@@ -15,10 +15,11 @@ UniXNU-<device>/
+   patches/                    device patches
+   scripts/                    build and bring-up scripts
+   package/                    UniXNU kit contents
++  .gitmodules                 module submodules
+   unixnu.lock                 written by unixnu fetch
+ ```
+ 
+-The directory layout matches `UniXNU`. A module in the device repository overrides the module with the same name in the base repository.
++The directory layout matches `UniXNU`. A module in the device repository overrides the module with the same name in the base repository. Device drivers and kits are independent repositories included as submodules.
+ 
+ ## board.toml
+ 
+diff --git a/docs/reference/cli.md b/docs/reference/cli.md
+index 27d556d..531603a 100644
+--- a/docs/reference/cli.md
++++ b/docs/reference/cli.md
+@@ -22,7 +22,7 @@ Lists `configs/*_defconfig` in the device repository. With a name, copies the fi
+ unixnu fetch [NAME...] [--update]
+ ```
+ 
+-Fetches git sources. With names, fetches only those sources. `--update` ignores `unixnu.lock` and moves to the newest ref. Writes the commits to `unixnu.lock` in the device repository.
++Updates the module submodules of this repository and the device repository, then fetches git sources. With names, fetches only those sources. `--update` ignores `unixnu.lock` and moves to the newest ref. Writes the commits to `unixnu.lock` in the device repository.
+ 
+ ### tree
+ 
+diff --git a/docs/zh/building.md b/docs/zh/building.md
+index 9f3b89a..37a47e1 100644
+--- a/docs/zh/building.md
++++ b/docs/zh/building.md
+@@ -5,11 +5,14 @@
+ ## 快速开始
+ 
+ ```sh
+-git clone https://github.com/UniXNU/UniXNU
+-git clone https://github.com/UniXNU/UniXNU-sheng
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU-sheng
+ git clone https://github.com/UniXNU/uefi-sheng
+ cd UniXNU
+ 
++# 已有克隆：
++git submodule update --init --recursive
++
+ ./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
+ ./unixnu fetch
+ ./unixnu ipsw fetch
+diff --git a/docs/zh/contributing/repository.md b/docs/zh/contributing/repository.md
+index 3dc4cc7..d9e658f 100644
+--- a/docs/zh/contributing/repository.md
++++ b/docs/zh/contributing/repository.md
+@@ -14,9 +14,12 @@ UniXNU/
+   docs/                   本文档站
+   assets/                 标志
+   feeds.toml              固定的外部源码
++  .gitmodules             模块子模块
+   examples/device/        示例设备仓库
+ ```
+ 
++驱动和 kit 是 UniXNU 组织下的独立公开仓库，以子模块形式引入。克隆时使用 `--recurse-submodules`，或运行 `git submodule update --init --recursive`。
++
+ ## 模块类型
+ 
+ | 类型 | 目录 | 内容 |
+@@ -37,7 +40,7 @@ UniXNU/
+ 3. `--local DIR`
+ 4. `feeds.toml` 的 `local` 键或 `local.toml`
+ 5. 设备仓库
+-6. 基础仓库
++6. 基础仓库，包括其模块子模块
+ 7. `feeds.toml` 的 git 源码
+ 
+ ## 构建树
+@@ -59,8 +62,8 @@ tree/
+ 
+ ## 新增模块
+ 
+-1. 在对应类型下创建目录。
+-2. 加入构建或校验逻辑。
++1. 在 UniXNU 组织下创建公开仓库。
++2. 把它作为子模块加入 `drivers/` 或 `kits/`。
+ 3. 从板级文件或内核脚本引用。
+ 4. 在对应文档章节记录。
+ 
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index c995df3..2c0614c 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -4,7 +4,7 @@
+ 
+ | 设备 | SoC | 支持功能 | 设备仓库 | 固件 |
+ | --- | --- | --- | --- | --- |
+-| 小米平板 6S Pro（sheng） | SM8550 | 显示、触控、GPU（部分） | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| 小米平板 6S Pro（sheng） | SM8550 | 显示、触控、UFS、GPU（部分） | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index 30ee125..cc4526b 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -237,11 +237,14 @@ props = [
+ ## 构建
+ 
+ ```sh
+-git clone https://github.com/UniXNU/UniXNU
+-git clone https://github.com/UniXNU/UniXNU-sheng
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU
++git clone --recurse-submodules https://github.com/UniXNU/UniXNU-sheng
+ git clone https://github.com/UniXNU/uefi-sheng
+ cd UniXNU
+ 
++# 已有克隆：
++git submodule update --init --recursive
++
+ ./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
+ ./unixnu fetch
+ ./unixnu ipsw fetch
+@@ -286,6 +289,7 @@ fastboot boot out/sheng/boot/boot.img
+ | UniXNU 读取负载卷 | 工作 |
+ | XNU 与用户态 | 原始 iPadOS 用户态从 IPSW 运行；可跳过 Setup 和 Hello，进入 SpringBoard、锁屏、主屏幕和 Settings |
+ | 触控 | SpringBoard 和 backboardd 接受触控事件 |
++| UFS | 原生 UFS 根可用 |
+ | 桌面渲染 | 通过原生 Metal 插件由 GPU 合成；首次使用慢 |
+ | GPU | 部分：命令、原生 4 KiB SMMU 和 scanout 复制工作；shader 编译慢，且没有完整的预编译 UI pack |
+ 
+diff --git a/docs/zh/drivers/overview.md b/docs/zh/drivers/overview.md
+index 44f0acb..eaca05f 100644
+--- a/docs/zh/drivers/overview.md
++++ b/docs/zh/drivers/overview.md
+@@ -54,11 +54,11 @@ OSData *reg = OSDynamicCast(OSData, provider->getProperty("reg"));
+ | 目录 | 内容 |
+ | --- | --- |
+ | `drivers/<Name>` | 内置 XNU 驱动源码和参考 `Info.plist` |
+-| `kits/<Name>` | 链接进驱动或内核的库 |
++| `kits/<Name>` | 链接进驱动或内核的内核库 |
+ | `package/UniXNUPkg/Driver` | UEFI 驱动 |
+ | `package/UniXNUPkg/Test` | UEFI 测试驱动和负载 |
+ 
+-设备仓库可以覆盖其中任何目录。
++驱动和 kit 是独立仓库，以子模块形式引入。设备仓库可以覆盖其中任何目录。
+ 
+ ## 下一步
+ 
+diff --git a/docs/zh/guide/requirements.md b/docs/zh/guide/requirements.md
+index 1ff3056..c6f435d 100644
+--- a/docs/zh/guide/requirements.md
++++ b/docs/zh/guide/requirements.md
+@@ -18,7 +18,7 @@
+ 
+ 驱动会直接找到 Homebrew 的 `/opt/homebrew/opt/llvm/bin`，无需修改 `PATH`。其他工具需要在 `PATH` 中。
+ 
+-`unixnu fetch` 需要网络，用于拉取 Apple 源码参考和 Mu_Basecore 树。
++`unixnu fetch` 需要网络，用于更新模块子模块并拉取 Apple 源码参考和 Mu_Basecore 树。
+ 
+ ## 外部输入
+ 
+diff --git a/docs/zh/porting/device-repository.md b/docs/zh/porting/device-repository.md
+index 28e36c5..fca23c3 100644
+--- a/docs/zh/porting/device-repository.md
++++ b/docs/zh/porting/device-repository.md
+@@ -15,10 +15,11 @@ UniXNU-<device>/
+   patches/                    设备补丁
+   scripts/                    构建和 bring-up 脚本
+   package/                    UniXNU kit 内容
++  .gitmodules                 模块子模块
+   unixnu.lock                 unixnu fetch 写入
+ ```
+ 
+-目录布局与 `UniXNU` 相同。设备仓库中的同名模块覆盖基础仓库模块。
++目录布局与 `UniXNU` 相同。设备仓库中的同名模块覆盖基础仓库模块。设备驱动和 kit 是独立仓库，以子模块形式引入。
+ 
+ ## board.toml
+ 
+diff --git a/docs/zh/reference/cli.md b/docs/zh/reference/cli.md
+index 6a2d32d..28a782a 100644
+--- a/docs/zh/reference/cli.md
++++ b/docs/zh/reference/cli.md
+@@ -22,7 +22,7 @@ unixnu defconfig [NAME]
+ unixnu fetch [NAME...] [--update]
+ ```
+ 
+-拉取 git 源码。指定名称时只拉取这些源码。`--update` 忽略 `unixnu.lock` 并移到最新 ref。commit 写入设备仓库的 `unixnu.lock`。
++更新本仓库和设备仓库的模块子模块，然后拉取 git 源码。指定名称时只拉取这些源码。`--update` 忽略 `unixnu.lock` 并移到最新 ref。commit 写入设备仓库的 `unixnu.lock`。
+ 
+ ### tree
+ 
+-- 
+2.43.0
+

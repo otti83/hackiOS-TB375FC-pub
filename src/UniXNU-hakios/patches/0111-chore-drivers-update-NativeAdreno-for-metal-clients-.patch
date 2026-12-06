@@ -1,0 +1,22 @@
+From e95b37d97875bd8b30c976fcdef44d35d9c27bf3 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 08:17:02 +0800
+Subject: [PATCH 111/319] chore(drivers): update NativeAdreno for metal clients
+ beside the render server
+
+Picks up the user client change that serves Metal clients next to the
+render server.
+---
+ drivers/NativeAdreno | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeAdreno b/drivers/NativeAdreno
+index 805c7e4..5cf1135 160000
+--- a/drivers/NativeAdreno
++++ b/drivers/NativeAdreno
+@@ -1 +1 @@
+-Subproject commit 805c7e4bfb7451eb6923f4a14dea8c657b9be7d2
++Subproject commit 5cf11357a1b35ca8424baa2721e4578df1890bde
+-- 
+2.43.0
+

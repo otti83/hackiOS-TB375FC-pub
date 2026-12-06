@@ -1,0 +1,14 @@
+saving to /data/local/tmp/ps10-20261205-101938-5744
+expdb full: 134217728 B
+run id: b3356b950938; bootreason: reboot; expdb head nonzero hex digits: 0
+records of run b3356b950938 from: pmsg (pstore) (1747 lines)
+last markers:
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] K13 bsd_init
+[HAKIOS-XNU] panic; frames 0xfffffff0074d3934 0xfffffff007b189f4 0xfffffff007411cdc 0xfffffff0074cd80c 0xfffffff007acf894 0xfffffff0074d5604
+[HAKIOS-XNU] K-smp: panic: cpu0 step 0 (-) CPU_ON rc 0 seen mpidr 0x0 fail 0 sgi 1 avail 1 panic core 0
+[HAKIOS-XNU] (end of K-smp panic lines)
+[HAKIOS-XNU] panic: kmem_alloc(0xfffffff184961980, 614400, 0x100021): failed with 3 @vm_kern.c:180
+[HAKIOS-XNU] STOP: kernel panic (message in the right column); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop armed (hold +
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (kernel panic (message in the right column)); TOPRGU backstop armed
+END: the kernel reached the PSCI SYSTEM_RESET call (written just before the SMC); no return logged

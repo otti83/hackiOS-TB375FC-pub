@@ -1,0 +1,48 @@
+From 0ef885eb2c17c6259104c813c2d56307987b63b0 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Wed, 4 Nov 2026 18:53:40 +0800
+Subject: [PATCH 263/319] docs: explain sheng SpringBoard profiling and frame
+ comparisons
+
+---
+ docs/porting/gpu-diagnostics.md    | 6 ++++++
+ docs/zh/porting/gpu-diagnostics.md | 6 ++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/docs/porting/gpu-diagnostics.md b/docs/porting/gpu-diagnostics.md
+index 595eebe..b1d5521 100644
+--- a/docs/porting/gpu-diagnostics.md
++++ b/docs/porting/gpu-diagnostics.md
+@@ -60,6 +60,12 @@ CPU events use kernel uptime. GPU pass timestamps use a hardware clock; their du
+ 
+ `sheng-gpu-perf=1` enables the 19-counter A7XX BR capture with GPU DCVS and diagnostics. Derived deltas use valid intervals only. These counters describe global GPU intervals; pass timing supplies workload context.
+ 
++For sheng captures with `sheng-cpufreq=4`, match the governor votes and EPSS domain readbacks in `kernel.cpufreq.bin` to the CPU uptime of each flip. On this board, CPUs 0–2, 3–6 and 7 belong to distinct frequency domains. In `kernel.client.bin`, peer −2 marks a user PC and LR captured by interrupting the running thread. With CLI1 header flag 1, the wait-event slot in those samples contains the interrupted CPU number. Older exact samples do not identify the CPU. Set `cs-exact=0` to disable the cross-core sampler. With `cs-exact=1 cs-profile=1`, only the SpringBoard main thread receives sampling IPIs. The board samples two available Arm PMUv3 counters for EL0 retired instructions and cycles on the interrupted CPU. The general XNU CPU counter facility stays disabled. A missing PMU, a trapped register, insufficient events and occupied counters have distinct statuses. Use only pairs on the same CPU and thread with the same context-switch count.
++
++The profile also records SpringBoard main-thread Mach calls lasting at least 250 µs, including the destination PID, message ID, start of the receive phase and return status. An ordinary receive has no designated sender. The export marks a call still pending when the capture ends. Decode the data and sampler cost with `python3 scripts/sheng-springboard-profile.py kernel.latency.bin`.
++
++Run `python3 scripts/sheng-latency-report.py RUN/diag --frames-only` in the device repository to compare HID cadence and flip intervals across boots using only the HID and flip rings. Its continuous subset includes both flip boundaries when checking for gaps in HID reports.
++
+ ## Checks
+ 
+ ```sh
+diff --git a/docs/zh/porting/gpu-diagnostics.md b/docs/zh/porting/gpu-diagnostics.md
+index 77615fa..829cb83 100644
+--- a/docs/zh/porting/gpu-diagnostics.md
++++ b/docs/zh/porting/gpu-diagnostics.md
+@@ -60,6 +60,12 @@ CPU 事件使用内核 uptime。GPU pass 时间戳使用硬件时钟，可在该
+ 
+ `sheng-gpu-perf=1` 启用 19 个 A7XX BR 计数器、GPU 调频和诊断。差值只使用有效区间。计数器描述全局 GPU 区间，pass 耗时提供负载上下文。
+ 
++sheng 使用 `sheng-cpufreq=4` 时，可按内核运行时间把 `kernel.cpufreq.bin` 中的调频目标和 EPSS 读回值与翻屏对齐。CPU 0–2、3–6 和 7 分属三个调频域。`kernel.client.bin` 中 peer 为 −2 表示在目标核上中断正在运行的线程，取得了当时的用户态 PC 和 LR。当 CLI1 头部标志位 1 置位时，这些样本的 wait 字段保存实际执行的 CPU 编号。旧版精确样本没有核编号。`cs-exact=0` 关闭跨核采样。同时设置 `cs-exact=1 cs-profile=1` 时，跨核采样只中断 SpringBoard 主线程。板级采样使用两个空闲的 Arm PMUv3 计数器记录当前核心的 EL0 退休指令数和周期数，XNU 通用 CPU 计数器仍关闭。日志区分未暴露 PMU、寄存器访问陷入、事件不足和计数器已占用。计算每周期指令数时，只使用同一线程在同一核心上、上下文切换计数相同的相邻样本。
++
++该配置还记录 SpringBoard 主线程耗时至少 250 µs 的 Mach 调用，包括目标 PID、消息 ID、接收开始时间和返回状态。普通接收没有指定发送者。导出时仍未返回的调用会单独标记。使用 `python3 scripts/sheng-springboard-profile.py kernel.latency.bin` 解码这些记录和采样耗时。
++
++在设备仓库运行 `python3 scripts/sheng-latency-report.py RUN/diag --frames-only`，可仅用 HID 和翻屏记录比较不同启动的上报节奏和显示帧间隔。筛选持续上报区间时也会检查两端翻屏到相邻 HID 报告的间隔。
++
+ ## 检查
+ 
+ ```sh
+-- 
+2.43.0
+

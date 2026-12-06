@@ -1,0 +1,54 @@
+# Kernel configuration of the TB375FC stage-2 bootstrap image (layout of UniXNU-tb365fc).
+# CONFIG_XNU_<NAME> becomes XNU_<NAME>; y and n are 1 and 0, quoted values pass through.
+#
+# Applied after arch:configs/common.config, soc:configs/mt6897.config and
+# os:configs/ipados.config (ipados-17.7.11-21H461), which already enable the source corecrypto,
+# pthread, software AES, trust-cache runtime, mockfs (the RAM-disk root) and the 4 KiB
+# code-signature hash cache. This file only records the board decisions.
+
+CONFIG_XNU_ARM_DT_PLATFORM=y
+CONFIG_XNU_ARMCPU=y
+CONFIG_XNU_NATIVE_ARCH_TIMER=y
+CONFIG_XNU_NATIVE_PAN=y
+CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+CONFIG_XNU_ARMVIRT_PLATFORM=n
+# The RAM-disk root (mockfs on md0). No storage driver, no userdata/UFS root, no Data volume.
+CONFIG_XNU_SOURCE_MOCKFS=y
+# v5 (first device boot, 2026-11-29): without this, the BCM2837 machine layer maps its fixed Raspberry Pi
+# panic log address 0x3C0FC000 in PE_create_console (check_for_panic_log) and bzeroes 16 KiB there. MT6897 has
+# neither RAM nor a device at that address (DRAM starts at 0x40000000; the live tree has no node in
+# 0x20000000..0x40000000), so the writes end in an SError that stays pending until the first thread enables
+# interrupts: "Unhandled implementation specific error" from fleh_serror, under Call_continuation. As
+# UniXNU-fuxi (oddlylabs e901139) and every SM8550 defconfig. The ADT has no /pram, so no panic region is used.
+CONFIG_XNU_DT_PANIC_REGION=y
+
+# Storage (UFS), display, input and GPU gates are added area by area later.
+
+# v15 (S2 of notes/storage/UFS-REUSE-PLAN.md): the UFS driver slot. build-xnu-4k-baseline.sh then links
+# build/sheng-ufs/libShengUfs.a, which scripts/build-mt6897-ufs.py ([kernel] archives) fills with Mt6897Ufs (the
+# UniXNU ShengUfs transport ported to MT6897, read-only; package/Mt6897Ufs/PORTING.md), and the KernelConfigTables
+# personality starts its runtime class NativeUfs on the platform root. It acts only with the boot-arg hakios-ufs=4.
+CONFIG_XNU_NATIVE_UFS=y
+
+# v18 (R3 + R4, notes/storage/rootfs-survey.md): the owner root from the SHNGROOT windows of GPT partition `hakios`, SystemOS
+# union-mounted over /, the Data volume (NativeRamBlock, 16 GiB seed 83906bbb..., persistent store window at the end of `hakios`
+# with data-persist=2) on /private/var, then the IPSW's own launchd. As billyham07/UniXNU-tb375fc cc4da0e configs/tb375fc_defconfig
+# (OWNER_* / NATIVE_RAM_BLOCK / OWNER_DATA_*), on the 17.7.11 prelinked-crypto profile instead of SOURCE_STORAGE.
+# DEVELOPMENT STAGE (R3 decision 2026-11-30): the windows authenticate by volume UUID only (hakios-root-unverified=1, billyham07's
+# tb_unverified); HAKIOS_OWNER_UFS_UNVERIFIED tells our local UniXNU build-script gate to accept that on purpose. R5 replaces it.
+CONFIG_XNU_HAKIOS_OWNER_UFS_UNVERIFIED=y
+CONFIG_XNU_OWNER_ROOT_AUDIT=y
+CONFIG_XNU_OWNER_ROOT_TRUST=y
+CONFIG_XNU_OWNER_CACHE_MOUNT=y
+CONFIG_XNU_OWNER_CACHE_STARTUP=y
+CONFIG_XNU_OWNER_UNION_SYSTEMOS=y
+CONFIG_XNU_NATIVE_RAM_BLOCK=y
+CONFIG_XNU_OWNER_BOOT_MANIFEST=y
+CONFIG_XNU_OWNER_DATA_MOUNT=y
+# The Data volume of the 16 GiB seed (APSB "Data" in data-seed.dbr, read 2026-11-30 with packed_ramdisk.regions).
+CONFIG_XNU_OWNER_DATA_VOLUME_UUID="04FE87A1-4392-4238-8CB3-B37A004EC5D7"
+
+# v19 (notes/ui/v19-build.md): the GOP display (GopFramebuffer NativeLegacyDisplay) from the late archive of
+# scripts/build-tb375fc-legacy-display.py; bsd_init / IOBSD call native_legacy_display_probe / _late_probe
+# (UniXNU offline-component-load-probes.patch, offline-legacy-start.patch). Acts only with offline-legacy-register=1.
+CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y

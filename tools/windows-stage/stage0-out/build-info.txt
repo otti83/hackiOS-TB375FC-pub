@@ -1,0 +1,19 @@
+Mu-Silicium      964a886f3d1ad3f35137435b11287c8d6827437b
+  Mu_Basecore    7e2a44a7129856365a8d71eff83de38877b47e66
+  Common/Mu      b39b64999b34e436a4cd04da7de7db5362b158fe  (gitlink in Mu-Silicium: d491bf02de6974425e247e4b7d33a99b6d66d225)
+  Common/Mu_OEM_Sample 841317731fb907cd366222d831a96ab0974b4101
+  Mu_Basecore sub  e230f474b87134e8c6c85b630084c612057f253e BaseTools/Source/C/BrotliCompress/brotli (go/brotli/v1.1.1-rc0-108-ge230f47)
+  Mu_Basecore sub  e230f474b87134e8c6c85b630084c612057f253e MdeModulePkg/Library/BrotliCustomDecompressLib/brotli (go/brotli/v1.1.1-rc0-108-ge230f47)
+  Mu_Basecore sub -4ef89209a239c1aea328cf13c05a2807e5c146d1 MdeModulePkg/Universal/RegularExpressionDxe/oniguruma
+  Mu_Basecore sub  cfff805481bdea27f900c32698171286542b8d3c MdePkg/Library/BaseFdtLib/libfdt (v1.6.1-3-gcfff805)
+  Mu_Basecore sub  370b5944c046bab043dd8b133727b2135af7747a MdePkg/Library/MipiSysTLib/mipisyst (v1.1+edk2)
+  Mu_Basecore sub  98ef964e1e9a0c39c7efb67143d3a13a819432e0 SecurityPkg/DeviceSecurity/SpdmLib/libspdm (3.5.0-30-g98ef964e)
+  Mu_Basecore sub -1cc9cde3448cdd2e000886a26acf1caac2db7cf1 UnitTestFrameworkPkg/Library/CmockaLib/cmocka
+  Mu_Basecore sub -86add13493e5c881d7e4ba77fb91c1f57752b3a4 UnitTestFrameworkPkg/Library/GoogleTestLib/googletest
+  Mu_Basecore sub -83d4e1ebef3588fae48b69a7352cc21801cb70bc UnitTestFrameworkPkg/Library/SubhookLib/subhook
+UniXNU           5dc00d201496a1e7a72d1f5db23f041eb94ace1c
+  drivers/DarwinBoot 3c75734014cdab0acd9541e88057b7606ee7ae08
+UniXNU-tb375fc cc4da0eabe4a27825253e6332f33ca4760ebb359 Tue Nov 10 00:38:22 2026 +0800
+liim-tb375fc-progress 9ec6f2bf40577f754c26ac6e5cfef7a8766f9f38 Tue Nov 10 14:11:06 2026 +0800
+toolchain: Ubuntu clang version 18.1.3 (1ubuntu1); Ubuntu LLD 18.1.3 (compatible with GNU linkers); Version: DTC 1.7.0; Python 3.12.3; QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+distro: Ubuntu 24.04.5 LTS (WSL distro UniXNU-Build)

@@ -1,0 +1,31 @@
+From e0a87e14772db1e72cb134d0c06c795f5ca83940 Mon Sep 17 00:00:00 2001
+From: xwsjjctz <xwsjjctz@icloud.com>
+Date: Sun, 1 Nov 2026 20:45:33 +0200
+Subject: [PATCH 188/319] fix(scripts): pass os_version and os_patch_level to
+ mkbootimg
+
+MKBOOTIMG_FLAGS listed the load addresses, the offsets and the command line but
+not os_version or os_patch_level, so a board that sets either in
+[bootimg.image] had the values dropped and mkbootimg wrote its defaults into a v4
+header instead. Add both to the list that becomes the mkbootimg arguments.
+---
+ scripts/unixnu/bootimg.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/unixnu/bootimg.py b/scripts/unixnu/bootimg.py
+index 6d344ec..27f67d2 100644
+--- a/scripts/unixnu/bootimg.py
++++ b/scripts/unixnu/bootimg.py
+@@ -17,7 +17,8 @@ from .config import load_toml
+ from .util import Error, log, run, sha256_file, tool
+ 
+ DEFAULTS = {'header_version': 0, 'base': 0, 'kernel_offset': 0x8000, 'tags_offset': 0x1e00000, 'pagesize': 4096}
+-MKBOOTIMG_FLAGS = ('base', 'kernel_offset', 'tags_offset', 'pagesize', 'header_version', 'ramdisk_offset', 'second_offset', 'cmdline')
++MKBOOTIMG_FLAGS = ('base', 'kernel_offset', 'tags_offset', 'pagesize', 'header_version', 'os_version',
++                   'os_patch_level', 'ramdisk_offset', 'second_offset', 'cmdline')
+ 
+ 
+ def compile_shim(uefi, base, size, requires_header, scratch):
+-- 
+2.43.0
+

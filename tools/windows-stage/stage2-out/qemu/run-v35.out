@@ -1,0 +1,3 @@
+== v35 s0: == stopped after 228s (NO QEMU RESET seen)
+smp2 o args 986
+== v35 smp2: == stopped after 310s (NO QEMU RESET seen)

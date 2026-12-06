@@ -1,0 +1,192 @@
+#!/bin/bash
+# HakiOS v35c (UniXNU-Build): v35b run 1 (s, no GPU) stopped like v35: the first IRQ (timer 27) was taken inside ArmCpu's enableGic and
+#   no IRQ entry was seen again (logs/stage2b-v35b-run1, notes/cpu/v35c-build.md). The kernel adds K-irqx lines at the END of each IRQ.
+#   New DEFAULT si (o + cpus=1 + armcpu-self-ipi=1 + diagnostics): the boot CPU alone, with the self-SGI. New sk = the same without the
+#   self-SGI (only the v35 kernel changes and the diagnostics, ArmCpu as in v34). sj = sk with hakios-idle=0 (spinning idle, as s has).
+#   s and sm as v35b. The nine v34 entries byte-identical. Run order: si -> (stops) sk; (passes) sj -> s.
+# --- the v35b header follows ---
+# HakiOS v35b (UniXNU-Build): after v35 run 1 (entry s = m + SMP stalled right after ArmCpu's cpu1 nub started, together with the GPU
+#   OPP flow; logs/stage2b-v35-run1, notes/cpu/v35b-build.md) the variables are separated. The nine v34 entries are byte-identical.
+#   s  (DEFAULT) = o (launchd + CPU-drawn UI; no touch, no Mali/GPUEB) with stall 150 + cpus=2 sheng-smp=1 armcpu-self-ipi=1 hakios-smp=1
+#                  hakios-irqsample=1: SMP without the GPU bring-up that was running when v35 stalled.
+#   si = the same o with cpus=1 (no secondary core) + armcpu-self-ipi=1 hakios-smp=1 hakios-irqsample=1: only the boot CPU's self-SGI,
+#        the one other thing v35 s did for the first time.
+#   sm = v35's s (m + cpus=2 + the SMP args) + hakios-irqsample=1: the v35 run again with the IRQ-entry sampler.
+#   hakios-irqsample=1 (kernel gen35b.py): K-irq lines from the IRQ entry (interrupted PC, thread, preemption level, ArmCpu state) that no
+#   thread can starve, and K-gic dumps at the ADT's GIC address. v35's s4 is gone (not to be run).
+# --- the v35 header follows ---
+# HakiOS v35 (UniXNU-Build): v34 + two SMP entries (notes/cpu/smp-plan.md, notes/cpu/v35-build.md); m and the 8 other v34 entries are
+#   byte-identical (args and titles; checked by mk-v35.sh). s (the new DEFAULT) = m with cpus=NCPU (default 2) sheng-smp=1
+#   armcpu-self-ipi=1 hakios-smp=1; s4 = the same with cpus=4 (all four A510 cores). Only the E cluster (MPIDR 0x000..0x300) is used:
+#   the P cores need MAX_CPU_CLUSTERS 2 (a kernel change, stage 3 of the plan). DEFAULT=m gives the v34 menu default back.
+# HakiOS v34 (UniXNU-Build): v33 with only m changed: hgpu-mhz=502 (default MHZ; v33's run had 1 = read only) and the title. The v34 kernel
+#   (Mt6897GpuPower.cpp) first takes the GPU out of DVFS_SLEEP (CMD_ACTIVE_SLEEP_CONTROL on), then COMMITs OPP 52 and watches the shared
+#   status (notes/gpu/v34-build.md). Entries g, u, t, o, p, i2, r, w: args and titles byte-identical to v33 (checked by mk-v34.sh).
+# HakiOS v33 (UniXNU-Build): v32 + the new DEFAULT entry m = u (launchd, touch, synthetic swipe htsyn, fb thumbnails hfb) with backboardd /
+#   SpringBoard compositing on the GPU through Ken-u/MaliMetal's NativeMaliMetal plug-in (notes/gpu/v33-build.md): mali=8 (Ken-u/Mali m1:
+#   MaliService registered without the m3/m3b self-tests), mali-metal=1 (AGXAccelerator), sheng-gpu-addon=1 (the bundle over
+#   /System/Library/Extensions; hakios-gpu-exec's mmap grant stays open for launchd's children and, v33, the render server's framebuffer
+#   preferences are written), mali-sched-wait=2 (the plug-in delivers "scheduled" only when the GPU has finished, so the display's CPU copy
+#   does not race the GPU: MaliMetal docs/notes.zh-CN.md, Orange Pi 5 d33/d34), mali-oom=1 (HakiOS patch 2 tiler OOM answer, as g since v30),
+#   mali-ycbcr-filter=device (MaliMetal / EVB10 board.toml: the wallpaper's YCbCr sampling by the device's filter), hgpu-mhz=MHZ (v33
+#   Mt6897GpuPower.cpp: GPUEB CMD_COMMIT of the fastest OPP at or below MHZ; default 700). To stay below 1000 bytes, m carries sheng-lite=2
+#   (v33 BootWatchdogPolicy.c: the lite list plus the same four posters) instead of sheng-lite=1 + sheng-disable-jobs=<the four posters>.
+#   Entries g, u, t, o, p, i2, r, w: args byte-identical to v32 (titles unchanged).
+# HakiOS v32 (UniXNU-Build): v31 with the Metal plug-in rebuilt (a constructor sets PAN_I_WANT_A_BROKEN_VULKAN_DRIVER=1, so PanVK makes
+#   the v11 device in every Metal client; notes/gpu/v32-build.md). Only the title of g changes; every entry's args are byte-identical to v31.
+# HakiOS v31 (UniXNU-Build): v30 + the Metal stage in entry g (plan notes/gpu/metal-stage-plan.md): g = v30 g without the
+#   sheng-disable-jobs list (launchd does not run in g; room for the new args) + mali-metal=1 (Ken-u/Mali publishAccelerator: AGXAccelerator,
+#   an IOAcceleratorES with MetalPluginName NativeMaliMetal) + sheng-gpu-addon=1 (UniXNU zzy-native-gpu-addon-mount.patch: the payload's
+#   GPU addon = MaliMetal's NativeMaliMetal.bundle to /private/var/ngpu/addons, union-mounted over /System/Library/Extensions). gpu-test then
+#   finds both and runs the plug-in's nmm_selftest (MaliMetal usertest/gpu_test.c:305-361). Entries u, t, o, p, i2, r, w: args
+#   byte-identical to v30.
+# HakiOS v30 (UniXNU-Build): v29 + boot-arg mali-oom=1 in entry g only (HakiOS Mali patch 2 item 12: tiler OOM requests answered as
+#   Panthor does, polled; the v30 kernel also starts with memattr index 1 = 0x8f and adds "hakios-diag cs"). Entries u, t, o, p, i2, r, w:
+#   args byte-identical to v29 (and v26).
+# HakiOS v29 (UniXNU-Build): v28 + boot-arg mali-diag=1 in entry g only (HakiOS Mali patch 2 acts on the "hakios-diag" lines of the v29
+#   vk_test diagnostics, scripts/patch_vk_test_v29.py). Entries u, t, o, p, i2, r, w: args byte-identical to v28 (and v26).
+# HakiOS v28 (UniXNU-Build): v27 with the PanVK ICD in the GPU test: entry g (default) is v27's g (o + stall 150 + mali=7 + hakios-gpu-exec=1);
+#   the kernel now also writes /private/var/evb10/libvulkan_panfrost.dylib (Mesa 26.3.1 PanVK, scripts/build-gpu-test.sh ICD=panvk), so
+#   vk-test goes past the ICD dlopen. Only the titles change from v27-menu.sh; every entry's args are byte-identical to v27.
+# HakiOS v27 (UniXNU-Build): v26 + the TEST entry g (default of this GPU-test payload) = o + mali=7 + hakios-gpu-exec=1: the kernel writes the
+#   owner's gpu-test (Ken-u/MaliMetal ed4d549 usertest, ICD=none) to /private/var/evb10 of the Data volume and runs it as init (no
+#   launchd, no UI; its lines go to /dev/console = pmsg); the run ends with the STOP (600 s) + PSCI reset. g leaves out the touch args of u.
+#   Entries u, t, o, p, i2, r, w: byte-identical args to v26 (only the default changes: DEFAULT=u gives v26's menu default).
+# HakiOS v26 (UniXNU-Build): v25 with Ken-u/Mali + patch 1 started at mali=2 instead of hgpu=1. Was v25: v24 + per-transfer SPI retry in the touch download. Was v24: v23x + hgpu=1 in entry u (GPU power probe; the swipe now defaults on). Was v23x: as v23w with flipy=1 default and, in entry u, htsyn=240 (synthetic upward swipes at 240 s and 360 s, framebuffer thumbnails),
+#   NT36532 point reports decoded, published to ShengHidInput NativeHidInput through native_touch_*; SiriusHidProbe starts the
+#   combined keyboard+touch device), STOP 600 as o. Axis overrides: EXTRA="hakios-touch-swap=0 hakios-touch-flipx=1 ...".
+# HakiOS v23t (UniXNU-Build): v22 + entry t (default) = o + hakios-touch=1 (touch stage 0+1 read-only diagnostics,
+#   package/Tb375fcTouchDiag.cpp) with hakios-stop-after=300. Entries o/p/i2/r/w as v22.
+# HakiOS v22 (UniXNU-Build; v21 + the wallpaper posters off by launchd label (UniXNU alioth precedent: sheng-lite there disables
+# AegirPoster/KaleidoscopePoster), entry p keeps them on; the fixed battery is in the kernel, hakios-battery=0 turns it off).
+# v21: v19 was: v18d plus the GOP display, the AppleKeyStore stand-in, crash visibility and the
+# in-kernel skip-setup/launch policy. Only unixnu.toml changes.
+#   v19-menu.sh PAYLOAD.img                  (the device menu, default entry o = resume the persistent Data store)
+# UI args (o and i2; UniXNU-sirius ac0c900 / UniXNU-qemu 97b75b1 board.toml kernel_args): exception_log_max_pid=400 (DEVELOPMENT
+#   exception lines), offline-mobile-graphics-load/-client, offline-legacy-* (GopFramebuffer on the GOP: register, phase 4 under
+#   /arm-io, gop, unit-scale 2, pm, validate, transfer, cpu-present), sheng-vsync=60, offline-key-events=1 sheng-aks=1 sheng-aks-sls=3
+#   (AppleKeyStoreState), sirius-skip-setup=1 (BootWatchdogPolicy.c writes the purplebuddy/SpringBoard prefs before launchd),
+#   validation_disables=0x10, kt_fixed_zones=120, ml-timeout-lock-panic-scale=40, -no_slto_panic. JOBS="a,b" adds
+#   sheng-disable-jobs=a,b (empty by default: only jobs proven harmful on this board go there).
+# v18d: entry i = o + sheng-data-reset=1 ("Install and boot": RamBlock makes the blank Data store Fresh and read-write; without it a
+#   blank store stays state 1 and every Data write is refused, the v18c flood). Boot i ONCE; later boots use o (resume the store).
+#   i and o carry hakios-ufs-fail-stop=1: the first I/O or Data-store failure ends the boot 5 s later (panic -> PSCI).
+#   DEFAULT=i|o|r|w UFS=7|6|0 EXTRA="..." STOP=300 HOLD=15 STALL=45 v18-menu.sh PAYLOAD.img   (QEMU copies; UFS applies to o)
+# The board's args (... cpus=1 ... hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150; no rd=md0 since v18) become
+#   o: ... wfi=1 hakios-stall=45 hakios-stop-after=300 hakios-hold=15 hakios-idle=1 hakios-ufs=7 hakios-root-unverified=1
+#      data-persist=2 sheng-no-lc=1
+#      The root is /chosen/root-matching (OS 04769D26-...): Mt6897Ufs publishes the SHNGROOT windows first; the OS and SystemOS
+#      volumes authenticate by UUID only (R3 development stage); SystemOS is union-mounted over /, the Data seed (NativeRamBlock,
+#      persistent store window at the end of `hakios`, the only writable range) goes on /private/var, then the IPSW's launchd.
+#      sheng-no-lc=1: launch constraints off (zzyc-owner-skip-launch-constraints), as the reference boards.
+#   r: v17's R2 diagnostics (hakios-ufs=6). With the v18 kernel and ADT the root is still chosen by UUID, and mode 6 never
+#      authenticates a window, so this entry ends in "rootvp not authenticated after mounting" -> panic -> PSCI to Android after its
+#      window logs. A real v17 fallback is the v17 image itself (loader-payload-boot_a-full-v17.bin).
+#   w: the v12 long idle run with no storage driver (no root appears: ends with the root wait panic -> PSCI).
+set -euo pipefail
+IMG=$1
+export MTOOLS_SKIP_CHECK=1
+W=$(mktemp -d)
+mcopy -n -i "$IMG" ::/EFI/UniXNU/unixnu.toml "$W/in.toml" < /dev/null
+python3 - "$W/in.toml" "$W/out.toml" "${EXTRA:-}" "${STOP:-600}" "${HOLD:-15}" "${STALL:-45}" "${UFS:-7}" "${JOBS-com.apple.WallpaperKit.CollectionsPoster,com.apple.WatchFacesWallpaperSupport.KaleidoscopePoster,com.apple.NanoUniverse.AegirProxyApp.AegirPoster,com.apple.UnityPoster.UnityPosterExtension}" <<'PY'
+import os, re, sys
+src, dst, extra, stop, hold, stall, ufs, jobs = sys.argv[1:9]
+t = open(src).read()
+m = re.search(r'\[\[entry\]\]\nid = "xnu"\ntitle = "[^"]*"\ntype = "xnu"\npath = "([^"]+)"\ninitrd = "([^"]+)"\nargs = "([^"]+)"\n', t)
+assert m, 'xnu entry not found'
+path, initrd, args = m.groups()
+assert 'hakios-ufs' not in args and 'rd=md0' not in args and 'hakios-hold' not in args and 'hakios-idle' not in args, args
+assert ' hakios-panic-reset=0' in args and ' hakios-stop-after=150' in args and ' hakios-stall=45' in args, args
+assert ' wfi=0' in args and ' cpus=1' in args, args
+base = args.replace(' hakios-panic-reset=0', '').replace(' hakios-stall=45', f' hakios-stall={stall}').replace(' wfi=0', ' wfi=1')
+run = lambda s: base.replace(' hakios-stop-after=150', f' hakios-stop-after={s} hakios-hold={hold}') + ' hakios-idle=1'
+o_args = run(stop) + f' hakios-ufs={ufs} hakios-root-unverified=1 data-persist=2 sheng-no-lc=1 hakios-ufs-fail-stop=1' + (' ' + extra if extra else '')
+ui = ('exception_log_max_pid=400 offline-mobile-graphics-load=1 offline-mobile-graphics-client=1 offline-legacy-register=1 '
+      'offline-legacy-phase=4 offline-legacy-gop=1 offline-legacy-unit-scale=2 offline-legacy-pm=1 offline-legacy-validate=1 '
+      'offline-legacy-transfer=1 offline-legacy-cpu-present=1 sheng-vsync=60 offline-key-events=1 sheng-aks=1 sheng-aks-sls=3 '
+      'sirius-skip-setup=1 sheng-lite=1 validation_disables=0x10 kt_fixed_zones=120 ml-timeout-lock-panic-scale=40 -no_slto_panic')
+p_args = o_args + ' ' + ui   # v22 entry p: the posters as in v21
+if jobs:
+    assert re.fullmatch(r'[A-Za-z0-9.,-]+', jobs) and len(jobs) < 200, jobs   # BootWatchdogPolicy.c jobs[200]
+    ui += ' sheng-disable-jobs=' + jobs
+o_args = o_args + ' ' + ui
+i_args = o_args + ' sheng-data-reset=1'
+u_args = o_args + ' hakios-touch=3 sheng-touch-hid=1' + os.environ.get('UX', ' mali=2')
+assert len(u_args) < 1000, len(u_args)
+# v27: g = o (with the UI args: the display probe is what starts Mali, LegacyDisplayProbe.cpp mali_start) + Mali to MaliService (m3, m3b,
+# serviceRegister) + the GPU test as init. No touch args. STOP stays the o value (600 s by default).
+# reviewer review: g gets a 150 s stall (gpu_test.c can wait up to 120 s on job timeouts with few log lines); STOP/WDT unchanged.
+g_args = o_args.replace(f' hakios-stall={stall} ', ' hakios-stall=300 ', 1) + ' mali=7 hakios-gpu-exec=1 mali-diag=1 mali-oom=1'   # v29: mali-diag=1; v30: mali-oom=1; v31: stall 300 (reviewer v31 review 7)
+assert ' hakios-stall=300 ' in g_args, g_args
+# v31: launchd does not run in g, so its job list goes; the Metal args come in its place (g is 994 bytes in v30, the limit is 1000).
+if jobs:
+    assert g_args.count(' sheng-disable-jobs=' + jobs) == 1, g_args
+    g_args = g_args.replace(' sheng-disable-jobs=' + jobs, '', 1)
+g_args += ' mali-metal=1 sheng-gpu-addon=1'
+assert len(g_args) < 1000 and f' hakios-stop-after={stop} ' in g_args and 'hakios-touch' not in g_args, len(g_args)
+# v33: m = u with the GPU compositing args; the poster list moves into sheng-lite=2 (same disabled.plist content as sheng-lite=1 + JOBS).
+# v34: hgpu-mhz=502 = OPP 52 (502 MHz) of the 65-OPP table the v33 run read (1400..265 MHz): a sign-off point of gpufreq_mt6897.h
+# (16/36/52/64), the highest one below a mid frequency of ~550 MHz; with the v34 kernel the GPU first leaves DVFS_SLEEP (26 MHz sub clock).
+# MHZ=1 reads the table only (v33 run).
+mhz = os.environ.get('MHZ', '502')
+assert re.fullmatch(r'[0-9]{1,4}', mhz), mhz
+assert jobs == 'com.apple.WallpaperKit.CollectionsPoster,com.apple.WatchFacesWallpaperSupport.KaleidoscopePoster,com.apple.NanoUniverse.AegirProxyApp.AegirPoster,com.apple.UnityPoster.UnityPosterExtension', jobs
+assert u_args.count(' sheng-lite=1 ') == 1 and u_args.count(' sheng-disable-jobs=' + jobs + ' ') == 1 and u_args.endswith(' mali=2'), u_args
+m_args = (u_args[:-len(' mali=2')].replace(' sheng-disable-jobs=' + jobs, '', 1).replace(' sheng-lite=1 ', ' sheng-lite=2 ', 1)
+          + ' mali=8 mali-metal=1 sheng-gpu-addon=1 mali-sched-wait=2 mali-oom=1 mali-ycbcr-filter=device hgpu-mhz=' + mhz)
+assert len(m_args) < 1000 and 'sheng-disable-jobs' not in m_args and 'hakios-gpu-exec' not in m_args and ' hakios-touch=3 ' in m_args, len(m_args)
+assert f' hakios-stop-after={stop} ' in m_args and f' hakios-stall={stall} ' in m_args, m_args
+m_args = m_args.replace(f' hakios-stall={stall} ', ' hakios-stall=150 ', 1)   # first GPU composition: PanVK/metal2vulkan compiles on 1 CPU may be quiet for >45 s
+assert ' hakios-stall=150 ' in m_args, m_args
+# v35b: see the header. o's stall (45 s) becomes 150 s in s and si, as in m, so a quiet first SMP boot is not cut short by the stall.
+assert m_args.count(' cpus=1 ') == 1 and o_args.count(' cpus=1 ') == 1 and 'sheng-smp' not in m_args + o_args and 'armcpu-' not in o_args, m_args
+assert o_args.count(f' hakios-stall={stall} ') == 1, o_args
+diag = ' hakios-smp=1 hakios-irqsample=1'
+# o's sheng-lite=1 + sheng-disable-jobs=<the four posters> becomes sheng-lite=2 (the same disabled list, v33 BootWatchdogPolicy.c), as in m,
+# so s stays below 1000 bytes.
+assert o_args.count(' sheng-lite=1 ') == 1 and o_args.count(' sheng-disable-jobs=' + jobs) == 1, o_args
+o150 = (o_args.replace(f' hakios-stall={stall} ', ' hakios-stall=150 ', 1).replace(' sheng-disable-jobs=' + jobs, '', 1)
+        .replace(' sheng-lite=1 ', ' sheng-lite=2 ', 1))
+s_args = o150.replace(' cpus=1 ', ' cpus=2 ', 1) + ' sheng-smp=1 armcpu-self-ipi=1' + diag
+si_args = o150 + ' armcpu-self-ipi=1' + diag
+sk_args = o150 + diag   # v35c: no ArmCpu SMP argument at all
+# v35c (reviewer review 2): sj = sk with hakios-idle=0: the idle spins (no WFI; s with cpus=2 never got the WFI idle either, because
+# hakios_idle_uniproc needs cpus=1), so the spinning idle is tested apart from cpu1's registration.
+assert sk_args.count(' hakios-idle=1 ') == 1, sk_args
+sj_args = sk_args.replace(' hakios-idle=1 ', ' hakios-idle=0 ', 1)
+sm_args = m_args.replace(' cpus=1 ', ' cpus=2 ', 1) + ' sheng-smp=1 armcpu-self-ipi=1' + diag
+for k, v in (('s', s_args), ('si', si_args), ('sm', sm_args), ('sk', sk_args), ('sj', sj_args)):
+    assert len(v) < 1000 and f' hakios-stop-after={stop} ' in v and ' hakios-stall=150 ' in v, (k, len(v))
+assert 'mali=' not in s_args and 'hakios-touch' not in s_args and 'hgpu' not in s_args, s_args
+t_args = o_args.replace(f' hakios-stop-after={stop} ', ' hakios-stop-after=300 ', 1) + ' hakios-touch=1'
+assert ' hakios-stop-after=300 ' in t_args and len(t_args) < 1000, len(t_args)
+assert len(i_args) < 1000, len(i_args)
+entry = lambda i, title, a: (f'entry\nid = "{i}"\ntitle = "{title}"\ntype = "xnu"\npath = "{path}"\n'
+                             f'initrd = "{initrd}"\nargs = "{a}"\n')
+back = int(stop) + int(hold)
+new = (entry('si', f'HakiOS v35c SELF-SGI ONLY: o + cpus=1 armcpu-self-ipi=1 hakios-smp=1 hakios-irqsample=1 (stall 150; back after ~{back} s)', si_args)
+       + entry('s', f'HakiOS v35c SMP 2 CPUs WITHOUT GPU: o + cpus=2 sheng-smp=1 armcpu-self-ipi=1 hakios-smp=1 hakios-irqsample=1 (stall 150; back after ~{back} s)', s_args)
+       + entry('sk', f'HakiOS v35c KERNEL+DIAG ONLY: o + hakios-smp=1 hakios-irqsample=1, cpus=1, no ArmCpu SMP args (stall 150; back after ~{back} s)', sk_args)
+       + entry('sj', f'HakiOS v35c KERNEL+DIAG, SPINNING IDLE: sk with hakios-idle=0 (stall 150; back after ~{back} s)', sj_args)
+       + entry('sm', f'HakiOS v35c SMP 2 CPUs WITH GPU (= v35 s) + hakios-irqsample=1 (back after ~{back} s)', sm_args)
+       + entry('m', f'HakiOS v34 GPU COMPOSITING: u + backboardd/SpringBoard on the Metal plug-in (mali=8, mali-metal=1, sheng-gpu-addon=1, mali-sched-wait=2, GPU active + hgpu-mhz={mhz}; touch, swipe, fb thumbnails; back after ~{back} s)', m_args)
+       + entry('g', f'HakiOS v32 GPU+METAL TEST: gpu-test + PanVK + Metal plug-in self-test (v11 env) as init (mali=7, mali-metal=1, sheng-gpu-addon=1, mali-diag=1, mali-oom=1, hakios-gpu-exec=1; no launchd; back after ~{back} s)', g_args)
+       + entry('u','HakiOS v26: touch + Mali (mali=2: CSF firmware + MCU) (hgpu=1: GPUEB IPI, GPU_ID) + synthetic swipe + fb thumbnails (back after ~615 s)', u_args)
+       + entry('t', 'HakiOS v23t touch stage 0+1 (read-only SPI2/NT36532 diagnostics; posters off; back after ~315 s)', t_args)
+       + entry('o', f'HakiOS v22 (posters off, fixed battery; back after ~{back} s)'
+             + (f' [ufs={ufs} {extra}]' if (extra or ufs != "7") else ''), o_args)
+       + entry('p', f'HakiOS v22 with the wallpaper posters on (as v21; back after ~{back} s)', p_args)
+       + entry('i2', f'HakiOS v22 RESET DATA (sheng-data-reset=1: re-initialise the Data store from the seed; then use o; back after ~{back} s)', i_args)
+       + entry('r', 'HakiOS v17 diagnostics on v18 (hakios-ufs=6: window logs, then the root is refused -> panic -> Android)', run(120) + ' hakios-ufs=6')
+       + entry('w', 'HakiOS v12 idle run on v18 (no storage driver: ends with the root-wait panic -> Android)', run(120)))
+t = t[:m.start()] + new + t[m.end():]
+dflt = os.environ.get('DEFAULT', 'si'); assert dflt in ('s', 'si', 'sm', 'sk', 'sj', 'm', 'g', 'u', 't', 'o', 'p', 'i2', 'r', 'w'), dflt
+t = t.replace('default = "xnu"', f'default = "{dflt}"')
+assert f'default = "{dflt}"' in t
+open(dst, 'w').write(t)
+PY
+mdel -i "$IMG" ::/EFI/UniXNU/unixnu.toml < /dev/null
+mcopy -i "$IMG" "$W/out.toml" ::/EFI/UniXNU/unixnu.toml < /dev/null
+mtype -i "$IMG" ::/EFI/UniXNU/unixnu.toml < /dev/null
+fsck.fat -n "$IMG" | tail -1
+rm -rf "$W"

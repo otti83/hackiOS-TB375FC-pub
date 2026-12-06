@@ -1,0 +1,567 @@
+From 46e50c3510db56ba04f6657776a73d302cb3f891 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Tue, 3 Nov 2026 10:30:15 +0800
+Subject: [PATCH 239/319] docs: use target-selected build and configuration
+ examples
+
+---
+ docs/building.md                | 19 ++++++++++---------
+ docs/drivers/ath12k-wifi.md     |  8 ++++----
+ docs/porting/device-tree.md     | 18 +++++++++++++-----
+ docs/porting/migration.md       | 30 ++++++++++++++----------------
+ docs/porting/records.md         |  6 +++---
+ docs/porting/ufs.md             | 17 +++++++----------
+ docs/reference/components.md    |  2 +-
+ docs/zh/building.md             | 15 +++++++++------
+ docs/zh/drivers/ath12k-wifi.md  |  8 ++++----
+ docs/zh/porting/device-tree.md  | 17 ++++++++++++-----
+ docs/zh/porting/migration.md    | 18 +++++++++---------
+ docs/zh/porting/records.md      |  6 +++---
+ docs/zh/porting/ufs.md          | 16 +++++++---------
+ docs/zh/reference/components.md |  2 +-
+ 14 files changed, 97 insertions(+), 85 deletions(-)
+
+diff --git a/docs/building.md b/docs/building.md
+index 0ea75eb..020eeba 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -11,20 +11,22 @@ Build the device firmware with `./unixnu build firmware --uefi ../uefi-<device>`
+ Read [Requirements](/guide/requirements), then choose a port from
+ [Devices](/devices/). New ports follow [Port a device](/porting/steps) first.
+ Obtain the port's device and UEFI repositories, including their submodules.
+-For example, sheng uses:
++Set the repository URLs and defconfig for the selected port:
+ 
+ ```sh
++DEVICE_REPOSITORY=https://github.com/your-org/UniXNU-myboard
++UEFI_REPOSITORY=https://github.com/your-org/uefi-myboard
++DEFCONFIG=myboard_defconfig
+ git clone --recurse-submodules https://github.com/UniXNU/UniXNU
+-git clone --recurse-submodules https://github.com/UniXNU/UniXNU-sheng
+-git clone --recurse-submodules https://github.com/UniXNU/uefi-sheng
++git clone --recurse-submodules "$DEVICE_REPOSITORY" UniXNU-device
++git clone --recurse-submodules "$UEFI_REPOSITORY" uefi-device
+ cd UniXNU
+-./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
++./unixnu defconfig "$DEFCONFIG" -D ../UniXNU-device
+ ./unixnu fetch
+ ./unixnu status --json
+ ```
+ 
+-Use your port's repository and defconfig names. `status` reports the effective
+-profiles, revisions, patch order and output directory. `-D` is remembered in
++`status` reports the effective profiles, revisions, patch order and output directory. `-D` is remembered in
+ `out/state.json`. Run subsequent commands from the main UniXNU checkout.
+ 
+ **Expected result:** the intended device/configuration and resolved source paths.
+@@ -37,9 +39,8 @@ cp unixnu.example.toml unixnu.local.toml
+ 
+ Fill the local file using [local build configuration](/reference/configuration#local-build-inputs).
+ Set the device and UEFI paths, firmware DTB, platform identity and required
+-kernelcache, trust-cache and Data seed inputs. Use the board's inventory;
+-[sheng build inputs](/porting/migration#build-inputs) lists its additional SDK,
+-firmware and ABI requirements.
++kernelcache, trust-cache and Data seed inputs. Use the board's inventory and the
++[build-input checklist](/porting/migration#build-inputs) for SDK, firmware and ABI requirements.
+ 
+ ```sh
+ ./unixnu ipsw info
+diff --git a/docs/drivers/ath12k-wifi.md b/docs/drivers/ath12k-wifi.md
+index a07a2a6..2401cdc 100644
+--- a/docs/drivers/ath12k-wifi.md
++++ b/docs/drivers/ath12k-wifi.md
+@@ -17,9 +17,9 @@ Read the component README and `nw_board` interfaces before selecting it. The
+ catalog records its source revision, OS requirements, build command, and outputs.
+ Use the component's host checks and the board's network verification procedure.
+ 
+-## State on sheng (WCN7850)
++## WCN7850 reference integration
+ 
+-Ath12kWifi compiles the Linux ath12k, MHI and QMI sources over its own compatibility layer (`shim/`) and adds a station layer (`src/nw_sta.c`: scan, join, WPA2-Personal, data path). The board interface is `include/nw_abi.h`. `tools/prepare.sh` fetches and patches the driver sources. UniXNU-sheng powers the chip, trains PCIe0 and attaches the module to iPadOS as `en0` (`package/WifiProbe.cpp`: power, PCIe0, firmware, DMA, MSI, module thread; `package/WifiNet.cpp`: `en0` and the system's Wi-Fi requests).
++Ath12kWifi compiles the Linux ath12k, MHI and QMI sources over its own compatibility layer (`shim/`) and adds a station layer (`src/nw_sta.c`: scan, join, WPA2-Personal, data path). The board interface is `include/nw_abi.h`. `tools/prepare.sh` fetches and patches the driver sources. The board integration powers the chip, trains PCIe0 and attaches the module to iOS as `en0` (`package/WifiProbe.cpp`: power, PCIe0, firmware, DMA, MSI, module thread; `package/WifiNet.cpp`: `en0` and the system's Wi-Fi requests).
+ 
+ Status: joins WPA2-Personal, gets DHCP, Safari loads pages. Throughput is low.
+ 
+@@ -30,7 +30,7 @@ Status: joins WPA2-Personal, gets DHCP, Safari loads pages. Throughput is low.
+ 
+ ### iPadOS 27 service startup
+ 
+-The sheng board DTS exports WCN7850 as `/arm-io/wlan` using
++The reference board DTS exports WCN7850 as `/arm-io/wlan` using
+ `unixnu,adt-name = "wlan"`. The stock 24A446 `com.apple.wifid` job checks
+ `_LimitLoadToDeviceTree` before launchd loads it. Without a matching node,
+ the kernel's `join.txt` path can still connect and exchange packets while
+@@ -40,7 +40,7 @@ this device-tree condition.
+ 
+ The 27 payload defaults include `sheng-wifi=5`. After changing the DTS,
+ rebuild the payload and boot image, then inspect the ADT inside the image.
+-Settings on sheng can toggle Wi-Fi and list SSIDs. Manual test images
++Settings can toggle Wi-Fi and list SSIDs with this integration. Manual test images
+ should omit `sheng-autoreset`.
+ 
+ WifiNet supports both 592-byte legacy and 656-byte 24A446 association
+diff --git a/docs/porting/device-tree.md b/docs/porting/device-tree.md
+index dcbc811..c7096ec 100644
+--- a/docs/porting/device-tree.md
++++ b/docs/porting/device-tree.md
+@@ -28,7 +28,7 @@ to `kernel.macho`. DarwinBoot reads it from the payload entry directory.
+ 
+ ```toml
+ [device_tree]
+-source = "device:dts/sheng.dts"
++source = "device:dts/myboard.dts"
+ include_dirs = ["soc:dts"]
+ ```
+ 
+@@ -43,8 +43,8 @@ The board DTS includes its SoC DTSI:
+ /include/ "sm8550.dtsi"
+ 
+ / {
+-    model = "Xiaomi Pad 6S Pro";
+-    compatible = "xiaomi,sheng", "qcom,sm8550";
++    model = "Example SM8550 device";
++    compatible = "vendor,myboard", "qcom,sm8550";
+ };
+ ```
+ 
+@@ -100,9 +100,17 @@ platform identity, root matching, and payload memory-map placeholders.
+ 
+ ## Standalone conversion
+ 
++Set the device and SoC source paths. Export `UNIXNU_UNIQUE_CHIP_ID` with the
++target platform seed and select the OS profile before conversion:
++
+ ```sh
+-dtc -I dts -O dtb -i ../UniXNU-sm8550-common/dts   -o /tmp/sheng.dtb ../UniXNU-sheng/dts/sheng.dts
+-python3 scripts/make-adt.py --dtb /tmp/sheng.dtb   --os-profile profiles/os/ipados-17.7.11-21H461/profile.toml   --board ../UniXNU-sheng/board.toml --unique-chip-id <hex>   --data-ramdisk --trust-cache --output /tmp/kernel.macho.adt
++DEVICE_DIR=/path/to/device
++SOC_DTS=/path/to/soc/dts
++dtc -I dts -O dtb -i "$SOC_DTS" -o /tmp/board.dtb "$DEVICE_DIR/dts/myboard.dts"
++python3 scripts/make-adt.py --dtb /tmp/board.dtb \
++  --os-profile profiles/os/ipados-17.7.11-21H461/profile.toml \
++  --board "$DEVICE_DIR/board.toml" --unique-chip-id "$UNIXNU_UNIQUE_CHIP_ID" \
++  --data-ramdisk --trust-cache --output /tmp/kernel.macho.adt
+ ```
+ 
+ The command selects memory-map placeholders for the supplied payload inputs.
+diff --git a/docs/porting/migration.md b/docs/porting/migration.md
+index a7c1386..dc7372f 100644
+--- a/docs/porting/migration.md
++++ b/docs/porting/migration.md
+@@ -156,7 +156,7 @@ Keep the source filenames, runtime classes, bundle IDs, plugin filenames,
+ exported symbols, and protocol IDs recorded in `runtime_identifiers`.
+ 
+ Adreno740 provides the A740 kernel GPU interface. AdrenoMetal provides the Metal
+-frontend. Their metadata records A740/SM8550 scope and sheng verification.
++frontend. Their metadata records A740/SM8550 scope and per-device verification.
+ The board supplies firmware, power policy, memory adjustments, and display
+ integration.
+ 
+@@ -218,7 +218,7 @@ Complete these edits before running the resolver:
+ 4. Compare the inherited archive plan with the port's required archive builders.
+    When setting `kernel.archives`, include the full ordered plan. Use
+    `component:<ID>` for catalog recipes and bare script names for auxiliary builders.
+-   The [sheng board file](https://github.com/UniXNU/UniXNU-sheng/blob/main/board.toml)
++   The [reference board file](https://github.com/UniXNU/UniXNU-sheng/blob/main/board.toml)
+    shows an explicit plan containing both.
+ 5. Keep the board's firmware paths, partition layout, boot image settings and
+    payload policy. Put OS properties in the selected OS profile and board-specific
+@@ -327,9 +327,9 @@ For `panic_screen = true`, the firmware checkout supplies
+ `FrameBufferSerialPortLib/Font.h`; the main UniXNU checkout supplies the entry
+ probe and renderer. See [panic screen inputs](/guide/debugging#panic-screen).
+ 
+-### sheng build inputs {#build-inputs}
++### Build inputs {#build-inputs}
+ 
+-The sheng archive and image steps require:
++Prepare the inputs used by the selected archive and image recipes:
+ 
+ - A full Xcode installation with the iPhoneOS SDK.
+ - `storage-abi/interface-audit.json` and its matching storage ABI inputs.
+@@ -339,8 +339,8 @@ The sheng archive and image steps require:
+ - `.cache/mesa-work`, built Turnip, and metal2vulkan inputs for the Metal plugin.
+ - The selected IPSW members, platform seed, trust-cache bundle, Data seed, and firmware DTB.
+ 
+-For another device, follow its selected recipes and the subsystem guides linked
+-from [driver adaptation](/porting/drivers) to prepare matching inputs.
++Use the selected recipes and the subsystem guides linked from
++[driver adaptation](/porting/drivers) to identify the required inputs.
+ 
+ **Result:** firmware integration and local input paths are complete. Record
+ missing inputs with the build step that needs them.
+@@ -451,13 +451,11 @@ Its shared source is
+ its OS profile is `profiles/os/ipados-17.7.11-21H461/`, and its firmware is
+ [uefi-sheng](https://github.com/UniXNU/uefi-sheng).
+ 
+-For existing sheng checkouts, set `DEVICE=sheng`,
+-`DEVICE_DIR=../UniXNU-sheng` and `DEFCONFIG=sheng_defconfig`, then follow
+-steps 6 through 9 with the [sheng inputs](#build-inputs). The output directory
+-is `out/sheng/ipados-17.7.11-21H461/sheng/`. Its component selection includes
+-Adreno740 and AdrenoMetal together with the board's storage, input, display
+-and image components. The [device page](/devices/sheng) records its scope and
+-verification results.
++Set `DEVICE`, `DEVICE_DIR` and `DEFCONFIG` from the selected device repository,
++then follow steps 6 through 9 with the [build inputs](#build-inputs).
++Outputs use `out/<device>/<os_profile>/<config>/`. The selected profile supplies
++the GPU, storage, input, display and image components. Record results in the
++device's `porting.toml`.
+ 
+ ## Next steps
+ 
+@@ -476,12 +474,12 @@ does not publish these families. The public macOS pins are source inputs, not
+ proof of compatibility with the stripped iOS or iPadOS binaries.
+ 
+ From UniXNU, with a prepared kernel tree, clean source checkouts at the profile
+-pins and extracted Novatek firmware in the device cache, run:
++pins and extracted Novatek firmware in the device cache, run the reference builder:
+ 
+ ```sh
+ python3 scripts/build-sheng-source-drivers.py \
+-  --tree out/sheng/ipados-27.0.1-24A446/sheng_ipados27/tree \
+-  --device ../UniXNU-sheng \
++  --tree /path/to/resolved/tree \
++  --device /path/to/device \
+   --storage-source out/driver-sources/IOStorageFamily \
+   --hid-source out/driver-sources/IOHIDFamily \
+   --with-storage-family
+diff --git a/docs/porting/records.md b/docs/porting/records.md
+index 2bc58b1..f1b5433 100644
+--- a/docs/porting/records.md
++++ b/docs/porting/records.md
+@@ -90,8 +90,8 @@ the measurement needed to resolve them in `next_action`.
+ 7. Publish the device change. The catalog workflow refreshes its source revision and generated page.
+ 
+ ```sh
+-python3 scripts/porting-record.py check --device ../UniXNU-sheng
+-python3 scripts/porting-record.py check --device ../UniXNU-sheng --base origin/main
++python3 scripts/porting-record.py check --device /path/to/device
++python3 scripts/porting-record.py check --device /path/to/device --base origin/main
+ ```
+ 
+ Run the second command on the proposed device branch. It compares committed
+@@ -146,7 +146,7 @@ summary. Correct the device record and publish it before the next scan.
+ For a local preview:
+ 
+ ```sh
+-python3 scripts/porting-record.py site --local sheng=../UniXNU-sheng
++python3 scripts/porting-record.py site --local myboard=/path/to/device
+ cd docs
+ npx vitepress build
+ ```
+diff --git a/docs/porting/ufs.md b/docs/porting/ufs.md
+index d425d30..fc2dbf1 100644
+--- a/docs/porting/ufs.md
++++ b/docs/porting/ufs.md
+@@ -103,17 +103,14 @@ replace inherited arrays. A reference selection includes:
+ # [kernel] archives: "component:ShengUfs"
+ 
+ [userdata]
+-first_lba = 3094592
+-last_lba = 64007162
+-lba_bytes = 4096
++# Set first_lba, last_lba and lba_bytes from the target GPT.
+ 
+ [payload.adt]
+-root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
++# Set root_match_volume_uuid from the selected APFS volume.
+ ```
+ 
+ Obtain the target geometry from its GPT and the root UUID from the selected volume.
+-The values above are examples. Preserve other required `payload.adt`
+-fields. Enable `CONFIG_XNU_NATIVE_UFS=y` in the selected defconfig and include
++Preserve other required `payload.adt` fields. Enable `CONFIG_XNU_NATIVE_UFS=y` in the selected defconfig and include
+ `native-ufs-root=1` in the complete kernel argument array for this runtime.
+ 
+ The component source is pinned in the device repository. Shared build tools
+@@ -135,10 +132,10 @@ Update the storage record at each milestone. Keep source, host and device
+ results at their corresponding [completion levels](/porting/records#completion-levels).
+ 
+ ```sh
+-./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
+-./unixnu status --json -D ../UniXNU-sheng
+-./unixnu build kernel -D ../UniXNU-sheng
+-python3 scripts/porting-record.py check --device ../UniXNU-sheng
++./unixnu defconfig myboard_defconfig -D /path/to/device
++./unixnu status --json -D /path/to/device
++./unixnu build kernel -D /path/to/device
++python3 scripts/porting-record.py check --device /path/to/device
+ ```
+ 
+ ## Next step
+diff --git a/docs/reference/components.md b/docs/reference/components.md
+index 05e9e82..7479375 100644
+--- a/docs/reference/components.md
++++ b/docs/reference/components.md
+@@ -57,7 +57,7 @@ selection in full; dependencies are added by the resolver. Inspect the resolved
+ selection, source revisions, local overrides, and build order:
+ 
+ ```sh
+-./unixnu status --json -D ../UniXNU-sheng
++./unixnu status --json -D /path/to/device
+ ```
+ 
+ Search this catalog, the [component pages](/drivers/repositories), the README,
+diff --git a/docs/zh/building.md b/docs/zh/building.md
+index db49506..80ab619 100644
+--- a/docs/zh/building.md
++++ b/docs/zh/building.md
+@@ -10,19 +10,22 @@
+ 
+ 阅读[前置条件](/zh/guide/requirements)，从[设备列表](/zh/devices/)选择移植。
+ 新设备先按[移植流程](/zh/porting/steps)操作。获取设备和 UEFI 仓库及其 submodule。
+-例如 sheng 使用：
++设置目标移植的仓库地址与 defconfig：
+ 
+ ```sh
++DEVICE_REPOSITORY=https://github.com/your-org/UniXNU-myboard
++UEFI_REPOSITORY=https://github.com/your-org/uefi-myboard
++DEFCONFIG=myboard_defconfig
+ git clone --recurse-submodules https://github.com/UniXNU/UniXNU
+-git clone --recurse-submodules https://github.com/UniXNU/UniXNU-sheng
+-git clone --recurse-submodules https://github.com/UniXNU/uefi-sheng
++git clone --recurse-submodules "$DEVICE_REPOSITORY" UniXNU-device
++git clone --recurse-submodules "$UEFI_REPOSITORY" uefi-device
+ cd UniXNU
+-./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
++./unixnu defconfig "$DEFCONFIG" -D ../UniXNU-device
+ ./unixnu fetch
+ ./unixnu status --json
+ ```
+ 
+-替换为目标仓库和 defconfig 名称。`status` 显示最终 profile、版本、补丁顺序和输出目录。
++`status` 显示最终 profile、版本、补丁顺序和输出目录。
+ `-D` 记录在 `out/state.json`，后续命令均在 UniXNU 主仓库执行。
+ 
+ **预期结果：** 设备/配置选择正确，源码路径已解析。
+@@ -35,7 +38,7 @@ cp unixnu.example.toml unixnu.local.toml
+ 
+ 按[本地构建配置](/zh/reference/configuration#local-build-inputs)填写设备和 UEFI 路径、
+ 固件 DTB、平台身份及所需 kernelcache、trust-cache 和 Data seed。
+-遵循设备输入清单；[sheng 构建输入](/zh/porting/migration#build-inputs)列出其 SDK、固件和 ABI 要求。
++按设备输入清单与[构建输入检查表](/zh/porting/migration#build-inputs)准备 SDK、固件和 ABI 输入。
+ 
+ ```sh
+ ./unixnu ipsw info
+diff --git a/docs/zh/drivers/ath12k-wifi.md b/docs/zh/drivers/ath12k-wifi.md
+index 5765c34..6ef503b 100644
+--- a/docs/zh/drivers/ath12k-wifi.md
++++ b/docs/zh/drivers/ath12k-wifi.md
+@@ -15,9 +15,9 @@ Ath12kWifi 实现基于 ath12k 的 Wi-Fi 栈，包含 PCI、MHI、QRTR 和板级
+ 选择前阅读组件 README 和 `nw_board` 接口。组件目录记录源码版本、OS 要求、构建
+ 命令和输出。运行组件的主机检查和板级网络验证流程。
+ 
+-## sheng（WCN7850）上的状态
++## WCN7850 参考集成
+ 
+-Ath12kWifi 在自己的兼容层（`shim/`）上编译 Linux 的 ath12k、MHI 和 QMI 源码，并加上自己的 station 层（`src/nw_sta.c`：扫描、加入、WPA2-Personal、数据路径）。板级接口是 `include/nw_abi.h`，`tools/prepare.sh` 获取并打补丁驱动源码。UniXNU-sheng 给芯片上电、训练 PCIe0，并把模块作为 `en0` 接到 iPadOS（`package/WifiProbe.cpp`：电源、PCIe0、固件、DMA、MSI、模块线程；`package/WifiNet.cpp`：`en0` 与系统的 Wi-Fi 请求）。
++Ath12kWifi 在自己的兼容层（`shim/`）上编译 Linux 的 ath12k、MHI 和 QMI 源码，并加上自己的 station 层（`src/nw_sta.c`：扫描、加入、WPA2-Personal、数据路径）。板级接口是 `include/nw_abi.h`，`tools/prepare.sh` 获取并打补丁驱动源码。板级集成给芯片上电、训练 PCIe0，并把模块作为 `en0` 接到 iOS（`package/WifiProbe.cpp`：电源、PCIe0、固件、DMA、MSI、模块线程；`package/WifiNet.cpp`：`en0` 与系统的 Wi-Fi 请求）。
+ 
+ 状态：能加入 WPA2-Personal、获得 DHCP、Safari 能打开页面。吞吐量低。
+ 
+@@ -28,7 +28,7 @@ Ath12kWifi 在自己的兼容层（`shim/`）上编译 Linux 的 ath12k、MHI 
+ 
+ ### iPadOS 27 服务启动
+ 
+-sheng 的板级 DTS 通过 `unixnu,adt-name = "wlan"` 将 WCN7850 导出为
++参考板级 DTS 通过 `unixnu,adt-name = "wlan"` 将 WCN7850 导出为
+ `/arm-io/wlan`。24A446 原生 `com.apple.wifid` 任务带有
+ `_LimitLoadToDeviceTree` 条件，launchd 加载前会检查。缺少匹配节点时，
+ 内核的 `join.txt` 路径仍能连接并收发数据，但设置中的 Wi-Fi 页面为空，
+@@ -36,7 +36,7 @@ sheng 的板级 DTS 通过 `unixnu,adt-name = "wlan"` 将 WCN7850 导出为
+ 这个设备树条件。
+ 
+ 27 的默认 payload 参数包含 `sheng-wifi=5`。修改 DTS 后需要重新生成
+-payload 和 boot 镜像，并检查镜像内的 ADT。sheng 的设置页面可以切换
++payload 和 boot 镜像，并检查镜像内的 ADT。该集成让设置页面可以切换
+ Wi-Fi 开关并显示 SSID 列表。手动测试镜像应移除 `sheng-autoreset`。
+ 
+ WifiNet 支持 592 字节的旧版关联请求和 656 字节的 24A446 请求，
+diff --git a/docs/zh/porting/device-tree.md b/docs/zh/porting/device-tree.md
+index 56f8466..35cf665 100644
+--- a/docs/zh/porting/device-tree.md
++++ b/docs/zh/porting/device-tree.md
+@@ -28,7 +28,7 @@ DarwinBoot 从启动项目录读取它。
+ 
+ ```toml
+ [device_tree]
+-source = "device:dts/sheng.dts"
++source = "device:dts/myboard.dts"
+ include_dirs = ["soc:dts"]
+ ```
+ 
+@@ -42,8 +42,8 @@ payload 步骤运行 `dtc`，在解析后的输出目录写入 `device-tree/hard
+ /include/ "sm8550.dtsi"
+ 
+ / {
+-    model = "Xiaomi Pad 6S Pro";
+-    compatible = "xiaomi,sheng", "qcom,sm8550";
++    model = "Example SM8550 device";
++    compatible = "vendor,myboard", "qcom,sm8550";
+ };
+ ```
+ 
+@@ -96,9 +96,16 @@ sleep-disabled = 1
+ 
+ ## 独立转换
+ 
++设置设备与 SoC 源码路径，将本机平台种子导出为 `UNIXNU_UNIQUE_CHIP_ID`，并选择 OS 配置：
++
+ ```sh
+-dtc -I dts -O dtb -i ../UniXNU-sm8550-common/dts   -o /tmp/sheng.dtb ../UniXNU-sheng/dts/sheng.dts
+-python3 scripts/make-adt.py --dtb /tmp/sheng.dtb   --os-profile profiles/os/ipados-17.7.11-21H461/profile.toml   --board ../UniXNU-sheng/board.toml --unique-chip-id <hex>   --data-ramdisk --trust-cache --output /tmp/kernel.macho.adt
++DEVICE_DIR=/path/to/device
++SOC_DTS=/path/to/soc/dts
++dtc -I dts -O dtb -i "$SOC_DTS" -o /tmp/board.dtb "$DEVICE_DIR/dts/myboard.dts"
++python3 scripts/make-adt.py --dtb /tmp/board.dtb \
++  --os-profile profiles/os/ipados-17.7.11-21H461/profile.toml \
++  --board "$DEVICE_DIR/board.toml" --unique-chip-id "$UNIXNU_UNIQUE_CHIP_ID" \
++  --data-ramdisk --trust-cache --output /tmp/kernel.macho.adt
+ ```
+ 
+ 命令根据提供的 payload 输入选择内存映射占位属性。`unixnu build payload` 使用完整
+diff --git a/docs/zh/porting/migration.md b/docs/zh/porting/migration.md
+index b9b84c9..abdb119 100644
+--- a/docs/zh/porting/migration.md
++++ b/docs/zh/porting/migration.md
+@@ -124,7 +124,7 @@ CI 和文档。保留 `runtime_identifiers` 记录的源文件名、运行时类
+ 插件文件名、导出符号和协议 ID。
+ 
+ Adreno740 提供 A740 内核 GPU 接口，AdrenoMetal 提供 Metal 前端。元数据分别记录
+-A740/SM8550 实现范围和 sheng 验证结果。设备提供固件、电源策略、内存调整和显示集成。
++A740/SM8550 实现范围和各设备验证结果。设备提供固件、电源策略、内存调整和显示集成。
+ 
+ 改名前，先将各组件 origin URL 与组件目录对应。社区分支保留自身仓库身份和固定版本；将其作为独立组件选择时，在维护的组件目录中补齐元数据与构建配方。
+ 
+@@ -172,7 +172,7 @@ include_dirs = ["soc:dts"]
+ 1. 根据步骤 3，在 `components.include` 中补齐设备需要的全部驱动。
+ 2. 保留 `configs/<defconfig>` 及必需开关。共享片段按列表顺序应用，设备 defconfig 最后应用。
+ 3. 创建 `patches/xnu/series`，每行填写一个相对于该目录的板级补丁路径。全部补丁来自共享 profile 时，可使用空 series。
+-4. 将继承的 archive 计划与设备必需的构建器比较。设置 `kernel.archives` 时写出完整有序列表。组件目录配方使用 `component:<ID>`，辅助构建器使用脚本文件名。[sheng 的 board.toml](https://github.com/UniXNU/UniXNU-sheng/blob/main/board.toml)提供了两者组合的完整示例。
++4. 将继承的 archive 计划与设备必需的构建器比较。设置 `kernel.archives` 时写出完整有序列表。组件目录配方使用 `component:<ID>`，辅助构建器使用脚本文件名。[参考 board.toml](https://github.com/UniXNU/UniXNU-sheng/blob/main/board.toml)提供了两者组合的完整示例。
+ 5. 保留设备的固件路径、分区布局、启动镜像设置和 payload 策略。OS 属性放在所选 OS profile，板级 ADT 覆盖放在设备带类型的 `[adt]` 表中。
+ 
+ **表按键合并，数组整体替换。** 组件、配置片段、补丁序列和 archive 列表都遵循此规则。覆盖数组时写出全部必需条目。显式 archive 计划必须覆盖每个所选内核阶段配方，组件构建顺序由依赖确定。
+@@ -251,9 +251,9 @@ data_ramdisk = "/path/to/data-seed.dbr"
+ 
+ 启用 `panic_screen = true` 时，固件仓库提供 `FrameBufferSerialPortLib/Font.h`，UniXNU 主仓库提供入口探针和渲染源码。参见 [panic 屏幕输入](/zh/guide/debugging#panic-屏幕)。
+ 
+-### sheng 构建输入 {#build-inputs}
++### 构建输入 {#build-inputs}
+ 
+-sheng 的 archive 和镜像步骤需要：
++按所选 archive 与镜像配方准备输入：
+ 
+ - 含 iPhoneOS SDK 的完整 Xcode。
+ - `storage-abi/interface-audit.json` 及匹配的存储 ABI 输入。
+@@ -263,7 +263,7 @@ sheng 的 archive 和镜像步骤需要：
+ - Metal 插件使用的 `.cache/mesa-work`、已构建的 Turnip 和 metal2vulkan 输入。
+ - 所选 IPSW 成员、平台种子、trust cache、Data seed 和固件 DTB。
+ 
+-其他设备按所选配方和[驱动适配](/zh/porting/drivers)中链接的子系统指南准备匹配输入。
++按所选配方和[驱动适配](/zh/porting/drivers)中链接的子系统指南确定所需输入。
+ 
+ **完成结果：** 固件集成和本地输入路径已配置。缺失输入与依赖它的构建步骤一并记录。
+ 
+@@ -347,7 +347,7 @@ npm --prefix docs run build
+ 
+ [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng)提供维护中的格式 2 示例。结合阅读 `board.toml`、`feeds.toml`、`configs/sheng_defconfig`、`dts/sheng.dts`、`patches/xnu/series`、`package/` 和 `porting.toml`。共享源码位于 [UniXNU-sm8550-common](https://github.com/UniXNU/UniXNU-sm8550-common)，OS profile 位于 `profiles/os/ipados-17.7.11-21H461/`，固件位于 [uefi-sheng](https://github.com/UniXNU/uefi-sheng)。
+ 
+-使用已有 sheng 仓库时，设置 `DEVICE=sheng`、`DEVICE_DIR=../UniXNU-sheng` 和 `DEFCONFIG=sheng_defconfig`，准备 [sheng 输入](#build-inputs)，再执行步骤 6 至 9。输出目录为 `out/sheng/ipados-17.7.11-21H461/sheng/`。它选择 Adreno740、AdrenoMetal，以及设备的存储、输入、显示和镜像组件。[设备页面](/zh/devices/sheng)记录实现范围与验证结果。
++按目标设备仓库设置 `DEVICE`、`DEVICE_DIR` 和 `DEFCONFIG`，准备[构建输入](#build-inputs)，再执行步骤 6 至 9。输出目录为 `out/<device>/<os_profile>/<config>/`。所选配置提供 GPU、存储、输入、显示和镜像组件，验证结果写入设备的 `porting.toml`。
+ 
+ ## 下一步
+ 
+@@ -366,12 +366,12 @@ Apple 的 [iOS 26.5 清单](https://github.com/apple-oss-distributions/distribut
+ 原版 iOS 或 iPadOS 二进制兼容。
+ 
+ 准备好内核构建树、与配置固定提交一致的干净源码检出，以及设备缓存中的
+-Novatek 固件后，在 UniXNU 中运行：
++Novatek 固件后，在 UniXNU 中运行参考构建器：
+ 
+ ```sh
+ python3 scripts/build-sheng-source-drivers.py \
+-  --tree out/sheng/ipados-27.0.1-24A446/sheng_ipados27/tree \
+-  --device ../UniXNU-sheng \
++  --tree /path/to/resolved/tree \
++  --device /path/to/device \
+   --storage-source out/driver-sources/IOStorageFamily \
+   --hid-source out/driver-sources/IOHIDFamily \
+   --with-storage-family
+diff --git a/docs/zh/porting/records.md b/docs/zh/porting/records.md
+index f9008e0..a5d0ba9 100644
+--- a/docs/zh/porting/records.md
++++ b/docs/zh/porting/records.md
+@@ -85,8 +85,8 @@
+ 7. 发布设备改动，由目录工作流更新源码版本和生成页面。
+ 
+ ```sh
+-python3 scripts/porting-record.py check --device ../UniXNU-sheng
+-python3 scripts/porting-record.py check --device ../UniXNU-sheng --base origin/main
++python3 scripts/porting-record.py check --device /path/to/device
++python3 scripts/porting-record.py check --device /path/to/device --base origin/main
+ ```
+ 
+ 第二条命令在待提交的设备分支上运行，比较已提交改动与基准版本。每个代码路径
+@@ -133,7 +133,7 @@ npm --prefix docs run build
+ 本地预览：
+ 
+ ```sh
+-python3 scripts/porting-record.py site --local sheng=../UniXNU-sheng
++python3 scripts/porting-record.py site --local myboard=/path/to/device
+ cd docs
+ npx vitepress build
+ ```
+diff --git a/docs/zh/porting/ufs.md b/docs/zh/porting/ufs.md
+index 13fa933..bf744a5 100644
+--- a/docs/zh/porting/ufs.md
++++ b/docs/zh/porting/ufs.md
+@@ -91,15 +91,13 @@ PHY、复位、时钟和电源序列。
+ # [kernel] archives: "component:ShengUfs"
+ 
+ [userdata]
+-first_lba = 3094592
+-last_lba = 64007162
+-lba_bytes = 4096
++# 按目标 GPT 设置 first_lba、last_lba 和 lba_bytes。
+ 
+ [payload.adt]
+-root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
++# 按所选 APFS 卷设置 root_match_volume_uuid。
+ ```
+ 
+-示例数值用于说明格式。目标分区参数取自本机 GPT，根卷 UUID 取自所选卷。
++目标分区参数取自本机 GPT，根卷 UUID 取自所选卷。
+ 保留其他必需的 `payload.adt` 字段。所选 defconfig 启用 `CONFIG_XNU_NATIVE_UFS=y`，
+ 该运行时的完整内核参数数组加入 `native-ufs-root=1`。
+ 
+@@ -121,10 +119,10 @@ root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
+ [完成等级](/zh/porting/records#completion-levels)。
+ 
+ ```sh
+-./unixnu defconfig sheng_defconfig -D ../UniXNU-sheng
+-./unixnu status --json -D ../UniXNU-sheng
+-./unixnu build kernel -D ../UniXNU-sheng
+-python3 scripts/porting-record.py check --device ../UniXNU-sheng
++./unixnu defconfig myboard_defconfig -D /path/to/device
++./unixnu status --json -D /path/to/device
++./unixnu build kernel -D /path/to/device
++python3 scripts/porting-record.py check --device /path/to/device
+ ```
+ 
+ ## 下一步
+diff --git a/docs/zh/reference/components.md b/docs/zh/reference/components.md
+index 2519e4a..757baf2 100644
+--- a/docs/zh/reference/components.md
++++ b/docs/zh/reference/components.md
+@@ -54,7 +54,7 @@ include = ["ArmDTPlatform", "ArmCpu", "Adreno740", "AdrenoMetal", "GopFramebuffe
+ 选择、源码版本、本地覆盖和构建顺序：
+ 
+ ```sh
+-./unixnu status --json -D ../UniXNU-sheng
++./unixnu status --json -D /path/to/device
+ ```
+ 
+ 实现能力前，搜索组件目录、[组件页面](/zh/drivers/repositories)、README 和源码，
+-- 
+2.43.0
+

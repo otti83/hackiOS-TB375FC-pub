@@ -1,0 +1,20 @@
+==== boot 1: expect uefi
+== continue to the loader entry T05thread:01;
+== loader entry (LK state): x0=0x47c80000 x1=0x0 x2=0x0 x3=0x0 x4=0xffffffffffffffff sp=0x0 pc=0x40000000 cpsr=0x600003c5 sctlr=0x30c50838 vbar=0x0
+PASS boot 1: the loader was entered at 0x40000000
+== LK's /chosen initrd at the loader entry (start, len, end, len): (None, None, None, None)
+== nonce record before: []
+== continue to the stub T05thread:01;
+== stop after 1.0s: x0=0x4a000400 x1=0x4a000460 x2=0x40 x3=0x3f x4=0xffffffffffffffff sp=0x4003fdc0 pc=0x4a000000 cpsr=0x200003c5 sctlr=0x30c51838 vbar=0x40001800
+PASS boot 1: the loader took the uefi path (pc 0x4a000000, x0 0x4a000400)
+== pmsg live bytes before: b'HAKIOS:BOOT-UEFI:1111111111111111\nHAKIOS:BOOT-XNU\nx HAKIOS:BOOT-UEFI:2222222222222222\nHAKIOS:BOOT-UEFI\n'
+== pmsg live bytes now:    b'---------------------------------\n---------------\nx ---------------------------------\n----------------\n'
+PASS boot 1: no request is left in the live bytes
+PASS boot 1: the loader wrote only "-" into pmsg (93 bytes)
+== nonce record now: ['0x2222222222222222', '0x2222222222222222', '0x2222222222222222']
+PASS boot 1: the nonce record holds 0x2222222222222222, 3 copies that check
+== ramoops console:
+   | boot: UEFI (requested)
+   | UEFI: FD 0x800000 bytes (0x99a00 stored, the rest 0xff) at 0x421c6a20 -> 0x40000000, nonce 0x2222222222222222, x0 0x47c80000 SCTLR 0x30c50838 VBAR 0x0
+PASS boot 1: the console says "boot: UEFI (requested)"
+== ALL PASSED

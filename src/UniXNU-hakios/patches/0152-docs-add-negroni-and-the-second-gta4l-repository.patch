@@ -1,0 +1,278 @@
+From eee50649b95444b988429fac7074ffb37e1172c5 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 04:27:18 +0800
+Subject: [PATCH 152/319] docs: add negroni and the second gta4l repository
+
+---
+ docs/.vitepress/config.mts  |  2 ++
+ docs/devices/gta4l.md       |  7 ++++++-
+ docs/devices/index.md       |  3 ++-
+ docs/devices/negroni.md     | 26 ++++++++++++++++++++++++++
+ docs/guide/debugging.md     | 12 ++++++++++++
+ docs/porting/bring-up.md    |  2 ++
+ docs/zh/devices/gta4l.md    |  7 ++++++-
+ docs/zh/devices/index.md    |  3 ++-
+ docs/zh/devices/negroni.md  | 26 ++++++++++++++++++++++++++
+ docs/zh/guide/debugging.md  | 12 ++++++++++++
+ docs/zh/porting/bring-up.md |  2 ++
+ 11 files changed, 98 insertions(+), 4 deletions(-)
+ create mode 100644 docs/devices/negroni.md
+ create mode 100644 docs/zh/devices/negroni.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 0a9579c..8bb74ab 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -124,6 +124,7 @@ export default withMermaid(defineConfig({
+                     { text: 'DroidVM 客户机', link: '/zh/devices/droidvm' },
+                     { text: 'QEMU virt', link: '/zh/devices/qemu' },
+                     { text: '联想小新 Pad 2022（tb128fu）', link: '/zh/devices/tb128fu' },
++                    { text: '一加 10 Pro 5G（negroni）', link: '/zh/devices/negroni' },
+                     { text: '小米 17 Pro（pandora）', link: '/zh/devices/pandora' },
+                     { text: '小米 13（fuxi）', link: '/zh/devices/fuxi' },
+                     { text: '一加 7 Pro（guacamole）', link: '/zh/devices/guacamole' },
+@@ -316,6 +317,7 @@ export default withMermaid(defineConfig({
+                 { text: 'DroidVM guest', link: '/devices/droidvm' },
+                 { text: 'QEMU virt', link: '/devices/qemu' },
+                 { text: 'Lenovo Xiaoxin Pad 2022 (tb128fu)', link: '/devices/tb128fu' },
++                { text: 'OnePlus 10 Pro 5G (negroni)', link: '/devices/negroni' },
+                 { text: 'Xiaomi 17 Pro (pandora)', link: '/devices/pandora' },
+                 { text: 'Xiaomi 13 (fuxi)', link: '/devices/fuxi' },
+                 { text: 'OnePlus 7 Pro (guacamole)', link: '/devices/guacamole' },
+diff --git a/docs/devices/gta4l.md b/docs/devices/gta4l.md
+index 61fb5c5..2cdf9a8 100644
+--- a/docs/devices/gta4l.md
++++ b/docs/devices/gta4l.md
+@@ -1,10 +1,11 @@
+ # Samsung Galaxy Tab A7 10.4 (gta4l)
+ 
+-gta4l is the Samsung Galaxy Tab A7 10.4 (2020), model SM-T500 or SM-T505, with the SM6115 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++gta4l is the Samsung Galaxy Tab A7 10.4 (2020), model SM-T500 or SM-T505, with the SM6115 SoC. The ports below are independent community projects. The UniXNU organization does not maintain them.
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+ | [UniXNU-gta4l](https://github.com/NoNameBuilder/UniXNU-gta4l) | [NoNameBuilder](https://github.com/NoNameBuilder) | Board, ADT and firmware build; kernel not built |
++| [UniXNU-gta4l](https://github.com/ilovemykedi/UniXNU-gta4l) | [ilovemykedi](https://github.com/ilovemykedi) | Board and defconfig; kernel builds in CI; no hardware result |
+ 
+ ## State
+ 
+@@ -17,6 +18,10 @@ gta4l is the Samsung Galaxy Tab A7 10.4 (2020), model SM-T500 or SM-T505, with t
+ | Payload and boot image | not built; depends on the kernel |
+ | Hardware boot | not demonstrated under UniXNU; a separate ios-topaz 16 KiB build reaches the XNU console |
+ 
++## ilovemykedi repository
++
++`ilovemykedi/UniXNU-gta4l` is a second repository for the same tablet. It carries the board file, `gta4l_defconfig` and GitHub Actions kernel workflows. The kernel workflow passes; the repository does not record a hardware boot.
++
+ ## Maintenance
+ 
+ The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 4f6ca22..3b50b3d 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -15,6 +15,7 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [DroidVM guest (crosvm on Gunyah)](/devices/droidvm) | crosvm-gunyah | iPadOS 17 home screen; CPU presentation; Metal widgets and icons; virtio-net works | Droid-VM |
+ | [QEMU virt](/devices/qemu) | QEMU virt | iPadOS 17 home screen and Settings; Metal on the Mac GPU with `--metal` | xVanTuring |
+ | [Lenovo Xiaoxin Pad 2022 (tb128fu)](/devices/tb128fu) | SM6225 | iPadOS 17 home screen with touch; Metal frames presented by the GPU; Adreno 610 runs | xVanTuring |
++| [OnePlus 10 Pro 5G (negroni)](/devices/negroni) | SM8450 | iOS 16.7.16 SpringBoard with touch; CPU-rendered; Wi-Fi pending | pawlickerr |
+ | [Xiaomi 17 Pro (pandora)](/devices/pandora) | SM8850 | iOS 16.7.16 lock screen with touch and buttons; own loader, no UEFI chain | ShueiTsuki |
+ | [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Kernel links and prelinks; stage B archive chain near complete; no hardware run | matejkoo217, hanzi123-bilp |
+ | [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
+@@ -35,7 +36,7 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [Redmi K70 (vermeer)](/devices/vermeer) | SM8550 | Source build baseline and sheng-derived device repository | mansar1337, yyx2025 |
+ | [Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)](/devices/nx729j) | SM8550 | Board files ported from sheng; runtime not documented | 2713385115 |
+ | [Xiaomi Pad 6 (pipa)](/devices/pipa) | SM8250 | Board and userdata values measured; not run on the tablet | xVanTuring |
+-| [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
++| [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; second repository builds a kernel in CI | NoNameBuilder, ilovemykedi |
+ | [Redmi Note 10 Pro (sweet)](/devices/sweet) | SM7150 | Platform and loader bring-up; no bootable image | dipa-studio |
+ | [OnePlus 5 (cheeseburger)](/devices/cheeseburger) | MSM8998 | XNU entry bar observed; MMU and root unverified | DinnerABC |
+ | [Redmi K20 Pro / Mi 9T Pro (raphael)](/devices/raphael) | SM8150 | New repository; kernel build not passing | penYo22 |
+diff --git a/docs/devices/negroni.md b/docs/devices/negroni.md
+new file mode 100644
+index 0000000..6fc3085
+--- /dev/null
++++ b/docs/devices/negroni.md
+@@ -0,0 +1,26 @@
++# OnePlus 10 Pro 5G (negroni)
++
++negroni is the OnePlus 10 Pro 5G (NE2213) with the SM8450 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. It runs the iPhone X iOS 16.7.16 userland on an xnu-8796 kernel from the ios-sweet series through Mu-Silicium UEFI and UniXNU/DarwinBoot.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-negroni](https://github.com/pawlickerr/UniXNU-negroni) | [pawlickerr](https://github.com/pawlickerr) | iOS 16.7.16 SpringBoard on hardware; CPU-rendered |
++| [Mu-Silicum-negroni](https://github.com/pawlickerr/Mu-Silicum-negroni) | [pawlickerr](https://github.com/pawlickerr) | Mu-Silicium UEFI firmware |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| Boot | the ios-sweet shim starts Mu-Silicium; the UniXNU menu entry is "iOS 16 (negroni-ios XNU)"; the 64 MiB NEGRONIESP payload carries the kernel and ADT |
++| Kernel | xnu-8796 from ios-sweet; DarwinBoot enters it in a 3 GiB window |
++| Root | iOS 16.7.16 root on UFS, read-write |
++| Userland | SpringBoard on 8 cores, with touch, hardware keys and a persistent console log |
++| Packages | Sileo and the Procursus bootstrap are installed |
++| Display | CPU-rendered, without GPU acceleration |
++| Wi-Fi | QCA6490 on PCIe0 not up |
++
++The root image replaces the Android userdata partition. The repository README records the build, flash and boot commands.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/guide/debugging.md b/docs/guide/debugging.md
+index 83383cb..16d2f31 100644
+--- a/docs/guide/debugging.md
++++ b/docs/guide/debugging.md
+@@ -152,6 +152,18 @@ python3 scripts/patch-xnu-entry-probe.py <kernel> --panic-screen --no-reset
+ 
+ The panic screen writes the formatted panic message and registers to the framebuffer and keeps the image visible. `--no-reset` stops the automatic reset, so the screen stays for a photograph.
+ 
++### Color bars
++
++The early boot draws three bands of 1/16 screen height in the frame buffer. In the normal orientation they run from the top:
++
++| Bar | Painted by | Meaning |
++| --- | --- | --- |
++| Green | DarwinBoot `DarwinEnter` | boot services exited and control reached the kernel entry |
++| Blue | Entry probe stage 1 | the kernel entry code ran with the MMU off |
++| Magenta | Entry probe stage 2 | the kernel reached the point just before the MMU is enabled |
++
++The probe places each band below the green one. Stage 3 has no bar: it waits `--reset-delay` seconds after the MMU is on and resets. A reboot after that delay shows the MMU enable completed.
++
+ ### Entry probe reset
+ 
+ Before the kernel can draw, a reboot is the only signal. `entry_probe_reset_delay` keeps the entry probe's reset: the patched kernel waits that many seconds and resets with PSCI SYSTEM_RESET right after the MMU is on. A reboot after that time shows the CPU got through the MMU enable.
+diff --git a/docs/porting/bring-up.md b/docs/porting/bring-up.md
+index 5fb76a6..94f11cd 100644
+--- a/docs/porting/bring-up.md
++++ b/docs/porting/bring-up.md
+@@ -77,6 +77,8 @@ Checks:
+ - The platform expert matches the ADT root.
+ - `/cpus`, `/arm-io`, `/defaults`, `/options` and the NVRAM proxy are present.
+ 
++A kernel that stops before its video console draws the color bars instead. See [Color bars](/guide/debugging#color-bars).
++
+ A missing platform provider produces a panic that names the provider. Add the driver or correct the ADT.
+ 
+ ## Stage 6: Storage and root
+diff --git a/docs/zh/devices/gta4l.md b/docs/zh/devices/gta4l.md
+index 0c2bd9e..ec27729 100644
+--- a/docs/zh/devices/gta4l.md
++++ b/docs/zh/devices/gta4l.md
+@@ -1,10 +1,11 @@
+ # 三星 Galaxy Tab A7 10.4（gta4l）
+ 
+-gta4l 是搭载 SM6115 的三星 Galaxy Tab A7 10.4（2020），型号 SM-T500 或 SM-T505。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++gta4l 是搭载 SM6115 的三星 Galaxy Tab A7 10.4（2020），型号 SM-T500 或 SM-T505。下面的移植是独立的社区项目，UniXNU 组织不维护它们。
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+ | [UniXNU-gta4l](https://github.com/NoNameBuilder/UniXNU-gta4l) | [NoNameBuilder](https://github.com/NoNameBuilder) | 板级、ADT 和固件可构建，内核未构建 |
++| [UniXNU-gta4l](https://github.com/ilovemykedi/UniXNU-gta4l) | [ilovemykedi](https://github.com/ilovemykedi) | 板级和 defconfig，内核在 CI 构建，无真机结果 |
+ 
+ ## 状态
+ 
+@@ -17,6 +18,10 @@ gta4l 是搭载 SM6115 的三星 Galaxy Tab A7 10.4（2020），型号 SM-T500 
+ | 负载和启动镜像 | 未构建，依赖内核 |
+ | 真机启动 | 未在 UniXNU 下验证；单独的 ios-topaz 16 KiB 构建可到 XNU 控制台 |
+ 
++## ilovemykedi 仓库
++
++`ilovemykedi/UniXNU-gta4l` 是同一平板的第二个仓库。它包含板级文件、`gta4l_defconfig` 和 GitHub Actions 内核工作流。内核工作流通过，仓库没有记录真机启动。
++
+ ## 维护
+ 
+ 维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index b6e0ba1..6a6f52f 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -15,6 +15,7 @@
+ | [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/droidvm) | crosvm-gunyah | iPadOS 17 主屏幕，CPU 呈现，Metal widget 和图标，virtio-net 工作 | Droid-VM |
+ | [QEMU virt](/zh/devices/qemu) | QEMU virt | iPadOS 17 主屏幕和 Settings；使用 `--metal` 时在 Mac GPU 上运行 Metal | xVanTuring |
+ | [联想小新 Pad 2022（tb128fu）](/zh/devices/tb128fu) | SM6225 | 已到 iPadOS 17 主屏幕，触控可用；Metal 帧由 GPU 呈现；Adreno 610 已运行 | xVanTuring |
++| [一加 10 Pro 5G（negroni）](/zh/devices/negroni) | SM8450 | 已到 iOS 16.7.16 SpringBoard，触控可用；CPU 渲染；Wi-Fi 待完成 | pawlickerr |
+ | [小米 17 Pro（pandora）](/zh/devices/pandora) | SM8850 | 已到 iOS 16.7.16 锁屏，触控和按键可用；自有加载器，不经 UEFI 链 | ShueiTsuki |
+ | [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 内核可链接和预链接，阶段 B archive 链接近完成，未在真机运行 | matejkoo217、hanzi123-bilp |
+ | [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
+@@ -35,7 +36,7 @@
+ | [Redmi K70（vermeer）](/zh/devices/vermeer) | SM8550 | 源码构建基线和从 sheng 派生的设备仓库 | mansar1337、yyx2025 |
+ | [努比亚红魔 8 Pro / 8 Pro+（nx729j）](/zh/devices/nx729j) | SM8550 | 板级文件从 sheng 移植，运行时未记录 | 2713385115 |
+ | [小米平板 6（pipa）](/zh/devices/pipa) | SM8250 | 已读取板级和 userdata 数值，未在平板运行 | xVanTuring |
+-| [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
++| [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，第二个仓库在 CI 构建内核 | NoNameBuilder、ilovemykedi |
+ | [Redmi Note 10 Pro（sweet）](/zh/devices/sweet) | SM7150 | 平台和加载器 bring-up，无可启动镜像 | dipa-studio |
+ | [一加 5（cheeseburger）](/zh/devices/cheeseburger) | MSM8998 | 已观察到 XNU 入口色条，MMU 和根未验证 | DinnerABC |
+ | [Redmi K20 Pro / Mi 9T Pro（raphael）](/zh/devices/raphael) | SM8150 | 新仓库，内核构建未通过 | penYo22 |
+diff --git a/docs/zh/devices/negroni.md b/docs/zh/devices/negroni.md
+new file mode 100644
+index 0000000..90e2ba9
+--- /dev/null
++++ b/docs/zh/devices/negroni.md
+@@ -0,0 +1,26 @@
++# 一加 10 Pro 5G（negroni）
++
++negroni 是搭载 SM8450 的一加 10 Pro 5G（NE2213）。下面的移植是独立的社区项目，UniXNU 组织不维护它。它通过 Mu-Silicium UEFI 和 UniXNU/DarwinBoot，在 ios-sweet 系列的 xnu-8796 内核上运行 iPhone X 的 iOS 16.7.16 用户态。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-negroni](https://github.com/pawlickerr/UniXNU-negroni) | [pawlickerr](https://github.com/pawlickerr) | 已在真机到达 iOS 16.7.16 SpringBoard，CPU 渲染 |
++| [Mu-Silicum-negroni](https://github.com/pawlickerr/Mu-Silicum-negroni) | [pawlickerr](https://github.com/pawlickerr) | Mu-Silicium UEFI 固件 |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| 启动 | ios-sweet shim 启动 Mu-Silicium；UniXNU 菜单项为 "iOS 16 (negroni-ios XNU)"；64 MiB NEGRONIESP 负载携带内核和 ADT |
++| 内核 | ios-sweet 的 xnu-8796；DarwinBoot 在 3 GiB 窗口中进入内核 |
++| 根 | UFS 上的 iOS 16.7.16 根，读写挂载 |
++| 用户态 | 8 核上的 SpringBoard，触控、硬件按键和持久控制台日志可用 |
++| 包管理 | 已安装 Sileo 和 Procursus bootstrap |
++| 显示 | CPU 渲染，无 GPU 加速 |
++| Wi-Fi | PCIe0 上的 QCA6490 尚未工作 |
++
++根镜像会替换 Android 的 userdata 分区。仓库 README 记录了构建、刷写和启动命令。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/guide/debugging.md b/docs/zh/guide/debugging.md
+index 734e175..b647340 100644
+--- a/docs/zh/guide/debugging.md
++++ b/docs/zh/guide/debugging.md
+@@ -152,6 +152,18 @@ python3 scripts/patch-xnu-entry-probe.py <kernel> --panic-screen --no-reset
+ 
+ panic 屏幕把格式化后的 panic 消息和寄存器写到 framebuffer，并保持显示。`--no-reset` 停止自动复位，屏幕保留到拍照完成。
+ 
++### 颜色条
++
++早期启动会在 framebuffer 上画三条 1/16 屏幕高度的色条。正常方向下从上到下：
++
++| 色条 | 绘制者 | 含义 |
++| --- | --- | --- |
++| 绿色 | DarwinBoot `DarwinEnter` | 已退出 boot services，控制权到达内核入口 |
++| 蓝色 | 入口探针阶段 1 | 内核入口代码已执行，MMU 仍关闭 |
++| 品红 | 入口探针阶段 2 | 内核到达打开 MMU 之前的位置 |
++
++入口探针把每条画在绿色条下方。阶段 3 没有色条：它在 MMU 打开后等待 `--reset-delay` 秒再复位。过了这段时间设备重启，说明 MMU 已打开。
++
+ ### 入口探针复位
+ 
+ 内核还不能绘图之前，重启是唯一的信号。`entry_probe_reset_delay` 保留入口探针的复位：打过补丁的内核在 MMU 打开后等待这么多秒，然后用 PSCI SYSTEM_RESET 复位。过了这段时间设备自己重启，说明 CPU 已经通过 MMU 打开这一步。
+diff --git a/docs/zh/porting/bring-up.md b/docs/zh/porting/bring-up.md
+index 741665d..d78d2bb 100644
+--- a/docs/zh/porting/bring-up.md
++++ b/docs/zh/porting/bring-up.md
+@@ -75,6 +75,8 @@ fastboot boot out/<board>/boot/boot.img
+ - 平台专家匹配 ADT 根节点。
+ - `/cpus`、`/arm-io`、`/defaults`、`/options` 和 NVRAM proxy 存在。
+ 
++内核在视频控制台出现前停止时，会改为显示颜色条。见[颜色条](/zh/guide/debugging#颜色条)。
++
+ 缺少平台 provider 时 panic 会给出 provider 名称。加入驱动或修正 ADT。
+ 
+ ## 阶段 6：存储与根卷
+-- 
+2.43.0
+

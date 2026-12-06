@@ -1,0 +1,165 @@
+From dc98673cad1d7741ca03cea979c577bb81bc58db Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 02:39:32 +0800
+Subject: [PATCH 276/319] docs: document sheng Bluetooth architecture and core
+ checks
+
+---
+ docs/.vitepress/config.mts       |  1 +
+ docs/drivers/qca-bluetooth.md    | 52 ++++++++++++++++++++++++++++++++
+ docs/porting/drivers.md          |  1 +
+ docs/zh/drivers/qca-bluetooth.md | 46 ++++++++++++++++++++++++++++
+ docs/zh/porting/drivers.md       |  1 +
+ 5 files changed, 101 insertions(+)
+ create mode 100644 docs/drivers/qca-bluetooth.md
+ create mode 100644 docs/zh/drivers/qca-bluetooth.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index ad3a171..8f92470 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -66,6 +66,7 @@ function taskSidebars(prefix: string, zh: boolean) {
+       item('Touch and buttons', '触控与按键', 'porting/input'),
+       item('GPU and Metal', 'GPU 与 Metal', 'porting/gpu'),
+       item('Wi-Fi', 'Wi-Fi', 'porting/network'),
++      item('Bluetooth', '蓝牙', 'drivers/qca-bluetooth'),
+       item('Baseband and cellular', '基带与移动网络', 'porting/baseband'),
+       item('DSP, audio and power', 'DSP、音频与电源', 'porting/power'),
+       item('Develop a driver', '开发驱动', 'drivers/overview'),
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+new file mode 100644
+index 0000000..f8e99d2
+--- /dev/null
++++ b/docs/drivers/qca-bluetooth.md
+@@ -0,0 +1,52 @@
++# QcaBluetooth
++
++QcaBluetooth connects a Qualcomm WCN7850 UART controller to Apple's Bluetooth
++stack. Board integration lives in `UniXNU-sheng`; the component is under
++`drivers/QcaBluetooth` during development.
++
++## Layers
++
++The board supplies WCN power ownership, clocks, pins, DMA mappings and IRQs.
++`WcnPower.h` exposes independent Wi-Fi and Bluetooth votes over the shared
++six supplies. The last owner releases them; Bluetooth-only startup skips the
++PCIe bus vote. Wi-Fi's startup uses this ownership path.
++The driver runs the locked Linux `btqca.c` initialization, H4 framing and IBS.
++UART.SK/Skywalk carries H4 bytes to `bluetoothd`; BlueTool requests controller
++startup through `kern.sheng_bt_control`. Apple's stack owns scanning, pairing,
++keys, BLE and audio profiles.
++
++GENI uses four 2048-byte RX buffers and one 4096-byte TX buffer. Hard IRQ
++masks its line and wakes the worker. RX backpressure retains buffer ownership
++and stops RFR when full. TX completion checks DMA and wire drain. IBS control
++bytes enter only between complete H4 packets. Physical clock-off requires
++completed RX quiescence and an armed hardware wake source.
++
++The board stages hashed firmware under `firmware/qca` in the Data addon.
++`package/BluetoothFirmware.h` defines the same path used by
++`scripts/stage-bluetooth-firmware.py`. VFS reads wait for addon installation.
++
++## Build and checks
++
++From the component checkout:
++
++```sh
++python3 tools/test-runtime.py
++python3 tools/test-geni.py
++python3 tools/check-kernel.py /path/to/assembled/tree
++python3 tools/build-bluetool.py
++```
++
++Runtime and DMA simulations pass ASan/UBSan. The protocol, Linux adapter,
++original `btqca.c`, DMA engine, Skywalk transport and board firmware reader
++compile with the iPadOS 27 arm64e kernel command. Their references exist in the
++selected kernel. BlueTool compiles and passes code-signature verification.
++The board power check covers both radio startup orders, independent release,
++idempotent votes and failed transitions; the Wi-Fi consumer compiles for arm64e.
++
++Board resource binding, runtime packaging and the iPadOS 27 native controller
++adapter remain in development. Hardware scanning, pairing, audio, power and
++Wi-Fi coexistence measurements are pending.
++
++Sources: [Linux](https://github.com/ianchb/sm8550-mainline),
++[Debian sheng](https://github.com/ianchb/debian-sheng),
++[Renoir UART.SK reference](https://github.com/daimile2/renoir_xnu_bluethooth).
+diff --git a/docs/porting/drivers.md b/docs/porting/drivers.md
+index f3599c7..3e0b0f7 100644
+--- a/docs/porting/drivers.md
++++ b/docs/porting/drivers.md
+@@ -42,6 +42,7 @@ Use the reported target tree for low-level build commands. Components are under
+ | 4 | Touch and physical buttons | [Input](/porting/input) | QcomGeniSpi, ShengNovatekTouch, ShengHidInput, ButtonProbe |
+ | 5 | GPU and Metal | [GPU](/porting/gpu) | Adreno740, AdrenoMetal, Sm8550Platform, AdrenoFirmware, AdrenoPM4, AirNir |
+ | 6 | Wi-Fi | [Network](/porting/network) | Ath12kWifi, WifiProbe, WifiNet, MhiBoot |
++| 6 | Bluetooth | [QcaBluetooth](/drivers/qca-bluetooth) | Linux initialization, GENI DMA, UART.SK, BlueTool |
+ | 6a | Baseband and cellular, when fitted | [Baseband](/porting/baseband) | QcomBaseband, modem boot, QRTR, IPA/GSI |
+ | 7 | DSP, audio, battery, CPU frequency, platform power | [DSP and power](/porting/power) | AdspProbe, AudioProbe, ShengBattery, CpuFreqProbe, ShengPlatformPower |
+ | 8 | OS services and packaging | [OS integration](/porting/platform#block-and-os-services) and [firmware](/porting/uefi-firmware) | SoftwareAES, AppleKeyStoreState, XnuPrelink, DarwinBoot, ShengPreflight |
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+new file mode 100644
+index 0000000..5285255
+--- /dev/null
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -0,0 +1,46 @@
++# QcaBluetooth
++
++QcaBluetooth 将高通 WCN7850 串口控制器接入苹果蓝牙栈。板级集成位于
++`UniXNU-sheng`，开发中的组件位于 `drivers/QcaBluetooth`。
++
++## 分层
++
++板级代码提供 WCN 电源共享、时钟、引脚、DMA 映射与中断。驱动复用固定版本
++Linux `btqca.c` 初始化流程，处理 H4 和 IBS。UART.SK/Skywalk 将 H4 数据交给
++`bluetoothd`，BlueTool 通过 `kern.sheng_bt_control` 请求启动控制器。
++扫描、配对、密钥、BLE 和音频协议由苹果系统负责。
++
++`WcnPower.h` 为 Wi-Fi 和蓝牙分别记录共享六路电源的使用票，最后一方释放时关闭
++电源。单独启动蓝牙跳过 PCIe 总线票；Wi-Fi 的启动路径已使用这个共享接口。
++
++GENI 使用四块 2048 字节接收缓冲和一块 4096 字节发送缓冲。硬中断只屏蔽中断线、
++唤醒工作线程。接收侧保留未消费的缓冲，满时关闭 RFR；发送侧确认 DMA 完成且
++串口排空。IBS 控制字节只插在完整 H4 包之间。物理关时钟要求接收侧停止完成，
++并已启用硬件唤醒源。
++
++固件按哈希校验后打入 Data 插件的 `firmware/qca`。读取端与打包脚本共用
++`package/BluetoothFirmware.h` 定义的路径，VFS 读取等待插件安装完成。
++
++## 构建与检查
++
++在组件目录运行：
++
++```sh
++python3 tools/test-runtime.py
++python3 tools/test-geni.py
++python3 tools/check-kernel.py /path/to/assembled/tree
++python3 tools/build-bluetool.py
++```
++
++协议与 DMA 模拟通过 ASan/UBSan。协议核心、Linux 适配、原始 `btqca.c`、DMA 引擎、
++Skywalk 桥接和板级固件读取代码通过 iPadOS 27 arm64e 内核参数编译，引用符号可在
++目标内核中找到。BlueTool 已编译并通过签名检查。
++电源模拟检查覆盖两种启动顺序、独立释放、重复申请和失败处理；Wi-Fi 消费端通过
++arm64e 编译。
++
++板级资源绑定、运行时打包和 iPadOS 27 控制器适配仍在开发。扫描、配对、音频、
++功耗及 Wi-Fi 共存等待上机验证。
++
++参考：[Linux](https://github.com/ianchb/sm8550-mainline)、
++[Debian sheng](https://github.com/ianchb/debian-sheng)、
++[Renoir UART.SK](https://github.com/daimile2/renoir_xnu_bluethooth)。
+diff --git a/docs/zh/porting/drivers.md b/docs/zh/porting/drivers.md
+index c97cd3d..e1f605c 100644
+--- a/docs/zh/porting/drivers.md
++++ b/docs/zh/porting/drivers.md
+@@ -39,6 +39,7 @@ SoC 操作放入共享支持，板级连接和策略放入设备仓库，OS ABI
+ | 4 | 触控与实体按键 | [输入](/zh/porting/input) | QcomGeniSpi、ShengNovatekTouch、ShengHidInput、ButtonProbe |
+ | 5 | GPU 与 Metal | [GPU](/zh/porting/gpu) | Adreno740、AdrenoMetal、Sm8550Platform、AdrenoFirmware、AdrenoPM4、AirNir |
+ | 6 | Wi-Fi | [网络](/zh/porting/network) | Ath12kWifi、WifiProbe、WifiNet、MhiBoot |
++| 6 | 蓝牙 | [QcaBluetooth](/zh/drivers/qca-bluetooth) | Linux 初始化、GENI DMA、UART.SK、BlueTool |
+ | 6a | 基带与移动网络，有基带时适配 | [基带](/zh/porting/baseband) | QcomBaseband、modem 启动、QRTR、IPA/GSI |
+ | 7 | DSP、音频、电池、CPU 调频、平台电源 | [DSP 与电源](/zh/porting/power) | AdspProbe、AudioProbe、ShengBattery、CpuFreqProbe、ShengPlatformPower |
+ | 8 | OS 服务和打包 | [OS 集成](/zh/porting/platform#block-and-os-services)与[固件](/zh/porting/uefi-firmware) | SoftwareAES、AppleKeyStoreState、XnuPrelink、DarwinBoot、ShengPreflight |
+-- 
+2.43.0
+

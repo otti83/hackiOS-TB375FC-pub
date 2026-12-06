@@ -1,0 +1,238 @@
+From f477f79fbcc35bf291af051195182db114fbcbdf Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 08:15:47 +0800
+Subject: [PATCH 109/319] feat(payload): replace the default wallpaper's heic
+ images with png
+
+PosterBoard renders the iPad7,1 variant of wallpaper 7570, a layered
+animation whose two HEIC images ImageIO cannot decode without a hardware
+HEVC decoder, so the wallpaper stayed black.
+
+scripts/make-wallpaper-overlay.py converts both images to 2732 pixel PNG
+and points a copy of main.caml at them. make-gpu-addon.py --wallpaper
+packs that directory into the addon. The kernel now creates missing
+directories below /private/var/ngpu while it writes the addon, and
+mounts /private/var/ngpu/wallpaper as a read-only union over the
+animation's directory.
+---
+ patches/xnu/zzy-native-gpu-addon-mount.patch | 54 +++++++++++++++++---
+ scripts/make-gpu-addon.py                    | 18 +++++--
+ scripts/make-wallpaper-overlay.py            | 45 ++++++++++++++++
+ 3 files changed, 106 insertions(+), 11 deletions(-)
+ create mode 100644 scripts/make-wallpaper-overlay.py
+
+diff --git a/patches/xnu/zzy-native-gpu-addon-mount.patch b/patches/xnu/zzy-native-gpu-addon-mount.patch
+index 9d54166..62d8744 100644
+--- a/patches/xnu/zzy-native-gpu-addon-mount.patch
++++ b/patches/xnu/zzy-native-gpu-addon-mount.patch
+@@ -1,8 +1,8 @@
+ diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
+-index a5ff474..5c72ee5 100644
++index a5ff474..4704203 100644
+ --- a/bsd/kern/kern_exec.c
+ +++ b/bsd/kern/kern_exec.c
+-@@ -7193,6 +7193,281 @@ uint64_t native_owner_data_seed_base, native_owner_data_seed_size;
++@@ -7193,6 +7193,321 @@ uint64_t native_owner_data_seed_base, native_owner_data_seed_size;
+  uint8_t native_owner_data_seed_sha256[32];
+  char native_owner_data_device_path[64];
+  
+@@ -17,6 +17,8 @@ index a5ff474..5c72ee5 100644
+ +volatile int native_gpu_addon_status = -1;
+ +volatile int native_gpu_addon2_stage = 0;
+ +volatile int native_gpu_addon2_status = -1;
+++volatile int native_gpu_addon3_stage = 0;
+++volatile int native_gpu_addon3_status = -1;
+ +static void
+ +native_gpu_addon_mount(proc_t p, user_addr_t scratch, user_addr_t offset, const char *source, size_t source_size,
+ +    const char *point, size_t point_size, const char *visible, const char *own, volatile int *stage, volatile int *status)
+@@ -66,8 +68,8 @@ index a5ff474..5c72ee5 100644
+ +}
+ +/* The GPU addon of the boot payload (scripts/make-gpu-addon.py, handed over by the loader as /chosen/memory-map/GpuAddon): every file
+ + * whose content or mode differs from the mounted Data volume is written there before the addon mounts, so the plugin no longer has to
+-+ * be part of the Data seed and the seed's persistent store survives a plugin rebuild. Only existing directories below
+-+ * /private/var/ngpu are written to. A malformed addon is refused as a whole; a file that cannot be written keeps its old content.
+++ * be part of the Data seed and the seed's persistent store survives a plugin rebuild. Missing directories below /private/var/ngpu are
+++ * created. A malformed addon is refused as a whole; a file that cannot be written keeps its old content.
+ + * Counters for the boot log: files in the addon (-1 none), files written, files already equal, failures and the last error. */
+ +extern int native_ram_block_gpu_addon(const uint8_t **, uint64_t *) __attribute__((weak_import));
+ +#include <libkern/zlib.h>
+@@ -175,8 +177,33 @@ index a5ff474..5c72ee5 100644
+ +	int close_error = vnode_close(vp, FWRITE, ctx);
+ +	return error ? error : close_error;
+ +}
+++/* Creates the missing parent directories of an addon path with the mkdir syscall. The scratch is one 4 KiB page; the mount arguments
+++ * end below 0xa00. */
+++static int
+++native_gpu_addon_parents(proc_t p, user_addr_t scratch, const char *path)
+++{
+++	char parent[192];
+++	strlcpy(parent, path, sizeof(parent));
+++	for (size_t i = sizeof("/private/var/ngpu/") - 1; parent[i]; ++i) {
+++		if (parent[i] != '/') {
+++			continue;
+++		}
+++		parent[i] = 0;
+++		struct mkdir_args request = {.path = scratch + 0xc00, .mode = 0755};
+++		int32_t result = 0;
+++		int error = copyout(parent, request.path, i + 1);
+++		if (!error) {
+++			error = mkdir(p, &request, &result);
+++		}
+++		parent[i] = '/';
+++		if (error && error != EEXIST) {
+++			return error;
+++		}
+++	}
+++	return 0;
+++}
+ +static void
+-+native_gpu_addon_install(void)
+++native_gpu_addon_install(proc_t p, user_addr_t scratch)
+ +{
+ +	const uint8_t *addon = NULL;
+ +	uint64_t bytes = 0;
+@@ -247,6 +274,9 @@ index a5ff474..5c72ee5 100644
+ +		int error = data ? native_gpu_addon_inflate(addon + at, packed, data, size) : ENOMEM;
+ +		if (!error) {
+ +			error = native_gpu_addon_write(path, data, size, mode, ctx);
+++			if (error == ENOENT && !(error = native_gpu_addon_parents(p, scratch, path))) {
+++				error = native_gpu_addon_write(path, data, size, mode, ctx);
+++			}
+ +		}
+ +		if (data) {
+ +			kfree_data(data, size ? size : 1);
+@@ -269,7 +299,7 @@ index a5ff474..5c72ee5 100644
+ +	if (!PE_parse_boot_argn("sheng-gpu-addon", &enabled, sizeof(enabled)) || enabled != 1) {
+ +		return;
+ +	}
+-+	native_gpu_addon_install();
+++	native_gpu_addon_install(p, scratch);
+ +	static const char extensions_source[] = "/private/var/ngpu/addons", extensions_point[] = "/System/Library/Extensions";
+ +	static const char daemons_source[] = "/private/var/ngpu/daemons", daemons_point[] = "/System/Library/LaunchDaemons";
+ +	native_gpu_addon_mount(p, scratch, 0x400, extensions_source, sizeof(extensions_source), extensions_point,
+@@ -279,12 +309,22 @@ index a5ff474..5c72ee5 100644
+ +	native_gpu_addon_mount(p, scratch, 0x600, daemons_source, sizeof(daemons_source), daemons_point, sizeof(daemons_point),
+ +	    "/System/Library/LaunchDaemons/com.apple.backboardd.plist",
+ +	    "/System/Library/LaunchDaemons/org.blu-sharky.adrenoprobed.plist", &native_gpu_addon2_stage, &native_gpu_addon2_status);
+++	/* The default iPadOS 17 wallpaper's layered animation with PNG images in place of its HEIC ones (no hardware HEVC decoder here).
+++	 * The overlay carries the animation's documents and the PNG images; the sealed assets directory stays visible below it. */
+++	static const char wallpaper_source[] = "/private/var/ngpu/wallpaper",
+++	    wallpaper_point[] = "/Library/Wallpaper/Collections/iPadOS_17~ipad.wallpaperCollection/Wallpapers/"
+++	    "7570.iPadOS_17_Flat-1024w-1366h@2x~ipad.wallpaper/7570.iPadOS_17_Flat_Background-1024w-1366h@2x~ipad.ca";
+++	native_gpu_addon_mount(p, scratch, 0x800, wallpaper_source, sizeof(wallpaper_source), wallpaper_point, sizeof(wallpaper_point),
+++	    "/Library/Wallpaper/Collections/iPadOS_17~ipad.wallpaperCollection/Wallpapers/7570.iPadOS_17_Flat-1024w-1366h@2x~ipad.wallpaper/"
+++	    "7570.iPadOS_17_Flat_Background-1024w-1366h@2x~ipad.ca/assets/J120.HEIC",
+++	    "/Library/Wallpaper/Collections/iPadOS_17~ipad.wallpaperCollection/Wallpapers/7570.iPadOS_17_Flat-1024w-1366h@2x~ipad.wallpaper/"
+++	    "7570.iPadOS_17_Flat_Background-1024w-1366h@2x~ipad.ca/J120.png", &native_gpu_addon3_stage, &native_gpu_addon3_status);
+ +}
+ +
+  static int
+  native_owner_data_prepare(proc_t p, user_addr_t scratch)
+  {
+-@@ -7251,6 +7526,7 @@ native_owner_data_prepare(proc_t p, user_addr_t scratch)
++@@ -7251,6 +7566,7 @@ native_owner_data_prepare(proc_t p, user_addr_t scratch)
+  	if (actual != device || (vfs_flags(data_mount) & MNT_RDONLY) ||
+  	    strcmp(vfs_statfs(data_mount)->f_fstypename, "apfs")) error = EINVAL;
+  	if (!error) native_owner_data_stage = 4;
+diff --git a/scripts/make-gpu-addon.py b/scripts/make-gpu-addon.py
+index 04fa9c2..ef84009 100644
+--- a/scripts/make-gpu-addon.py
++++ b/scripts/make-gpu-addon.py
+@@ -1,15 +1,15 @@
+ #!/usr/bin/env python3
+ """Pack the owner-built Adreno Metal plugin into a GPU addon file for the boot payload.
+ 
+-  make-gpu-addon.py [--publish] [--clients NAME,...] OUTPUT
++  make-gpu-addon.py [--publish] [--clients NAME,...] [--wallpaper DIR] OUTPUT
+ 
+ The files are the ones add-gpu-plugin-data.py stages into a Data seed, with the same paths below /private/var/ngpu and the same modes:
+ addons/NativeAdrenoMetal.bundle/*, addons/NativeAdrenoMetal.publish (--publish), addons/NativeAdrenoMetal.clients (--clients),
+-bin/adrenoprobed and daemons/*.plist. The payload carries the file next to the kernel (unixnu build payload --gpu-addon), the loader
++bin/adrenoprobed and daemons/*.plist. --wallpaper adds the files of DIR (scripts/make-wallpaper-overlay.py) as wallpaper/*, which the
++kernel mounts over the default wallpaper's layered animation. The payload carries the file next to the kernel (unixnu build payload --gpu-addon), the loader
+ hands it to the kernel as /chosen/memory-map/GpuAddon, and the kernel writes every file whose content or mode differs into the mounted
+ Data volume before its addon mounts (sheng-gpu-addon=1). The Data seed then no longer changes with the plugin, so its persistent store
+-(whose identity is the seed's content) survives a plugin rebuild. The target directories must already exist in the Data volume; the
+-kernel does not create directories.
++(whose identity is the seed's content) survives a plugin rebuild. The kernel creates missing directories.
+ 
+ The data of every file is zlib-compressed: the payload FAT (the boot image's ramdisk) has to stay at 192 MiB, which the tablet's boot
+ loader accepts (a 256 MiB ramdisk does not start the firmware), and the kernel and the Data seed already take most of it.
+@@ -34,6 +34,13 @@ def main():
+     args = [a for a in sys.argv[1:] if a != '--publish']
+     publish = len(args) != len(sys.argv) - 1
+     clients = None
++    wallpaper = None
++    if '--wallpaper' in args:
++        at = args.index('--wallpaper')
++        wallpaper = Path(args[at + 1])
++        del args[at:at + 2]
++        if not wallpaper.is_dir():
++            sys.exit('--wallpaper takes a directory')
+     if '--clients' in args:
+         at = args.index('--clients')
+         clients = [name for name in args[at + 1].split(',') if name]
+@@ -59,6 +66,9 @@ def main():
+     for plist in sorted(PLUGIN.glob('*.plist')):
+         if not plist.name.endswith('-entitlements.plist'):   # build input, not a launchd job
+             files.append(('daemons/' + plist.name, 0o644, plist.read_bytes()))
++    if wallpaper:
++        for path in sorted(p for p in wallpaper.rglob('*') if p.is_file()):
++            files.append(('wallpaper/' + path.relative_to(wallpaper).as_posix(), 0o644, path.read_bytes()))
+     body = b''
+     for name, mode, data in files:
+         encoded = name.encode() + b'\0'
+diff --git a/scripts/make-wallpaper-overlay.py b/scripts/make-wallpaper-overlay.py
+new file mode 100644
+index 0000000..d06e30a
+--- /dev/null
++++ b/scripts/make-wallpaper-overlay.py
+@@ -0,0 +1,45 @@
++#!/usr/bin/env python3
++"""Build the overlay for the default iPadOS 17 wallpaper's layered animation with PNG images in place of its HEIC ones.
++
++  make-wallpaper-overlay.py SYSTEM_ROOT OUTPUT_DIR
++
++SYSTEM_ROOT is the mounted OS volume of the IPSW (ipsw mount fs). The iPad7,1 variant of wallpaper 7570 (Flat, two image layers) is the
++one PosterBoard picks on this device; its images are HEIC, which ImageIO cannot decode without a hardware HEVC decoder. OUTPUT_DIR gets
++the animation's index.xml, assetManifest.caml and a main.caml that points at J120.png and J120-Dark.png next to it (converted with sips,
++so this runs on macOS, and scaled to EDGE pixels). make-gpu-addon.py --wallpaper OUTPUT_DIR carries it to the kernel, which mounts it over the sealed animation."""
++import subprocess
++import sys
++from pathlib import Path
++
++ANIMATION = ('Library/Wallpaper/Collections/iPadOS_17~ipad.wallpaperCollection/Wallpapers/7570.iPadOS_17_Flat-1024w-1366h@2x~ipad.wallpaper/'
++             '7570.iPadOS_17_Flat_Background-1024w-1366h@2x~ipad.ca')
++IMAGES = ('J120', 'J120-Dark')
++# The HEIC images are 3416 pixels square; PNG at that size does not fit the boot payload. The layers stretch their contents to their bounds.
++EDGE = 2732
++
++
++def main():
++    if len(sys.argv) != 3:
++        sys.exit(__doc__)
++    source, output = Path(sys.argv[1]) / ANIMATION, Path(sys.argv[2])
++    if not (source / 'main.caml').is_file():
++        sys.exit('No wallpaper animation at ' + str(source))
++    if output.exists():
++        sys.exit('Refuse to overwrite ' + str(output))
++    output.mkdir(parents=True)
++    for name in ('index.xml', 'assetManifest.caml'):
++        (output / name).write_bytes((source / name).read_bytes())
++    main_caml = (source / 'main.caml').read_text()
++    for image in IMAGES:
++        main_caml = main_caml.replace(f'"/assets/{image}.HEIC"', f'"/{image}.png"').replace(f'"assets/{image}.HEIC"', f'"{image}.png"')
++        subprocess.run(['sips', '-Z', str(EDGE), '-s', 'format', 'png', str(source / 'assets' / f'{image}.HEIC'), '--out', str(output / f'{image}.png')],
++                       check=True, stdout=subprocess.DEVNULL)
++    if '.HEIC"/>' in main_caml:
++        sys.exit('main.caml still points at a HEIC image')
++    (output / 'main.caml').write_text(main_caml)
++    for path in sorted(output.iterdir()):
++        print(f'{path.stat().st_size:>10} {path.name}')
++
++
++if __name__ == '__main__':
++    main()
+-- 
+2.43.0
+

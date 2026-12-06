@@ -1,0 +1,449 @@
+From 82dd277f51d5e5bb6430a51c13c3f8e5fafc5505 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 14:55:25 +0800
+Subject: [PATCH 119/319] docs: add the cheeseburger, zeta, raphael and fajita
+ ports
+
+---
+ docs/.vitepress/config.mts      |  8 ++++++++
+ docs/devices/cheeseburger.md    | 24 ++++++++++++++++++++++++
+ docs/devices/fajita.md          | 33 +++++++++++++++++++++++++++++++++
+ docs/devices/giulia.md          |  5 +++++
+ docs/devices/haydn.md           |  5 +++++
+ docs/devices/index.md           |  8 ++++++--
+ docs/devices/raphael.md         | 17 +++++++++++++++++
+ docs/devices/zeta.md            | 24 ++++++++++++++++++++++++
+ docs/zh/devices/cheeseburger.md | 24 ++++++++++++++++++++++++
+ docs/zh/devices/fajita.md       | 33 +++++++++++++++++++++++++++++++++
+ docs/zh/devices/giulia.md       |  5 +++++
+ docs/zh/devices/haydn.md        |  5 +++++
+ docs/zh/devices/index.md        |  8 ++++++--
+ docs/zh/devices/raphael.md      | 17 +++++++++++++++++
+ docs/zh/devices/zeta.md         | 24 ++++++++++++++++++++++++
+ 15 files changed, 236 insertions(+), 4 deletions(-)
+ create mode 100644 docs/devices/cheeseburger.md
+ create mode 100644 docs/devices/fajita.md
+ create mode 100644 docs/devices/raphael.md
+ create mode 100644 docs/devices/zeta.md
+ create mode 100644 docs/zh/devices/cheeseburger.md
+ create mode 100644 docs/zh/devices/fajita.md
+ create mode 100644 docs/zh/devices/raphael.md
+ create mode 100644 docs/zh/devices/zeta.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index e032894..c38fb04 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -141,6 +141,10 @@ export default withMermaid(defineConfig({
+                     { text: '一加 7 Pro（guacamole）', link: '/zh/devices/guacamole' },
+                     { text: 'Redmi K30 5G（picasso）', link: '/zh/devices/picasso' },
+                     { text: '一加 Ace 5（giulia）', link: '/zh/devices/giulia' },
++                    { text: '一加 5（cheeseburger）', link: '/zh/devices/cheeseburger' },
++                    { text: 'Microsoft Surface Duo 2（zeta）', link: '/zh/devices/zeta' },
++                    { text: 'Redmi K20 Pro / Mi 9T Pro（raphael）', link: '/zh/devices/raphael' },
++                    { text: '一加 6T（fajita）', link: '/zh/devices/fajita' },
+                   ],
+                 },
+               ],
+@@ -322,6 +326,10 @@ export default withMermaid(defineConfig({
+                 { text: 'OnePlus 7 Pro (guacamole)', link: '/devices/guacamole' },
+                 { text: 'Redmi K30 5G (picasso)', link: '/devices/picasso' },
+                 { text: 'OnePlus Ace 5 (giulia)', link: '/devices/giulia' },
++                { text: 'OnePlus 5 (cheeseburger)', link: '/devices/cheeseburger' },
++                { text: 'Microsoft Surface Duo 2 (zeta)', link: '/devices/zeta' },
++                { text: 'Redmi K20 Pro / Mi 9T Pro (raphael)', link: '/devices/raphael' },
++                { text: 'OnePlus 6T (fajita)', link: '/devices/fajita' },
+               ],
+             },
+           ],
+diff --git a/docs/devices/cheeseburger.md b/docs/devices/cheeseburger.md
+new file mode 100644
+index 0000000..7eed8ea
+--- /dev/null
++++ b/docs/devices/cheeseburger.md
+@@ -0,0 +1,24 @@
++# OnePlus 5 (cheeseburger)
++
++cheeseburger is the OnePlus 5 with the MSM8998 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The target is the iPhone iOS userland.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-cheeseburger](https://github.com/DinnerABC/UniXNU-cheeseburger) | [DinnerABC](https://github.com/DinnerABC) | UEFI and menu work; XNU entry bar observed; MMU and root unverified |
++
++## State
++
++| Layer | State |
++| --- | --- |
++| Native UEFI and integrated firmware | builds; the stock image reaches the EFI Shell on hardware |
++| UniXNU menu | the graphical menu runs on hardware |
++| DarwinBoot | file hashes, Mach-O load, ADT, `boot_args` and the EBS handoff are recorded |
++| XNU | independent MSM8998 ARM64 build; the P5 image shows the XNU `__start` entry color bar |
++| MMU, C initialization, root volume and iOS | not verified |
++| Board file | `example = true`; the incomplete board is refused by the general build and boot image steps |
++
++The P1 GitHub Actions run failed in `actions/setup-python` before the audit, so there is no remote build pass yet.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/fajita.md b/docs/devices/fajita.md
+new file mode 100644
+index 0000000..7e98692
+--- /dev/null
++++ b/docs/devices/fajita.md
+@@ -0,0 +1,33 @@
++# OnePlus 6T (fajita)
++
++fajita is the OnePlus 6T with the SDM845 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-fajita](https://github.com/johnpanos/UniXNU-fajita) | [johnpanos](https://github.com/johnpanos) | XNU reaches the root mount; no storage driver |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| UEFI firmware and UniXNU menu | works on hardware with `fastboot boot` and an empty ramdisk |
++| Payload, ADT and kernel | XNU 23.6.0 from the iPadOS 17.7.11 kernelcache boots to the root mount on hardware; VM, scheduler, IOKit, AMFI, Sandbox and APFS start |
++| Root volume | the verbose console ends on `Waiting on ... IOMedia ... Apple_HFS`; no storage driver yet |
++| Userdata | the 8.74 GiB iPadOS 17.7.11 root image was built and flashed; no kernel has read it yet |
++
++The payload volume is flashed to `boot_a` because the ABL refuses a large ramdisk. The boot image carries no ramdisk. Run `fastboot set_active b` before each `fastboot boot`; the ABL refuses the boot when the active slot's boot partition holds an image or the retry counter is exhausted.
++
++## Build
++
++```sh
++./unixnu defconfig fajita_defconfig -D ../UniXNU-fajita
++./unixnu fetch
++./unixnu build package firmware --uefi ../Mu-Silicium
++./unixnu bootimg --uefi ../Mu-Silicium --dtb ../Mu-Silicium/Resources/DTBs/fajita.dtb
++```
++
++The firmware is derived from the enchilada port by `scripts/make-fajita-uefi.py`.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/giulia.md b/docs/devices/giulia.md
+index 53de6bb..d3642ae 100644
+--- a/docs/devices/giulia.md
++++ b/docs/devices/giulia.md
+@@ -5,6 +5,7 @@ giulia is the OnePlus Ace 5 (PKG110) with the SM8650 SoC. The port below is an i
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+ | [UniXNU-giulia](https://github.com/jasper2863/UniXNU-giulia) | [jasper2863](https://github.com/jasper2863) | GUI progress bar reached; installation service blocked |
++| [UniXNU-OnePlus-Ace5](https://github.com/tycykp/UniXNU-OnePlus-Ace5) | [tycykp](https://github.com/tycykp) | Hello and Setup reached; touch in progress |
+ 
+ ## State
+ 
+@@ -23,6 +24,10 @@ giulia is the OnePlus Ace 5 (PKG110) with the SM8650 SoC. The port below is an i
+ 
+ The repository keeps the full boot logs, host checks and image hashes. The current blocker is the system app installation and migration path.
+ 
++## tycykp repository
++
++`UniXNU-OnePlus-Ace5` records a separate iOS 16 / Darwin 22 bring-up. Its latest device test reached the Hello and Setup interface. UEFI handoff, XNU startup, native UFS reads, USB CDC serial, HFSX root mount and `launchd` startup are recorded for the tested configuration. Touch identity and reports are observed; the GPIO fallback is unverified. Wi-Fi stays at `Detect.Quiet`, and GPU, audio, cellular and DRM have no complete device validation.
++
+ ## Maintenance
+ 
+ The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/haydn.md b/docs/devices/haydn.md
+index 47b6cb4..c838dc1 100644
+--- a/docs/devices/haydn.md
++++ b/docs/devices/haydn.md
+@@ -5,6 +5,7 @@ haydn is the Redmi K40 Pro with the SM8350 SoC. The port below is an independent
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+ | [UniXNU-haydn](https://github.com/xiaomi-haydn-dev/UniXNU-haydn) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) | Device repo and UEFI plan; firmware, payload and boot image built; not run on hardware |
++| [UniXNU-haydn4](https://github.com/xiaomi-haydn-dev/UniXNU-haydn4) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) | Imported from guacamole; board file haydn, kit guacamole |
+ 
+ ## State
+ 
+@@ -18,6 +19,10 @@ haydn is the Redmi K40 Pro with the SM8350 SoC. The port below is an independent
+ 
+ `PORTING.md` records the SM8350 hardware values and the iPad7,1 iPadOS 17.7.11 target. The separate SWEET route reached `launchd` with the iPhone X iOS 16.7.16 userland on hardware. It uses 16 KiB pages and HFS+, so it is not the UniXNU route.
+ 
++## haydn4 repository
++
++`UniXNU-haydn4` imports the guacamole tree and names the board haydn. The README and kit still use guacamole values. Treat its hardware state as not qualified until the board data is measured.
++
+ ## Maintenance
+ 
+ The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index a63aeab..3724627 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -26,7 +26,7 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [Galaxy Z Fold3 (q2q)](/devices/q2q) | SM8350 | Source kernel build harness only | agcarbajo |
+ | [Xiaomi 15 (dada)](/devices/dada) | SM8750 | UEFI firmware works; UniXNU and XNU not run | 7Night-kqx |
+ | [Xiaomi Pad 6 (pipa)](/devices/pipa) | SM8250 | Prepared without the tablet | xVanTuring |
+-| [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; not run on hardware | xiaomi-haydn-dev |
++| [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; haydn4 imported from guacamole | xiaomi-haydn-dev |
+ | [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
+ | [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
+ | [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | XNU S1 to S6 reached; root device search panics | IssacL04 |
+@@ -34,7 +34,11 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; payload and XNU pending | peiyuesheng666 |
+ | [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
+ | [Redmi K30 5G (picasso)](/devices/picasso) | SM7250 | Early skeleton; firmware not built | YinCQL |
+-| [OnePlus Ace 5 (giulia)](/devices/giulia) | SM8650 | GUI progress bar reached; installation service blocked | jasper2863 |
++| [OnePlus Ace 5 (giulia)](/devices/giulia) | SM8650 | Hello/Setup and GUI progress reached; touch and installation pending | jasper2863, tycykp |
++| [OnePlus 5 (cheeseburger)](/devices/cheeseburger) | MSM8998 | XNU entry bar observed; MMU and root unverified | DinnerABC |
++| [Microsoft Surface Duo 2 (zeta)](/devices/zeta) | SM8350 | UEFI, menu and payload work; kernel step blocked | none24smu |
++| [Redmi K20 Pro / Mi 9T Pro (raphael)](/devices/raphael) | SM8150 | New repository; kernel build not passing | penYo22 |
++| [OnePlus 6T (fajita)](/devices/fajita) | SDM845 | XNU reaches root mount; no storage driver | johnpanos |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/raphael.md b/docs/devices/raphael.md
+new file mode 100644
+index 0000000..c33cf60
+--- /dev/null
++++ b/docs/devices/raphael.md
+@@ -0,0 +1,17 @@
++# Redmi K20 Pro / Mi 9T Pro (raphael)
++
++raphael is the Redmi K20 Pro and Mi 9T Pro with the SM8150 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-raphael](https://github.com/penYo22/UniXNU-raphael) | [penYo22](https://github.com/penYo22) | New repository; kernel build not passing |
++
++## State
++
++The hardware values are measured on a device: DRAM base `0x80000000`, userdata LBAs, GIC, UFS, USB, panel and CPU layout. The repository references the nabu port for the SM8150 bring-up issues.
++
++The kernel build has not passed. The CI workflow builds the kernel on macOS and the payload on Linux. There is no device boot evidence yet.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/zeta.md b/docs/devices/zeta.md
+new file mode 100644
+index 0000000..0d9d8bd
+--- /dev/null
++++ b/docs/devices/zeta.md
+@@ -0,0 +1,24 @@
++# Microsoft Surface Duo 2 (zeta)
++
++zeta is the Microsoft Surface Duo 2 with the SM8350 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The target identity is iPhone18,2 on iOS 26.5.2.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-zeta](https://github.com/none24smu/UniXNU-zeta) | [none24smu](https://github.com/none24smu) | UEFI, menu and payload volume work; kernel step blocked |
++
++## State
++
++| Step | State |
++| --- | --- |
++| UEFI firmware | boots on the phone with `fastboot boot`; UniXNU menu on the panel, volume and power keys work, the boot image ramdisk mounts as the payload volume |
++| Device repository | this repository |
++| IPSW identity | iPhone18,2 26.5.2 23F84 |
++| ADT | zeta hardware values with the iPhone18,2 identity from the IPSW device tree |
++| Payload and boot image | blocked on the kernel: the kernel step targets xnu-10063 (iOS 17), while 23F84 uses xnu-12377 |
++| Root and userland | not started |
++
++The firmware half is [uefi-zeta](https://github.com/none24smu/uefi-zeta), a Mu-Silicium tree with `Platforms/Microsoft/zetaPkg`.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/zh/devices/cheeseburger.md b/docs/zh/devices/cheeseburger.md
+new file mode 100644
+index 0000000..761a3fd
+--- /dev/null
++++ b/docs/zh/devices/cheeseburger.md
+@@ -0,0 +1,24 @@
++# 一加 5（cheeseburger）
++
++cheeseburger 是搭载 MSM8998 的一加 5。下面的移植是独立的社区项目，UniXNU 组织不维护它。目标用户态是 iPhone iOS。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-cheeseburger](https://github.com/DinnerABC/UniXNU-cheeseburger) | [DinnerABC](https://github.com/DinnerABC) | UEFI 和菜单工作，已观察到 XNU 入口色条，MMU 和根未验证 |
++
++## 状态
++
++| 层 | 状态 |
++| --- | --- |
++| 原生 UEFI 和集成固件 | 可构建，原版镜像在真机进入 EFI Shell |
++| UniXNU 菜单 | 图形菜单在真机运行 |
++| DarwinBoot | 已记录文件哈希、Mach-O 装载、ADT、`boot_args` 和 EBS 交接 |
++| XNU | 独立的 MSM8998 ARM64 构建，P5 镜像显示 XNU `__start` 入口色条 |
++| MMU、C 初始化、根卷和 iOS | 未验证 |
++| 板级文件 | `example = true`，通用 build 和 boot image 步骤会拒绝不完整的板级配置 |
++
++P1 GitHub Actions 在 `actions/setup-python` 阶段失败，审计未执行，目前没有远程构建通过记录。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/fajita.md b/docs/zh/devices/fajita.md
+new file mode 100644
+index 0000000..67a61f9
+--- /dev/null
++++ b/docs/zh/devices/fajita.md
+@@ -0,0 +1,33 @@
++# 一加 6T（fajita）
++
++fajita 是搭载 SDM845 的一加 6T。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-fajita](https://github.com/johnpanos/UniXNU-fajita) | [johnpanos](https://github.com/johnpanos) | XNU 已到根挂载，无存储驱动 |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| UEFI 固件和 UniXNU 菜单 | 用 `fastboot boot` 和空 ramdisk 在真机工作 |
++| 负载、ADT 和内核 | iPadOS 17.7.11 kernelcache 的 XNU 23.6.0 在真机启动到根挂载，VM、调度器、IOKit、AMFI、Sandbox 和 APFS 启动 |
++| 根卷 | 详细控制台停在 `Waiting on ... IOMedia ... Apple_HFS`，尚未有存储驱动 |
++| userdata | 8.74 GiB iPadOS 17.7.11 根镜像已构建并刷入，尚无内核读取 |
++
++ABL 拒绝大 ramdisk，因此负载卷刷到 `boot_a`，启动镜像不带 ramdisk。每次 `fastboot boot` 前运行 `fastboot set_active b`；活动槽的 boot 分区有镜像或重试计数耗尽时，ABL 会拒绝启动。
++
++## 构建
++
++```sh
++./unixnu defconfig fajita_defconfig -D ../UniXNU-fajita
++./unixnu fetch
++./unixnu build package firmware --uefi ../Mu-Silicium
++./unixnu bootimg --uefi ../Mu-Silicium --dtb ../Mu-Silicium/Resources/DTBs/fajita.dtb
++```
++
++固件由 `scripts/make-fajita-uefi.py` 从 enchilada 移植派生。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/giulia.md b/docs/zh/devices/giulia.md
+index 7145146..279c869 100644
+--- a/docs/zh/devices/giulia.md
++++ b/docs/zh/devices/giulia.md
+@@ -5,6 +5,7 @@ giulia 是搭载 SM8650 的一加 Ace 5（PKG110）。下面的移植是独立
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+ | [UniXNU-giulia](https://github.com/jasper2863/UniXNU-giulia) | [jasper2863](https://github.com/jasper2863) | 已到 GUI 进度条，安装服务受阻 |
++| [UniXNU-OnePlus-Ace5](https://github.com/tycykp/UniXNU-OnePlus-Ace5) | [tycykp](https://github.com/tycykp) | 已到 Hello 和 Setup，触控进行中 |
+ 
+ ## 状态
+ 
+@@ -23,6 +24,10 @@ giulia 是搭载 SM8650 的一加 Ace 5（PKG110）。下面的移植是独立
+ 
+ 仓库保留了完整启动日志、主机检查和镜像哈希。当前阻塞点是系统应用安装和迁移路径。
+ 
++## tycykp 仓库
++
++`UniXNU-OnePlus-Ace5` 记录了另一条 iOS 16 / Darwin 22 bring-up。最近一次真机测试到达 Hello 和 Setup 界面。已记录测试配置下的 UEFI 交接、XNU 启动、原生 UFS 读取、USB CDC 串口、HFSX 根卷挂载和 `launchd` 启动。触控身份和报文已观察到，GPIO 回退未验证。Wi-Fi 停在 `Detect.Quiet`，GPU、音频、蜂窝和 DRM 没有完整真机验证。
++
+ ## 维护
+ 
+ 维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/haydn.md b/docs/zh/devices/haydn.md
+index 37d60e7..f0c6dc2 100644
+--- a/docs/zh/devices/haydn.md
++++ b/docs/zh/devices/haydn.md
+@@ -5,6 +5,7 @@ haydn 是搭载 SM8350 的 Redmi K40 Pro。下面的移植是独立的社区项
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+ | [UniXNU-haydn](https://github.com/xiaomi-haydn-dev/UniXNU-haydn) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) | 设备仓库和 UEFI 方案，固件、负载和启动镜像已构建，未在真机运行 |
++| [UniXNU-haydn4](https://github.com/xiaomi-haydn-dev/UniXNU-haydn4) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) | 从 guacamole 导入，板级名 haydn，kit 仍为 guacamole |
+ 
+ ## 状态
+ 
+@@ -18,6 +19,10 @@ haydn 是搭载 SM8350 的 Redmi K40 Pro。下面的移植是独立的社区项
+ 
+ `PORTING.md` 记录了 SM8350 硬件数值和 iPad7,1 iPadOS 17.7.11 目标。单独的 SWEET 路线已在真机上用 iPhone X iOS 16.7.16 用户态到达 `launchd`。该路线使用 16 KiB 页和 HFS+，不属于 UniXNU 路线。
+ 
++## haydn4 仓库
++
++`UniXNU-haydn4` 从 guacamole 树导入，并把板级名改为 haydn。README 和 kit 仍使用 guacamole 数值。在板级数据测量完成前，不把它视为已验证的 haydn 移植。
++
+ ## 维护
+ 
+ 维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 29885be..ac485ef 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -26,7 +26,7 @@
+ | [Galaxy Z Fold3（q2q）](/zh/devices/q2q) | SM8350 | 仅源码内核构建工具 | agcarbajo |
+ | [小米 15（dada）](/zh/devices/dada) | SM8750 | UEFI 固件工作，UniXNU 和 XNU 未运行 | 7Night-kqx |
+ | [小米平板 6（pipa）](/zh/devices/pipa) | SM8250 | 无平板时准备 | xVanTuring |
+-| [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，未在真机运行 | xiaomi-haydn-dev |
++| [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，haydn4 从 guacamole 导入 | xiaomi-haydn-dev |
+ | [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
+ | [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
+ | [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | 已到 XNU S1 到 S6，根设备查找 panic | IssacL04 |
+@@ -34,7 +34,11 @@
+ | [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，负载和 XNU 待完成 | peiyuesheng666 |
+ | [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
+ | [Redmi K30 5G（picasso）](/zh/devices/picasso) | SM7250 | 早期骨架，固件未构建 | YinCQL |
+-| [一加 Ace 5（giulia）](/zh/devices/giulia) | SM8650 | 已到 GUI 进度条，安装服务受阻 | jasper2863 |
++| [一加 Ace 5（giulia）](/zh/devices/giulia) | SM8650 | 已到 Hello/Setup 和 GUI 进度条，触控和安装待完成 | jasper2863、tycykp |
++| [一加 5（cheeseburger）](/zh/devices/cheeseburger) | MSM8998 | 已观察到 XNU 入口色条，MMU 和根未验证 | DinnerABC |
++| [Microsoft Surface Duo 2（zeta）](/zh/devices/zeta) | SM8350 | UEFI、菜单和负载工作，内核步骤受阻 | none24smu |
++| [Redmi K20 Pro / Mi 9T Pro（raphael）](/zh/devices/raphael) | SM8150 | 新仓库，内核构建未通过 | penYo22 |
++| [一加 6T（fajita）](/zh/devices/fajita) | SDM845 | XNU 已到根挂载，无存储驱动 | johnpanos |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/raphael.md b/docs/zh/devices/raphael.md
+new file mode 100644
+index 0000000..2a5a851
+--- /dev/null
++++ b/docs/zh/devices/raphael.md
+@@ -0,0 +1,17 @@
++# Redmi K20 Pro / Mi 9T Pro（raphael）
++
++raphael 是搭载 SM8150 的 Redmi K20 Pro 和 Mi 9T Pro。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-raphael](https://github.com/penYo22/UniXNU-raphael) | [penYo22](https://github.com/penYo22) | 新仓库，内核构建未通过 |
++
++## 状态
++
++硬件数值已在设备上测量：DRAM 基址 `0x80000000`、userdata LBA、GIC、UFS、USB、面板和 CPU 布局。仓库参考 nabu 移植记录 SM8150 的 bring-up 问题。
++
++内核构建尚未通过。CI 工作流在 macOS 构建内核，在 Linux 构建负载。目前没有真机启动证据。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/zeta.md b/docs/zh/devices/zeta.md
+new file mode 100644
+index 0000000..57cc025
+--- /dev/null
++++ b/docs/zh/devices/zeta.md
+@@ -0,0 +1,24 @@
++# Microsoft Surface Duo 2（zeta）
++
++zeta 是搭载 SM8350 的 Microsoft Surface Duo 2。下面的移植是独立的社区项目，UniXNU 组织不维护它。目标身份是 iOS 26.5.2 上的 iPhone18,2。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-zeta](https://github.com/none24smu/UniXNU-zeta) | [none24smu](https://github.com/none24smu) | UEFI、菜单和负载卷工作，内核步骤受阻 |
++
++## 状态
++
++| 步骤 | 状态 |
++| --- | --- |
++| UEFI 固件 | 通过 `fastboot boot` 在手机启动，面板显示 UniXNU 菜单，音量键和电源键工作，启动镜像的 ramdisk 作为负载卷挂载 |
++| 设备仓库 | 本仓库 |
++| IPSW 身份 | iPhone18,2 26.5.2 23F84 |
++| ADT | zeta 硬件数值加 IPSW 设备树中的 iPhone18,2 身份 |
++| 负载和启动镜像 | 内核步骤受阻：当前目标为 xnu-10063（iOS 17），23F84 使用 xnu-12377 |
++| 根和用户态 | 未开始 |
++
++固件部分见 [uefi-zeta](https://github.com/none24smu/uefi-zeta)，带 `Platforms/Microsoft/zetaPkg` 的 Mu-Silicium 树。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+-- 
+2.43.0
+

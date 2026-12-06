@@ -1,0 +1,1226 @@
+From ca56724b0567fc32f80b8b82486b962cf4f438da Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 00:58:02 +0800
+Subject: [PATCH 087/319] docs: give each community port its own page
+
+---
+ docs/.vitepress/config.mts    | 54 +++++++++++++++++++++++++++++++----
+ docs/devices/amethyst.md      | 15 ++++++++++
+ docs/devices/community.md     | 28 ------------------
+ docs/devices/dada.md          | 24 ++++++++++++++++
+ docs/devices/dandelion.md     | 24 ++++++++++++++++
+ docs/devices/droidvm.md       | 25 ++++++++++++++++
+ docs/devices/fuxi.md          |  9 ++++--
+ docs/devices/gta4l.md         | 22 ++++++++++++++
+ docs/devices/haydn.md         | 23 +++++++++++++++
+ docs/devices/hummer.md        | 22 ++++++++++++++
+ docs/devices/index.md         | 30 +++++++++++++------
+ docs/devices/nabu.md          | 15 ++++++++++
+ docs/devices/oneplus13t.md    | 22 ++++++++++++++
+ docs/devices/piano.md         | 23 +++++++++++++++
+ docs/devices/pipa.md          | 16 +++++++++++
+ docs/devices/q2q.md           | 15 ++++++++++
+ docs/devices/qemu.md          | 28 ++++++++++++++++++
+ docs/devices/sagit.md         | 15 ++++++++++
+ docs/devices/sweet.md         | 31 ++++++++++++++++++++
+ docs/devices/vermeer.md       | 16 +++++++++++
+ docs/zh/devices/amethyst.md   | 15 ++++++++++
+ docs/zh/devices/community.md  | 28 ------------------
+ docs/zh/devices/dada.md       | 24 ++++++++++++++++
+ docs/zh/devices/dandelion.md  | 24 ++++++++++++++++
+ docs/zh/devices/droidvm.md    | 25 ++++++++++++++++
+ docs/zh/devices/fuxi.md       |  9 ++++--
+ docs/zh/devices/gta4l.md      | 22 ++++++++++++++
+ docs/zh/devices/haydn.md      | 23 +++++++++++++++
+ docs/zh/devices/hummer.md     | 22 ++++++++++++++
+ docs/zh/devices/index.md      | 30 +++++++++++++------
+ docs/zh/devices/nabu.md       | 15 ++++++++++
+ docs/zh/devices/oneplus13t.md | 22 ++++++++++++++
+ docs/zh/devices/piano.md      | 23 +++++++++++++++
+ docs/zh/devices/pipa.md       | 16 +++++++++++
+ docs/zh/devices/q2q.md        | 15 ++++++++++
+ docs/zh/devices/qemu.md       | 28 ++++++++++++++++++
+ docs/zh/devices/sagit.md      | 15 ++++++++++
+ docs/zh/devices/sweet.md      | 31 ++++++++++++++++++++
+ docs/zh/devices/vermeer.md    | 16 +++++++++++
+ 39 files changed, 778 insertions(+), 82 deletions(-)
+ create mode 100644 docs/devices/amethyst.md
+ delete mode 100644 docs/devices/community.md
+ create mode 100644 docs/devices/dada.md
+ create mode 100644 docs/devices/dandelion.md
+ create mode 100644 docs/devices/droidvm.md
+ create mode 100644 docs/devices/gta4l.md
+ create mode 100644 docs/devices/haydn.md
+ create mode 100644 docs/devices/hummer.md
+ create mode 100644 docs/devices/nabu.md
+ create mode 100644 docs/devices/oneplus13t.md
+ create mode 100644 docs/devices/piano.md
+ create mode 100644 docs/devices/pipa.md
+ create mode 100644 docs/devices/q2q.md
+ create mode 100644 docs/devices/qemu.md
+ create mode 100644 docs/devices/sagit.md
+ create mode 100644 docs/devices/sweet.md
+ create mode 100644 docs/devices/vermeer.md
+ create mode 100644 docs/zh/devices/amethyst.md
+ delete mode 100644 docs/zh/devices/community.md
+ create mode 100644 docs/zh/devices/dada.md
+ create mode 100644 docs/zh/devices/dandelion.md
+ create mode 100644 docs/zh/devices/droidvm.md
+ create mode 100644 docs/zh/devices/gta4l.md
+ create mode 100644 docs/zh/devices/haydn.md
+ create mode 100644 docs/zh/devices/hummer.md
+ create mode 100644 docs/zh/devices/nabu.md
+ create mode 100644 docs/zh/devices/oneplus13t.md
+ create mode 100644 docs/zh/devices/piano.md
+ create mode 100644 docs/zh/devices/pipa.md
+ create mode 100644 docs/zh/devices/q2q.md
+ create mode 100644 docs/zh/devices/qemu.md
+ create mode 100644 docs/zh/devices/sagit.md
+ create mode 100644 docs/zh/devices/sweet.md
+ create mode 100644 docs/zh/devices/vermeer.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 2ab9b63..da7d196 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -128,10 +128,31 @@ export default withMermaid(defineConfig({
+           items: [
+             { text: 'Supported devices', link: '/devices/' },
+             { text: 'Xiaomi Pad 6S Pro (sheng)', link: '/devices/sheng' },
+-            { text: 'Xiaomi 13 (fuxi)', link: '/devices/fuxi' },
+-            { text: 'Xiaomi Pad 7 / POCO Pad X1 (uke)', link: '/devices/uke' },
+-            { text: 'Community ports', link: '/devices/community' },
+             { text: 'Unattended test cycle', link: '/devices/sheng-unattended-test' },
++            {
++              text: 'Community ports',
++              collapsed: true,
++              items: [
++                { text: 'Xiaomi 13 (fuxi)', link: '/devices/fuxi' },
++                { text: 'Xiaomi Pad 7 / POCO Pad X1 (uke)', link: '/devices/uke' },
++                { text: 'Redmi Note 10 Pro (sweet)', link: '/devices/sweet' },
++                { text: 'OnePlus Ace 5 Pro (hummer)', link: '/devices/hummer' },
++                { text: 'Xiaomi Mi 6 (sagit)', link: '/devices/sagit' },
++                { text: 'Xiaomi Pad 8 Pro (piano)', link: '/devices/piano' },
++                { text: 'Redmi Note 14 Pro+ 5G (amethyst)', link: '/devices/amethyst' },
++                { text: 'Redmi K70 (vermeer)', link: '/devices/vermeer' },
++                { text: 'DroidVM guest', link: '/devices/droidvm' },
++                { text: 'QEMU virt', link: '/devices/qemu' },
++                { text: 'Redmi 9A (dandelion)', link: '/devices/dandelion' },
++                { text: 'Galaxy Z Fold3 (q2q)', link: '/devices/q2q' },
++                { text: 'Xiaomi 15 (dada)', link: '/devices/dada' },
++                { text: 'Xiaomi Pad 6 (pipa)', link: '/devices/pipa' },
++                { text: 'Redmi K40 Pro (haydn)', link: '/devices/haydn' },
++                { text: 'Xiaomi Pad 5 (nabu)', link: '/devices/nabu' },
++                { text: 'Galaxy Tab A7 10.4 (gta4l)', link: '/devices/gta4l' },
++                { text: 'OnePlus 13T (oneplus13t)', link: '/devices/oneplus13t' },
++              ],
++            },
+           ],
+         },
+       ],
+@@ -293,10 +314,31 @@ export default withMermaid(defineConfig({
+               items: [
+                 { text: '支持的设备', link: '/zh/devices/' },
+                 { text: '小米平板 6S Pro（sheng）', link: '/zh/devices/sheng' },
+-                { text: '小米 13（fuxi）', link: '/zh/devices/fuxi' },
+-                { text: '小米平板 7 / POCO Pad X1（uke）', link: '/zh/devices/uke' },
+-                { text: '社区移植', link: '/zh/devices/community' },
+                 { text: '无人值守测试', link: '/zh/devices/sheng-unattended-test' },
++                {
++                  text: '社区移植',
++                  collapsed: true,
++                  items: [
++                    { text: '小米 13（fuxi）', link: '/zh/devices/fuxi' },
++                    { text: '小米平板 7 / POCO Pad X1（uke）', link: '/zh/devices/uke' },
++                    { text: 'Redmi Note 10 Pro（sweet）', link: '/zh/devices/sweet' },
++                    { text: '一加 Ace 5 Pro（hummer）', link: '/zh/devices/hummer' },
++                    { text: '小米 6（sagit）', link: '/zh/devices/sagit' },
++                    { text: '小米平板 8 Pro（piano）', link: '/zh/devices/piano' },
++                    { text: 'Redmi Note 14 Pro+ 5G（amethyst）', link: '/zh/devices/amethyst' },
++                    { text: 'Redmi K70（vermeer）', link: '/zh/devices/vermeer' },
++                    { text: 'DroidVM 客户机', link: '/zh/devices/droidvm' },
++                    { text: 'QEMU virt', link: '/zh/devices/qemu' },
++                    { text: 'Redmi 9A（dandelion）', link: '/zh/devices/dandelion' },
++                    { text: 'Galaxy Z Fold3（q2q）', link: '/zh/devices/q2q' },
++                    { text: '小米 15（dada）', link: '/zh/devices/dada' },
++                    { text: '小米平板 6（pipa）', link: '/zh/devices/pipa' },
++                    { text: 'Redmi K40 Pro（haydn）', link: '/zh/devices/haydn' },
++                    { text: '小米平板 5（nabu）', link: '/zh/devices/nabu' },
++                    { text: 'Galaxy Tab A7 10.4（gta4l）', link: '/zh/devices/gta4l' },
++                    { text: '一加 13T（oneplus13t）', link: '/zh/devices/oneplus13t' },
++                  ],
++                },
+               ],
+             },
+           ],
+diff --git a/docs/devices/amethyst.md b/docs/devices/amethyst.md
+new file mode 100644
+index 0000000..4dcd178
+--- /dev/null
++++ b/docs/devices/amethyst.md
+@@ -0,0 +1,15 @@
++# Redmi Note 14 Pro+ 5G (amethyst)
++
++amethyst is the Redmi Note 14 Pro+ 5G with the SM7635 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) | Work in progress; status not documented |
++
++## State
++
++The repository is present. Its README is a short work-in-progress description and does not record a bring-up stage. Check the repository for the current board values and progress.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/community.md b/docs/devices/community.md
+deleted file mode 100644
+index 9ee29e2..0000000
+--- a/docs/devices/community.md
++++ /dev/null
+@@ -1,28 +0,0 @@
+-# Community ports
+-
+-These ports are independent. Their maintainers own the repositories; the UniXNU organization does not maintain them. The state comes from each repository's README on 2026-10-22. A repository without a documented state is marked as such.
+-
+-| Device | SoC | State | Repository | Maintainer |
+-| --- | --- | --- | --- | --- |
+-| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Device repository, work in progress | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
+-| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Device and firmware repositories, status not documented | [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi), [uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) |
+-| Redmi Note 10 Pro (sweet) | SM7150 | Platform and loader bring-up; no bootable image | [UniXNU-sweet](https://github.com/dipa-studio/UniXNU-sweet) | [dipa-studio](https://github.com/dipa-studio) |
+-| OnePlus Ace 5 Pro (hummer) | SM8750 | UEFI layer works; XNU CI trial; GPU and persistent Data not started | [UniXNU-hummer](https://github.com/2426120557/UniXNU-hummer) | [2426120557](https://github.com/2426120557) |
+-| Xiaomi Mi 6 (sagit) | MSM8998 | Device repository, status not documented | [UniXNU-sagit](https://github.com/dmnakzkahziamnk-a11y/UniXNU-sagit) | [dmnakzkahziamnk-a11y](https://github.com/dmnakzkahziamnk-a11y) |
+-| Xiaomi Pad 8 Pro (piano) | SM8750 | Kernel builds and prelinks in CI; not run on the tablet | [UniXNU-piano](https://github.com/code002-2/UniXNU-piano) | [code002-2](https://github.com/code002-2) |
+-| Redmi Note 14 Pro+ 5G (amethyst) | SM7635 | Work in progress; status not documented | [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) |
+-| Redmi K70 (vermeer) | SM8550 | Source XNU build baseline, not a boot image | [UniXNU-vermeer](https://github.com/mansar1337/UniXNU-vermeer) | [mansar1337](https://github.com/mansar1337) |
+-| Redmi K70 (vermeer) | SM8550 | Device repository ported from sheng; status not documented | [UniXNU-vermeer](https://github.com/yyx2025/UniXNU-vermeer) | [yyx2025](https://github.com/yyx2025) |
+-| DroidVM guest (crosvm on Gunyah) | crosvm-gunyah | iPadOS 17 lock screen and home screen; CPU-rendered; persistent Data on SM8650 | [UniXNU-droidvm](https://github.com/Droid-VM/UniXNU-droidvm) | [Droid-VM](https://github.com/Droid-VM) |
+-| QEMU virt | QEMU virt | iPadOS 17 home screen and Settings; CPU-rendered; no GPU | [UniXNU-qemu](https://github.com/xVanTuring/UniXNU-qemu) | [xVanTuring](https://github.com/xVanTuring) |
+-| Redmi 9A (dandelion) | MT6765 | Early bring-up; direct boot fails; UEFI port in progress; no UART | [UniXNU-dandelion](https://github.com/licg89/UniXNU-dandelion) | [licg89](https://github.com/licg89) |
+-| Galaxy Z Fold3 (q2q) | SM8350 | Source kernel build harness only; cannot boot userspace | [UniXNU-q2q](https://github.com/agcarbajo/UniXNU-q2q) | [agcarbajo](https://github.com/agcarbajo) |
+-| Xiaomi 15 (dada) | SM8750 | UEFI firmware works; UniXNU menu and DarwinBoot not run on hardware | [UniXNU-dada](https://github.com/7Night-kqx/UniXNU-dada) | [7Night-kqx](https://github.com/7Night-kqx) |
+-| Xiaomi Pad 6 (pipa) | SM8250 | Prepared without the tablet; not run on hardware | [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa), [uefi-pipa](https://github.com/xVanTuring/uefi-pipa) | [xVanTuring](https://github.com/xVanTuring) |
+-| Redmi K40 Pro (haydn) | SM8350 | Device repo and UEFI plan; firmware, payload and boot image built; not run on hardware | [UniXNU-haydn](https://github.com/xiaomi-haydn-dev/UniXNU-haydn) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) |
+-| [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | XNU entry reached; root device pending | [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke), [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) |
+-| Xiaomi Pad 5 (nabu) | SM8150 | XNU executes; PMGR and userspace next | [unixnu-nabu](https://github.com/Lux12138/unixnu-nabu) | [Lux12138](https://github.com/Lux12138) |
+-| Galaxy Tab A7 10.4 (gta4l) | SM6115 | Board, ADT and firmware build; kernel not built; hardware boot not demonstrated | [UniXNU-gta4l](https://github.com/NoNameBuilder/UniXNU-gta4l) | [NoNameBuilder](https://github.com/NoNameBuilder) |
+-| OnePlus 13T (oneplus13t) | SM8750 | UEFI Shell and menu; XNU build and payload; DarwinBoot handoff; XNU entry not yet | [UniXNU-oneplus13t](https://github.com/IssacL04/UniXNU-oneplus13t) | [IssacL04](https://github.com/IssacL04) |
+-
+-`BigfootACA/unixnu-droidvm-ci` provides CI builds for the QEMU/KVM and DroidVM targets.
+diff --git a/docs/devices/dada.md b/docs/devices/dada.md
+new file mode 100644
+index 0000000..d533ab8
+--- /dev/null
++++ b/docs/devices/dada.md
+@@ -0,0 +1,24 @@
++# Xiaomi 15 (dada)
++
++dada is the Xiaomi 15 with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-dada](https://github.com/7Night-kqx/UniXNU-dada) | [7Night-kqx](https://github.com/7Night-kqx) | UEFI firmware works; UniXNU and XNU not run on hardware |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| UEFI firmware, framebuffer, menu, UFS, side buttons, UART7 | works in Mu-Silicium |
++| UniXNU menu and configuration | not run |
++| Payload volume | board values written; device inputs missing |
++| DarwinBoot handoff | not run |
++| XNU kernel entry and platform expert | first goal; the SM8750 platform expert does not exist |
++| UFS root and userland | later |
++
++Nothing has been booted on hardware. `board.toml` marks device values that still need a measurement with `TODO(device)`.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/dandelion.md b/docs/devices/dandelion.md
+new file mode 100644
+index 0000000..77a1e20
+--- /dev/null
++++ b/docs/devices/dandelion.md
+@@ -0,0 +1,24 @@
++# Redmi 9A (dandelion)
++
++dandelion is the Redmi 9A with the MediaTek MT6765 SoC (Helio G25). The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-dandelion](https://github.com/licg89/UniXNU-dandelion) | [licg89](https://github.com/licg89) | Early bring-up; UEFI port in progress |
++
++## State
++
++| Component | State |
++| --- | --- |
++| Hardware analysis | complete |
++| Drivers | 8 core drivers implemented |
++| Boot code | chainloader and test kernel |
++| Direct boot | failed; kernel crashes, no UART |
++| UEFI port | in progress |
++| Real device test | blocked by no UART |
++
++Overall progress is about 55%. The current strategy is to port Mu-Silicium UEFI for MT6765, then integrate UniXNU. The README records a 6 to 12 month estimate for the port.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/droidvm.md b/docs/devices/droidvm.md
+new file mode 100644
+index 0000000..6c205fd
+--- /dev/null
++++ b/docs/devices/droidvm.md
+@@ -0,0 +1,25 @@
++# DroidVM guest (crosvm on Gunyah)
++
++The DroidVM target runs UniXNU as a guest under crosvm on the Gunyah hypervisor of a Snapdragon phone. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-droidvm](https://github.com/Droid-VM/UniXNU-droidvm) | [Droid-VM](https://github.com/Droid-VM) | Kernel build, verified root, lock screen and home screen |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| Kernel build | done on macOS 27 with Xcode 27.1 |
++| UEFI to XNU | works on SM8650 and SM8850, 4 KiB pages |
++| Root | original OS and SystemOS images verified on read-only virtio-mmio disks |
++| Desktop | lock screen about a minute after boot; home screen after a Home press; CPU-rendered on SM8650 |
++| Data | persistent through the store disk on SM8650 |
++| Input | touch screen and Home over virtio-input |
++| GPU | missing; a VM needs a virtio-gpu native-context path |
++
++`BigfootACA/unixnu-droidvm-ci` provides CI builds for the QEMU/KVM and DroidVM targets.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/fuxi.md b/docs/devices/fuxi.md
+index 9061f1d..e0ae86d 100644
+--- a/docs/devices/fuxi.md
++++ b/docs/devices/fuxi.md
+@@ -1,15 +1,20 @@
+ # Xiaomi 13 (fuxi)
+ 
+-fuxi is the Xiaomi 13 with the SM8550 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++fuxi is the Xiaomi 13 with the SM8550 SoC. The repositories below are independent community ports. The UniXNU organization does not maintain them.
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | UniXNU device repository fork, work in progress |
++| [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | Device repository, work in progress |
++| [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi), [uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) | Device and firmware repositories, status not documented |
+ 
+ ## UniXNU-fuxi
+ 
+ UniXNU-fuxi is a fork of UniXNU-sheng with fuxi board data. It targets the same iPad7,1 iPadOS 17.7.11 image and keeps the sheng kernel prelink. The fuxi UEFI package, prelink, kernel build, touch driver and defconfig are still in progress. The port notes are in `PORTING-FUXI.md`.
+ 
++## hanzi123-bilp repositories
++
++The `hanzi123-bilp` repositories are a separate device and firmware port. Their README uses the sheng template and does not document a current state.
++
+ ## Maintenance
+ 
+ The maintainer named in the table owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/gta4l.md b/docs/devices/gta4l.md
+new file mode 100644
+index 0000000..61fb5c5
+--- /dev/null
++++ b/docs/devices/gta4l.md
+@@ -0,0 +1,22 @@
++# Samsung Galaxy Tab A7 10.4 (gta4l)
++
++gta4l is the Samsung Galaxy Tab A7 10.4 (2020), model SM-T500 or SM-T505, with the SM6115 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-gta4l](https://github.com/NoNameBuilder/UniXNU-gta4l) | [NoNameBuilder](https://github.com/NoNameBuilder) | Board, ADT and firmware build; kernel not built |
++
++## State
++
++| Layer | State |
++| --- | --- |
++| Board description | parses; `defconfig`, `fetch` and `tree` run |
++| Firmware | builds on Linux: `gta4lPkg` plus UniXNU and DarwinBoot, 3,145,728 bytes |
++| ADT | emits 13,180 bytes for the 8 Kryo 260 cores |
++| Kernel | not built; the UniXNU kernel step needs macOS and Xcode |
++| Payload and boot image | not built; depends on the kernel |
++| Hardware boot | not demonstrated under UniXNU; a separate ios-topaz 16 KiB build reaches the XNU console |
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/haydn.md b/docs/devices/haydn.md
+new file mode 100644
+index 0000000..47b6cb4
+--- /dev/null
++++ b/docs/devices/haydn.md
+@@ -0,0 +1,23 @@
++# Redmi K40 Pro (haydn)
++
++haydn is the Redmi K40 Pro with the SM8350 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The page covers the UniXNU route. A separate SWEET route with iOS 16 userland also exists in the maintainer's workspace.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-haydn](https://github.com/xiaomi-haydn-dev/UniXNU-haydn) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) | Device repo and UEFI plan; firmware, payload and boot image built; not run on hardware |
++
++## State
++
++| Layer | State |
++| --- | --- |
++| Board description and ADT | in place |
++| UEFI plan | `haydnPkg` derived from venus; preflight reports 0 static errors; hardware unverified |
++| Firmware, payload and boot image | built and byte-checked |
++| Kernel and userdata | need macOS |
++| Hardware boot | not run |
++
++`PORTING.md` records the SM8350 hardware values and the iPad7,1 iPadOS 17.7.11 target. The separate SWEET route reached `launchd` with the iPhone X iOS 16.7.16 userland on hardware. It uses 16 KiB pages and HFS+, so it is not the UniXNU route.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/hummer.md b/docs/devices/hummer.md
+new file mode 100644
+index 0000000..27a6142
+--- /dev/null
++++ b/docs/devices/hummer.md
+@@ -0,0 +1,22 @@
++# OnePlus Ace 5 Pro (hummer)
++
++hummer is the OnePlus Ace 5 Pro (PKR110) with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-hummer](https://github.com/2426120557/UniXNU-hummer) | [2426120557](https://github.com/2426120557) | UEFI firmware works; XNU CI trial |
++
++## State
++
++| Area | State |
++| --- | --- |
++| UEFI firmware and menu | works on hardware; GOP display and key input |
++| XNU kernel | CI trial; ADT generator ready |
++| GPU (Adreno 830) | not started |
++| Persistent Data | not started |
++
++The board file marks `[kernel]`, `[ipsw]` and `[payload]` as scaffolding. The README names the GPU as the main blocker.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index db545e9..9c33d50 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -8,14 +8,28 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ ## Community ports
+ 
+-The ports listed here are independent. Their maintainers own the repositories; the UniXNU organization does not maintain them.
+-
+-| Device | SoC | State | Repository | Maintainer |
+-| --- | --- | --- | --- | --- |
+-| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | UniXNU device repository, work in progress | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
+-| [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | XNU entry reached, root device pending | [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke), [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) |
+-
+-See [Community ports](/devices/community) for the full list of ports found on GitHub.
++The ports listed here are independent. Their maintainers own the repositories; the UniXNU organization does not maintain them. Each entry has its own page.
++
++| Device | SoC | State | Maintainer |
++| --- | --- | --- | --- |
++| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Device repositories, work in progress | matejkoo217, hanzi123-bilp |
++| [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | XNU entry reached; root device pending | Allenwdk |
++| [Redmi Note 10 Pro (sweet)](/devices/sweet) | SM7150 | Platform and loader bring-up; no bootable image | dipa-studio |
++| [OnePlus Ace 5 Pro (hummer)](/devices/hummer) | SM8750 | UEFI layer works; XNU CI trial | 2426120557 |
++| [Xiaomi Mi 6 (sagit)](/devices/sagit) | MSM8998 | Device repository; status not documented | dmnakzkahziamnk-a11y |
++| [Xiaomi Pad 8 Pro (piano)](/devices/piano) | SM8750 | Kernel builds and prelinks in CI; not run on the tablet | code002-2 |
++| [Redmi Note 14 Pro+ 5G (amethyst)](/devices/amethyst) | SM7635 | Work in progress; status not documented | andr0d1v |
++| [Redmi K70 (vermeer)](/devices/vermeer) | SM8550 | Source build baseline and sheng-derived device repository | mansar1337, yyx2025 |
++| [DroidVM guest (crosvm on Gunyah)](/devices/droidvm) | crosvm-gunyah | iPadOS 17 lock screen and home screen; CPU-rendered | Droid-VM |
++| [QEMU virt](/devices/qemu) | QEMU virt | iPadOS 17 home screen and Settings; CPU-rendered | xVanTuring |
++| [Redmi 9A (dandelion)](/devices/dandelion) | MT6765 | Early bring-up; UEFI port in progress | licg89 |
++| [Galaxy Z Fold3 (q2q)](/devices/q2q) | SM8350 | Source kernel build harness only | agcarbajo |
++| [Xiaomi 15 (dada)](/devices/dada) | SM8750 | UEFI firmware works; UniXNU and XNU not run | 7Night-kqx |
++| [Xiaomi Pad 6 (pipa)](/devices/pipa) | SM8250 | Prepared without the tablet | xVanTuring |
++| [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; not run on hardware | xiaomi-haydn-dev |
++| [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
++| [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
++| [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | UEFI menu and DarwinBoot handoff; no XNU entry | IssacL04 |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/nabu.md b/docs/devices/nabu.md
+new file mode 100644
+index 0000000..3892460
+--- /dev/null
++++ b/docs/devices/nabu.md
+@@ -0,0 +1,15 @@
++# Xiaomi Pad 5 (nabu)
++
++nabu is the Xiaomi Pad 5 with the SM8150 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [unixnu-nabu](https://github.com/Lux12138/unixnu-nabu) | [Lux12138](https://github.com/Lux12138) | XNU executes; PMGR and userspace next |
++
++## State
++
++The boot chain reaches XNU: `fastboot boot` starts Mu UEFI, the UniXNU menu reads the cust payload, DarwinBoot validates the 51 MB kernel and hands off, and the green XNU screen appears. The next step is the PMGR power management framework before the IPSW userland can start.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/oneplus13t.md b/docs/devices/oneplus13t.md
+new file mode 100644
+index 0000000..c64b19b
+--- /dev/null
++++ b/docs/devices/oneplus13t.md
+@@ -0,0 +1,22 @@
++# OnePlus 13T (oneplus13t)
++
++oneplus13t is the OnePlus 13T (PKX110, OP60F5L1) with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-oneplus13t](https://github.com/IssacL04/UniXNU-oneplus13t) | [IssacL04](https://github.com/IssacL04) | UEFI Shell and menu; XNU build and payload; DarwinBoot handoff; no XNU entry |
++
++## State
++
++| Part | State |
++| --- | --- |
++| UEFI Shell and menu | works on hardware; side key interaction still to confirm |
++| XNU build in GitHub Actions | builds; `kernel.macho` and FAT payload produced |
++| Payload and boot image | payload produced; boot image compared after unpacking |
++| DarwinBoot handoff | green handoff bar on hardware |
++| XNU entry | no evidence yet |
++| kernelcache prelink, userdata, iOS userland | not configured |
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/piano.md b/docs/devices/piano.md
+new file mode 100644
+index 0000000..51d3377
+--- /dev/null
++++ b/docs/devices/piano.md
+@@ -0,0 +1,23 @@
++# Xiaomi Pad 8 Pro (piano)
++
++piano is the Xiaomi Pad 8 Pro with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The firmware half comes from [Project-SunUEFI](https://github.com/slwyts/Project-SunUEFI).
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-piano](https://github.com/code002-2/UniXNU-piano) | [code002-2](https://github.com/code002-2) | Kernel builds and prelinks in CI |
++
++## State
++
++The device tree generator and board description are accepted by the `unixnu` driver. The XNU kernel builds and prelinks in CI: 51,806,208 bytes, ARM64 `MH_EXECUTE`, namespaced source corecrypto, `ArmDTPlatform` and `ArmCpu`. Nothing has run on the tablet. The payload, boot image and the UniXNU and DarwinBoot integration in the SunUEFI `pianoPkg` firmware are next.
++
++## Build
++
++```sh
++gh workflow run build-piano-kernel
++```
++
++Download `piano-kernel` from the run and read `kernel.macho` plus its SHA-256.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/pipa.md b/docs/devices/pipa.md
+new file mode 100644
+index 0000000..d31ef70
+--- /dev/null
++++ b/docs/devices/pipa.md
+@@ -0,0 +1,16 @@
++# Xiaomi Pad 6 (pipa)
++
++pipa is the Xiaomi Pad 6 with the SM8250 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The firmware is [uefi-pipa](https://github.com/xVanTuring/uefi-pipa), a fork of uefi-sheng.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa) | [xVanTuring](https://github.com/xVanTuring) | Prepared without the tablet |
++| [uefi-pipa](https://github.com/xVanTuring/uefi-pipa) | [xVanTuring](https://github.com/xVanTuring) | UEFI port, not run on hardware |
++
++## State
++
++The device repository is laid out like sheng. Static checks pass and every hardware value cites a public source. Nothing has run on a pipa. The README documents stage 1 to 3 (firmware, menu, payload volume) and stage 4 to 5 (kernel entry). A storage driver is not present, so the kernel stops at the root device.
++
++## Maintenance
++
++The maintainer owns the repositories and their release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/q2q.md b/docs/devices/q2q.md
+new file mode 100644
+index 0000000..25b1f5a
+--- /dev/null
++++ b/docs/devices/q2q.md
+@@ -0,0 +1,15 @@
++# Galaxy Z Fold3 (q2q)
++
++q2q is the Samsung Galaxy Z Fold3 with the SM8350 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-q2q](https://github.com/agcarbajo/UniXNU-q2q) | [agcarbajo](https://github.com/agcarbajo) | Source kernel build harness only |
++
++## State
++
++The repository is a source-only XNU build harness. It builds ARM64 XNU 10063.141.1 with the UniXNU 4 KiB patches, `ArmDTPlatform`, `ArmCpu` and the source crypto provider. It contains no OS, IPSW, device dumps, keys or partition backups, and it does not access a connected phone. The first objective is a source kernel for CPU and console bring-up; it cannot boot iPadOS userspace.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/qemu.md b/docs/devices/qemu.md
+new file mode 100644
+index 0000000..69937cb
+--- /dev/null
++++ b/docs/devices/qemu.md
+@@ -0,0 +1,28 @@
++# QEMU virt
++
++The QEMU target runs UniXNU on the AArch64 `virt` machine. It substitutes for a tablet during bring-up. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-qemu](https://github.com/xVanTuring/UniXNU-qemu) | [xVanTuring](https://github.com/xVanTuring) | iPadOS 17 home screen and Settings |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| UniXNU menu, configuration, DarwinBoot as a driver | works |
++| DarwinBoot handoff, 4 GiB window, kernel entry, MMU and 4 KiB page tables | works |
++| Platform expert and IOKit | works |
++| Verified VirtIO root | works; owner-signed root mounted |
++| AMFI and original launchd | start with the original trust cache |
++| SystemOS union and dyld shared cache | work |
++| Data ramdisk | works |
++| Display | NativeLegacyDisplay on ramfb; CPU-rendered |
++| Touch and Home | work; typing not yet |
++| GPU | no Metal device |
++
++The repository README records the commands that stage the ESP and boot QEMU.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/sagit.md b/docs/devices/sagit.md
+new file mode 100644
+index 0000000..0018d14
+--- /dev/null
++++ b/docs/devices/sagit.md
+@@ -0,0 +1,15 @@
++# Xiaomi Mi 6 (sagit)
++
++sagit is the Xiaomi Mi 6 with the MSM8998 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-sagit](https://github.com/dmnakzkahziamnk-a11y/UniXNU-sagit) | [dmnakzkahziamnk-a11y](https://github.com/dmnakzkahziamnk-a11y) | Device repository, status not documented |
++
++## State
++
++The repository is present. Its README uses the sheng template and does not document a current bring-up state. Check the repository for the current board values and progress.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/sweet.md b/docs/devices/sweet.md
+new file mode 100644
+index 0000000..c6e7999
+--- /dev/null
++++ b/docs/devices/sweet.md
+@@ -0,0 +1,31 @@
++# Redmi Note 10 Pro (sweet)
++
++sweet is the Redmi Note 10 Pro with the SM7150 SoC, Snapdragon 732G and Adreno 618. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-sweet](https://github.com/dipa-studio/UniXNU-sweet) | [dipa-studio](https://github.com/dipa-studio) | Platform and loader bring-up |
++
++## State
++
++The port has a Sweet ADT, an ArmCpu override, a DarwinBoot override and an A618 legacy HFI transport. Host checks and EFI loader checks pass. There is no bootable sweet image and no accelerated desktop yet. Existing phone partitions are unchanged.
++
++## Build
++
++Host checks:
++
++```sh
++python3 scripts/check-host.py
++python3 scripts/make-sweet-adt.py --output out/sweet.adt
++```
++
++Device repository integration:
++
++```sh
++python3 ../UniXNU/unixnu defconfig sweet_defconfig -D . --out out/driver
++python3 ../UniXNU/unixnu status -D . --out out/driver
++```
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/vermeer.md b/docs/devices/vermeer.md
+new file mode 100644
+index 0000000..c120794
+--- /dev/null
++++ b/docs/devices/vermeer.md
+@@ -0,0 +1,16 @@
++# Redmi K70 (vermeer)
++
++vermeer is the Redmi K70 with the SM8550 SoC. The repositories below are independent community ports. The UniXNU organization does not maintain them.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-vermeer](https://github.com/mansar1337/UniXNU-vermeer) | [mansar1337](https://github.com/mansar1337) | Source XNU build baseline |
++| [UniXNU-vermeer](https://github.com/yyx2025/UniXNU-vermeer) | [yyx2025](https://github.com/yyx2025) | Device repository ported from sheng; status not documented |
++
++## State
++
++The `mansar1337` repository records a source XNU build baseline. Compilation, final linking and artifact collection passed on GitHub Actions. The artifact is format-checked and is not a phone boot image. The `yyx2025` repository is a sheng-derived device repository with no documented runtime state.
++
++## Maintenance
++
++The maintainers own their repositories and their release decisions. UniXNU documentation lists the ports and their state; it does not take over maintenance.
+diff --git a/docs/zh/devices/amethyst.md b/docs/zh/devices/amethyst.md
+new file mode 100644
+index 0000000..d7ccb8c
+--- /dev/null
++++ b/docs/zh/devices/amethyst.md
+@@ -0,0 +1,15 @@
++# Redmi Note 14 Pro+ 5G（amethyst）
++
++amethyst 是搭载 SM7635 的 Redmi Note 14 Pro+ 5G。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) | 进行中，状态未记录 |
++
++## 状态
++
++仓库存在。README 只有简短的进行中说明，没有记录 bring-up 阶段。板级数值和进度以仓库为准。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/community.md b/docs/zh/devices/community.md
+deleted file mode 100644
+index eb3cc54..0000000
+--- a/docs/zh/devices/community.md
++++ /dev/null
+@@ -1,28 +0,0 @@
+-# 社区移植
+-
+-这些移植独立维护。仓库归各自维护者所有，UniXNU 组织不维护它们。状态来自各仓库在 2026-10-22 的 README。没有记录状态的仓库会注明。
+-
+-| 设备 | SoC | 状态 | 仓库 | 维护者 |
+-| --- | --- | --- | --- | --- |
+-| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 设备仓库，进行中 | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
+-| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 设备和固件仓库，状态未记录 | [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi)、[uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) |
+-| Redmi Note 10 Pro（sweet） | SM7150 | 平台和加载器 bring-up，无可启动镜像 | [UniXNU-sweet](https://github.com/dipa-studio/UniXNU-sweet) | [dipa-studio](https://github.com/dipa-studio) |
+-| 一加 Ace 5 Pro（hummer） | SM8750 | UEFI 层工作，XNU 在 CI 试水，GPU 和持久 Data 未开始 | [UniXNU-hummer](https://github.com/2426120557/UniXNU-hummer) | [2426120557](https://github.com/2426120557) |
+-| 小米 6（sagit） | MSM8998 | 设备仓库，状态未记录 | [UniXNU-sagit](https://github.com/dmnakzkahziamnk-a11y/UniXNU-sagit) | [dmnakzkahziamnk-a11y](https://github.com/dmnakzkahziamnk-a11y) |
+-| 小米平板 8 Pro（piano） | SM8750 | 内核在 CI 编译并预链接，未在平板上运行 | [UniXNU-piano](https://github.com/code002-2/UniXNU-piano) | [code002-2](https://github.com/code002-2) |
+-| Redmi Note 14 Pro+ 5G（amethyst） | SM7635 | 进行中，状态未记录 | [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) |
+-| Redmi K70（vermeer） | SM8550 | 源码 XNU 构建基线，不是启动镜像 | [UniXNU-vermeer](https://github.com/mansar1337/UniXNU-vermeer) | [mansar1337](https://github.com/mansar1337) |
+-| Redmi K70（vermeer） | SM8550 | 从 sheng 移植的设备仓库，状态未记录 | [UniXNU-vermeer](https://github.com/yyx2025/UniXNU-vermeer) | [yyx2025](https://github.com/yyx2025) |
+-| DroidVM 客户机（Gunyah 上的 crosvm） | crosvm-gunyah | iPadOS 17 锁屏和主屏幕，CPU 渲染，SM8650 上 Data 可持久化 | [UniXNU-droidvm](https://github.com/Droid-VM/UniXNU-droidvm) | [Droid-VM](https://github.com/Droid-VM) |
+-| QEMU virt | QEMU virt | iPadOS 17 主屏幕和 Settings，CPU 渲染，无 GPU | [UniXNU-qemu](https://github.com/xVanTuring/UniXNU-qemu) | [xVanTuring](https://github.com/xVanTuring) |
+-| Redmi 9A（dandelion） | MT6765 | 早期 bring-up，直接启动失败，UEFI 移植进行中，无 UART | [UniXNU-dandelion](https://github.com/licg89/UniXNU-dandelion) | [licg89](https://github.com/licg89) |
+-| Galaxy Z Fold3（q2q） | SM8350 | 仅源码内核构建工具，不能启动用户态 | [UniXNU-q2q](https://github.com/agcarbajo/UniXNU-q2q) | [agcarbajo](https://github.com/agcarbajo) |
+-| 小米 15（dada） | SM8750 | UEFI 固件工作，UniXNU 菜单和 DarwinBoot 未在真机运行 | [UniXNU-dada](https://github.com/7Night-kqx/UniXNU-dada) | [7Night-kqx](https://github.com/7Night-kqx) |
+-| 小米平板 6（pipa） | SM8250 | 无平板时准备，未在真机运行 | [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa)、[uefi-pipa](https://github.com/xVanTuring/uefi-pipa) | [xVanTuring](https://github.com/xVanTuring) |
+-| Redmi K40 Pro（haydn） | SM8350 | 设备仓库和 UEFI 方案，固件、负载和启动镜像已构建，未在真机运行 | [UniXNU-haydn](https://github.com/xiaomi-haydn-dev/UniXNU-haydn) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) |
+-| [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 已到 XNU 入口，等待根设备 | [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke)、[uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) |
+-| 小米平板 5（nabu） | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | [unixnu-nabu](https://github.com/Lux12138/unixnu-nabu) | [Lux12138](https://github.com/Lux12138) |
+-| Galaxy Tab A7 10.4（gta4l） | SM6115 | 板级、ADT 和固件可构建，内核未构建，未在真机启动 | [UniXNU-gta4l](https://github.com/NoNameBuilder/UniXNU-gta4l) | [NoNameBuilder](https://github.com/NoNameBuilder) |
+-| 一加 13T（oneplus13t） | SM8750 | UEFI Shell 和菜单，XNU 构建和负载，DarwinBoot 交接，尚未进入 XNU | [UniXNU-oneplus13t](https://github.com/IssacL04/UniXNU-oneplus13t) | [IssacL04](https://github.com/IssacL04) |
+-
+-`BigfootACA/unixnu-droidvm-ci` 为 QEMU/KVM 和 DroidVM 目标提供 CI 构建。
+diff --git a/docs/zh/devices/dada.md b/docs/zh/devices/dada.md
+new file mode 100644
+index 0000000..a706e39
+--- /dev/null
++++ b/docs/zh/devices/dada.md
+@@ -0,0 +1,24 @@
++# 小米 15（dada）
++
++dada 是搭载 SM8750 的小米 15。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-dada](https://github.com/7Night-kqx/UniXNU-dada) | [7Night-kqx](https://github.com/7Night-kqx) | UEFI 固件工作，UniXNU 和 XNU 未在真机运行 |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| UEFI 固件、framebuffer、菜单、UFS、侧键、UART7 | 在 Mu-Silicium 中工作 |
++| UniXNU 菜单和配置 | 未运行 |
++| 负载卷 | 板级数值已写入，设备输入缺失 |
++| DarwinBoot 交接 | 未运行 |
++| XNU 内核入口和平台专家 | 首个目标，SM8750 平台专家尚不存在 |
++| UFS 根和用户态 | 后续 |
++
++尚未在真机启动。`board.toml` 用 `TODO(device)` 标出仍需测量的设备值。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/dandelion.md b/docs/zh/devices/dandelion.md
+new file mode 100644
+index 0000000..d8ef756
+--- /dev/null
++++ b/docs/zh/devices/dandelion.md
+@@ -0,0 +1,24 @@
++# Redmi 9A（dandelion）
++
++dandelion 是搭载 MediaTek MT6765（Helio G25）的 Redmi 9A。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-dandelion](https://github.com/licg89/UniXNU-dandelion) | [licg89](https://github.com/licg89) | 早期 bring-up，UEFI 移植进行中 |
++
++## 状态
++
++| 组件 | 状态 |
++| --- | --- |
++| 硬件分析 | 完成 |
++| 驱动 | 8 个核心驱动已实现 |
++| 启动代码 | chainloader 和测试内核 |
++| 直接启动 | 失败，内核崩溃，无 UART |
++| UEFI 移植 | 进行中 |
++| 真机测试 | 因无 UART 受阻 |
++
++整体进度约 55%。当前策略是为 MT6765 移植 Mu-Silicium UEFI，然后集成 UniXNU。README 记录移植预计需要 6 到 12 个月。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/droidvm.md b/docs/zh/devices/droidvm.md
+new file mode 100644
+index 0000000..bb94b5b
+--- /dev/null
++++ b/docs/zh/devices/droidvm.md
+@@ -0,0 +1,25 @@
++# DroidVM 客户机（Gunyah 上的 crosvm）
++
++DroidVM 目标把 UniXNU 作为客户机运行在高通手机 Gunyah hypervisor 上的 crosvm 中。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-droidvm](https://github.com/Droid-VM/UniXNU-droidvm) | [Droid-VM](https://github.com/Droid-VM) | 内核构建、verified root、锁屏和主屏幕 |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| 内核构建 | 在 macOS 27 和 Xcode 27.1 上完成 |
++| UEFI 到 XNU | 在 SM8650 和 SM8850 上工作，4 KiB 页 |
++| 根 | 原始 OS 和 SystemOS 镜像在只读 virtio-mmio 磁盘上通过校验 |
++| 桌面 | 启动约一分钟后到锁屏，按 Home 后到主屏幕，SM8650 上 CPU 渲染 |
++| Data | SM8650 上通过 store 磁盘持久化 |
++| 输入 | 触控屏和 Home 通过 virtio-input |
++| GPU | 缺失，虚拟机需要 virtio-gpu native context 路径 |
++
++`BigfootACA/unixnu-droidvm-ci` 为 QEMU/KVM 和 DroidVM 目标提供 CI 构建。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/fuxi.md b/docs/zh/devices/fuxi.md
+index b0b229c..136fe7f 100644
+--- a/docs/zh/devices/fuxi.md
++++ b/docs/zh/devices/fuxi.md
+@@ -1,15 +1,20 @@
+ # 小米 13（fuxi）
+ 
+-fuxi 是搭载 SM8550 的小米 13。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++fuxi 是搭载 SM8550 的小米 13。下面的仓库是独立的社区移植，UniXNU 组织不维护它们。
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | UniXNU 设备仓库分支，进行中 |
++| [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | 设备仓库，进行中 |
++| [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi)、[uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) | 设备和固件仓库，状态未记录 |
+ 
+ ## UniXNU-fuxi
+ 
+ UniXNU-fuxi 是基于 UniXNU-sheng 的 fuxi 板级数据分支。它沿用 iPad7,1 iPadOS 17.7.11 镜像和 sheng 的内核预链接。fuxi 的 UEFI package、预链接、内核构建、触控驱动和 defconfig 仍在进行中。移植记录见 `PORTING-FUXI.md`。
+ 
++## hanzi123-bilp 仓库
++
++`hanzi123-bilp` 的仓库是另一套设备和固件移植。README 使用 sheng 模板，没有记录当前状态。
++
+ ## 维护
+ 
+ 表中的维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/gta4l.md b/docs/zh/devices/gta4l.md
+new file mode 100644
+index 0000000..0c2bd9e
+--- /dev/null
++++ b/docs/zh/devices/gta4l.md
+@@ -0,0 +1,22 @@
++# 三星 Galaxy Tab A7 10.4（gta4l）
++
++gta4l 是搭载 SM6115 的三星 Galaxy Tab A7 10.4（2020），型号 SM-T500 或 SM-T505。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-gta4l](https://github.com/NoNameBuilder/UniXNU-gta4l) | [NoNameBuilder](https://github.com/NoNameBuilder) | 板级、ADT 和固件可构建，内核未构建 |
++
++## 状态
++
++| 层 | 状态 |
++| --- | --- |
++| 板级描述 | 可解析，`defconfig`、`fetch` 和 `tree` 可运行 |
++| 固件 | 在 Linux 构建：`gta4lPkg` 加 UniXNU 和 DarwinBoot，3,145,728 字节 |
++| ADT | 为 8 个 Kryo 260 核生成 13,180 字节 |
++| 内核 | 未构建，UniXNU 内核步骤需要 macOS 和 Xcode |
++| 负载和启动镜像 | 未构建，依赖内核 |
++| 真机启动 | 未在 UniXNU 下验证；单独的 ios-topaz 16 KiB 构建可到 XNU 控制台 |
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/haydn.md b/docs/zh/devices/haydn.md
+new file mode 100644
+index 0000000..37d60e7
+--- /dev/null
++++ b/docs/zh/devices/haydn.md
+@@ -0,0 +1,23 @@
++# Redmi K40 Pro（haydn）
++
++haydn 是搭载 SM8350 的 Redmi K40 Pro。下面的移植是独立的社区项目，UniXNU 组织不维护它。本页记录 UniXNU 路线。维护者的工作区里还有一条使用 iOS 16 用户态的 SWEET 路线。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-haydn](https://github.com/xiaomi-haydn-dev/UniXNU-haydn) | [xiaomi-haydn-dev](https://github.com/xiaomi-haydn-dev) | 设备仓库和 UEFI 方案，固件、负载和启动镜像已构建，未在真机运行 |
++
++## 状态
++
++| 层 | 状态 |
++| --- | --- |
++| 板级描述和 ADT | 就绪 |
++| UEFI 方案 | 从 venus 派生的 `haydnPkg`；预检 0 个静态错误；硬件未验证 |
++| 固件、负载和启动镜像 | 已构建并通过字节校验 |
++| 内核和 userdata | 需要 macOS |
++| 真机启动 | 未运行 |
++
++`PORTING.md` 记录了 SM8350 硬件数值和 iPad7,1 iPadOS 17.7.11 目标。单独的 SWEET 路线已在真机上用 iPhone X iOS 16.7.16 用户态到达 `launchd`。该路线使用 16 KiB 页和 HFS+，不属于 UniXNU 路线。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/hummer.md b/docs/zh/devices/hummer.md
+new file mode 100644
+index 0000000..b345710
+--- /dev/null
++++ b/docs/zh/devices/hummer.md
+@@ -0,0 +1,22 @@
++# 一加 Ace 5 Pro（hummer）
++
++hummer 是搭载 SM8750 的一加 Ace 5 Pro（PKR110）。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-hummer](https://github.com/2426120557/UniXNU-hummer) | [2426120557](https://github.com/2426120557) | UEFI 固件工作，XNU 在 CI 试水 |
++
++## 状态
++
++| 区域 | 状态 |
++| --- | --- |
++| UEFI 固件和菜单 | 真机工作，GOP 显示和按键输入可用 |
++| XNU 内核 | CI 试水，ADT 生成器就绪 |
++| GPU（Adreno 830） | 未开始 |
++| 持久 Data | 未开始 |
++
++板级文件把 `[kernel]`、`[ipsw]` 和 `[payload]` 标为脚手架。README 把 GPU 列为主要障碍。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 52c84f5..7e0f300 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -8,14 +8,28 @@
+ 
+ ## 社区移植
+ 
+-这里列出的移植独立维护。仓库归各自维护者所有，UniXNU 组织不维护它们。
+-
+-| 设备 | SoC | 状态 | 仓库 | 维护者 |
+-| --- | --- | --- | --- | --- |
+-| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | UniXNU 设备仓库，进行中 | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
+-| [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 已到 XNU 入口，等待根设备 | [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke)、[uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) |
+-
+-完整列表见[社区移植](/zh/devices/community)。
++这里列出的移植独立维护。仓库归各自维护者所有，UniXNU 组织不维护它们。每个条目有自己的页面。
++
++| 设备 | SoC | 状态 | 维护者 |
++| --- | --- | --- | --- |
++| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 设备仓库，进行中 | matejkoo217、hanzi123-bilp |
++| [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 已到 XNU 入口，等待根设备 | Allenwdk |
++| [Redmi Note 10 Pro（sweet）](/zh/devices/sweet) | SM7150 | 平台和加载器 bring-up，无可启动镜像 | dipa-studio |
++| [一加 Ace 5 Pro（hummer）](/zh/devices/hummer) | SM8750 | UEFI 层工作，XNU 在 CI 试水 | 2426120557 |
++| [小米 6（sagit）](/zh/devices/sagit) | MSM8998 | 设备仓库，状态未记录 | dmnakzkahziamnk-a11y |
++| [小米平板 8 Pro（piano）](/zh/devices/piano) | SM8750 | 内核在 CI 编译并预链接，未在平板上运行 | code002-2 |
++| [Redmi Note 14 Pro+ 5G（amethyst）](/zh/devices/amethyst) | SM7635 | 进行中，状态未记录 | andr0d1v |
++| [Redmi K70（vermeer）](/zh/devices/vermeer) | SM8550 | 源码构建基线和从 sheng 派生的设备仓库 | mansar1337、yyx2025 |
++| [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/droidvm) | crosvm-gunyah | iPadOS 17 锁屏和主屏幕，CPU 渲染 | Droid-VM |
++| [QEMU virt](/zh/devices/qemu) | QEMU virt | iPadOS 17 主屏幕和 Settings，CPU 渲染 | xVanTuring |
++| [Redmi 9A（dandelion）](/zh/devices/dandelion) | MT6765 | 早期 bring-up，UEFI 移植进行中 | licg89 |
++| [Galaxy Z Fold3（q2q）](/zh/devices/q2q) | SM8350 | 仅源码内核构建工具 | agcarbajo |
++| [小米 15（dada）](/zh/devices/dada) | SM8750 | UEFI 固件工作，UniXNU 和 XNU 未运行 | 7Night-kqx |
++| [小米平板 6（pipa）](/zh/devices/pipa) | SM8250 | 无平板时准备 | xVanTuring |
++| [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，未在真机运行 | xiaomi-haydn-dev |
++| [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
++| [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
++| [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | UEFI 菜单和 DarwinBoot 交接，尚未进入 XNU | IssacL04 |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/nabu.md b/docs/zh/devices/nabu.md
+new file mode 100644
+index 0000000..ae5cc23
+--- /dev/null
++++ b/docs/zh/devices/nabu.md
+@@ -0,0 +1,15 @@
++# 小米平板 5（nabu）
++
++nabu 是搭载 SM8150 的小米平板 5。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [unixnu-nabu](https://github.com/Lux12138/unixnu-nabu) | [Lux12138](https://github.com/Lux12138) | XNU 已执行，下一步 PMGR 和用户态 |
++
++## 状态
++
++启动链已到 XNU：`fastboot boot` 启动 Mu UEFI，UniXNU 菜单读取 cust 负载，DarwinBoot 校验 51 MB 内核并交接，出现绿色 XNU 画面。下一步是 PMGR 电源管理框架，之后才能启动 IPSW 用户态。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/oneplus13t.md b/docs/zh/devices/oneplus13t.md
+new file mode 100644
+index 0000000..2293d03
+--- /dev/null
++++ b/docs/zh/devices/oneplus13t.md
+@@ -0,0 +1,22 @@
++# 一加 13T（oneplus13t）
++
++oneplus13t 是搭载 SM8750 的一加 13T（PKX110、OP60F5L1）。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-oneplus13t](https://github.com/IssacL04/UniXNU-oneplus13t) | [IssacL04](https://github.com/IssacL04) | UEFI Shell 和菜单，XNU 构建和负载，DarwinBoot 交接，尚未进入 XNU |
++
++## 状态
++
++| 部分 | 状态 |
++| --- | --- |
++| UEFI Shell 和菜单 | 真机工作，侧键交互仍待确认 |
++| GitHub Actions 中的 XNU 构建 | 通过，生成 `kernel.macho` 和 FAT 负载 |
++| 负载和启动镜像 | 已生成负载，启动镜像解包后比对通过 |
++| DarwinBoot 交接 | 真机出现绿色交接条 |
++| XNU 入口 | 尚无证据 |
++| kernelcache 预链接、userdata、iOS 用户态 | 未配置 |
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/piano.md b/docs/zh/devices/piano.md
+new file mode 100644
+index 0000000..a61c9df
+--- /dev/null
++++ b/docs/zh/devices/piano.md
+@@ -0,0 +1,23 @@
++# 小米平板 8 Pro（piano）
++
++piano 是搭载 SM8750 的小米平板 8 Pro。下面的移植是独立的社区项目，UniXNU 组织不维护它。固件部分来自 [Project-SunUEFI](https://github.com/slwyts/Project-SunUEFI)。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-piano](https://github.com/code002-2/UniXNU-piano) | [code002-2](https://github.com/code002-2) | 内核在 CI 编译并预链接 |
++
++## 状态
++
++设备树生成器和板级描述已被 `unixnu` 驱动接受。XNU 内核在 CI 编译并预链接：51,806,208 字节，ARM64 `MH_EXECUTE`，带 namespaced source corecrypto、`ArmDTPlatform` 和 `ArmCpu`。尚未在平板上运行。下一步是负载、启动镜像，以及把 UniXNU 和 DarwinBoot 集成进 SunUEFI 的 `pianoPkg` 固件。
++
++## 构建
++
++```sh
++gh workflow run build-piano-kernel
++```
++
++从运行结果下载 `piano-kernel`，读取 `kernel.macho` 及其 SHA-256。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/pipa.md b/docs/zh/devices/pipa.md
+new file mode 100644
+index 0000000..62d0d66
+--- /dev/null
++++ b/docs/zh/devices/pipa.md
+@@ -0,0 +1,16 @@
++# 小米平板 6（pipa）
++
++pipa 是搭载 SM8250 的小米平板 6。下面的移植是独立的社区项目，UniXNU 组织不维护它。固件是 [uefi-pipa](https://github.com/xVanTuring/uefi-pipa)，uefi-sheng 的分支。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa) | [xVanTuring](https://github.com/xVanTuring) | 无平板时准备 |
++| [uefi-pipa](https://github.com/xVanTuring/uefi-pipa) | [xVanTuring](https://github.com/xVanTuring) | UEFI 移植，未在真机运行 |
++
++## 状态
++
++设备仓库采用 sheng 布局。静态检查通过，每个硬件数值都标注公开来源。尚未在 pipa 上运行。README 记录了阶段 1 到 3（固件、菜单、负载卷）和阶段 4 到 5（内核入口）。当前没有存储驱动，内核停在根设备。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/q2q.md b/docs/zh/devices/q2q.md
+new file mode 100644
+index 0000000..b0c0161
+--- /dev/null
++++ b/docs/zh/devices/q2q.md
+@@ -0,0 +1,15 @@
++# Galaxy Z Fold3（q2q）
++
++q2q 是搭载 SM8350 的三星 Galaxy Z Fold3。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-q2q](https://github.com/agcarbajo/UniXNU-q2q) | [agcarbajo](https://github.com/agcarbajo) | 仅源码内核构建工具 |
++
++## 状态
++
++仓库是只构建源码的 XNU 工具。它使用 UniXNU 的 4 KiB 补丁、`ArmDTPlatform`、`ArmCpu` 和源码 crypto provider 构建 ARM64 XNU 10063.141.1。仓库不包含 OS、IPSW、设备转储、密钥或分区备份，也不访问连接的手机。首个目标是用于 CPU 和控制台 bring-up 的源码内核，不能启动 iPadOS 用户态。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/qemu.md b/docs/zh/devices/qemu.md
+new file mode 100644
+index 0000000..887aeb9
+--- /dev/null
++++ b/docs/zh/devices/qemu.md
+@@ -0,0 +1,28 @@
++# QEMU virt
++
++QEMU 目标在 AArch64 `virt` 机器上运行 UniXNU，用于在没有平板时做 bring-up。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-qemu](https://github.com/xVanTuring/UniXNU-qemu) | [xVanTuring](https://github.com/xVanTuring) | iPadOS 17 主屏幕和 Settings |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| UniXNU 菜单、配置、作为驱动的 DarwinBoot | 工作 |
++| DarwinBoot 交接、4 GiB 窗口、内核入口、MMU 和 4 KiB 页表 | 工作 |
++| 平台专家和 IOKit | 工作 |
++| verified VirtIO 根 | 工作，owner 签名的根已挂载 |
++| AMFI 和原始 launchd | 使用原始 trust cache 启动 |
++| SystemOS union 和 dyld shared cache | 工作 |
++| Data ramdisk | 工作 |
++| 显示 | ramfb 上的 NativeLegacyDisplay，CPU 渲染 |
++| 触控和 Home | 工作，键盘输入尚未工作 |
++| GPU | 没有 Metal 设备 |
++
++仓库 README 记录了构建 ESP 和启动 QEMU 的命令。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/sagit.md b/docs/zh/devices/sagit.md
+new file mode 100644
+index 0000000..4f80f02
+--- /dev/null
++++ b/docs/zh/devices/sagit.md
+@@ -0,0 +1,15 @@
++# 小米 6（sagit）
++
++sagit 是搭载 MSM8998 的小米 6。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-sagit](https://github.com/dmnakzkahziamnk-a11y/UniXNU-sagit) | [dmnakzkahziamnk-a11y](https://github.com/dmnakzkahziamnk-a11y) | 设备仓库，状态未记录 |
++
++## 状态
++
++仓库存在。README 使用 sheng 模板，没有记录当前 bring-up 状态。板级数值和进度以仓库为准。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/sweet.md b/docs/zh/devices/sweet.md
+new file mode 100644
+index 0000000..96e3b27
+--- /dev/null
++++ b/docs/zh/devices/sweet.md
+@@ -0,0 +1,31 @@
++# Redmi Note 10 Pro（sweet）
++
++sweet 是搭载 SM7150、Snapdragon 732G 和 Adreno 618 的 Redmi Note 10 Pro。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-sweet](https://github.com/dipa-studio/UniXNU-sweet) | [dipa-studio](https://github.com/dipa-studio) | 平台和加载器 bring-up |
++
++## 状态
++
++移植包含 Sweet ADT、ArmCpu override、DarwinBoot override 和 A618 legacy HFI 传输。主机检查和 EFI 加载器检查通过。还没有可启动的 sweet 镜像，也没有加速桌面。现有手机分区未改动。
++
++## 构建
++
++主机检查：
++
++```sh
++python3 scripts/check-host.py
++python3 scripts/make-sweet-adt.py --output out/sweet.adt
++```
++
++设备仓库集成：
++
++```sh
++python3 ../UniXNU/unixnu defconfig sweet_defconfig -D . --out out/driver
++python3 ../UniXNU/unixnu status -D . --out out/driver
++```
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/vermeer.md b/docs/zh/devices/vermeer.md
+new file mode 100644
+index 0000000..c826ab1
+--- /dev/null
++++ b/docs/zh/devices/vermeer.md
+@@ -0,0 +1,16 @@
++# Redmi K70（vermeer）
++
++vermeer 是搭载 SM8550 的 Redmi K70。下面的仓库是独立的社区移植，UniXNU 组织不维护它们。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-vermeer](https://github.com/mansar1337/UniXNU-vermeer) | [mansar1337](https://github.com/mansar1337) | 源码 XNU 构建基线 |
++| [UniXNU-vermeer](https://github.com/yyx2025/UniXNU-vermeer) | [yyx2025](https://github.com/yyx2025) | 从 sheng 移植的设备仓库，状态未记录 |
++
++## 状态
++
++`mansar1337` 仓库记录了源码 XNU 构建基线。编译、最终链接和产物收集在 GitHub Actions 通过。产物经过格式检查，不是手机启动镜像。`yyx2025` 仓库是从 sheng 派生的设备仓库，没有记录运行时状态。
++
++## 维护
++
++维护者拥有各自仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+-- 
+2.43.0
+

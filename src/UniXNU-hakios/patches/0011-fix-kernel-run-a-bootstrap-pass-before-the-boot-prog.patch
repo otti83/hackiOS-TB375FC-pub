@@ -1,0 +1,33 @@
+From d6b808b0e2e7582d45a1550fd01c6691fdb99452 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 20:11:04 +0800
+Subject: [PATCH 011/319] fix(kernel): run a bootstrap pass before the boot
+ progress build
+
+The boot progress layer is generated from the compile record of
+startup.o, which only an earlier build leaves behind. A first build from
+scratch now runs once without it.
+---
+ scripts/unixnu/kernel.py | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/scripts/unixnu/kernel.py b/scripts/unixnu/kernel.py
+index 1bfc8d1..299ac19 100644
+--- a/scripts/unixnu/kernel.py
++++ b/scripts/unixnu/kernel.py
+@@ -27,6 +27,12 @@ def build(ctx):
+     env = dict(os.environ)
+     env.update(xnu_env(ctx))
+     env['JOBS'] = str(ctx.jobs)
++    record = ctx.tree / 'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/osfmk/DEVELOPMENT/startup.o.json'
++    if env.get('XNU_BOOT_PROGRESS') == '1' and not record.is_file():
++        # The boot progress layer is generated from the compile record of startup.o, which only a
++        # previous build leaves behind, so a first build from scratch runs once without it.
++        log('kernel: bootstrap pass without boot progress')
++        run(['bash', script], cwd=ctx.tree, env={**env, 'XNU_BOOT_PROGRESS': '0'}, log_file=ctx.logs / 'kernel-bootstrap.log')
+     run(['bash', script], cwd=ctx.tree, env=env, log_file=ctx.logs / 'kernel.log')
+ 
+ 
+-- 
+2.43.0
+

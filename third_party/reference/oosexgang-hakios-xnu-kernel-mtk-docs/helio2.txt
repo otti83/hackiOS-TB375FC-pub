@@ -1,0 +1,159 @@
+/*
+ * The first phone's Wi-Fi (the first phone, MT6768: CONNSYS with the MT6631 radio), above WMT (mtk_connsys.c, steps
+ * 1 to 11): what MediaTek's gen4m driver does on this chip -- wlan/core/gen4m of MiCode/MTK_kernel_modules
+ * merlin-r-oss, CONNAC on AXI (chips/connac/connac.c, chips/common/cmm_asic_connac.c and fw_dl.c,
+ * os/linux/hif/common/hal_pdma.c and kal_pdma.c) --, each step held against what Android does on this phone
+ * (logs/android-dmesg-354.txt, 28.84 to 28.91 s). the first phone's journal (wifi).
+ *
+ * Its registers are 1 MB at 0x18000000 (wifi@18000000 in Android's device tree): below 0x40000 an offset there,
+ * above it an address of CONNSYS's own, which the chip's map turns into one (connac_bus2chip_cr_mapping). Its
+ * DMA (WPDMA) reads its rings and its buffers out of the AP's memory: 1 MB at 0x51400000 here, beside CONNSYS's own
+ * (0x51000000) and outside XNU's -- where Android has its 3 MB wifi-reserve-memory. Mapped write-combining (normal,
+ * uncached: what the DMA reads is what was written, and memcpy may store unaligned); a barrier before each doorbell.
+ *
+ * Boot-arg connsys_step=N, after WMT's 11:
+ *   12  driver own (CONN_HIF_ON_LPCTL), the rings set up as halWpdmaInitRing does -- TX 3 for the download, RX 1
+ *       for the ROM's events -- and the ROM asked for the hardware's and firmware's versions (INIT_CMD_ID_ACCESS_REG
+ *       of TOP_HVR and TOP_FVR, wlanSetChipEcoInfo: "HW[0x00008a00] SW[0x00008a00]" on Android)
+ *   13  WIFI_RAM_CODE_soc1_0_1a_1.bin in, region by region (its tailer: five): three through the DMA (a
+ *       DOWNLOAD_CONFIG, answered, then 2 KB at a time) and two copied into CONNSYS's memory, then WIFI_START,
+ *       answered, and the firmware's ready bits (sw_sync0)
+ *   14  the running firmware's commands (TX 15, a 64-byte WIFI_CMD header; its events on RX 1 behind a 16-byte RX
+ *       descriptor): what it is (CMD_ID_GET_NIC_CAPABILITY_V2 -- its version, its address, its radio) and the basic
+ *       configuration, as wlanAdapterStart sends them
+ *   15  a scan, as Android's AIS does one (dmesg 36.80 s): the station's BSS (0) activated, CMD_ID_SCAN_REQ_V2,
+ *       the beacons and probe responses that come in on RX 0 kept, EVENT_ID_SCAN_DONE, the BSS deactivated
+ *   16  en0 (made as the kernel starts) and the station behind it: Settings' Wi-Fi lists what the radio hears
+ *   17  networks joined: the one of fw/network at the start, and whichever Settings asks for (WPA2 with a
+ *       passphrase, or open)
+ */
+
+#include <kern/clock.h>
+#include <kern/kalloc.h>
+#include <kern/thread.h>
+#include <libkern/libkern.h>
+#include <mach/mach_types.h>
+#include <pexpert/pexpert.h>
+#include <sys/hakios_input.h>
+#include "hakios_board.h"
+/* CONNSYS's memory and the Wi-Fi's DMA memory, both outside the kernel's: the board file's [connsys] */
+#define MTK_CONNSYS_EMI_PHYS        ((uint32_t)hakios_board()->connsys.emi)
+#define MTK_CONNSYS_EMI_SIZE        (hakios_board()->connsys.emi_size)
+#define HAKIOS_WIFI_DMA_PHYS           ((uint32_t)hakios_board()->connsys.wifi_dma)
+#define HAKIOS_WIFI_DMA_SIZE           (hakios_board()->connsys.wifi_dma_size)
+#include <sys/hakios_net.h>
+#include <sys/hakios_sta.h>
+====BTSK
+/*
+ * The Skywalk channel the system's bluetoothd reaches the Bluetooth controller by. Its HCI transport is "H4BC": a PF_SYSTEM socket
+ * on the kernel control com.apple.uart.sk.bluetooth (bsd/dev/mtk_connsys.c), on which it sets a channel specification
+ * (IOAOSSKYSETCHANNELSPEC) and asks for a channel's UUID (IOAOSSKYGETCHANNELUUID), and then os_channel_create()s the channel,
+ * syncs its rings and waits for them on a kqueue. On a phone the other end is Apple's IOSkywalkFamily, a kernel pipe
+ * (NEXUS_TYPE_KERNEL_PIPE) whose "driver" is the Bluetooth UART's; here the other end is the MediaTek controller behind
+ * CONNSYS, and this is its provider, made by bsd/skywalk/nexus/kpipe/nx_kpipe_loopback.c's pattern:
+ *   user TX ring  -> sync_tx -> the H4 bytes of each packet go to the controller (mtk_connsys_bt_send)
+ *   controller    -> mtk_btsk_deliver -> a queue -> sync_rx puts them in the user's RX ring, one H4 packet a slot
+ * Everything the user does to the channel is said (hakios_host_keep_add), the first few times.
+ */
+#include <kern/locks.h>
+#include <kern/kalloc.h>
+#include <libkern/libkern.h>
+#include <sys/systm.h>
+#include <sys/random.h>
+#include <skywalk/os_skywalk_private.h>
+
+extern void hakios_host_keep_add(const char *format, ...) __printflike(1, 2);
+extern void mtk_connsys_bt_send(const uint8_t *bytes, unsigned length);
+
+static LCK_GRP_DECLARE(btsk_lck_grp, "hakios-btsk");
+static LCK_MTX_DECLARE(btsk_lock, &btsk_lck_grp);
+
+#define BTSK_RXQ        16384u
+static uint8_t btsk_rxq[BTSK_RXQ];
+static unsigned btsk_rxq_head, btsk_rxq_count;
+
+static nexus_controller_t btsk_ncd;
+static uuid_t btsk_dom_uuid, btsk_prov_uuid, btsk_nx_uuid;
+====HBT
+/*
+ * The Bluetooth controller as the system looks for it in the registry. MobileBluetooth's BTSessionAttachWithQueue (the way BluetoothManager, Settings'
+ * Bluetooth pane, gets to bluetoothd) answers error 9 -- and BluetoothManager.init returns nil, the switch stays grey -- unless
+ * IOServiceGetMatchingService finds a service named "marconi-bt" or, failing that, "bluetooth" (a reference phone's device tree has one; this
+ * phone's controller is in CONNSYS, and the loader's tree has none: run 735, bt_test's "BluetoothManager attach error 9").
+ * Made from bsd/dev/mtk_connsys.c once the controller is up (connsys_bt=2).
+ */
+#include <IOKit/IOLib.h>
+#include <IOKit/IOPlatformExpert.h>
+#include <IOKit/IOService.h>
+
+class HakiosBluetooth : public IOService
+{
+	OSDeclareDefaultStructors(HakiosBluetooth);
+};
+
+#define super IOService
+OSDefineMetaClassAndStructors(HakiosBluetooth, IOService);
+
+extern "C" bool HakiosBluetoothNode(void);
+extern "C" void HakiosBluetoothAddress(const uint8_t * wifi);
+
+static HakiosBluetooth * node;
+static uint8_t address[6];
+static bool have_address;
+====STA
+76:struct hakios_sta_ops {
+77-	int (*power)(bool on);                  /* off: leave the network, stop the radio; on: start it */
+78-	int (*scan)(const struct hakios_sta_scan *what);
+79-	void (*heard)(void (*each)(const struct hakios_sta_bss *bss, void *context), void *context);   /* by the last scan */
+80-	int (*join)(const struct hakios_sta_join *what);
+81-	int (*leave)(void);
+82-	void (*state)(struct hakios_sta_state *state);         /* on any thread; does not sleep */
+83-	unsigned (*channels)(struct hakios_sta_channel *channels, unsigned most);      /* what the radio may tune to */
+84-	uint8_t address[6];
+85-};
+86-
+87-/* What happens, said to whoever listens (the Apple80211 side). */
+88-enum hakios_sta_event {
+--
+98:void     hakios_sta_attach(const struct hakios_sta_ops *ops);         /* NULL: it is going away (waits for a call under way) */
+99-void     hakios_sta_lost(int error);                                   /* the network joined is gone by itself */
+100-
+101-/* ---- who wants a network: each asks and returns; the outcome is an event. 0, or an errno ---- */
+102-bool     hakios_sta_present(void);
+103-int      hakios_sta_ask_power(bool on);
+hakios_net.h
+hakios_sta.h
+hakios_wpa.h
+bt_test.entitlements
+bt_test.m
+bt_test.plist
+inject.c
+inject_app.c
+inject_kc.c
+inject_mad.c
+inject_media.c
+inject_sb.c
+inject_tweaks.c
+net_test.m
+wifipw_test.c
+wifipw_test.entitlements
+62:#define CACHE_BASE 0x180000000UL                /* where the cache was built to be, before the slide */
+110:#define VT_APPLE_CLCD_DISPLAY   0x1d5b44520UL   /* vtable for CA::WindowServer::AppleCLCDDisplay */
+111:#define VT_EAGL_SERVER          0x1d5b45c58UL   /* vtable for CA::WindowServer::EAGLServer */
+226:#define VT_GLES_CONTEXT         0x1d5b3b540UL   /* vtable for CA::OGL::GLESContext */
+307: * table of its own -- unslid 0x1d5b54790, indexed by the function's number -- and the functions it
+338:#define CA_SHADER_TABLE         0x1d5b54790UL
+513: * in it: CA::WindowServer::EAGLServer's constructor (0x1883d1544) calls renderer() (0x1882e2548) with a
+515: * renderer() calls CAMetalContextCreate() (0x18837b718), which is nothing but a dispatch_once around
+517: * CA::OGL::new_metal_context() (0x18847efcc), where the renderer asks for its shaders:
+534: * "if that array holds exactly one object, return it" (its block, 0x181a3442c): an empty array answers
+545:#define MTL_DEVICE_ARRAY        0x1e1efe9a0UL   /* Metal's static NSMutableArray *_deviceArray */
+546:#define CA_DETECT_DISPLAYS      0x1884da264UL   /* -[CAWindowServer _detectDisplays] */
+612: * 0x1000017), where the functions the system image 20F66 asks for (fixed_frag_lph_cph, std_vert0, narrow_blur_7_frag
+1020:				name_address("frame", ret & 0x0000000fffffffffUL);
+1204:					} else if (pc != 0 && (memcpy(&insn, (void *)(pc - 4), 4), insn == 0xd4001001)) {
+1255:					uint64_t page = (key & 0xfffffffffffffffull) << 12;
+1274:					    (unsigned long long)(key & 0xfffffffffffffffull), prof_slots[best].count);
+1288:	orig_is_ready = replace_virtual("is_ready", VSLOT(VT_APPLE_CLCD_DISPLAY, 0xb0), 0x1882f0908UL, my_is_ready);
+1289:	orig_ignore_update_p = replace_virtual("ignore_update_p", VSLOT(VT_APPLE_CLCD_DISPLAY, 0x138), 0x1882e0c90UL,
+1291:	orig_begin_update = replace_virtual("begin_update", VSLOT(VT_APPLE_CLCD_DISPLAY, 0x170), 0x1882ddda4UL,

@@ -1,0 +1,129 @@
+From 8fd64a1d419bd6811afaf12d65e7aa7a6d455247 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 00:33:18 +0800
+Subject: [PATCH 057/319] fix(scripts): take XNU symbol names from the objects
+ of the kernel link
+
+The pthread and corecrypto archives read the names of a linked kernel, which a fresh tree does not have yet. They now read the objects in link.filelist and the aliases of all-alias.exp, so they no longer depend on an earlier successful link and cannot collide with their own previous output. The corecrypto source check resolves the symlinked reference first.
+---
+ scripts/build-corecrypto-14.py     |  9 ++++----
+ scripts/build-libpthread-kernel.py |  6 ++++--
+ scripts/xnu_symbols.py             | 34 ++++++++++++++++++++++++++++++
+ 3 files changed, 43 insertions(+), 6 deletions(-)
+ create mode 100644 scripts/xnu_symbols.py
+
+diff --git a/scripts/build-corecrypto-14.py b/scripts/build-corecrypto-14.py
+index 710e1da..00bbd1f 100755
+--- a/scripts/build-corecrypto-14.py
++++ b/scripts/build-corecrypto-14.py
+@@ -14,6 +14,8 @@ import struct
+ import sys
+ 
+ ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'scripts'))
++from xnu_symbols import kernel_names
+ SOURCE = ROOT / 'refer/corecrypto-2023'
+ REVISION = '11fba65b12d8830630e248dfa8344caf8b065f26'
+ OUT = ROOT / 'build/corecrypto-2023'
+@@ -55,7 +57,7 @@ phase = next(objects[key] for key in target['buildPhases'] if objects[key]['isa'
+ sources = [resolve(objects[key]['fileRef']) for key in phase['files']
+            if objects[objects[key]['fileRef']].get('path', '').endswith('.c')]
+ for source in sources:
+-    if not source.is_file() or not source.resolve().is_relative_to(SOURCE):
++    if not source.is_file() or not source.resolve().is_relative_to(SOURCE.resolve()):
+         raise SystemExit(f'Missing or unexpected source path: {source}')
+ include = OUT / 'include/corecrypto'
+ include.mkdir(parents=True, exist_ok=True)
+@@ -75,13 +77,12 @@ command = ['xcrun', '--sdk', 'iphoneos', 'clang', '-target', 'arm64-apple-ios17.
+            '-I' + str(include.parent), '-I' + str(framework / 'PrivateHeaders'), '-I' + str(framework / 'Headers')]
+ for folder in sorted({h.parent for h in SOURCE.rglob('*.h') if 'test' not in str(h.relative_to(SOURCE)).lower()}):
+     command.extend(['-I', str(folder)])
+-kernel = ROOT / 'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf'
+ variant = '-namespaced' if args.namespace else ''
+ if args.namespace:
+     plain = OUT / 'libcorecrypto_kernel_noasm.a'
+     if not plain.is_file():
+         raise SystemExit('Build the plain provider once before creating its namespace')
+-    collisions = sorted(names(plain, '-U') & names(kernel, '-U'))
++    collisions = sorted(names(plain, '-U') & kernel_names(ROOT))
+     if any(not name[1:].isidentifier() for name in collisions):
+         raise SystemExit('A colliding symbol cannot be namespaced with a C identifier')
+     header = OUT / 'namespace.h'
+@@ -136,7 +137,7 @@ archive.unlink(missing_ok=True)
+ subprocess.run(['xcrun', 'ar', 'rcs', archive, *[object_dir / result['object'] for result in results]], check=True)
+ defined = names(archive, '-U')
+ undefined = names(archive, '-u') - defined
+-kernel_exports = names(kernel, '-U')
++kernel_exports = kernel_names(ROOT)
+ survey = {'unresolved_external_names': sorted(undefined), 'missing_kernel_names': sorted(undefined - kernel_exports),
+           'duplicate_kernel_names': sorted(defined & kernel_exports), 'provider_registered': False,
+           'abi_compatibility_proven': False}
+diff --git a/scripts/build-libpthread-kernel.py b/scripts/build-libpthread-kernel.py
+index 96ccde2..c6ac860 100644
+--- a/scripts/build-libpthread-kernel.py
++++ b/scripts/build-libpthread-kernel.py
+@@ -4,8 +4,11 @@ import json
+ from pathlib import Path
+ import struct
+ import subprocess
++import sys
+ 
+ ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'scripts'))
++from xnu_symbols import kernel_names
+ SOURCE = ROOT / 'refer/libpthread'
+ REVISION = 'c0e60fb5ecfc54cf379c261d3f9572cc22ded891'
+ if subprocess.check_output(['git', '-C', SOURCE, 'rev-parse', 'HEAD'], text=True).strip() != REVISION:
+@@ -84,8 +87,7 @@ for source in sources:
+     destination = OUT / (source.stem + '.o')
+     compile_one(source, destination)
+     objects.append(destination)
+-kernel = ROOT / 'build/xnu/checkpoints/native-4k-user-abi/kernel.macho'
+-kernel_names = names(kernel, '-U', global_only=False)
++kernel_names = kernel_names(ROOT, global_only=False)
+ definitions = set().union(*(names(path, '-U') for path in objects))
+ collisions = definitions & kernel_names
+ if collisions:
+diff --git a/scripts/xnu_symbols.py b/scripts/xnu_symbols.py
+new file mode 100644
+index 0000000..62f0b09
+--- /dev/null
++++ b/scripts/xnu_symbols.py
+@@ -0,0 +1,34 @@
++"""Symbol names of the XNU kernel of a build tree, for the archives that must not collide with it."""
++import subprocess
++from pathlib import Path
++
++OBJ = 'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837'
++
++
++def defined_names(paths, global_only):
++    """Defined symbol names of Mach-O files and archives."""
++    names = set()
++    paths = [str(path) for path in paths]
++    for start in range(0, len(paths), 200):
++        command = ['xcrun', 'nm', *(['-g'] if global_only else []), '-U', '-j', *paths[start:start + 200]]
++        names |= {line.strip() for line in subprocess.check_output(command, text=True).splitlines() if line.startswith('_')}
++    return names
++
++
++def kernel_names(root, global_only=True):
++    """Names of the XNU kernel alone: the recorded checkpoint kernel if present, else the objects of this tree's XNU link
++    (link.filelist, written by every kernel pass before it links). A kernel linked with the archives of this tree would
++    contain their own names, so it is not used."""
++    root = Path(root)
++    checkpoint = root / 'build/xnu/checkpoints/native-4k-user-abi/kernel.macho'
++    if checkpoint.is_file():
++        return defined_names([checkpoint], global_only)
++    filelist = root / OBJ / 'link.filelist'
++    if not filelist.is_file():
++        raise SystemExit('No XNU symbol names: run a kernel pass first (it writes link.filelist)')
++    names = defined_names([line.strip() for line in filelist.read_text().splitlines() if line.strip()], global_only)
++    # The link also exports aliases (all-alias.exp: "_real _alias") that no object defines under that name.
++    aliases = root / OBJ / 'all-alias.exp'
++    if aliases.is_file():
++        names |= {word for line in aliases.read_text().splitlines() for word in line.split() if word.startswith('_')}
++    return names
+-- 
+2.43.0
+

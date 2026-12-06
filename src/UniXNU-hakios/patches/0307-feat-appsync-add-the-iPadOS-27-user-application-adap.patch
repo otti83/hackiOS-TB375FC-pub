@@ -1,0 +1,1654 @@
+From 7fdf1e61a36898d3065c8707813bb930f9b61879 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Sat, 7 Nov 2026 03:02:26 +0800
+Subject: [PATCH 307/319] feat(appsync): add the iPadOS 27 user application
+ adapter
+
+---
+ scripts/appsync/AppSync.m           | 126 +++++++++++++
+ scripts/appsync/LICENSE             |  28 +++
+ scripts/appsync/README.md           | 116 ++++++++++++
+ scripts/appsync/Signing.h           |   3 +
+ scripts/appsync/Signing.m           | 182 ++++++++++++++++++
+ scripts/appsync/appinst.m           |  46 +++++
+ scripts/appsync/build.py            | 143 ++++++++++++++
+ scripts/appsync/ldid-adhoc.patch    |  12 ++
+ scripts/appsync/macho.py            |  53 ++++++
+ scripts/appsync/signer-sources.json |  23 +++
+ scripts/appsync/signer.py           | 136 ++++++++++++++
+ scripts/appsync/test-runtime.m      |  92 +++++++++
+ scripts/appsync/test-signing.m      |  36 ++++
+ scripts/appsync/test-trust.c        | 102 ++++++++++
+ scripts/appsync/test.py             | 277 ++++++++++++++++++++++++++++
+ scripts/build-boot-runtime.py       |  36 +++-
+ scripts/test-runtime-inputs.py      |  28 +++
+ scripts/unixnu/runtime.py           |   7 +-
+ 18 files changed, 1438 insertions(+), 8 deletions(-)
+ create mode 100644 scripts/appsync/AppSync.m
+ create mode 100644 scripts/appsync/LICENSE
+ create mode 100644 scripts/appsync/README.md
+ create mode 100644 scripts/appsync/Signing.h
+ create mode 100644 scripts/appsync/Signing.m
+ create mode 100644 scripts/appsync/appinst.m
+ create mode 100755 scripts/appsync/build.py
+ create mode 100644 scripts/appsync/ldid-adhoc.patch
+ create mode 100644 scripts/appsync/macho.py
+ create mode 100644 scripts/appsync/signer-sources.json
+ create mode 100644 scripts/appsync/signer.py
+ create mode 100644 scripts/appsync/test-runtime.m
+ create mode 100644 scripts/appsync/test-signing.m
+ create mode 100644 scripts/appsync/test-trust.c
+ create mode 100644 scripts/appsync/test.py
+
+diff --git a/scripts/appsync/AppSync.m b/scripts/appsync/AppSync.m
+new file mode 100644
+index 0000000..2c79c53
+--- /dev/null
++++ b/scripts/appsync/AppSync.m
+@@ -0,0 +1,126 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// UniXNU adaptation of AppSync's installation and FrontBoard strategy.
++// See README.md for the upstream attribution and the 24A446 ABI contract.
++#import <Foundation/Foundation.h>
++#import <objc/runtime.h>
++#import <dlfcn.h>
++#import "Signing.h"
++
++#ifdef AS_HOST_TEST
++#define AS_VERIFIER "ASFixtureVerifier"
++#define AS_TRUST "ASFixtureSignatureService"
++#else
++#define AS_VERIFIER "MICodeSigningVerifier"
++#define AS_TRUST "FBSSignatureValidationService"
++#endif
++
++@interface NSObject (UniXNUAppSyncPrivate)
++- (NSURL *)bundleURL;
++- (id)bundle;
++- (BOOL)allowAdhocSigning;
++- (BOOL)verifyTrustCachePresence;
++- (BOOL)performOnlineAuthorization;
++- (BOOL)skipProfileIDValidation;
++- (void)setAllowAdhocSigning:(BOOL)value;
++- (void)setVerifyTrustCachePresence:(BOOL)value;
++- (void)setPerformOnlineAuthorization:(BOOL)value;
++- (void)setSkipProfileIDValidation:(BOOL)value;
++@end
++
++static BOOL (*originalValidation)(id, SEL, NSError **);
++static NSUInteger (*originalTrust)(id, SEL, id);
++
++// Installation staging, installed apps and their nested bundles live on Data.
++// Classify their location, never their identifier, version or executable hash.
++static BOOL userBundle(NSURL *url) {
++    if (![url isKindOfClass:[NSURL class]] || !url.isFileURL) return NO;
++    NSString *path = url.URLByResolvingSymlinksInPath.URLByStandardizingPath.path;
++    if (![path hasPrefix:@"/private/var/"] && ![path hasPrefix:@"/var/"]) return NO;
++    for (NSString *component in path.pathComponents)
++        if ([component hasSuffix:@".app"] && component.length > 4) return YES;
++    return NO;
++}
++
++static BOOL validate(id self, SEL command, NSError **error) {
++    id bundle = [self bundle];
++    if (![bundle respondsToSelector:@selector(bundleURL)] || !userBundle([bundle bundleURL]))
++        return originalValidation(self, command, error);
++    // Validate ad-hoc user packages without a preloaded hash or provisioning
++    // profile ID. The kernel trusts their validated CodeDirectories on demand.
++    BOOL adhoc = [self allowAdhocSigning], trust = [self verifyTrustCachePresence];
++    BOOL online = [self performOnlineAuthorization], profile = [self skipProfileIDValidation];
++    [self setAllowAdhocSigning:YES];
++    [self setVerifyTrustCachePresence:NO];
++    [self setPerformOnlineAuthorization:NO];
++    [self setSkipProfileIDValidation:YES];
++    @try {
++        return ASValidateUserBundle([bundle bundleURL], ^BOOL(NSError **nativeError) {
++            return originalValidation(self, command, nativeError);
++        }, error);
++    } @finally {
++        [self setAllowAdhocSigning:adhoc];
++        [self setVerifyTrustCachePresence:trust];
++        [self setPerformOnlineAuthorization:online];
++        [self setSkipProfileIDValidation:profile];
++    }
++}
++
++static NSUInteger trustState(id self, SEL command, id application) {
++    NSUInteger state = originalTrust(self, command, application);
++    // AppSync's iOS 14+ trusted value, also used by the 24A446 service.
++    if (state == 8 || ![application respondsToSelector:@selector(bundleURL)]) return state;
++    return userBundle([application bundleURL]) ? 8 : state;
++}
++
++static BOOL signature(Method method, const char *result, unsigned count, const char **args) {
++    if (!method || method_getNumberOfArguments(method) != count + 2) return NO;
++    char type[64];
++    method_getReturnType(method, type, sizeof(type));
++    if (strcmp(type, result)) return NO;
++    for (unsigned i = 0; i < count; ++i) {
++        method_getArgumentType(method, i + 2, type, sizeof(type));
++        // NSError ** may carry the out qualifier in a private ABI.
++        const char *plain = type;
++        while (*plain && strchr("rnNoORV", *plain)) ++plain;
++        if (strcmp(plain, args[i])) return NO;
++    }
++    return YES;
++}
++
++__attribute__((constructor)) static void start(void) {
++    @autoreleasepool {
++        NSString *process = NSProcessInfo.processInfo.processName;
++        if ([process isEqual:@"installd"] || [process isEqual:@"com.apple.MobileInstallationHelperService"]) {
++#ifndef AS_HOST_TEST
++            dlopen("/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/InstalledContentLibrary", RTLD_NOW);
++#endif
++            Class cls = objc_getClass(AS_VERIFIER);
++            SEL selector = @selector(performValidationWithError:);
++            Method method = class_getInstanceMethod(cls, selector);
++            const char *arguments[] = {"^@"};
++            const char *getters[] = {"allowAdhocSigning", "verifyTrustCachePresence", "performOnlineAuthorization", "skipProfileIDValidation"};
++            const char *setters[] = {"setAllowAdhocSigning:", "setVerifyTrustCachePresence:", "setPerformOnlineAuthorization:", "setSkipProfileIDValidation:"};
++            BOOL valid = signature(method, "B", 1, arguments) &&
++                signature(class_getInstanceMethod(cls, @selector(bundle)), "@", 0, NULL);
++            const char *boolean[] = {"B"};
++            for (unsigned i = 0; i < 4; ++i)
++                valid &= signature(class_getInstanceMethod(cls, sel_registerName(getters[i])), "B", 0, NULL) &&
++                    signature(class_getInstanceMethod(cls, sel_registerName(setters[i])), "v", 1, boolean);
++            if (!valid) { NSLog(@"[UniXNU AppSync] installation ABI mismatch; inactive"); return; }
++            originalValidation = (void *)method_setImplementation(method, (IMP)validate);
++            NSLog(@"[UniXNU AppSync] installation adapter active (all user bundles)");
++        } else if ([process isEqual:@"SpringBoard"]) {
++#ifndef AS_HOST_TEST
++            dlopen("/System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices", RTLD_NOW);
++#endif
++            Method method = class_getInstanceMethod(objc_getClass(AS_TRUST),
++                @selector(trustStateForApplication:));
++            const char *arguments[] = {"@"};
++            if (!signature(method, "Q", 1, arguments)) {
++                NSLog(@"[UniXNU AppSync] FrontBoard ABI mismatch; inactive"); return;
++            }
++            originalTrust = (void *)method_setImplementation(method, (IMP)trustState);
++            NSLog(@"[UniXNU AppSync] FrontBoard adapter active (all user bundles)");
++        }
++    }
++}
+diff --git a/scripts/appsync/LICENSE b/scripts/appsync/LICENSE
+new file mode 100644
+index 0000000..6856882
+--- /dev/null
++++ b/scripts/appsync/LICENSE
+@@ -0,0 +1,28 @@
++The Objective-C AppSync adaptation in this directory is licensed under
++GPL-3.0-or-later. The Python build tools use the repository's
++BSD-2-Clause-Patent license.
++
++Upstream AppSync Unified:
++Copyright (C) 2014-2024 Karen/あけみ, Linus Yang
++https://github.com/akemin-dayo/AppSync
++
++This program is free software: you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation, either version 3 of the License, or
++(at your option) any later version.
++
++This program is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++GNU General Public License for more details.
++
++The complete GNU General Public License is available at
++https://www.gnu.org/licenses/gpl-3.0.html
++
++
++The separately built unixnu-ldid executable uses Procursus ldid under
++AGPL-3.0-or-later, OpenSSL 3.5.5 under Apache-2.0, and libplist 2.7.0 under
++LGPL-2.1-or-later. Their full license files accompany the runtime under
++/usr/libexec/appsync-licenses. Exact corresponding source archives and hashes
++are recorded in signer-sources.json; the ldid change is ldid-adhoc.patch.
++The signer cache retains ldid.o, libcrypto.a and libplist.a for relinking.
+diff --git a/scripts/appsync/README.md b/scripts/appsync/README.md
+new file mode 100644
+index 0000000..63fd94e
+--- /dev/null
++++ b/scripts/appsync/README.md
+@@ -0,0 +1,116 @@
++# AppSync adapter for UniXNU
++
++The sheng iPadOS 27.0.1 (24A446) adapter applies to all user application bundles,
++including unsigned, fakesigned and expired packages. Applications and updates
++are installed on device without a build-time list or image rebuild.
++
++It follows [AppSync Unified](https://github.com/akemin-dayo/AppSync/tree/235aca6cddfbdc9fa87fcb5b2aec2df37ed6d65a)'s
++separation of installation validation, FrontBoard launch trust and the
++LSApplicationWorkspace installer. Upstream authors: Karen/あけみ and Linus Yang.
++The Objective-C adaptation is GPL-3.0-or-later. This is an independent UniXNU
++port; real device installation and launch remain unverified.
++
++## Install applications
++
++Build and boot the sheng 24A446 image with its original Data seed and firmware
++inputs. The board selects `payload.runtime.appsync = true` and `appsync=1`.
++There are no per-application build options. Transfer any compatible IPA to the
++device, then run:
++
++```sh
++/usr/libexec/unixnu-appinst /path/on/device/Example.ipa
++```
++
++Other installers using MobileInstallation use the same hooks. The optional
++older syntax `unixnu-appinst BUNDLE_ID FILE.ipa` also works. The tool gives the
++native installer a private copy so it cannot consume the supplied IPA.
++Installation is not started automatically by boot or packaging. Existing apps
++with usable signature structures are covered after boot without a general
++reinstall. Truly unsigned or structurally damaged code needs the installation
++repair path before launch.
++
++## Installation and signature repair
++
++`AppSync.m` hooks `MICodeSigningVerifier` in installd and
++MobileInstallationHelperService. It enables native ad-hoc signing, disables
++preloaded trust-cache and online authorization requirements, and skips profile
++ID validation for every `.app` tree on Data (`/private/var/` or `/var/`). This
++includes installation staging, embedded frameworks and extensions. Original
++options are restored on success, failure and exceptions.
++
++`Signing.m` first invokes the original verifier. If it rejects a user package,
++the adapter locks that bundle, preflights its Mach-O slices, removes obsolete
++embedded provisioning profiles, and runs the bundled signer recursively. The
++signer preserves existing XML/DER entitlements, regenerates code and resource
++signatures, and marks signatures without a CMS identity as ad-hoc. The original
++verifier then validates the result and creates native signing information.
++Valid packages remain unchanged. Concurrent repairs serialize on the bundle;
++a failed signer or second validation remains an installation failure.
++
++The signer is [Procursus ldid](https://github.com/ProcursusTeam/ldid), with the
++small `ldid-adhoc.patch` required by this AMFI path. `signer-sources.json` pins
++its source and the static OpenSSL/libplist dependencies by commit and archive
++SHA-256. `signer.py` builds an arm64 iOS executable with only libSystem and
++libc++ dynamic dependencies. Build downloads are cached; on-device signing is
++offline. Licenses accompany the runtime; the cache retains ldid objects and
++static libraries for relinking. See `LICENSE` and the pinned upstream sources.
++
++Malformed Mach-O commands, encrypted slices and symlinks escaping the bundle
++are rejected before repair. There is a 120-second signer deadline. This port
++does not decrypt FairPlay content or supply App Store account authorization;
++packages still need executable code compatible with the target OS and CPU.
++
++## Launch and kernel trust
++
++FrontBoard's `FBSSignatureValidationService trustStateForApplication:` returns
++its trusted state (8) for all user bundles. Every hook checks the private method
++ABI before activation. System bundle paths retain native behavior.
++
++The `sheng-appsync-user-trust.patch` calls `appsync_trust_user_code` from
++`ubc_cs_blob_add`, after XNU validates the signature structure and computes the
++CodeDirectory hash and before AMFI verifies it. The kernel adds that hash using
++the engineering trust-cache interface already used for owner boot modules.
++New applications, updated executables and nested libraries are handled on demand.
++VM page hashes and AMFI callbacks still run. No client can submit an arbitrary
++hash through a user-accessible registration API.
++
++Registration deduplicates under the trust runtime lock and retains successful
++modules until reboot. The next boot registers an app again on first mapping.
++There is a 65536-module memory bound per boot; allocation/load failures are
++reported and reject the mapping. Like other trust-cache entries, registration
++trusts the same code hash for the rest of that boot, even if its file moves.
++`appsync=0` disables both runtime mounts and automatic registration.
++
++## Packaging and verification
++
++`build.py` pins the three original 24A446 executable inputs. It routes their
++Foundation dependency through the signed adapter, which re-exports Foundation,
++preserving ordinals, code addresses and chained/PAC fixups. Native identifiers
++and entitlements are checked after signing. The boot trust bundle includes
++these runtime copies and `unixnu-ldid`; user application hashes are not build
++inputs. `appsync-service.json` records `scope = "all-user-bundles"`,
++`dynamic_user_trust = true`, `signature_repair = true` and the source pins.
++
++From UniXNU on macOS with Xcode and Python 3.13 or later:
++
++```sh
++python3.13 scripts/appsync/test.py --signing --os-root /readonly/24A446/OS \
++  --os-image /path/to/24A446/OS.dmg
++python3.13 scripts/test-runtime-inputs.py
++```
++
++The host suite runs production hooks and repair code under ASan/UBSan. It
++checks unknown apps/updates, nested bundles, unsigned and multi-architecture
++Mach-O files, non-Apple and expired certificate fixtures, resource/profile
++repair, entitlement preservation and rejected encrypted/escaping inputs.
++Repaired outputs are independently checked with Apple's codesign tool. The
++first iOS certificate rejection is modeled on the host; Apple's actual iOS
++verifier, dyld and SpringBoard still require a device test.
++
++The exact kernel registration source is extracted from the board patch and
++compiled with a mock trust runtime to test concurrent deduplication, updates,
++frameworks, disabled behavior and allocation/load failures. Full kernel and
++image builds separately check the real XNU declarations and linkage. Runtime
++packing tests verify original trust-module and Data preservation and repeat
++builds. Device checkpoints are installation, registration, launch, extensions,
++updates and persistence across reboot.
+diff --git a/scripts/appsync/Signing.h b/scripts/appsync/Signing.h
+new file mode 100644
+index 0000000..39a3def
+--- /dev/null
++++ b/scripts/appsync/Signing.h
+@@ -0,0 +1,3 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#import <Foundation/Foundation.h>
++BOOL ASValidateUserBundle(NSURL *url, BOOL (^validate)(NSError **), NSError **error);
+diff --git a/scripts/appsync/Signing.m b/scripts/appsync/Signing.m
+new file mode 100644
+index 0000000..548b942
+--- /dev/null
++++ b/scripts/appsync/Signing.m
+@@ -0,0 +1,182 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#import "Signing.h"
++#import <mach-o/loader.h>
++#import <mach-o/fat.h>
++#import <spawn.h>
++#import <sys/file.h>
++#import <sys/stat.h>
++#import <sys/wait.h>
++#import <signal.h>
++#import <fcntl.h>
++#import <unistd.h>
++#import <time.h>
++#import <errno.h>
++
++#ifndef AS_SIGNER_PATH
++#define AS_SIGNER_PATH "/usr/libexec/unixnu-ldid"
++#endif
++
++static BOOL failure(NSError **error, NSString *reason) {
++    if (error) *error = [NSError errorWithDomain:@"org.unixnu.appsync" code:1
++        userInfo:@{NSLocalizedDescriptionKey: reason}];
++    return NO;
++}
++
++static BOOL readAt(int fd, void *data, size_t size, uint64_t at, uint64_t end) {
++    if (at > end || size > end - at || at > INT64_MAX) return NO;
++    uint8_t *bytes = data;
++    while (size) {
++        ssize_t count = pread(fd, bytes, size, (off_t)at);
++        if (count < 0 && errno == EINTR) continue;
++        if (count <= 0) return NO;
++        size -= (size_t)count; bytes += count; at += (uint64_t)count;
++    }
++    return YES;
++}
++
++// Inspect every slice before ldid writes anything. Encrypted payloads require
++// their original account authorization; never clear cryptid or sign ciphertext.
++static BOOL thinCode(int fd, uint64_t at, uint64_t end) {
++    uint32_t header[7];
++    if (!readAt(fd, header, sizeof(header), at, end) ||
++        (header[0] != MH_MAGIC && header[0] != MH_MAGIC_64)) return NO;
++    size_t head = header[0] == MH_MAGIC_64 ? 32 : 28;
++    if (at > end || head > end - at || header[5] > end - at - head || header[4] > 16384) return NO;
++    uint64_t cursor = at + head, limit = cursor + header[5];
++    for (uint32_t i = 0; i < header[4]; ++i) {
++        uint32_t command[2];
++        if (!readAt(fd, command, sizeof(command), cursor, limit) || command[1] < 8 ||
++            command[1] > limit - cursor) return NO;
++        if (command[0] == LC_ENCRYPTION_INFO || command[0] == LC_ENCRYPTION_INFO_64) {
++            uint32_t cryptid;
++            if (command[1] < 20 || !readAt(fd, &cryptid, sizeof(cryptid), cursor + 16, limit) || cryptid) return NO;
++        }
++        cursor += command[1];
++    }
++    return cursor == limit;
++}
++
++static BOOL signableFile(NSURL *url) {
++    int fd = open(url.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
++    if (fd < 0) return NO;
++    struct stat st;
++    BOOL ok = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size >= 0;
++    uint32_t magic = 0;
++    if (ok && st.st_size >= 4) ok = readAt(fd, &magic, 4, 0, (uint64_t)st.st_size);
++    if (ok && (magic == MH_MAGIC || magic == MH_MAGIC_64)) {
++        ok = thinCode(fd, 0, (uint64_t)st.st_size);
++    } else if (ok && (magic == FAT_CIGAM || magic == FAT_CIGAM_64)) {
++        uint32_t count = 0;
++        ok = readAt(fd, &count, 4, 4, (uint64_t)st.st_size);
++        count = CFSwapInt32BigToHost(count);
++        ok = ok && count > 0 && count <= 32;
++        size_t stride = magic == FAT_CIGAM_64 ? 32 : 20;
++        for (uint32_t i = 0; ok && i < count; ++i) {
++            uint8_t arch[32] = {0};
++            ok = readAt(fd, arch, stride, 8 + (uint64_t)i * stride, (uint64_t)st.st_size);
++            uint64_t offset = 0, size = 0;
++            if (magic == FAT_CIGAM_64) {
++                memcpy(&offset, arch + 8, 8); memcpy(&size, arch + 16, 8);
++                offset = CFSwapInt64BigToHost(offset); size = CFSwapInt64BigToHost(size);
++            } else {
++                uint32_t o, s; memcpy(&o, arch + 8, 4); memcpy(&s, arch + 12, 4);
++                offset = CFSwapInt32BigToHost(o); size = CFSwapInt32BigToHost(s);
++            }
++            ok = ok && offset <= (uint64_t)st.st_size && size <= (uint64_t)st.st_size - offset &&
++                thinCode(fd, offset, offset + size);
++        }
++    }
++    close(fd);
++    return ok;
++}
++
++static BOOL signableBundle(NSURL *root, NSError **error) {
++    __block NSError *walkError = nil;
++    NSArray *keys = @[NSURLIsSymbolicLinkKey, NSURLIsRegularFileKey, NSURLIsDirectoryKey];
++    NSDirectoryEnumerator *walk = [NSFileManager.defaultManager enumeratorAtURL:root
++        includingPropertiesForKeys:keys options:0 errorHandler:^BOOL(NSURL *url, NSError *problem) {
++            (void)url; walkError = problem; return NO;
++        }];
++    if (!walk) return failure(error, @"Cannot inspect application bundle");
++    NSString *prefix = [root.path stringByAppendingString:@"/"];
++    for (NSURL *url in walk) {
++        NSDictionary *values = [url resourceValuesForKeys:keys error:&walkError];
++        if (!values) break;
++        if ([values[NSURLIsSymbolicLinkKey] boolValue]) {
++            if (![url.URLByResolvingSymlinksInPath.path hasPrefix:prefix])
++                return failure(error, @"Application symlink leaves its bundle");
++        } else if ([values[NSURLIsRegularFileKey] boolValue]) {
++            if (!signableFile(url)) return failure(error, @"Malformed or encrypted application code");
++        } else if (![values[NSURLIsDirectoryKey] boolValue]) {
++            return failure(error, @"Unsupported application file type");
++        }
++    }
++    if (walkError) { if (error) *error = walkError; return NO; }
++    return YES;
++}
++
++static BOOL repair(NSURL *root, NSError **error) {
++    if (!signableBundle(root, error)) return NO;
++    // A repaired ad-hoc signature has no provisioning identity. Remove stale
++    // profiles from the private install copy before rebuilding its resources.
++    NSDirectoryEnumerator *files = [NSFileManager.defaultManager enumeratorAtURL:root
++        includingPropertiesForKeys:nil options:0 errorHandler:nil];
++    for (NSURL *file in files) {
++        if ([file.lastPathComponent isEqual:@"embedded.mobileprovision"] ||
++            [file.lastPathComponent isEqual:@"embedded.provisionprofile"])
++            if (![NSFileManager.defaultManager removeItemAtURL:file error:error]) return NO;
++    }
++    char *arguments[] = {(char *)AS_SIGNER_PATH, "-Hsha256", "-M", "-S", (char *)root.fileSystemRepresentation, NULL};
++    char *environment[] = {"PATH=/usr/bin:/bin", "LC_ALL=C", "OPENSSL_CONF=/dev/null", NULL};
++    pid_t child;
++    int result = posix_spawn(&child, AS_SIGNER_PATH, NULL, NULL, arguments, environment);
++    if (result) return failure(error, [NSString stringWithFormat:@"Cannot start application signer: %d", result]);
++    struct timespec start, now;
++    clock_gettime(CLOCK_MONOTONIC, &start);
++    int status = 0;
++    while (YES) {
++        pid_t done = waitpid(child, &status, WNOHANG);
++        if (done == child) break;
++        if (done < 0 && errno != EINTR) return failure(error, @"Cannot wait for application signer");
++        clock_gettime(CLOCK_MONOTONIC, &now);
++        if (now.tv_sec - start.tv_sec >= 120) {
++            kill(child, SIGKILL);
++            while (waitpid(child, &status, 0) < 0 && errno == EINTR) {}
++            return failure(error, @"Application signing timed out");
++        }
++        usleep(100000);
++    }
++    if (!WIFEXITED(status) || WEXITSTATUS(status)) return failure(error, @"Application signer failed");
++    NSLog(@"[UniXNU AppSync] repaired signature: %@", root.path);
++    return YES;
++}
++
++BOOL ASValidateUserBundle(NSURL *url, BOOL (^validate)(NSError **), NSError **error) {
++    NSURL *canonical = url.URLByResolvingSymlinksInPath.URLByStandardizingPath;
++    NSArray<NSString *> *parts = canonical.pathComponents;
++    NSURL *root = nil;
++    for (NSUInteger i = 0; i < parts.count; ++i) {
++        if ([parts[i] hasSuffix:@".app"] && parts[i].length > 4) {
++            root = [NSURL fileURLWithPath:[NSString pathWithComponents:[parts subarrayWithRange:NSMakeRange(0, i + 1)]]];
++            break;
++        }
++    }
++    if (!root) return validate(error);
++    int lock = open(root.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
++    if (lock < 0) return validate(error);
++    if (flock(lock, LOCK_EX)) { close(lock); return validate(error); }
++    BOOL valid = NO;
++    @try {
++        NSError *validationError = nil, *signingError = nil;
++        valid = validate(&validationError);
++        if (!valid && repair(root, &signingError)) {
++            validationError = nil;
++            valid = validate(&validationError);
++        }
++        if (error) *error = valid ? nil : (signingError ?: validationError);
++    } @finally {
++        flock(lock, LOCK_UN);
++        close(lock);
++    }
++    return valid;
++}
+diff --git a/scripts/appsync/appinst.m b/scripts/appsync/appinst.m
+new file mode 100644
+index 0000000..20dbee0
+--- /dev/null
++++ b/scripts/appsync/appinst.m
+@@ -0,0 +1,46 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Uses AppSync appinst's LSApplicationWorkspace install entry point.
++#import <Foundation/Foundation.h>
++#import <objc/runtime.h>
++#import <dlfcn.h>
++
++@interface NSObject (UniXNUInstall)
+++ (id)defaultWorkspace;
++- (BOOL)installApplication:(NSURL *)url withOptions:(NSDictionary *)options error:(NSError **)error;
++@end
++
++int main(int argc, const char **argv) {
++    @autoreleasepool {
++        if (argc != 2 && argc != 3) {
++            fprintf(stderr, "usage: unixnu-appinst [BUNDLE_ID] FILE.ipa\n");
++            return 2;
++        }
++        dlopen("/System/Library/Frameworks/CoreServices.framework/CoreServices", RTLD_NOW);
++        Class cls = objc_getClass("LSApplicationWorkspace");
++        if (![cls respondsToSelector:@selector(defaultWorkspace)]) return 3;
++        id workspace = [cls defaultWorkspace];
++        if (![workspace respondsToSelector:@selector(installApplication:withOptions:error:)]) return 3;
++        NSFileManager *files = NSFileManager.defaultManager;
++        NSString *directory = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
++        NSError *error = nil;
++        if (![files createDirectoryAtPath:directory withIntermediateDirectories:NO
++            attributes:@{NSFilePosixPermissions: @0755} error:&error]) {
++            NSLog(@"%@", error); return 4;
++        }
++        NSString *copy = [directory stringByAppendingPathComponent:@"install.ipa"];
++        BOOL installed = NO;
++        @try {
++            // MobileInstallation may consume the input. Keep the caller's IPA.
++            if ([files copyItemAtPath:@(argv[argc - 1]) toPath:copy error:&error])
++                installed = [workspace installApplication:[NSURL fileURLWithPath:copy]
++                    withOptions:argc == 3 ? @{@"CFBundleIdentifier": @(argv[1]), @"ApplicationType": @"User"} :
++                        @{@"ApplicationType": @"User"} error:&error];
++            if (!installed) NSLog(@"Install failed: %@", error);
++        } @catch (NSException *exception) {
++            NSLog(@"Install exception: %@", exception);
++        } @finally {
++            [files removeItemAtPath:directory error:NULL];
++        }
++        return installed ? 0 : 1;
++    }
++}
+diff --git a/scripts/appsync/build.py b/scripts/appsync/build.py
+new file mode 100755
+index 0000000..0c8df3e
+--- /dev/null
++++ b/scripts/appsync/build.py
+@@ -0,0 +1,143 @@
++#!/usr/bin/env python3
++"""Build the 24A446 AppSync adapter for all user applications."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import plistlib
++import re
++import shutil
++import subprocess
++import tempfile
++
++from macho import add_dylib
++import signer
++
++ROOT = Path(__file__).resolve().parent
++DYLIB = '/usr/lib/UniXNUAppSync.dylib'
++HELPER = ('System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/'
++          'com.apple.MobileInstallationHelperService.xpc')
++SPRINGBOARD = 'System/Library/CoreServices/SpringBoard.app'
++# The kernel union-mounts coreservices over /System/Library/CoreServices. SpringBoard.app must stay an ordinary
++# directory there: LaunchServices refuses a mount root as a bundle (isVolume), and SpringBoard aborts without its record.
++SPRINGBOARD_COPY = 'coreservices/SpringBoard.app'
++PINS = {
++    'usr/libexec/installd': ('libexec/installd', '5c80de3423681dec4c8c16dce4d8dd86d26039e8d29639b8b2cd1f53d187aac1'),
++    HELPER + '/com.apple.MobileInstallationHelperService':
++        ('helper/com.apple.MobileInstallationHelperService', '154bb529fd044777c0f823740955f65b0ba96a169d3953df5d117e9b8b5e1914'),
++    SPRINGBOARD + '/SpringBoard': ('coreservices/SpringBoard.app/SpringBoard', '85dfb1b386ee009dfc0b7eb914c66aa7646d062254d18881a99647b55d7ffaee'),
++}
++MACHO = (b'\xcf\xfa\xed\xfe', b'\xca\xfe\xba\xbe', b'\xca\xfe\xba\xbf')
++
++
++def run(*args, capture=False):
++    return subprocess.run([str(arg) for arg in args], check=True,
++                          capture_output=capture, text=capture)
++
++
++def sha(path):
++    digest = hashlib.sha256()
++    with path.open('rb') as source:
++        for chunk in iter(lambda: source.read(1024 * 1024), b''):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def details(path):
++    result = run('codesign', '-d', '--verbose=4', path, capture=True).stderr
++    return {name: re.search(r'^' + key + r'=(.+)$', result, re.M)[1]
++            for name, key in (('cdhash', 'CDHash'), ('identifier', 'Identifier'))}
++
++
++def entitlements(path):
++    value = run('codesign', '-d', '--entitlements', ':-', path, capture=True).stdout
++    return plistlib.loads(value.encode()) if value.strip() else {}
++
++
++def sign(path, identifier=None, entitlement_file=None):
++    options = ['--identifier', identifier] if identifier else ['--preserve-metadata=identifier,entitlements,flags']
++    if entitlement_file:
++        options += ['--entitlements', str(entitlement_file)]
++    run('codesign', '--force', '--sign', '-', '--pagesize', '4096', '--digest-algorithm', 'sha256', *options, path)
++    run('codesign', '--verify', '--strict', path)
++
++
++def build(os_root, output):
++    output.mkdir(parents=True, exist_ok=True)
++    (output / 'report.json').unlink(missing_ok=True)
++    # Preflight every input before creating executable outputs.
++    patched = {dest: add_dylib((os_root / source).read_bytes(), DYLIB, pin)
++               for source, (dest, pin) in PINS.items()}
++    with tempfile.TemporaryDirectory(prefix='build-', dir=output) as temporary:
++        work = Path(temporary)
++        for directory in ('lib', 'libexec', 'helper', SPRINGBOARD_COPY):
++            (work / directory).mkdir(parents=True)
++        sdk = run('xcrun', '--sdk', 'iphoneos', '--show-sdk-path', capture=True).stdout.strip()
++        flags = ['-target', 'arm64e-apple-ios27.0', '-isysroot', sdk, '-fobjc-arc', '-O2',
++                 '-Wall', '-Wextra', '-Werror', '-framework', 'Foundation']
++        run('xcrun', 'clang', *flags, '-dynamiclib', ROOT / 'AppSync.m', ROOT / 'Signing.m', '-install_name', DYLIB,
++            '-Wl,-reexport_framework,Foundation', '-Wl,-compatibility_version,3000',
++            '-Wl,-current_version,5027.0.69',
++            '-o', work / 'lib/UniXNUAppSync.dylib')
++        sign(work / 'lib/UniXNUAppSync.dylib', 'org.unixnu.appsync')
++        signing = signer.build(work / 'libexec/unixnu-ldid')
++        sign(work / 'libexec/unixnu-ldid', 'org.unixnu.ldid')
++        shutil.copytree(Path(signing['cache']) / 'licenses', work / 'libexec/appsync-licenses')
++        run('xcrun', 'clang', *flags, ROOT / 'appinst.m', '-o', work / 'libexec/unixnu-appinst')
++        entitlement_file = work / 'appinst-entitlements.plist'
++        entitlement_file.write_bytes(plistlib.dumps({
++            'application-identifier': 'org.unixnu.appinst', 'platform-application': True,
++            'com.apple.private.mobileinstall.allowedSPI': ['Install', 'InstallForLaunchServices'],
++            'com.apple.security.exception.mach-lookup.global-name': ['com.apple.mobile.installd']}))
++        sign(work / 'libexec/unixnu-appinst', 'org.unixnu.appinst', entitlement_file)
++        # Sign complete bundles so Info.plist and resource envelopes remain
++        # consistent when the copies appear at their original system paths.
++        for source, dest in ((HELPER, 'helper'), (SPRINGBOARD, SPRINGBOARD_COPY)):
++            shutil.copytree(os_root / source, work / dest, dirs_exist_ok=True)
++            (work / dest / 'UniXNUAppSync.runtime').write_text('24A446\n')
++        originals = {}
++        for source, (dest, pin) in PINS.items():
++            original, target = os_root / source, work / dest
++            before = entitlements(original)
++            identity = details(original)['identifier']
++            target.write_bytes(patched[dest])
++            target.chmod(0o755)
++            sign(target)
++            if entitlements(target) != before or details(target)['identifier'] != identity:
++                raise ValueError('OS entitlements or identifier changed: ' + source)
++            originals[source] = dict(sha256=pin, entitlements_preserved=True)
++        files = {}
++        for relative in ['lib/UniXNUAppSync.dylib', 'libexec/unixnu-appinst', 'libexec/unixnu-ldid', *patched]:
++            path = work / relative
++            files[relative] = dict(details(path), sha256=sha(path))
++        system_executables = {}
++        for original_dir, directory in ((HELPER, 'helper'), (SPRINGBOARD, SPRINGBOARD_COPY)):
++            for path in (work / directory).rglob('*'):
++                if not path.is_file() or path.relative_to(work).as_posix() in files:
++                    continue
++                with path.open('rb') as stream:
++                    magic = stream.read(4)
++                if magic in MACHO:
++                    original = os_root / original_dir / path.relative_to(work / directory)
++                    if sha(path) != sha(original):
++                        raise ValueError('nested system executable changed')
++                    system_executables['appsync/' + path.relative_to(work).as_posix()] = sha(original)
++        report = dict(target='ios27', build='24A446', hardware_verified=False, originals=originals,
++                      files=files, scope="all-user-bundles", dynamic_user_trust=True, signature_repair=True, signer=signing,
++                      system_executables=system_executables,
++                      directories={f'appsync/{name}': name for name in ('lib', 'libexec', 'helper', 'coreservices')})
++        for directory in ('lib', 'libexec', 'helper', 'coreservices'):
++            previous = output / directory
++            if previous.exists():
++                shutil.rmtree(previous)
++            shutil.move(work / directory, previous)
++        (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
++    print(f'Built AppSync 24A446 adapter: all user bundles; {output}')
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--os-root', type=Path, required=True)
++    parser.add_argument('--output', type=Path, required=True)
++    args = parser.parse_args()
++    build(args.os_root.resolve(), args.output.resolve())
+diff --git a/scripts/appsync/ldid-adhoc.patch b/scripts/appsync/ldid-adhoc.patch
+new file mode 100644
+index 0000000..4de9f4b
+--- /dev/null
++++ b/scripts/appsync/ldid-adhoc.patch
+@@ -0,0 +1,12 @@
++--- a/ldid.cpp
+++++ b/ldid.cpp
++@@ -2438,6 +2438,9 @@
++ Hash Sign(const void *idata, size_t isize, std::streambuf &output, const std::string &identifier, const std::string &entitlements, bool merge, const std::string &requirements, const ldid::Signer &signer, const Slots &slots, uint32_t flags, uint8_t platform, const Progress &progress) {
++     Hash hash;
++ 
+++    // UniXNU retains AMFI: a signature without CMS must be marked ad-hoc.
+++    // Apply this inside the shared signer so nested bundles get it too.
+++    if (!signer) flags |= kSecCodeSignatureAdhoc;
++ 
++     std::string team;
++     std::string common;
+diff --git a/scripts/appsync/macho.py b/scripts/appsync/macho.py
+new file mode 100644
+index 0000000..8faa6d2
+--- /dev/null
++++ b/scripts/appsync/macho.py
+@@ -0,0 +1,53 @@
++"""Route Foundation through an adapter that re-exports it, without moving code.
++
++Only the Foundation dependency's name is changed. Chained fixups, authenticated
++pointers, instructions, sections and the original code signature stay in place;
++the caller must re-sign the resulting copy.
++"""
++import hashlib
++import struct
++
++
++def add_dylib(data, name, expected_sha256):
++    if hashlib.sha256(data).hexdigest() != expected_sha256:
++        raise ValueError('OS executable does not match the 24A446 source pin')
++    if len(data) < 32:
++        raise ValueError('truncated Mach-O header')
++    magic, cpu, subtype, kind, count, size = struct.unpack_from('<6I', data)
++    if (magic, cpu, subtype, kind) != (0xfeedfacf, 0x100000c, 0x80000002, 2):
++        raise ValueError('expected an arm64e MH_EXECUTE image')
++    end = 32 + size
++    if end > len(data):
++        raise ValueError('truncated load commands')
++    at, replacements = 32, []
++    foundation = b'/System/Library/Frameworks/Foundation.framework/Foundation'
++    for _ in range(count):
++        if at + 8 > end:
++            raise ValueError('truncated load command')
++        command, length = struct.unpack_from('<II', data, at)
++        if length < 8 or length % 8 or at + length > end:
++            raise ValueError('invalid load command size')
++        if command in (0xc, 0x80000018, 0x8000001f, 0x80000023):
++            if length < 24:
++                raise ValueError('truncated dependency')
++            offset = struct.unpack_from('<I', data, at + 8)[0]
++            if not 24 <= offset < length:
++                raise ValueError('invalid dependency name offset')
++            if data[at + offset:at + length].split(b'\0', 1)[0] == name.encode():
++                raise ValueError('dependency already present')
++            if data[at + offset:at + length].split(b'\0', 1)[0] == foundation:
++                if command != 0xc:
++                    raise ValueError('Foundation is not a required dependency')
++                replacements.append((at + offset, length - offset))
++        at += length
++    if at != end:
++        raise ValueError('load command count differs from size')
++    raw = name.encode() + b'\0'
++    if len(replacements) != 1:
++        raise ValueError('expected exactly one Foundation dependency')
++    start, length = replacements[0]
++    if len(raw) > length:
++        raise ValueError('adapter path does not fit the dependency command')
++    result = bytearray(data)
++    result[start:start + length] = raw.ljust(length, b'\0')
++    return bytes(result)
+diff --git a/scripts/appsync/signer-sources.json b/scripts/appsync/signer-sources.json
+new file mode 100644
+index 0000000..49b9481
+--- /dev/null
++++ b/scripts/appsync/signer-sources.json
+@@ -0,0 +1,23 @@
++{
++  "ldid": {
++    "repository": "ProcursusTeam/ldid",
++    "commit": "af86971ae72ec3ed3d0a699107c4e882324c941b",
++    "url": "https://codeload.github.com/ProcursusTeam/ldid/tar.gz/af86971ae72ec3ed3d0a699107c4e882324c941b",
++    "sha256": "26be4e97a9c0bf608e1b7b301bf1e51cdb77e6069bf20981f615923cc080b1b1",
++    "directory": "ldid-af86971ae72ec3ed3d0a699107c4e882324c941b"
++  },
++  "libplist": {
++    "repository": "libimobiledevice/libplist",
++    "commit": "cf5897a71ea412ea2aeb1e2f6b5ea74d4fabfd8c",
++    "url": "https://codeload.github.com/libimobiledevice/libplist/tar.gz/cf5897a71ea412ea2aeb1e2f6b5ea74d4fabfd8c",
++    "sha256": "fef07306584241e003c8f2078a0ababb1b8ab1ebf68828670df0725d87bf352f",
++    "directory": "libplist-cf5897a71ea412ea2aeb1e2f6b5ea74d4fabfd8c"
++  },
++  "openssl": {
++    "repository": "openssl/openssl",
++    "commit": "67b5686b4419b4cb8caa502711c41815f5279751",
++    "url": "https://codeload.github.com/openssl/openssl/tar.gz/67b5686b4419b4cb8caa502711c41815f5279751",
++    "sha256": "f7c4a5e19fa02056e2bff4240bf474a3935207eb8fce6ee56175350acc6e2c32",
++    "directory": "openssl-67b5686b4419b4cb8caa502711c41815f5279751"
++  }
++}
+diff --git a/scripts/appsync/signer.py b/scripts/appsync/signer.py
+new file mode 100644
+index 0000000..71ac6e2
+--- /dev/null
++++ b/scripts/appsync/signer.py
+@@ -0,0 +1,136 @@
++#!/usr/bin/env python3
++"""Build the pinned on-device ldid signer and its static dependencies."""
++import argparse
++import concurrent.futures
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import tarfile
++import tempfile
++import urllib.request
++
++ROOT = Path(__file__).resolve().parent
++SOURCES = json.loads((ROOT / 'signer-sources.json').read_text())
++
++
++def sha(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def run(*args, **kwargs):
++    return subprocess.run([str(arg) for arg in args], check=True, **kwargs)
++
++
++def build(output, host=False):
++    # Resolve through scripts/appsync to share the cache with the assembled tree.
++    cache = ROOT.parents[1] / '.cache/appsync-signer'
++    cache.mkdir(parents=True, exist_ok=True)
++    sdk_name = 'macosx' if host else 'iphoneos'
++    sdk = subprocess.check_output(['xcrun', '--sdk', sdk_name, '--show-sdk-path'], text=True).strip()
++    target = 'arm64-apple-macos12.0' if host else 'arm64-apple-ios27.0'
++    identity = dict(sources=SOURCES, builder=sha(__file__), sdk=sdk, target=target,
++                    ldid_patch=sha(ROOT / 'ldid-adhoc.patch'), compiler=subprocess.check_output(['xcrun', 'clang', '--version'], text=True))
++    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:16]
++    destination = cache / key
++    binary, report = destination / 'unixnu-ldid', destination / 'build.json'
++    if report.is_file() and binary.is_file() and json.loads(report.read_text())['sha256'] == sha(binary):
++        output.parent.mkdir(parents=True, exist_ok=True)
++        shutil.copyfile(binary, output)
++        output.chmod(0o755)
++        return json.loads(report.read_text())
++    archives = cache / 'sources'
++    archives.mkdir(exist_ok=True)
++
++    def fetch(item):
++        name, record = item
++        archive = archives / (record['directory'] + '.tar.gz')
++        if not archive.is_file():
++            with urllib.request.urlopen(record['url'], timeout=120) as response:
++                data = response.read()
++            if hashlib.sha256(data).hexdigest() != record['sha256']:
++                raise ValueError('source archive digest mismatch: ' + name)
++            archive.write_bytes(data)
++        if sha(archive) != record['sha256']:
++            raise ValueError('source archive digest mismatch: ' + name)
++        return name, archive
++
++    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
++        fetched = dict(pool.map(fetch, SOURCES.items()))
++    destination.mkdir(exist_ok=True)
++    with tempfile.TemporaryDirectory(prefix='build-', dir=destination) as tmp:
++        work = Path(tmp)
++        sources = {}
++        for name, archive in fetched.items():
++            with tarfile.open(archive) as source:
++                source.extractall(work, filter='data')
++            sources[name] = work / SOURCES[name]['directory']
++        flags = ['-target', target, '-isysroot', sdk, '-O2']
++        crypto_key = hashlib.sha256(json.dumps([SOURCES['openssl'], sdk, target, identity['compiler']]).encode()).hexdigest()[:16]
++        crypto = cache / ('crypto-' + crypto_key)
++        crypto_record = crypto / 'sha256'
++        if not (crypto_record.is_file() and (crypto / 'libcrypto.a').is_file() and
++                crypto_record.read_text() == sha(crypto / 'libcrypto.a')):
++            build_dir = work / 'crypto'
++            build_dir.mkdir()
++            env = dict(os.environ, CC='xcrun clang', CFLAGS=' '.join(flags),
++                       AR='xcrun ar', RANLIB='xcrun ranlib')
++            run('perl', sources['openssl'] / 'Configure', 'darwin64-arm64-cc',
++                'no-shared', 'no-tests', 'no-apps', 'no-asm', 'no-module', 'no-engine',
++                '--prefix=' + str(build_dir / 'install'), cwd=build_dir, env=env)
++            run('make', '-j' + str(min(os.cpu_count() or 4, 8)), 'build_libs', cwd=build_dir, env=env)
++            crypto.mkdir(exist_ok=True)
++            shutil.copytree(sources['openssl'] / 'include', crypto / 'include', dirs_exist_ok=True)
++            shutil.copytree(build_dir / 'include', crypto / 'include', dirs_exist_ok=True)
++            shutil.copyfile(build_dir / 'libcrypto.a', crypto / 'libcrypto.a')
++            crypto_record.write_text(sha(crypto / 'libcrypto.a'))
++        plist = sources['libplist']
++        config = work / 'config.h'
++        config.write_text('\n'.join('#define ' + name + ' 1' for name in (
++            'HAVE_STRDUP', 'HAVE_STRNDUP', 'HAVE_STRERROR', 'HAVE_GMTIME_R', 'HAVE_LOCALTIME_R',
++            'HAVE_TIMEGM', 'HAVE_STRPTIME', 'HAVE_MEMMEM', 'HAVE_TM_TM_GMTOFF', 'HAVE_TM_TM_ZONE',
++            '__LITTLE_ENDIAN__')) + '\n#define PACKAGE_VERSION "2.7.0"\n')
++        objects = []
++        for source in sorted((plist / 'src').glob('*.c')) + sorted((plist / 'libcnary').glob('*.c')):
++            obj = work / (source.stem + '.o')
++            run('xcrun', 'clang', *flags, '-DHAVE_CONFIG_H', '-DLIBPLIST_STATIC', '-I', work,
++                '-I', plist / 'include', '-I', plist / 'src', '-I', plist / 'libcnary/include', '-c', source, '-o', obj)
++            objects.append(obj)
++        run('xcrun', 'ar', 'rcs', work / 'libplist.a', *objects)
++        ldid = sources['ldid']
++        run('patch', '-p1', '-i', ROOT / 'ldid-adhoc.patch', cwd=ldid)
++        run('xcrun', 'clang++', *flags, '-std=c++11', '-DLDID_VERSION="UniXNU-af86971"',
++            '-I', ldid, '-I', crypto / 'include', '-I', plist / 'include',
++            '-c', ldid / 'ldid.cpp', '-o', work / 'ldid.o')
++        run('xcrun', 'clang++', *flags, work / 'ldid.o', crypto / 'libcrypto.a',
++            work / 'libplist.a', '-o', work / 'unixnu-ldid')
++        shutil.copyfile(work / 'unixnu-ldid', binary)
++        binary.chmod(0o755)
++        # Keep relinkable objects for the statically linked LGPL dependency.
++        shutil.copyfile(work / 'libplist.a', destination / 'libplist.a')
++        shutil.copyfile(work / 'ldid.o', destination / 'ldid.o')
++        shutil.copyfile(crypto / 'libcrypto.a', destination / 'libcrypto.a')
++        licenses = destination / 'licenses'
++        licenses.mkdir(exist_ok=True)
++        for name, candidates in {'ldid': ['COPYING', 'LICENSE'], 'openssl': ['LICENSE.txt'],
++                                 'libplist': ['COPYING.LESSER', 'COPYING']}.items():
++            for filename in candidates:
++                source = sources[name] / filename
++                if source.is_file():
++                    shutil.copyfile(source, licenses / (name + '-' + filename))
++        record = dict(identity, sha256=sha(binary), cache=str(destination))
++        report.write_text(json.dumps(record, indent=2) + '\n')
++    output.parent.mkdir(parents=True, exist_ok=True)
++    shutil.copyfile(binary, output)
++    output.chmod(0o755)
++    return record
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--host', action='store_true')
++    parser.add_argument('--output', type=Path, required=True)
++    args = parser.parse_args()
++    print(json.dumps(build(args.output.resolve(), args.host), indent=2))
+diff --git a/scripts/appsync/test-runtime.m b/scripts/appsync/test-runtime.m
+new file mode 100644
+index 0000000..e257fe3
+--- /dev/null
++++ b/scripts/appsync/test-runtime.m
+@@ -0,0 +1,92 @@
++// Execute the production Objective-C hooks against host ABI fixtures.
++#import <Foundation/Foundation.h>
++#import <dlfcn.h>
++#import <assert.h>
++#define MICodeSigningVerifier ASFixtureVerifier
++#define FBSSignatureValidationService ASFixtureSignatureService
++
++@interface ASBundle : NSObject
++@property NSURL *bundleURL;
++@end
++@implementation ASBundle
++@end
++
++@interface MICodeSigningVerifier : NSObject
++@property ASBundle *bundle;
++@property BOOL allowAdhocSigning;
++@property BOOL verifyTrustCachePresence;
++@property BOOL performOnlineAuthorization;
++@property BOOL trusted;
++@property BOOL skipProfileIDValidation;
++@property BOOL raiseException;
++@property NSUInteger calls;
++- (BOOL)performValidationWithError:(NSError **)error;
++@end
++@implementation MICodeSigningVerifier
++- (BOOL)performValidationWithError:(NSError **)error {
++    ++self.calls;
++    if (self.raiseException) [NSException raise:@"fixture" format:@"validation interrupted"];
++    BOOL accepted = self.trusted && self.allowAdhocSigning && !self.verifyTrustCachePresence && !self.performOnlineAuthorization && self.skipProfileIDValidation;
++    if (!accepted && error) *error = [NSError errorWithDomain:@"fixture" code:17 userInfo:nil];
++    return accepted;
++}
++@end
++
++@interface FBSSignatureValidationService : NSObject
++- (NSUInteger)trustStateForApplication:(id)application;
++@end
++@implementation FBSSignatureValidationService
++- (NSUInteger)trustStateForApplication:(id)application { (void)application; return 4; }
++@end
++
++static MICodeSigningVerifier *activeVerifier;
++static BOOL repairAllowed;
++BOOL ASValidateUserBundle(NSURL *url, BOOL (^validate)(NSError **), NSError **error) {
++    (void)url;
++    if (validate(error)) return YES;
++    if (!repairAllowed) return NO;
++    activeVerifier.trusted = YES;
++    BOOL result = validate(error);
++    if (result && error) *error = nil;
++    return result;
++}
++
++int main(int argc, const char **argv) {
++    @autoreleasepool {
++        assert(argc == 4);
++        assert(dlopen(argv[1], RTLD_NOW | RTLD_LOCAL));
++        ASBundle *bundle = [ASBundle new];
++        bundle.bundleURL = [NSURL fileURLWithPath:@(argv[2])];
++        BOOL expected = [@(argv[3]) isEqual:@"user"];
++        if ([NSProcessInfo.processInfo.processName isEqual:@"SpringBoard"]) {
++            FBSSignatureValidationService *service = [FBSSignatureValidationService new];
++            assert([service trustStateForApplication:bundle] == (expected ? 8 : 4));
++            assert([service trustStateForApplication:nil] == 4);
++        } else {
++            MICodeSigningVerifier *verifier = [MICodeSigningVerifier new];
++            activeVerifier = verifier;
++            verifier.bundle = bundle;
++            verifier.trusted = YES;
++            verifier.performOnlineAuthorization = YES;
++            NSError *error = nil;
++            assert([verifier performValidationWithError:&error] == expected);
++            assert(verifier.calls == 1);
++            assert(!verifier.allowAdhocSigning && !verifier.verifyTrustCachePresence && verifier.performOnlineAuthorization && !verifier.skipProfileIDValidation);
++            verifier.trusted = NO;
++            assert(![verifier performValidationWithError:&error]);
++            assert(error.code == 17);
++            assert(![verifier performValidationWithError:NULL]);
++            repairAllowed = YES;
++            assert([verifier performValidationWithError:&error] == expected);
++            if (expected) assert(error == nil);
++            assert(!verifier.allowAdhocSigning && !verifier.verifyTrustCachePresence && verifier.performOnlineAuthorization && !verifier.skipProfileIDValidation);
++            verifier.raiseException = YES;
++            BOOL caught = NO;
++            @try { [verifier performValidationWithError:NULL]; }
++            @catch (NSException *exception) { (void)exception; caught = YES; }
++            assert(caught);
++            assert(!verifier.allowAdhocSigning && !verifier.verifyTrustCachePresence && verifier.performOnlineAuthorization && !verifier.skipProfileIDValidation);
++        }
++    }
++    return 0;
++}
+diff --git a/scripts/appsync/test-signing.m b/scripts/appsync/test-signing.m
+new file mode 100644
+index 0000000..1744d64
+--- /dev/null
++++ b/scripts/appsync/test-signing.m
+@@ -0,0 +1,36 @@
++// Exercise the production repair and locking code with the real source-built signer.
++#import "Signing.h"
++#import <assert.h>
++#import <spawn.h>
++#import <sys/wait.h>
++#import <errno.h>
++
++int main(int argc, const char **argv) {
++    @autoreleasepool {
++        assert(argc == 3);
++        NSURL *bundle = [NSURL fileURLWithPath:@(argv[1])];
++        NSString *mode = @(argv[2]);
++        __block unsigned calls = 0;
++        NSError *error = nil;
++        BOOL accepted = ASValidateUserBundle(bundle, ^BOOL(NSError **nativeError) {
++            ++calls;
++            // The host cannot execute the iOS certificate/provisioning verifier.
++            // Model its first rejection for non-Apple and expired identities,
++            // then independently verify the repaired on-disk signature.
++            if (calls == 1 && ![mode isEqual:@"valid"]) {
++                if (nativeError) *nativeError = [NSError errorWithDomain:@"native-fixture" code:13 userInfo:nil];
++                return NO;
++            }
++            char *args[] = {"/usr/bin/codesign", "--verify", "--deep", "--strict", (char *)bundle.fileSystemRepresentation, NULL};
++            char *env[] = {"PATH=/usr/bin:/bin", NULL};
++            pid_t child;
++            int status;
++            if (posix_spawn(&child, args[0], NULL, NULL, args, env)) return NO;
++            while (waitpid(child, &status, 0) < 0 && errno == EINTR) {}
++            return WIFEXITED(status) && WEXITSTATUS(status) == 0;
++        }, &error);
++        if ([mode isEqual:@"reject"]) { assert(!accepted && error && calls == 1); }
++        else { assert(accepted && error == nil); assert(calls == ([mode isEqual:@"valid"] ? 1 : 2)); }
++    }
++    return 0;
++}
+diff --git a/scripts/appsync/test-trust.c b/scripts/appsync/test-trust.c
+new file mode 100644
+index 0000000..5d81cdb
+--- /dev/null
++++ b/scripts/appsync/test-trust.c
+@@ -0,0 +1,102 @@
++/* Run the exact kernel registration implementation with a locked mock runtime. */
++#include <assert.h>
++#include <pthread.h>
++#include <stdatomic.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++typedef int kern_return_t;
++enum { KERN_SUCCESS, KERN_FAILURE, KERN_NOT_SUPPORTED, KERN_INVALID_ARGUMENT, KERN_RESOURCE_SHORTAGE };
++enum { kTCReturnSuccess, kTCReturnNotFound, kTCReturnFailure, kTCQueryTypeAll = 0, kTCTypeEngineering = 1 };
++#define Z_WAITOK_ZERO 0
++typedef struct { uint8_t CDHash[20], hashType, flags, constraintCategory, reserved0; } TrustCacheEntry2_t;
++typedef struct { uint32_t version; uint8_t uuid[16]; uint32_t numEntries; TrustCacheEntry2_t entries[]; } TrustCacheModule2_t;
++typedef struct Cache { struct Cache *next; TrustCacheModule2_t *module; } TrustCache_t;
++typedef struct { int unused; } TrustCacheQueryToken_t;
++typedef struct { int error; } TCReturn_t;
++static uint32_t enabled = 1;
++static bool fail_load, fail_query, fail_alloc;
++static atomic_int allocations;
++static unsigned loads;
++static TrustCache_t *head;
++static int runtime, *trust_cache_rt = &runtime;
++static pthread_mutex_t trust_cache_rt_lock = PTHREAD_MUTEX_INITIALIZER;
++static void *allocate(size_t size) {
++    if (fail_alloc) return NULL;
++    void *p = calloc(1, size); assert(p); atomic_fetch_add(&allocations, 1); return p;
++}
++static void release(void *p) { assert(p); atomic_fetch_sub(&allocations, 1); free(p); }
++#define kalloc_type(type, flags) ((type *)allocate(sizeof(type)))
++#define kalloc_data(size, flags) allocate(size)
++#define kfree_type(type, ptr) release(ptr)
++#define kfree_data(ptr, size) release(ptr)
++#define lck_rw_lock_exclusive(lock) assert(pthread_mutex_lock(lock) == 0)
++#define lck_rw_unlock_exclusive(lock) assert(pthread_mutex_unlock(lock) == 0)
++static void PE_parse_boot_argn(const char *arg, void *output, size_t size) {
++    assert(!strcmp(arg, "appsync") && size == sizeof(enabled)); memcpy(output, &enabled, size);
++}
++static TCReturn_t query(int *rt, int type, const uint8_t *hash, TrustCacheQueryToken_t *token) {
++    assert(rt == trust_cache_rt && type == kTCQueryTypeAll && token);
++    if (fail_query) return (TCReturn_t){kTCReturnFailure};
++    for (TrustCache_t *c = head; c; c = c->next)
++        if (!memcmp(c->module->entries[0].CDHash, hash, 20)) return (TCReturn_t){kTCReturnSuccess};
++    return (TCReturn_t){kTCReturnNotFound};
++}
++static TCReturn_t load(int *rt, int type, TrustCache_t *cache, uintptr_t address, size_t size) {
++    assert(rt == trust_cache_rt && type == kTCTypeEngineering);
++    assert(size == sizeof(TrustCacheModule2_t) + sizeof(TrustCacheEntry2_t));
++    TrustCacheModule2_t *m = (void *)address;
++    assert(m->version == 2 && m->numEntries == 1);
++    assert(m->entries[0].flags == 0 && m->entries[0].constraintCategory == 0);
++    if (fail_load) return (TCReturn_t){kTCReturnFailure};
++    cache->module = m; cache->next = head; head = cache; ++loads;
++    return (TCReturn_t){kTCReturnSuccess};
++}
++static struct AMFI { struct {
++    TCReturn_t (*query)(int *, int, const uint8_t *, TrustCacheQueryToken_t *);
++    TCReturn_t (*loadModule)(int *, int, TrustCache_t *, uintptr_t, size_t);
++} TrustCache; } mock_amfi = {{query, load}}, *amfi = &mock_amfi;
++static kern_return_t xnu_query_trust_cache(int type, const uint8_t *hash, TrustCacheQueryToken_t *token) {
++    lck_rw_lock_exclusive(&trust_cache_rt_lock);
++    int error = query(trust_cache_rt, type, hash, token).error;
++    lck_rw_unlock_exclusive(&trust_cache_rt_lock);
++    return error == kTCReturnSuccess ? KERN_SUCCESS : KERN_FAILURE;
++}
++#include "appsync_trust.inc"
++
++static const char *user_path = "/private/var/containers/Bundle/Application/NEW/New.app/New";
++static void *racing_load(void *hash) {
++    assert(appsync_trust_user_code(user_path, hash, 2) == KERN_SUCCESS); return NULL;
++}
++int main(void) {
++    uint8_t hashes[5][20] = {{1}, {2}, {3}, {4}, {5}};
++    const char *foreign[] = {"/System/Applications/One.app/One", "/private/var-other/One.app/One",
++        "/private/var/One.appx/One", "/private/var/.app/One", "/private/var/One.app/../Other/Code"};
++    for (unsigned i = 0; i < sizeof(foreign)/sizeof(*foreign); ++i)
++        assert(appsync_trust_user_code(foreign[i], hashes[0], 2) == KERN_SUCCESS);
++    enabled = 0;
++    assert(appsync_trust_user_code(user_path, hashes[0], 2) == KERN_SUCCESS);
++    assert(loads == 0 && allocations == 0);
++    enabled = 1;
++    pthread_t threads[32];
++    for (unsigned i = 0; i < 32; ++i) assert(!pthread_create(&threads[i], NULL, racing_load, hashes[0]));
++    for (unsigned i = 0; i < 32; ++i) assert(!pthread_join(threads[i], NULL));
++    assert(loads == 1 && allocations == 2);
++    assert(appsync_trust_user_code("/var/containers/Bundle/Application/NEW/New.app/Frameworks/F.framework/F", hashes[1], 1) == KERN_SUCCESS);
++    assert(appsync_trust_user_code(user_path, hashes[2], 2) == KERN_SUCCESS); // new app version, same path
++    assert(loads == 3 && allocations == 6);
++    fail_load = true;
++    assert(appsync_trust_user_code(user_path, hashes[3], 2) == KERN_FAILURE);
++    fail_load = false; fail_query = true;
++    assert(appsync_trust_user_code(user_path, hashes[3], 2) == KERN_FAILURE);
++    fail_query = false; fail_alloc = true;
++    assert(appsync_trust_user_code(user_path, hashes[3], 2) == KERN_RESOURCE_SHORTAGE);
++    fail_alloc = false;
++    assert(appsync_trust_user_code(user_path, hashes[3], 0) == KERN_INVALID_ARGUMENT);
++    assert(loads == 3 && allocations == 6);
++    while (head) { TrustCache_t *next = head->next; release(head->module); release(head); head = next; }
++    assert(allocations == 0);
++    puts("PASS: dynamic user trust, unlisted apps/updates/frameworks, concurrency, disabled scope and failures");
++}
+diff --git a/scripts/appsync/test.py b/scripts/appsync/test.py
+new file mode 100644
+index 0000000..5832df5
+--- /dev/null
++++ b/scripts/appsync/test.py
+@@ -0,0 +1,277 @@
++#!/usr/bin/env python3
++"""Host regressions and optional build against the real, pinned OS inputs."""
++import argparse
++import hashlib
++import json
++import plistlib
++import shutil
++from pathlib import Path
++import struct
++import subprocess
++import sys
++import tempfile
++import unittest
++
++from macho import add_dylib
++import build
++import signer
++
++ROOT = Path(__file__).resolve().parent
++
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def fixture():
++    name = b'/System/Library/Frameworks/Foundation.framework/Foundation\0'
++    length = (24 + len(name) + 7) & ~7
++    header = struct.pack('<8I', 0xfeedfacf, 0x100000c, 0x80000002, 2, 1, length, 0, 0)
++    command = struct.pack('<6I', 0xc, length, 24, 0, 0, 0) + name
++    return header + command.ljust(length, b'\0') + b'CODE AND CHAINED FIXUPS'
++
++
++class MachOTests(unittest.TestCase):
++    def test_dependency_preserves_header_ordinals_and_code(self):
++        original = fixture()
++        patched = add_dylib(original, build.DYLIB, digest(original))
++        self.assertEqual(len(original), len(patched))
++        self.assertEqual(original[:56], patched[:56])
++        self.assertEqual(original[-22:], patched[-22:])
++        self.assertEqual(patched.count(build.DYLIB.encode()), 1)
++
++    def test_foreign_or_modified_os_rejected(self):
++        with self.assertRaisesRegex(ValueError, 'source pin'):
++            add_dylib(fixture() + b'changed', build.DYLIB, digest(fixture()))
++
++    def test_bad_command_and_duplicate_dependency_rejected(self):
++        data = bytearray(fixture())
++        struct.pack_into('<I', data, 36, 0)
++        with self.assertRaisesRegex(ValueError, 'size'):
++            add_dylib(data, build.DYLIB, digest(data))
++        data = add_dylib(fixture(), build.DYLIB, digest(fixture()))
++        with self.assertRaisesRegex(ValueError, 'already present'):
++            add_dylib(data, build.DYLIB, digest(data))
++
++    def test_truncated_commands_and_long_name_rejected(self):
++        for data in (fixture()[:20], fixture()[:40]):
++            with self.assertRaises(ValueError):
++                add_dylib(data, build.DYLIB, digest(data))
++        with self.assertRaisesRegex(ValueError, 'does not fit'):
++            add_dylib(fixture(), '/' + 'x' * 256, digest(fixture()))
++
++
++def runtime_tests(work):
++    dylib = work / 'AppSync.dylib'
++    flags = ['-fobjc-arc', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-framework', 'Foundation',
++             '-fsanitize=address,undefined']
++    build.run('xcrun', 'clang', *flags, '-DAS_HOST_TEST=1', '-dynamiclib', ROOT / 'AppSync.m', '-Wl,-undefined,dynamic_lookup', '-o', dylib)
++    # No applications, identifiers, hashes or policy section are passed to the builder.
++    paths = [('/private/var/containers/Bundle/Application/NEW/Unseen.app', 'user'),
++             ('/var/containers/Bundle/Application/NEW/Unseen.app/Frameworks/New.framework', 'user'),
++             ('/private/var/installd/Library/Caches/staging/Another.app/PlugIns/Widget.appex', 'user'),
++             ('/private/var/mobile/Media/PublicStaging/Third.app', 'user'),
++             ('/System/Library/CoreServices/SpringBoard.app', 'system'),
++             ('/private/var/ngpu/appsync/helper', 'system'),
++             ('/private/var-other/Unseen.app', 'system'),
++             ('/private/var/X.app/../../System/Invalid.app', 'system')]
++    for process in ('installd', 'com.apple.MobileInstallationHelperService', 'SpringBoard'):
++        binary = work / process
++        build.run('xcrun', 'clang', *flags, ROOT / 'test-runtime.m', '-o', binary)
++        for path, scope in paths:
++            build.run(binary, dylib, path, scope)
++
++
++def trust_tests(work, device):
++    # Extract the complete new source file from the actual ordered kernel patch.
++    patch = (device / 'patches/xnu-12377/sheng-appsync-user-trust.patch').read_text()
++    section = patch.split('+++ b/bsd/kern/appsync_trust.inc\n', 1)[1].split('diff --git ', 1)[0]
++    source = ''.join(line[1:] + '\n' for line in section.splitlines() if line.startswith('+'))
++    assert 'appsync_trust_user_code' in source
++    (work / 'appsync_trust.inc').write_text(source)
++    binary = work / 'test-trust'
++    build.run('xcrun', 'clang', '-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
++              '-fsanitize=address,undefined', '-pthread', '-I', work, ROOT / 'test-trust.c', '-o', binary)
++    build.run(binary)
++
++
++def signing_tests(work):
++    signing_tool = work / 'ldid'
++    signer.build(signing_tool, host=True)
++    harness = work / 'test-signing'
++    build.run('xcrun', 'clang', '-fobjc-arc', '-fblocks', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
++              '-fsanitize=address,undefined', '-framework', 'Foundation',
++              '-DAS_SIGNER_PATH="' + str(signing_tool) + '"', ROOT / 'Signing.m', ROOT / 'test-signing.m', '-o', harness)
++    base = work / 'Base.app'
++    framework = base / 'Frameworks/Kit.framework'
++    extension = base / 'PlugIns/Widget.appex'
++    for bundle, name, identifier, kind in ((base, 'Main', 'org.unixnu.fixture', 'APPL'),
++            (framework, 'Kit', 'org.unixnu.fixture.kit', 'FMWK'),
++            (extension, 'Widget', 'org.unixnu.fixture.widget', 'XPC!')):
++        bundle.mkdir(parents=True, exist_ok=True)
++        (bundle / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier=identifier,
++            CFBundleExecutable=name, CFBundleVersion='1', CFBundlePackageType=kind)))
++        (bundle / 'resource.txt').write_text('original resource')
++    source = work / 'main.c'
++    source.write_text('int main(void) { return 0; }\n')
++    sdk = build.run('xcrun', '--sdk', 'iphoneos', '--show-sdk-path', capture=True).stdout.strip()
++    binaries = ['Main', 'Frameworks/Kit.framework/Kit', 'PlugIns/Widget.appex/Widget']
++    entitlement_file = work / 'entitlements.plist'
++    entitlements = {'application-identifier': 'EXAMPLE.org.unixnu.fixture', 'get-task-allow': True}
++    entitlement_file.write_bytes(plistlib.dumps(entitlements))
++    for name in reversed(binaries):
++        binary = base / name
++        build.run('xcrun', 'clang', '-target', 'arm64-apple-ios17.0', '-isysroot', sdk,
++                  *(['-dynamiclib'] if binary.name == 'Kit' else []), source, '-o', binary)
++        build.sign(binary, 'org.unixnu.fixture.' + binary.name, entitlement_file)
++    build.run(signing_tool, '-Hsha256', '-M', '-S', base)
++    original = build.sha(base / 'Main')
++    build.run(harness, base, 'valid')
++    assert original == build.sha(base / 'Main')
++
++    unsigned = work / 'Unsigned.app'
++    shutil.copytree(base, unsigned)
++    for name in binaries:
++        build.run('codesign', '--remove-signature', unsigned / name)
++    for resource in unsigned.glob('**/_CodeSignature'):
++        shutil.rmtree(resource)
++    build.run(harness, unsigned, 'repair')
++    for name in binaries:
++        build.run('codesign', '--verify', '--strict', unsigned / name)
++
++    modified = work / 'Modified.app'
++    shutil.copytree(base, modified)
++    (modified / 'Frameworks/Kit.framework/resource.txt').write_text('new resource')
++    (modified / 'embedded.mobileprovision').write_bytes(b'expired profile fixture')
++    (modified / 'PlugIns/Widget.appex/embedded.mobileprovision').write_bytes(b'expired nested profile')
++    build.run(harness, modified, 'repair')
++    assert not list(modified.glob('**/embedded.mobileprovision'))
++    assert build.entitlements(modified / 'Main') == entitlements
++    assert build.entitlements(modified / 'PlugIns/Widget.appex/Widget') == entitlements
++
++    universal = work / 'Universal.app'
++    shutil.copytree(base, universal)
++    arm64e = work / 'arm64e'
++    build.run('xcrun', 'clang', '-target', 'arm64e-apple-ios17.0', '-isysroot', sdk, source, '-o', arm64e)
++    build.run('codesign', '--remove-signature', universal / 'Main')
++    build.run('codesign', '--remove-signature', arm64e)
++    fat = work / 'fat'
++    build.run('xcrun', 'lipo', '-create', universal / 'Main', arm64e, '-output', fat)
++    shutil.copyfile(fat, universal / 'Main')
++    build.run(harness, universal, 'repair')
++    for arch in ('arm64', 'arm64e'):
++        build.run('codesign', '--verify', '--strict', '-a', arch, universal / 'Main')
++
++    openssl = '/opt/homebrew/opt/openssl@3/bin/openssl'
++    for name, days in [('FakeIdentity', '365'), ('Expired', '-1')]:
++        key, request, certificate, identity = (work / (name + suffix) for suffix in ('.key', '.csr', '.crt', '.p12'))
++        build.run(openssl, 'req', '-new', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', request,
++                  '-subj', '/CN=UniXNU Test/OU=EXAMPLE', capture=True)
++        build.run(openssl, 'x509', '-req', '-in', request, '-signkey', key, '-out', certificate, *(['-not_before', '20200101000000Z', '-not_after', '20210101000000Z'] if name == 'Expired' else ['-days', days]), capture=True)
++        if name == 'Expired':
++            assert subprocess.run([openssl, 'x509', '-in', str(certificate), '-checkend', '0'], capture_output=True).returncode != 0
++        build.run(openssl, 'pkcs12', '-export', '-inkey', key, '-in', certificate, '-out', identity, '-passout', 'pass:fixture', capture=True)
++        app = work / (name + '.app')
++        shutil.copytree(base, app)
++        build.run(signing_tool, '-K' + str(identity), '-Ufixture', '-M', '-S', app)
++        build.run(harness, app, 'repair')
++        display = build.run('codesign', '-d', '--verbose=4', app / 'Main', capture=True).stderr
++        assert 'Signature=adhoc' in display
++        assert build.entitlements(app / 'Main') == entitlements
++
++    linked = work / 'Linked.app'
++    shutil.copytree(base, linked)
++    (linked / 'outside').symlink_to(work / 'main.c')
++    before = build.sha(linked / 'Main')
++    build.run(harness, linked, 'reject')
++    assert build.sha(linked / 'Main') == before
++
++    encrypted = work / 'Encrypted.app'
++    shutil.copytree(base, encrypted)
++    code = bytearray((encrypted / 'Main').read_bytes())
++    count, size = struct.unpack_from('<II', code, 16)
++    at = 32
++    for _ in range(count):
++        command, length = struct.unpack_from('<II', code, at)
++        if command == 0x2c:
++            struct.pack_into('<I', code, at + 16, 1)
++            break
++        at += length
++    else:
++        # The minimal linked fixture can lack an encryption command; append it
++        # in zero header padding, leaving executable data at its original offset.
++        at = 32 + size
++        assert code[at:at+24] == bytes(24)
++        code[at:at+24] = struct.pack('<6I', 0x2c, 24, 0, 0, 1, 0)
++        struct.pack_into('<II', code, 16, count + 1, size + 24)
++    (encrypted / 'Main').write_bytes(code)
++    before = build.sha(encrypted / 'Main')
++    build.run(harness, encrypted, 'reject')
++    assert build.sha(encrypted / 'Main') == before
++    print('PASS: unsigned/fat/nested code, fake/expired identities, resource/profile repair, entitlement preservation, encrypted and escaping-symlink rejection')
++
++
++def target_tests(os_root, output, os_image=None):
++    build.build(os_root, output)
++    report = json.loads((output / 'report.json').read_text())
++    assert report['scope'] == 'all-user-bundles' and report['dynamic_user_trust']
++    assert 'enrolled_bundles' not in report and 'app_cdhashes' not in report
++    if os_image:
++        runtime_integration(os_image, output / 'runtime')
++
++
++def modules(path):
++    data = path.read_bytes()
++    count = struct.unpack_from('<I', data)[0]
++    starts = list(struct.unpack_from(f'<{count}I', data, 4)) + [len(data)]
++    return [data[starts[i]:starts[i + 1]] for i in range(count)]
++
++
++def runtime_integration(os_image, output):
++    output.mkdir(parents=True, exist_ok=True)
++    addon, trust, seed = (output / name for name in ('input-addon.bin', 'input-trust.bundle', 'data.fixture'))
++    addon.write_bytes(b'NGPUADD2' + struct.pack('<IIQ', 0, 0, 24))
++    original = struct.pack('<I16sI', 2, bytes(16), 1) + bytes.fromhex('12' * 20) + bytes([2, 0, 0, 0])
++    trust.write_bytes(struct.pack('<II', 1, 8) + original)
++    seed.write_bytes(b'preserved Data input fixture')
++    request = dict(output=str(output), data_ramdisk=str(seed), gpu_addon=str(addon), trust_cache=str(trust),
++                   appsync=True, target='ios27', build='24A446', os_image=str(os_image))
++    source = ROOT.parent / 'build-boot-runtime.py'
++    request_file = output / 'request.json'
++    for iteration in range(2):
++        request_file.write_text(json.dumps(request))
++        build.run(sys.executable, source, '--request', request_file)
++        generated = json.loads((output / 'generated.json').read_text())
++        trust_modules = modules(Path(generated['trust_cache']))
++        assert trust_modules[0] == original and len(trust_modules) == 2
++        report = json.loads((output / 'appsync-service.json').read_text())
++        hashes = {m[24 + i * 24:44 + i * 24].hex() for m in trust_modules
++                  for i in range(struct.unpack_from('<I', m, 20)[0])}
++        assert report['scope'] == 'all-user-bundles'
++        assert 'enrolled_bundles' not in report
++        assert {file['cdhash'] for file in report['files'].values()} <= hashes
++        assert seed.read_bytes() == b'preserved Data input fixture'
++        request.update(gpu_addon=generated['gpu_addon'], trust_cache=generated['trust_cache'])
++    print('PASS: runtime addon/trust integration, original module and Data preservation, repeat-build idempotence')
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--device', type=Path, default=ROOT.parents[2] / 'UniXNU-sheng')
++    parser.add_argument('--signing', action='store_true', help='build the host signer and exercise automatic signature repair')
++    parser.add_argument('--os-root', type=Path)
++    parser.add_argument('--os-image', type=Path, help='also exercise the full runtime packer and trust merge')
++    parser.add_argument('--output', type=Path, default=ROOT.parents[1] / 'build/appsync-check')
++    args = parser.parse_args()
++    result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(MachOTests))
++    if not result.wasSuccessful():
++        raise SystemExit(1)
++    with tempfile.TemporaryDirectory(prefix='appsync-runtime-') as td:
++        runtime_tests(Path(td))
++        trust_tests(Path(td), args.device.resolve())
++        if args.signing:
++            signing_tests(Path(td))
++    if args.os_root:
++        target_tests(args.os_root.resolve(), args.output.resolve(), args.os_image.resolve() if args.os_image else None)
++    print('PASS: Mach-O guards and production hooks under ASan/UBSan' +
++          ('; signed arm64e adapter, native executable copies and global user-app scope' if args.os_root else ''))
+diff --git a/scripts/build-boot-runtime.py b/scripts/build-boot-runtime.py
+index 92c3336..ef34b37 100644
+--- a/scripts/build-boot-runtime.py
++++ b/scripts/build-boot-runtime.py
+@@ -12,6 +12,7 @@ import os
+ from pathlib import Path
+ import plistlib
+ import re
++import shutil
+ import struct
+ import subprocess
+ import sys
+@@ -106,7 +107,7 @@ def verified_cdhash(path, detached=None):
+     return bundle_cdhash(path, options)
+ 
+ 
+-def addon_hashes(path, work, system_bundles=()):
++def addon_hashes(path, work, system_bundles=(), system_executables=None):
+     data = path.read_bytes()
+     if data[:8] != b'NGPUADD2' or len(data) < 24 or struct.unpack_from('<Q', data, 16)[0] != len(data):
+         raise SystemExit('invalid GPU addon')
+@@ -129,7 +130,10 @@ def addon_hashes(path, work, system_bundles=()):
+         output.write_bytes(body)
+         output.chmod(mode & 0o777)
+         if body[:4] in (b'\xcf\xfa\xed\xfe', b'\xca\xfe\xba\xbe'):
+-            (system if name.startswith(system_prefixes) else executables).append(output)
++            unchanged = (system_executables or {}).get(name)
++            if unchanged and hashlib.sha256(body).hexdigest() != unchanged:
++                raise ValueError('original system executable changed in addon: ' + name)
++            (system if unchanged or name.startswith(system_prefixes) else executables).append(output)
+     if at != len(data) or not executables:
+         raise SystemExit('invalid addon length or no executables')
+     hashes = [verified_cdhash(executable) for executable in executables]
+@@ -306,10 +310,28 @@ def main():
+             addon = out / 'bluetooth-addon.bin'
+             candidate.replace(addon)
+             (out / 'bluetooth-launchd-cache.json').write_text(json.dumps(cache_report, indent=2) + '\n')
+-        if trust is not None and (request.get('wifi_tool') or bluetooth_report is not None):
++        appsync_report = None
++        if request.get('appsync'):
++            if (request.get('target'), request.get('build')) != ('ios27', '24A446'):
++                raise ValueError('AppSync requires iPadOS 27 build 24A446')
++            appsync = work / 'appsync'
++            mount_work = work / 'appsync-os'
++            mount_work.mkdir()
++            with os_mount(request['os_image'], mount_work) as mount:
++                script('appsync/build.py', '--os-root', mount, '--output', appsync)
++            appsync_report = json.loads((appsync / 'report.json').read_text())
++            directories = [arg for prefix, directory in appsync_report['directories'].items()
++                           for arg in (prefix, appsync / directory)]
++            candidate = work / 'appsync-addon.bin'
++            script('addon-add-dir.py', addon, candidate, *directories)
++            addon = out / 'appsync-addon.bin'
++            candidate.replace(addon)
++            (out / 'appsync-service.json').write_bytes((appsync / 'report.json').read_bytes())
++        if trust is not None and (request.get('wifi_tool') or bluetooth_report is not None or appsync_report is not None):
+             # Keep every original module intact. Append only absent hashes;
+             # rebuilding from a previously integrated addon stays idempotent.
+-            hashes = addon_hashes(addon, work / 'signed-addon', request.get('audio_system_plugins', ()))
++            hashes = addon_hashes(addon, work / 'signed-addon', request.get('audio_system_plugins', ()),
++                                  appsync_report['system_executables'] if appsync_report else None)
+             data = trust.read_bytes()
+             count = struct.unpack_from('<I', data)[0]
+             offsets = list(struct.unpack_from(f'<{count}I', data, 4)) + [len(data)]
+@@ -325,12 +347,14 @@ def main():
+             if missing:
+                 candidate = work / 'runtime-trust.bundle'
+                 script('trust-append-module.py', trust, candidate, *missing)
+-                trust = out / ('bluetooth-owner-trust.bundle' if bluetooth_report else 'wifi-owner-trust.bundle')
++                trust = out / ('appsync-owner-trust.bundle' if appsync_report else
++                               'bluetooth-owner-trust.bundle' if bluetooth_report else 'wifi-owner-trust.bundle')
+                 candidate.replace(trust)
+         if trust is None:
+             original = work / 'apple-trust.bundle'
+             script('bundle-ipsw-trust.py', original, *request['trust_modules'])
+-            hashes = addon_hashes(addon, work / 'addon', request.get('audio_system_plugins', ()))
++            hashes = addon_hashes(addon, work / 'addon', request.get('audio_system_plugins', ()),
++                                  appsync_report['system_executables'] if appsync_report else None)
+             candidate = work / 'owner-trust.bundle'
+             script('trust-append-module.py', original, candidate, *hashes)
+             trust = out / 'owner-trust.bundle'
+diff --git a/scripts/test-runtime-inputs.py b/scripts/test-runtime-inputs.py
+index 2998d68..21da1e4 100644
+--- a/scripts/test-runtime-inputs.py
++++ b/scripts/test-runtime-inputs.py
+@@ -86,6 +86,34 @@ class RuntimeInputs(unittest.TestCase):
+                 with self.assertRaisesRegex(Error, 'FIRST installation'):
+                     runtime.prepare(ctx, kernel_build=True)
+ 
++    def test_appsync_rebuilds_explicit_inputs_without_changing_seed(self):
++        with tempfile.TemporaryDirectory() as td:
++            ctx = self.context(Path(td))
++            ctx.logs = ctx.work / 'logs'
++            ctx.logs.mkdir()
++            ctx.board['payload']['runtime'].update(appsync=True, target='ios27', build='24A446')
++            original = Path(ctx.args.data_ramdisk).read_bytes()
++            captured = {}
++            def build(command, **kwargs):
++                request = json.loads(Path(command[-1]).read_text())
++                captured.update(request)
++                result = {key: request[key] for key in ('data_ramdisk', 'gpu_addon', 'trust_cache')}
++                (Path(request['output']) / 'generated.json').write_text(json.dumps(result))
++            with patch.object(runtime, 'Ipsw') as ipsw, patch.object(runtime, 'run', side_effect=build):
++                ipsw.return_value.disk_image.return_value = Path('/original-os.dmg')
++                runtime.prepare(ctx, kernel_build=True)
++            self.assertNotIn('appsync_apps', captured)
++            self.assertEqual(captured['os_image'], '/original-os.dmg')
++            self.assertFalse(captured['init_data'])
++            self.assertEqual(Path(ctx.args.data_ramdisk).read_bytes(), original)
++
++    def test_appsync_rejects_unqualified_os(self):
++        with tempfile.TemporaryDirectory() as td:
++            ctx = self.context(Path(td))
++            ctx.board['payload']['runtime'].update(appsync=True, target='ios26', build='23F84')
++            with self.assertRaisesRegex(Error, '24A446'):
++                runtime.prepare(ctx)
++
+     def test_payload_cannot_change_compiled_uuid(self):
+         with tempfile.TemporaryDirectory() as td:
+             ctx = self.context(Path(td))
+diff --git a/scripts/unixnu/runtime.py b/scripts/unixnu/runtime.py
+index 3de12ad..cc46007 100644
+--- a/scripts/unixnu/runtime.py
++++ b/scripts/unixnu/runtime.py
+@@ -70,14 +70,17 @@ def prepare(ctx, kernel_build=False):
+                    data_ramdisk=str(seed), init_data=init,
+                    gpu_addon=str(Path(addon).expanduser().resolve()) if addon else None,
+                    trust_cache=str(Path(trust).expanduser().resolve()) if trust else None)
++    if spec.get('appsync'):
++        if spec.get('target') != 'ios27' or spec.get('build') != '24A446':
++            raise Error('AppSync currently requires the inspected iPadOS 27 build 24A446')
+     bluetooth = getattr(ctx, 'modules', {}).get(('driver', 'QcaBluetooth'))
+     if spec.get('bluetooth_tool') and bluetooth is not None:
+         if bluetooth.path is None:
+             raise Error('QcaBluetooth source missing; run unixnu fetch')
+         request['bluetooth_component'] = str(bluetooth.path.resolve())
+-    if not seed.is_file() or not trust or not addon or spec.get('wifi_tool') or spec.get('bluetooth_tool'):
++    if not seed.is_file() or not trust or not addon or spec.get('wifi_tool') or spec.get('bluetooth_tool') or spec.get('appsync'):
+         source = Ipsw(ctx)
+-        if not seed.is_file() or not addon or spec.get('wifi_launchd_cache') or spec.get('bluetooth_tool'):
++        if not seed.is_file() or not addon or spec.get('wifi_launchd_cache') or spec.get('bluetooth_tool') or spec.get('appsync'):
+             request['os_image'] = str(source.disk_image('OS'))
+         if not trust:
+             request['trust_modules'] = [str(source.extract(name)) for name in spec['trust_components']]
+-- 
+2.43.0
+

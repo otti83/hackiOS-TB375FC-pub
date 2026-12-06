@@ -1,0 +1,57 @@
+From f152dbe0e57045074e57a2af33022b742ba4ac05 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 17:20:07 +0800
+Subject: [PATCH 261/319] build(input): pin the sheng touch gesture fixes
+
+---
+ components.toml                        | 2 +-
+ docs/drivers/sheng-novatek-touch.md    | 4 +++-
+ docs/zh/drivers/sheng-novatek-touch.md | 4 +++-
+ 3 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 50bd076..8be2d33 100644
+--- a/components.toml
++++ b/components.toml
+@@ -169,7 +169,7 @@ kind = "driver"
+ function = "NT36532 touch protocol and sheng sensor configuration"
+ scope = "board"
+ repository = "https://github.com/UniXNU/ShengNovatekTouch.git"
+-revision = "a1a6f2b1912b3cde2dcbe96439e5833b9ab250f4"
++revision = "3b44b1b7603eaadae942ea44ddc51bdcc48ad060"
+ path = "drivers/ShengNovatekTouch"
+ hardware = ["Novatek NT36532/NT36532E"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/docs/drivers/sheng-novatek-touch.md b/docs/drivers/sheng-novatek-touch.md
+index 84e2205..e0b1e93 100644
+--- a/docs/drivers/sheng-novatek-touch.md
++++ b/docs/drivers/sheng-novatek-touch.md
+@@ -51,7 +51,9 @@ The host tests supply a fake bus. The kernel probe supplies the GENI SPI transfe
+ 7. Compute a weighted centroid per blob.
+ 8. Apply edge compensation.
+ 9. Track contacts across frames with a radius and a down/up threshold.
+-10. Report contacts from the second frame of a slot.
++10. Confirm tip-down on the second scan and report the first position so HID can identify edge starts.
++
++During a pinch, distinct peaks assigned to established fingers stay separate. A quiet matrix releases the contacts. A partial dropout can retain the last reported position for up to three scans and rejoin near the predicted position.
+ 
+ The core has no allocation. Its scratch arrays live in `struct nvt_touch_core`, which the probe allocates once. The comments record why: kernel thread stacks are 16 KiB and the scratch is larger.
+ 
+diff --git a/docs/zh/drivers/sheng-novatek-touch.md b/docs/zh/drivers/sheng-novatek-touch.md
+index 2401b44..13004d1 100644
+--- a/docs/zh/drivers/sheng-novatek-touch.md
++++ b/docs/zh/drivers/sheng-novatek-touch.md
+@@ -51,7 +51,9 @@ struct nvt_bus {
+ 7. 计算每个 blob 的加权质心。
+ 8. 应用边缘补偿。
+ 9. 用半径和 down/up 阈值跨帧跟踪触点。
+-10. 从槽位第二帧开始报告触点。
++10. 在第二次扫描确认按下，首次上报使用第一次扫描的位置，供 HID 识别边缘起手。
++
++多指并拢时，已跟踪手指各自对应的峰保持独立。整帧信号消失时立即松指。局部信号短暂中断时，最多保留三帧，触点在预测位置附近重新出现可沿用原 ID。
+ 
+ 核心不分配内存。临时数组位于 `struct nvt_touch_core`，探针只分配一次。注释记录原因：内核线程栈为 16 KiB，而临时数据更大。
+ 
+-- 
+2.43.0
+

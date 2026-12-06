@@ -1,0 +1,44 @@
+From 7de070b9960454823cad61e420f1da0501fb7dc0 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 02:09:27 +0800
+Subject: [PATCH 293/319] feat(components): add QcaBluetooth
+
+Catalog the published Qualcomm WCN7850 Bluetooth driver so builds can resolve it by id.
+---
+ components.toml | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/components.toml b/components.toml
+index 0b87ed6..a340bbf 100644
+--- a/components.toml
++++ b/components.toml
+@@ -492,6 +492,26 @@ build_stage = "embedded"
+ build = []
+ outputs = []
+ 
++component
++id = "QcaBluetooth"
++repository_id = 1447347374
++kind = "driver"
++function = "Qualcomm Bluetooth over GENI UART for Apple's native stack"
++scope = "controller"
++repository = "https://github.com/UniXNU/QcaBluetooth.git"
++revision = "22ff97f93416452335bb61badb14c762da653487"
++path = "drivers/QcaBluetooth"
++hardware = ["Qualcomm WCN7850 UART controller", "Qualcomm GENI UART"]
++os_abi = ["ipados-27.0.1-24A446"]
++board_dependencies = ["WCN power, clocks, pins and IRQs", "mapped DMA addresses", "firmware files"]
++verified_devices = ["sheng"]
++dependencies = []
++source_files = ["include/qbt.h", "include/qbt_geni.h", "include/qbt_transport.h"]
++runtime_identifiers = ["qbt_transport", "com.apple.uart.sk.bluetooth", "kern.qbt_boot", "kern.qbt_power_on", "kern.qbt_firmware"]
++build_stage = "embedded"
++build = []
++outputs = []
++
+ component
+ id = "ShengPreflight"
+ kind = "driver"
+-- 
+2.43.0
+

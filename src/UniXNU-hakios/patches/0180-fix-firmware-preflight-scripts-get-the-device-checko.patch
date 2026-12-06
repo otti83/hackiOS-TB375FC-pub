@@ -1,0 +1,29 @@
+From 658f82fe0f822707609ace8b0056c93506120af8 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 21:55:53 +0800
+Subject: [PATCH 180/319] fix(firmware): preflight scripts get the device
+ checkout in UNIXNU_DEVICE
+
+The firmware preflight scripts read board.toml for the pinned fastboot
+archive; the tree they run in carries no board.toml.
+---
+ scripts/unixnu/firmware.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/unixnu/firmware.py b/scripts/unixnu/firmware.py
+index d30f8b4..6441984 100644
+--- a/scripts/unixnu/firmware.py
++++ b/scripts/unixnu/firmware.py
+@@ -30,7 +30,8 @@ def build(ctx, modules, uefi, edk2, target='DEBUG'):
+         log('firmware: initializing submodules of the Mu-Silicium checkout')
+         run(['git', '-C', uefi, 'submodule', 'update', '--init', '--depth', '1', '--', *fw['submodules']])
+     for script in [] if ctx.args.skip_preflight else fw.get('preflight', []):
+-        run(['python3', ctx.tree / script], cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(uefi)), log_file=ctx.logs / 'firmware-preflight.log')
++        run(['python3', ctx.tree / script], cwd=ctx.tree,
++            env=dict(os.environ, UNIXNU_UEFI=str(uefi), UNIXNU_DEVICE=str(ctx.device)), log_file=ctx.logs / 'firmware-preflight.log')
+     defines = {'FD_BASE': hex(base), 'FD_SIZE': hex(size), 'FD_BLOCKS': str(size // 0x1000)}
+     defines.update({key: str(value) for key, value in fw.get('defines', {}).items()})
+     fields = {'uefi': str(uefi), 'edk2': str(edk2), 'tree': str(ctx.tree)}
+-- 
+2.43.0
+

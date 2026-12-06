@@ -1,0 +1,42 @@
+From 081c800d3cbb5d01951dd6ac9b14885a14e6f76f Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 16:20:14 +0800
+Subject: [PATCH 120/319] chore(drivers): bump NativeAdreno, NativeMetal and
+ NativeHidInput
+
+- NativeAdreno: 4096 GPU objects, imported pages held through a memory
+  entry, live import records.
+- NativeMetal: shader priming from the prime list, no-copy deallocators
+  run when the import is freed, core image memory sizes, unified log
+  export.
+- NativeHidInput: power and volume buttons.
+---
+ drivers/NativeAdreno   | 2 +-
+ drivers/NativeHidInput | 2 +-
+ drivers/NativeMetal    | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/NativeAdreno b/drivers/NativeAdreno
+index 5cf1135..cedcaa2 160000
+--- a/drivers/NativeAdreno
++++ b/drivers/NativeAdreno
+@@ -1 +1 @@
+-Subproject commit 5cf11357a1b35ca8424baa2721e4578df1890bde
++Subproject commit cedcaa2949c795e71a47e78ae413c8a41b17d7d0
+diff --git a/drivers/NativeHidInput b/drivers/NativeHidInput
+index 588c96f..28f9b46 160000
+--- a/drivers/NativeHidInput
++++ b/drivers/NativeHidInput
+@@ -1 +1 @@
+-Subproject commit 588c96fe3b1bf079d4d9a9f1847456d2c9e76793
++Subproject commit 28f9b463b48e862f2def91d29c11b9143785715e
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index ff0c70d..53ef8cd 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit ff0c70d7249a04ee381d9854c214069324a34d5c
++Subproject commit 53ef8cd90b9967659cb3ea0b549d0de836f97119
+-- 
+2.43.0
+

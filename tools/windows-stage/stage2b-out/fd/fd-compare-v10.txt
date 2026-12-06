@@ -1,0 +1,8 @@
+== work-v9db1 vs work-v10db (per FFS file, build paths mapped)
+SEC/PEI: 1 files; 0 identical, 1 differ only in RSDS debug IDs, 0 changed
+FVMAIN: 50 files; 6 identical, 43 differ only in RSDS debug IDs, 1 changed
+  CHANGED 1b64af87-8415-4b57-9b16-680d70913b9f type 0x7 DarwinBoot: 20765 of 28702 bytes differ
+== work-qemu-v9db1 vs work-qemu-v10db (per FFS file, build paths mapped)
+SEC/PEI: 1 files; 0 identical, 1 differ only in RSDS debug IDs, 0 changed
+FVMAIN: 50 files; 6 identical, 43 differ only in RSDS debug IDs, 1 changed
+  CHANGED 1b64af87-8415-4b57-9b16-680d70913b9f type 0x7 DarwinBoot: 20774 of 28702 bytes differ

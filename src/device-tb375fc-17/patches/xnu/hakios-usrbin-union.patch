@@ -1,0 +1,169 @@
+# HakiOS v96b (reviewer round 1: upper directory checked) (diagnostics, hosl=1): /private/var/ngpu/usrbin as a read-only union over /usr/bin, so launchd's iomfb_fdr_loader job runs hk-oslogd.
+--- a/bsd/kern/kern_exec.c	2026-12-04 09:16:53.429038797 +0900
++++ b/bsd/kern/kern_exec.c	2026-12-04 09:16:53.434971599 +0900
+@@ -8326,6 +8326,7 @@
+ }
+ 
+ static void hakios_ulog_reset(proc_t p, user_addr_t scratch);   /* HakiOS v93b, at the end of this file */
++static void hakios_usrbin_union(proc_t p, user_addr_t scratch);   /* HakiOS v96, at the end of this file */
+ static int
+ native_owner_data_prepare(proc_t p, user_addr_t scratch)
+ {
+@@ -8390,6 +8391,7 @@
+ 	if (!error) native_staged_apps_prepare(p, scratch, data_mount);
+ 	if (!error) hakios_ls_drop(p, scratch);   /* HakiOS v92 */
+ 	if (!error) hakios_ulog_reset(p, scratch);   /* HakiOS v93b */
++	if (!error) hakios_usrbin_union(p, scratch);   /* HakiOS v96 */
+ done:
+ 	if (data_root) vnode_put(data_root);
+ 	native_owner_data_status = error;
+@@ -10361,3 +10363,149 @@
+ 	}
+ 	hakios_ulog_reset_status = error ? -error : 2;
+ }
++
++/* HakiOS v96 (diagnostics, boot-arg hosl=1 only): a read-only union view of /private/var/ngpu/usrbin (GPU addon files on Data) over
++ * /usr/bin, mounted after the Data mount and the addon install, before launchd starts. The addon puts hk-oslogd there under the name
++ * IOMFB_FDR_Loader, so launchd's own RunAtLoad job com.apple.iomfb_fdr_loader (root; this board has no IOMFB) runs the unified-log reader:
++ * launchd takes its jobs from its built-in job cache, not from /System/Library/LaunchDaemons, so the v93/v95 job-file overlays were never
++ * used. The rest of /usr/bin stays visible below. The view must show a sealed lower entry (/usr/bin/hidutil, stage 4) and the addon's
++ * marker (/usr/bin/.hk-usrbin, stage 5); a mount that gets no further than stage 3 or 4 is taken down again (stage -3 / -4, status =
++ * unmount's error). Never panics: failures only record a status. The scratch page region 0xc00..0xdff is used for the mount arguments. */
++volatile int hakios_usrbin_union_stage = 0;
++volatile int hakios_usrbin_union_status = -1;
++/* v96b (reviewer round 1): the upper directory must be exactly what the addon writes, or nothing is mounted: /private/var/ngpu/usrbin a real
++ * directory (last component not followed) owned by root without group/other write, holding exactly two entries besides . and .. (any
++ * other entry, whatever its name length, refuses), IOMFB_FDR_Loader and .hk-usrbin, both regular root-owned files (not followed).
++ * Returns 0 or an errno (EEXIST: other or missing entries). */
++static int
++hakios_usrbin_check(void)
++{
++	static const char dir[] = "/private/var/ngpu/usrbin";
++	static const char *const want[] = {"IOMFB_FDR_Loader", ".hk-usrbin"};
++	vfs_context_t ctx = vfs_context_current();
++	vnode_t vp = NULLVP;
++	int error = vnode_lookup(dir, VNODE_LOOKUP_NOFOLLOW, &vp, ctx);
++	if (error) {
++		return error;
++	}
++	struct vnode_attr va;
++	VATTR_INIT(&va);
++	VATTR_WANTED(&va, va_uid);
++	VATTR_WANTED(&va, va_mode);
++	if (vnode_vtype(vp) != VDIR) {
++		error = ENOTDIR;
++	} else if ((error = vnode_getattr(vp, &va, ctx)) == 0 &&
++	    (!VATTR_IS_SUPPORTED(&va, va_uid) || !VATTR_IS_SUPPORTED(&va, va_mode) || va.va_uid != 0 || (va.va_mode & 022))) {
++		error = EPERM;
++	}
++	char *buffer = error ? NULL : kalloc_data(4096, Z_WAITOK);
++	uio_t uio = buffer ? uio_create(1, 0, UIO_SYSSPACE, UIO_READ) : NULL;
++	if (!error && !uio) {
++		error = ENOMEM;
++	}
++	unsigned others = 0, seen[2] = {0, 0}, rounds = 0;
++	int eof = 0;
++	while (!error && !eof) {
++		if (++rounds > 64) {
++			error = E2BIG;
++			break;
++		}
++		uio_reset(uio, uio_offset(uio), UIO_SYSSPACE, UIO_READ);
++		uio_addiov(uio, CAST_USER_ADDR_T(buffer), 4096);
++		int entries = 0;
++		const off_t before = uio_offset(uio);
++		if ((error = VNOP_READDIR(vp, uio, 0, &eof, &entries, ctx))) {
++			break;
++		}
++		const size_t used = 4096 - (size_t)uio_resid(uio);
++		if (!used) {
++			if (!eof) {
++				error = EINVAL;   /* nothing read, not at the end */
++			}
++			break;
++		}
++		if (!eof && uio_offset(uio) == before) {
++			error = EINVAL;   /* no progress */
++			break;
++		}
++		const size_t head = sizeof(struct dirent) - sizeof(((struct dirent *)0)->d_name);
++		size_t at = 0;
++		while (at + head <= used) {
++			const struct dirent *entry = (const struct dirent *)(buffer + at);
++			if (entry->d_reclen < head || at + entry->d_reclen > used || head + (size_t)entry->d_namlen + 1 > entry->d_reclen) {
++				error = EINVAL;
++				break;
++			}
++			const int dot = entry->d_namlen >= 1 && entry->d_name[0] == '.' &&
++			    (entry->d_namlen == 1 || (entry->d_namlen == 2 && entry->d_name[1] == '.'));
++			if (!dot) {
++				int matched = 0;
++				for (unsigned w = 0; w < 2; ++w) {
++					const size_t length = strlen(want[w]);
++					if (entry->d_namlen == length && !memcmp(entry->d_name, want[w], length)) {
++						seen[w]++;
++						matched = 1;
++					}
++				}
++				if (!matched) {
++					others++;
++				}
++			}
++			at += entry->d_reclen;
++		}
++		if (!error && at != used) {
++			error = EINVAL;   /* a fragment shorter than a record header is left */
++		}
++	}
++	if (uio) {
++		uio_free(uio);
++	}
++	if (buffer) {
++		kfree_data(buffer, 4096);
++	}
++	vnode_put(vp);
++	if (!error && (others || seen[0] != 1 || seen[1] != 1)) {
++		error = EEXIST;
++	}
++	for (unsigned w = 0; !error && w < 2; ++w) {
++		char path[64];
++		snprintf(path, sizeof(path), "%s/%s", dir, want[w]);
++		vnode_t fv = NULLVP;
++		error = vnode_lookup(path, VNODE_LOOKUP_NOFOLLOW, &fv, ctx);
++		if (!error) {
++			VATTR_INIT(&va);
++			VATTR_WANTED(&va, va_uid);
++			if (vnode_vtype(fv) != VREG) {
++				error = EFTYPE;
++			} else if ((error = vnode_getattr(fv, &va, ctx)) == 0 && (!VATTR_IS_SUPPORTED(&va, va_uid) || va.va_uid != 0)) {
++				error = EPERM;
++			}
++			vnode_put(fv);
++		}
++	}
++	return error;
++}
++static void
++hakios_usrbin_union(proc_t p, user_addr_t scratch)
++{
++	uint32_t enabled = 0;
++	if (!PE_parse_boot_argn("hosl", &enabled, sizeof(enabled)) || enabled != 1) {
++		return;
++	}
++	const int check = hakios_usrbin_check();
++	if (check) {
++		hakios_usrbin_union_stage = -9;   /* the upper directory is not exactly what the addon writes: no mount */
++		hakios_usrbin_union_status = check;
++		return;
++	}
++	static const char source[] = "/private/var/ngpu/usrbin", point[] = "/usr/bin";
++	native_gpu_addon_mount(p, scratch, 0xc00, source, sizeof(source), point, sizeof(point), "/usr/bin/hidutil", "/usr/bin/.hk-usrbin",
++	    &hakios_usrbin_union_stage, &hakios_usrbin_union_status);
++	if (hakios_usrbin_union_stage == 3 || hakios_usrbin_union_stage == 4) {
++		struct unmount_args request = {.path = scratch + 0xc00 + 0x20, .flags = 0};
++		int32_t result = 0;
++		const int stage = hakios_usrbin_union_stage;
++		hakios_usrbin_union_status = unmount(p, &request, &result);
++		hakios_usrbin_union_stage = -stage;
++	}
++}

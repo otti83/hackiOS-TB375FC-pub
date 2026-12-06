@@ -1,0 +1,76 @@
+From 54796a728a0e4735567089f35a3004623828a10c Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Sat, 7 Nov 2026 03:02:26 +0800
+Subject: [PATCH 309/319] fix(backlight): select the physical brightness
+ control in backboardd
+
+---
+ scripts/appsync/BacklightMode.m | 31 +++++++++++++++++++++++++++++++
+ scripts/appsync/build.py        |  3 ++-
+ 2 files changed, 33 insertions(+), 1 deletion(-)
+ create mode 100644 scripts/appsync/BacklightMode.m
+ mode change 100755 => 100644 scripts/appsync/build.py
+
+diff --git a/scripts/appsync/BacklightMode.m b/scripts/appsync/BacklightMode.m
+new file mode 100644
+index 0000000..fd6a80e
+--- /dev/null
++++ b/scripts/appsync/BacklightMode.m
+@@ -0,0 +1,31 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// CoreBrightness on iPadOS 27 selects VMBLControl when MobileGestalt reports IsVirtualDevice, and that control drops every brightness
++// request. The board reports a virtual platform for AMFI (ADT vmm-present) and many other frameworks read the same answer, so it stays
++// true. Only backboardd's choice changes: initBLControl: gets the mode a physical device gets (1 instead of 3).
++#import <Foundation/Foundation.h>
++#import <objc/runtime.h>
++#import <dlfcn.h>
++#import <stdlib.h>
++#import <string.h>
++
++static BOOL (*originalInit)(id, SEL, long long);
++
++static BOOL initBLControl(id self, SEL command, long long mode) {
++    return originalInit(self, command, mode == 3 ? 1 : mode);
++}
++
++__attribute__((constructor)) static void start(void) {
++    if (strcmp(getprogname(), "backboardd")) return;
++    @autoreleasepool {
++        dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_NOW);
++        Method method = class_getInstanceMethod(objc_getClass("BrightnessSystemInternal"), sel_registerName("initBLControl:"));
++        char type[16] = "";
++        if (method) method_getArgumentType(method, 2, type, sizeof(type));
++        if (!method || method_getNumberOfArguments(method) != 3 || !strchr("qQlL", type[0]) || !type[0]) {
++            NSLog(@"[UniXNU backlight] initBLControl: ABI mismatch; inactive");
++            return;
++        }
++        originalInit = (void *)method_setImplementation(method, (IMP)initBLControl);
++        NSLog(@"[UniXNU backlight] physical brightness control selected");
++    }
++}
+diff --git a/scripts/appsync/build.py b/scripts/appsync/build.py
+old mode 100755
+new mode 100644
+index 0c8df3e..d1ac326
+--- a/scripts/appsync/build.py
++++ b/scripts/appsync/build.py
+@@ -23,6 +23,7 @@ SPRINGBOARD = 'System/Library/CoreServices/SpringBoard.app'
+ SPRINGBOARD_COPY = 'coreservices/SpringBoard.app'
+ PINS = {
+     'usr/libexec/installd': ('libexec/installd', '5c80de3423681dec4c8c16dce4d8dd86d26039e8d29639b8b2cd1f53d187aac1'),
++    'usr/libexec/backboardd': ('libexec/backboardd', 'fbba7fd2925990dd859b24629ecab5cdbf6f2fac8c1c357ec0f9e412ded75559'),
+     HELPER + '/com.apple.MobileInstallationHelperService':
+         ('helper/com.apple.MobileInstallationHelperService', '154bb529fd044777c0f823740955f65b0ba96a169d3953df5d117e9b8b5e1914'),
+     SPRINGBOARD + '/SpringBoard': ('coreservices/SpringBoard.app/SpringBoard', '85dfb1b386ee009dfc0b7eb914c66aa7646d062254d18881a99647b55d7ffaee'),
+@@ -75,7 +76,7 @@ def build(os_root, output):
+         sdk = run('xcrun', '--sdk', 'iphoneos', '--show-sdk-path', capture=True).stdout.strip()
+         flags = ['-target', 'arm64e-apple-ios27.0', '-isysroot', sdk, '-fobjc-arc', '-O2',
+                  '-Wall', '-Wextra', '-Werror', '-framework', 'Foundation']
+-        run('xcrun', 'clang', *flags, '-dynamiclib', ROOT / 'AppSync.m', ROOT / 'Signing.m', '-install_name', DYLIB,
++        run('xcrun', 'clang', *flags, '-dynamiclib', ROOT / 'AppSync.m', ROOT / 'Signing.m', ROOT / 'BacklightMode.m', '-install_name', DYLIB,
+             '-Wl,-reexport_framework,Foundation', '-Wl,-compatibility_version,3000',
+             '-Wl,-current_version,5027.0.69',
+             '-o', work / 'lib/UniXNUAppSync.dylib')
+-- 
+2.43.0
+

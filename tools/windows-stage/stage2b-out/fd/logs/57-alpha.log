@@ -1,0 +1,4 @@
+patching file DarwinBootPkg/Driver/Entry.S
+DarwinBoot patched: 92c235e358f4181b
+build rc=0
+49368a95c17a3230a471a4cd89371a3d309ff253a4753a90b6c196be17135e05  /root/stage2b/work-v9db1/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd

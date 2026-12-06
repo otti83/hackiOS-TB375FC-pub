@@ -1,0 +1,14 @@
+saving to /data/local/tmp/ps10-20261205-134833-3945
+expdb full: 134217728 B
+run id: ce2f5acf53e2; bootreason: reboot; expdb head nonzero hex digits: 0
+records of run ce2f5acf53e2 from: pmsg (pstore) (2753 lines)
+last markers:
+[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+[HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
+[HAKIOS-XNU] K11 PE_init_iokit
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] K13 bsd_init
+[HAKIOS-XNU] K-smp: WARNING only 1 of 1 CPUs online 60 s after K11 (the run goes on)
+[HAKIOS-XNU] STOP: observation limit, 300 s after the pulse start (K11); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop arm
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (observation limit, 300 s after the pulse start (K11)); TOPRGU backstop armed
+END: the kernel reached the PSCI SYSTEM_RESET call (written just before the SMC); no return logged

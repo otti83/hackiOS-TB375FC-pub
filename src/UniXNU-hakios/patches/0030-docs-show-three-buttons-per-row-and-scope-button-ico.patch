@@ -1,0 +1,49 @@
+From da9d99465c614301ba69d8d9afdb45a1a0338976 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:53:24 +0800
+Subject: [PATCH 030/319] docs: show three buttons per row and scope button
+ icons
+
+---
+ docs/.vitepress/theme/custom.css | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/docs/.vitepress/theme/custom.css b/docs/.vitepress/theme/custom.css
+index 3895d13..b990cef 100644
+--- a/docs/.vitepress/theme/custom.css
++++ b/docs/.vitepress/theme/custom.css
+@@ -39,9 +39,9 @@
+ 
+ .VPHero .actions {
+   display: grid;
+-  grid-template-columns: repeat(2, minmax(0, 1fr));
++  grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: 12px;
+-  max-width: 420px;
++  max-width: 720px;
+ }
+ 
+ .VPHero .action {
+@@ -56,7 +56,7 @@
+   gap: 8px;
+ }
+ 
+-@media (max-width: 480px) {
++@media (max-width: 600px) {
+   .VPHero .actions {
+     grid-template-columns: 1fr;
+   }
+@@ -101,7 +101,9 @@
+   }
+ }
+ 
+-.VPHero .action .VPButton::before {
++.VPHero .action .VPButton[href="https://github.com/UniXNU/UniXNU"]::before,
++.VPHero .action .VPButton[href="https://x.com/unixnu"]::before,
++.VPHero .action .VPButton[href="https://t.me/unixnu"]::before {
+   content: "";
+   width: 18px;
+   height: 18px;
+-- 
+2.43.0
+

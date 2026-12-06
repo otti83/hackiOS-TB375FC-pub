@@ -1,0 +1,119 @@
+== FD cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94
+== payload fc8c3ae4559084bd641e6d1c0a4bb85e4afeb7b0542e9a7c284261dbf0f49faa
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
++    8s DARWINBOOT: hand-off to the kernel
++    8s [HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
++    8s [HAKIOS-XNU] K2 boot CPU: MMU and caches on next
++    8s [HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
++    8s [HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
++    8s [HAKIOS-XNU] K4 serial_init
++    8s [HAKIOS-XNU] K5 PE_create_console
++    8s [HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
++    8s [HAKIOS-XNU] K5c no panic region (none in the ADT)
++    8s [HAKIOS-XNU] K5d initialize console: graphics mode
++    8s [HAKIOS-XNU] K6 PE_create_console returned
++    8s [HAKIOS-XNU] K7 PE_init_printf returned
++    8s [HAKIOS-XNU] K8 machine_startup
++    8s [HAKIOS-XNU] K9 kernel_bootstrap
++    8s [HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
++    8s [HAKIOS-XNU] K11 PE_init_iokit
++   11s [HAKIOS-XNU] K12 PE_init_iokit returned
++   11s [HAKIOS-XNU] K13 bsd_init
++   11s [HAKIOS-XNU] bsd_init: calling kauth_init
++   11s [HAKIOS-XNU] bsd_init: calling process_name
++   11s [HAKIOS-XNU] bsd_init: calling get_bsdthread_info
++   11s [HAKIOS-XNU] bsd_init: calling chgproccnt
++   11s [HAKIOS-XNU] bsd_init: calling kmem_suballoc
++   11s [HAKIOS-XNU] bsd_init: calling bsd_bufferinit
++   11s [HAKIOS-XNU] bsd_init: calling IOKitInitializeTime
++   11s [HAKIOS-XNU] bsd_init: calling vfsinit
++   11s [HAKIOS-XNU] bsd_init: calling proc_uuid_policy_init()
++   11s [HAKIOS-XNU] bsd_init: calling mbinit
++   11s [HAKIOS-XNU] bsd_init: calling knote_init
++   11s [HAKIOS-XNU] bsd_init: calling eventhandler_init
++   11s [HAKIOS-XNU] bsd_init: calling aio_init
++   11s [HAKIOS-XNU] bsd_init: calling pshm_cache_init
++   11s [HAKIOS-XNU] bsd_init: calling psem_cache_init
++   11s [HAKIOS-XNU] bsd_init: calling nwk_wq_init
++   11s [HAKIOS-XNU] bsd_init: calling dlil_init
++   11s [HAKIOS-XNU] bsd_init: calling socketinit
++   11s [HAKIOS-XNU] bsd_init: calling domaininit
++   11s [HAKIOS-XNU] bsd_init: calling skywalk_init
++   11s [HAKIOS-XNU] bsd_init: calling memorystatus_freeze_init
++   11s [HAKIOS-XNU] bsd_init: calling memorystatus_init
++   11s [HAKIOS-XNU] bsd_init: calling sysctl_mib_init
++   11s [HAKIOS-XNU] bsd_init: calling bsd_autoconf
++   11s [HAKIOS-XNU] bsd_init: calling loopattach
++   11s [HAKIOS-XNU] bsd_init: calling ether_family_init
++   11s [HAKIOS-XNU] bsd_init: calling net_init_run
++   11s skip attaching fsw to lo0 using legacy TX model[HAKIOS-XNU] bsd_init: calling inittodr
++   11s [HAKIOS-XNU] bsd_init: calling setconf
++   11s [HAKIOS-XNU] bsd_init: vfs_mountroot
++   11s [HAKIOS-XNU] bsd_init: calling VFS_ROOT
++   11s [HAKIOS-XNU] bsd_init: calling devfs_kernel_mount
++   11s [HAKIOS-XNU] bsd_init: calling siginit
++   11s [HAKIOS-XNU] bsd_init: calling bsd_utaskbootstrap
++   11s [HAKIOS-XNU] bsd_init: calling mountroot_post_hook
++   11s [HAKIOS-XNU] bsd_init: done
++   11s [HAKIOS-XNU] bsd_init: bsd_do_post - done
+== stopped after 308s
+qemu-system-aarch64: terminating on signal 15 from pid 12429 (bash)
+== qemu -d guest_errors,unimp lines: 2
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+== ring: XNU lines
+947
+742:[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+743:[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+745:[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
+746:[HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
+747:[HAKIOS-XNU] K4 serial_init
+748:[HAKIOS-XNU] K5 PE_create_console
+749:[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+750:[HAKIOS-XNU] K5c no panic region (none in the ADT)
+751:[HAKIOS-XNU] K5d initialize console: graphics mode
+752:[HAKIOS-XNU] K6 PE_create_console returned
+753:[HAKIOS-XNU] K7 PE_init_printf returned
+754:[HAKIOS-XNU] K8 machine_startup
+755:[HAKIOS-XNU] K9 kernel_bootstrap
+808:[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+812:[HAKIOS-XNU] K11 PE_init_iokit
+818:[HAKIOS-XNU] K12 PE_init_iokit returned
+854:[HAKIOS-XNU] K13 bsd_init
+858:[HAKIOS-XNU] bsd_init: calling kauth_init
+860:[HAKIOS-XNU] bsd_init: calling process_name
+862:[HAKIOS-XNU] bsd_init: calling get_bsdthread_info
+865:[HAKIOS-XNU] bsd_init: calling chgproccnt
+867:[HAKIOS-XNU] bsd_init: calling kmem_suballoc
+869:[HAKIOS-XNU] bsd_init: calling bsd_bufferinit
+872:[HAKIOS-XNU] bsd_init: calling IOKitInitializeTime
+874:[HAKIOS-XNU] bsd_init: calling vfsinit
+877:[HAKIOS-XNU] bsd_init: calling proc_uuid_policy_init()
+879:[HAKIOS-XNU] bsd_init: calling mbinit
+882:[HAKIOS-XNU] bsd_init: calling knote_init
+884:[HAKIOS-XNU] bsd_init: calling eventhandler_init
+886:[HAKIOS-XNU] bsd_init: calling aio_init
+888:[HAKIOS-XNU] bsd_init: calling pshm_cache_init
+890:[HAKIOS-XNU] bsd_init: calling psem_cache_init
+892:[HAKIOS-XNU] bsd_init: calling nwk_wq_init
+894:[HAKIOS-XNU] bsd_init: calling dlil_init
+898:[HAKIOS-XNU] bsd_init: calling socketinit
+900:[HAKIOS-XNU] bsd_init: calling domaininit
+902:[HAKIOS-XNU] bsd_init: calling skywalk_init
+904:[HAKIOS-XNU] bsd_init: calling memorystatus_freeze_init
+906:[HAKIOS-XNU] bsd_init: calling memorystatus_init
+908:[HAKIOS-XNU] bsd_init: calling sysctl_mib_init
+910:[HAKIOS-XNU] bsd_init: calling bsd_autoconf
+912:[HAKIOS-XNU] bsd_init: calling loopattach
+915:[HAKIOS-XNU] bsd_init: calling ether_family_init
+917:[HAKIOS-XNU] bsd_init: calling net_init_run
+919:skip attaching fsw to lo0 using legacy TX model[HAKIOS-XNU] bsd_init: calling inittodr
+921:[HAKIOS-XNU] bsd_init: calling setconf
+939:[HAKIOS-XNU] bsd_init: vfs_mountroot
+942:[HAKIOS-XNU] bsd_init: calling VFS_ROOT
+944:[HAKIOS-XNU] bsd_init: calling devfs_kernel_mount
+946:[HAKIOS-XNU] bsd_init: calling siginit
+948:[HAKIOS-XNU] bsd_init: calling bsd_utaskbootstrap
+950:[HAKIOS-XNU] bsd_init: calling mountroot_post_hook
+952:[HAKIOS-XNU] bsd_init: done
+956:[HAKIOS-XNU] bsd_init: bsd_do_post - done

@@ -1,0 +1,549 @@
+From cd05863eeb38610d9d28c4016234c767e7b7a8c4 Mon Sep 17 00:00:00 2001
+From: HakiOS MT6897 port <mt6897-port@localhost>
+Date: Sun, 29 Nov 2026 01:00:10 +0900
+Subject: [PATCH 15/17] loader: UEFI payload fixes from the pre-test review
+ (nonce first, bounded inputs)
+
+- The nonce is recorded and cleaned to the point of coherency as soon as every check that can still
+  start Android has passed, before the first write to the RAM-disk window. A reset after a bad copy or a
+  failed /chosen patch now leaves it, so a pstore snapshot LK restores with the request is refused
+  (the record, marker + 0x800, lies in the marker page the window is kept clear of). It is written once.
+- dtb_size(): LK's tree is bounded by its 4 MiB reservation (mblock mb_dtb 0x47c80000 + 0x400000),
+  no longer 64 MiB (uefipl.h upl_dtb_window).
+- fdt_initrd_find(): the structure and strings blocks must start after the 40-byte header and must not
+  overlap each other (they already had to lie inside totalsize).
+- The UEFD lookup moves to uefipl.h uefd_locate(): every bound in subtraction form, no sum can wrap.
+- The payload is bounded by the blob's exact length, not the rounded image_size: chainboot.py writes it
+  after a "HAKIOS:UEPL-END" marker in the program's data (mtkloader.c uepl_exact); uepl_locate() wants
+  the FAT to end exactly there. Data, not a header field: LK never sees it.
+- start.S: crc32_range/copy_range16 move after the vectors, behind a .ltorg that keeps the literal
+  pool where it was: every symbol of ff0468c's start.S assembles to the same bytes and relocations.
+- A test-only hook (UEFI_TEST_BREAK_COPY, never defined by build.sh) damages the copy for the host
+  QEMU test of the reset path.
+
+The Android path is unchanged against ff0468c: every function on it, and with -fno-inline
+mtkloader_main, compiles to the same code; only boot_uefi and uefi_find differ.
+tests/uefipl_test.c: blocks over the header/each other/out of totalsize, the 4 MiB window, UEFD
+wrap cases, the exact-length bound; chainboot_test.py: the length slot.
+
+---
+ loader/chainboot.py     | 14 +++++-
+ loader/mtkloader.c      | 65 +++++++++++++++-------------
+ loader/start.S          | 59 ++++++++++++++------------
+ loader/uefipl.h         | 80 +++++++++++++++++++++++++++++++++++
+ tests/chainboot_test.py | 11 +++++
+ tests/uefipl_test.c     | 94 +++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 264 insertions(+), 59 deletions(-)
+
+diff --git a/loader/chainboot.py b/loader/chainboot.py
+index eb2f066..134dff5 100644
+--- a/loader/chainboot.py
++++ b/loader/chainboot.py
+@@ -15,7 +15,9 @@ before the FD starts, to the RAM-disk window (default dest 0x66f00000, at most 6
+ LK ramdisk reservation, which the FD's memory map keeps Reserved), and points LK's /chosen
+ linux,initrd-start/end at (loader/uefipl.h). After the UEFD container, at the next 4 KiB boundary:
+ "UEPL" {u32 magic, u32 flags (1: crc32), u64 size, u64 dest, sha256[32], u32 crc32, u32 data_off
+-0x1000} in a 4 KiB block, then the FAT. The program's header word at 0x20 holds the UEPL offset.
++0x1000} in a 4 KiB block, then the FAT. The program's header word at 0x20 holds the UEPL offset; the
++blob's exact length goes after the program's "HAKIOS:UEPL-END" marker (mtkloader.c uepl_exact): the FAT
++must end there.
+ The whole blob is inflated by LK into its kernel reservation: the TB375FC's LK gives inflate() exactly
+ mb_kernel's 0x7c80000 bytes (0x40000000..0x47c80000, its DTB after it), so a larger blob is refused
+ (HAKIOS_INFLATE_MAX to change that).
+@@ -121,7 +123,8 @@ UEPL_MAGIC = 0x4c504555           # "UEPL"
+ UEPL_DATA_OFF = 0x1000
+ UEPL_DEST = 0x66f00000            # the TB375FC's LK ramdisk window ("mb_ramdisk"), Reserved in the FD's map
+ UEPL_MAX = 0x4000000
+-INFLATE_MAX = 0x7c80000           # the TB375FC's LK: inflate() gets mb_kernel's size as its output room
++UEPL_EXACT_MARK = b'HAKIOS:UEPL-END\0'   # mtkloader.c uepl_exact: 16-aligned, the u64 length follows
++INFLATE_MAX = 0x7c80000          # the TB375FC's LK: inflate() gets mb_kernel's size as its output room
+ 
+ 
+ def uefi_payload_container(fat, dest):
+@@ -216,6 +219,13 @@ def main():
+     if uepl:
+         blob = pad(blob, 0x1000) + uepl
+         assert blob[uepl_off:uepl_off + 4] == b'UEPL'
++        # the blob's exact length after the program's marker (mtkloader.c uepl_exact): image_size is rounded
++        # up to 1 MiB and covers bytes LK never inflated, so the loader bounds the payload by this
++        at = [i for i in range(0, len(prog) - 23, 16) if prog[i:i + 16] == UEPL_EXACT_MARK]
++        if len(at) != 1 or prog[at[0] + 16:at[0] + 24] != bytes(8):
++            raise SystemExit(f'{prog_path}: no single empty "HAKIOS:UEPL-END" length slot (a loader older than the UEFI payload?)')
++        slot = at[0] + 16
++        blob = blob[:slot] + struct.pack('<Q', len(blob)) + blob[slot + 8:]
+         inflate_max = int(os.environ.get('HAKIOS_INFLATE_MAX', '0'), 0) or INFLATE_MAX
+         if len(blob) > inflate_max:
+             raise SystemExit(f'{out}: the kernel field inflates to {len(blob)} bytes, more than the {inflate_max:#x} '
+diff --git a/loader/mtkloader.c b/loader/mtkloader.c
+index 9a8cf28..5ae3d04 100644
+--- a/loader/mtkloader.c
++++ b/loader/mtkloader.c
+@@ -3258,23 +3258,12 @@ extern uint64_t lk_entry[8];    /* start.S: LK's x0..x3, DAIF, SP, SCTLR, VBAR *
+ static const struct uefi_header *uefi_find(void)
+ {
+ 	const volatile uint64_t *hdr = (const volatile uint64_t *)_start;
+-	uint64_t image_size = hdr[2], off = hdr[6]; /* image_size, res3 */
++	/* image_size, res3; every bound in subtraction form (uefipl.h uefd_locate) */
++	uint64_t off = uefd_locate(KERNEL_PA, hdr[2], UEFI_IMAGE_MAX, hdr[6]);
+ 
+-	if (image_size > UEFI_IMAGE_MAX || off == 0 || (off & 15) || off + sizeof(struct uefi_header) > image_size) {
+-		return NULL;
+-	}
+-	const volatile struct payload_header *ph = (const volatile struct payload_header *)((uint64_t)_start + off);
+-	if (ph->magic == PAYLOAD_MAGIC) {
+-		off += (sizeof(struct payload_header) + (uint64_t)ph->size + 15) & ~15ULL;
+-		if (off + sizeof(struct uefi_header) > image_size) {
+-			return NULL;
+-		}
+-	}
+-	const volatile struct uefi_header *uh = (const volatile struct uefi_header *)((uint64_t)_start + off);
+-	if (uh->magic != UEFI_MAGIC || off + sizeof(*uh) + (uint64_t)uh->size > image_size) {
+-		return NULL;
+-	}
+-	return (const struct uefi_header *)uh;
++	_Static_assert(UEFD_MAGIC == UEFI_MAGIC && UEFD_XNUP_MAGIC == PAYLOAD_MAGIC && sizeof(struct uefi_header) == 16,
++	               "uefipl.h's UEFD layout is this one");
++	return off ? (const struct uefi_header *)(KERNEL_PA + off) : NULL;
+ }
+ 
+ static int ranges_meet(uint64_t a, uint64_t alen, uint64_t b, uint64_t blen)
+@@ -3287,17 +3276,16 @@ static uint32_t be32(const volatile uint8_t *p)
+ 	return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
+ }
+ 
+-/* LK's device tree, all of it: the FDT header's totalsize (bounded), else a generous window */
++/* LK's device tree, all of it: the FDT header's totalsize, bounded by LK's 4 MiB reservation (uefipl.h) */
+ static uint64_t dtb_size(uint64_t dtb)
+ {
+ 	const volatile uint8_t *h = (const volatile uint8_t *)dtb;
+-	uint32_t total;
+ 
+-	if (dtb == 0 || be32(h) != 0xd00dfeedu) {
++	_Static_assert(DTB_FALLBACK_SIZE == UPL_LK_DTB_RESERVED, "the DTB window is LK's reservation");
++	if (dtb == 0) {
+ 		return DTB_FALLBACK_SIZE;
+ 	}
+-	total = be32(h + 4);
+-	return total >= 40 && total <= 0x4000000u ? total : DTB_FALLBACK_SIZE;
++	return upl_dtb_window(be32(h), be32(h + 4));
+ }
+ 
+ /* What must not be overwritten (by the FD's copy) or meet the stub: NULL when [a, a + n) is clear of all. */
+@@ -3362,11 +3350,22 @@ static uint32_t crc32_of(uint64_t va, uint64_t len)
+ 	return ~crc32_range(~0u, va, len);
+ }
+ 
++/*
++ * The blob's exact length, for the payload's bound (image_size is rounded up to 1 MiB and covers bytes LK
++ * never inflated): chainboot.py --uefi-payload finds the marker in the program, once, and writes the length
++ * after it; 0 in a program it did not fill. Data, not a header field: LK never sees it, and no code moves.
++ */
++static const volatile struct {
++	char magic[16];
++	uint64_t exact;
++} uepl_exact __attribute__((used, aligned(16))) = { "HAKIOS:UEPL-END", 0 };
++
+ /* 0: the image has none (the FD alone); 1: one, and *pl is filled; -1: one that is refused (*why) */
+ static int uefi_payload_find(const struct uefi_header *uh, struct uefi_payload *pl, const char **why)
+ {
+ 	const volatile uint64_t *hdr = (const volatile uint64_t *)_start;
+-	uint64_t image_size = hdr[2], off = hdr[4];
++	/* image_size, the UEPL offset (word 0x20), the blob's exact length (uepl_exact, written by chainboot.py) */
++	uint64_t image_size = hdr[2], off = hdr[4], exact = uepl_exact.exact;
+ 	uint64_t fd_end = (uint64_t)(uh + 1) + uh->size - KERNEL_PA;
+ 	const volatile struct uepl_header *h;
+ 
+@@ -3374,11 +3373,8 @@ static int uefi_payload_find(const struct uefi_header *uh, struct uefi_payload *
+ 	if (off == 0) {
+ 		return 0;
+ 	}
+-	if (off < fd_end) {
+-		*why = "lies before the end of the FD";
+-		return -1;
+-	}
+-	h = uepl_check(KERNEL_PA, off, image_size, HAKIOS_LOADER_UEFI_RAMDISK, HAKIOS_LOADER_UEFI_RAMDISK_SIZE, why);
++	h = uepl_locate(KERNEL_PA, off, fd_end, exact, image_size, HAKIOS_LOADER_UEFI_RAMDISK,
++	                HAKIOS_LOADER_UEFI_RAMDISK_SIZE, why);
+ 	if (!h) {
+ 		return -1;
+ 	}
+@@ -3466,6 +3462,10 @@ static void uefi_payload_place(struct uefi_payload *pl)
+ 
+ 	dcache_clean_range(pl->dest, pl->size);   /* no line of LK's ramdisk can come back over the copy */
+ 	copy_range16(pl->dest, pl->src, pl->size);
++#if UEFI_TEST_BREAK_COPY
++	/* host tests only (qemu-chain-test.sh uefi-payload-postfail): a copy that does not match, so the reset path runs */
++	((volatile uint8_t *)pl->dest)[0x123457] ^= 1;
++#endif
+ 	dcache_clean_range(pl->dest, pl->size);
+ 	crc = crc32_of(pl->dest, pl->size);
+ 	if (crc != pl->crc) {
+@@ -3598,14 +3598,21 @@ static void boot_uefi(uint64_t nonce)
+ 	fbc.fg = 0xffffffffu;
+ 	dbg_delay_ms(1000);
+ 
++	/*
++	 * The nonce is taken now, once: every check that could still start Android has passed, and nothing
++	 * has been written yet outside ramoops and pmsg. From here on any end (a reset after a bad copy, a hang
++	 * in the FD or XNU) leaves the record, so a pstore snapshot LK restores with the request in it is refused.
++	 * (The record, marker + 0x800, lies in the marker's 4 KiB, which uefi_payload_prepare keeps the payload
++	 * window clear of, as it is of the image, pstore, the DTB, the stub, the scratch and XNU's log.)
++	 */
++	uefi_nonce_record((volatile void *)UEFI_NONCE_PA, nonce);
++	uefi_durable(UEFI_NONCE_PA, UEFI_NONCE_COPIES * UEFI_NONCE_STRIDE);
+ 	/* the payload first: the stub then overwrites 0x40000000.. with the FD, never the payload's source or copy */
+ 	if (has_payload) {
+ 		uefi_payload_place(&pl);    /* returns only when the copy and /chosen are right */
+ 	}
+ 	marker_set(0);
+-	uefi_nonce_record((volatile void *)UEFI_NONCE_PA, nonce);
+ 	uefi_durable(MARKER_PA, 192);
+-	uefi_durable(UEFI_NONCE_PA, UEFI_NONCE_COPIES * UEFI_NONCE_STRIDE);
+ 	uefi_durable(RAMOOPS_CONSOLE, RAMOOPS_CONSOLE_SIZE);  /* (the log lines above, for after a hang) */
+ 	volatile uint32_t *d = (volatile uint32_t *)CHAIN_STUB_PA;
+ 	const volatile uint32_t *s = (const volatile uint32_t *)uefi_stub;
+diff --git a/loader/start.S b/loader/start.S
+index d511a61..9b520b8 100644
+--- a/loader/start.S
++++ b/loader/start.S
+@@ -419,34 +419,6 @@ dcache_clean_range:
+     dsb     sy
+     ret
+ 
+-/*
+- * crc32_range(crc, va, len): the CRC-32 of zlib (polynomial 0x04c11db7, reflected) over len bytes,
+- * carried on from crc (the caller passes ~0 first and inverts the result). va 16-aligned, len a
+- * multiple of 16. The CRC32 instructions (Armv8.1 and later; MT6897's A510/A715 have them), 16 bytes
+- * a load, as device memory wants: aligned, no SIMD.
+- */
+-    .arch_extension crc
+-.global crc32_range
+-crc32_range:
+-    cbz     x2, 2f
+-1:  ldp     x3, x4, [x1], #16
+-    crc32x  w0, w0, x3
+-    crc32x  w0, w0, x4
+-    subs    x2, x2, #16
+-    b.hi    1b
+-2:  ret
+-
+-/* copy_range16(dst, src, len): forward, 16 bytes a load; both 16-aligned, len a multiple of 16 */
+-.global copy_range16
+-copy_range16:
+-    cbz     x2, 2f
+-1:  ldp     x3, x4, [x1], #16
+-    stp     x3, x4, [x0], #16
+-    subs    x2, x2, #16
+-    b.hi    1b
+-    dsb     sy
+-2:  ret
+-
+ /*
+  * irq_wait(ticks): unmask IRQs and wait, so a timer interrupt can be taken; returns the number
+  * of interrupts the handler saw. irq_count and irq_intid are C globals (mtkloader.c).
+@@ -541,6 +513,37 @@ mtk_vectors:
+     vec 0x700
+     vec 0x780
+ 
++    .ltorg                      /* the literal pool where it always was: nothing before here moves */
++
++/* (after the vectors and the literal pool, so that nothing before them moves) */
++/*
++ * crc32_range(crc, va, len): the CRC-32 of zlib (polynomial 0x04c11db7, reflected) over len bytes,
++ * carried on from crc (the caller passes ~0 first and inverts the result). va 16-aligned, len a
++ * multiple of 16. The CRC32 instructions (Armv8.1 and later; MT6897's A510/A715 have them), 16 bytes
++ * a load, as device memory wants: aligned, no SIMD.
++ */
++    .arch_extension crc
++.global crc32_range
++crc32_range:
++    cbz     x2, 2f
++1:  ldp     x3, x4, [x1], #16
++    crc32x  w0, w0, x3
++    crc32x  w0, w0, x4
++    subs    x2, x2, #16
++    b.hi    1b
++2:  ret
++
++/* copy_range16(dst, src, len): forward, 16 bytes a load; both 16-aligned, len a multiple of 16 */
++.global copy_range16
++copy_range16:
++    cbz     x2, 2f
++1:  ldp     x3, x4, [x1], #16
++    stp     x3, x4, [x0], #16
++    subs    x2, x2, #16
++    b.hi    1b
++    dsb     sy
++2:  ret
++
+ /* LK's x0..x3, DAIF, SP, SCTLR and VBAR at entry (primary_entry); in .data, so the BSS clear keeps them */
+     .section .data
+     .balign 16
+diff --git a/loader/uefipl.h b/loader/uefipl.h
+index 8e4699e..b90daa7 100644
+--- a/loader/uefipl.h
++++ b/loader/uefipl.h
+@@ -118,6 +118,70 @@ static inline const volatile struct uepl_header *uepl_check(uint64_t base, uint6
+ 	return h;
+ }
+ 
++/*
++ * The UEFI payload of an image: the UEPL header at `off` (the program's header word 0x20), after the FD's
++ * container (fd_end, an offset), bounded by the blob's EXACT length `exact` (the program's word 0x40, which
++ * chainboot.py writes for these images; image_size is rounded up to 1 MiB and covers bytes LK never
++ * inflated) and that length by image_size; the FAT must end the blob. NULL and *why otherwise.
++ */
++static inline const volatile struct uepl_header *uepl_locate(uint64_t base, uint64_t off, uint64_t fd_end,
++                                                             uint64_t exact, uint64_t image_size, uint64_t dest,
++                                                             uint64_t max_size, const char **why)
++{
++	const volatile struct uepl_header *h;
++
++	*why = 0;
++	if (exact == 0 || exact > image_size) {
++		*why = "has no exact image length (word 0x40) within image_size";
++		return 0;
++	}
++	if (off < fd_end) {
++		*why = "lies before the end of the FD";
++		return 0;
++	}
++	h = uepl_check(base, off, exact, dest, max_size, why);
++	if (!h) {
++		return 0;
++	}
++	if (exact - off - UEPL_DATA_OFF != h->size) {     /* (uepl_check: off + 0x1000 + size <= exact) */
++		*why = "does not end the image";
++		return 0;
++	}
++	return h;
++}
++
++/* ---- the FD's container ("UEFD" {u32 magic, u32 size, u64 base} + the FD), as mtkloader.c finds it ---- */
++
++#define UEFD_MAGIC        0x44464555u /* "UEFD" */
++#define UEFD_XNUP_MAGIC   0x50554e58u /* "XNUP": an XNU payload {u32 magic, u32 size} first, then UEFD 16-aligned */
++
++/*
++ * The UEFD header's offset from base (res3 = `off`, after an XNU payload when there is one), every bound in
++ * subtraction form so that no sum can wrap: 0 when there is none that lies wholly inside image_size.
++ */
++static inline uint64_t uefd_locate(uint64_t base, uint64_t image_size, uint64_t image_max, uint64_t off)
++{
++	const volatile uint32_t *w;
++	uint64_t step;
++
++	if (image_size > image_max || off == 0 || (off & 15) || off > image_size || image_size - off < 16) {
++		return 0;
++	}
++	w = (const volatile uint32_t *)(base + off);
++	if (w[0] == UEFD_XNUP_MAGIC) {
++		step = (8u + (uint64_t)w[1] + 15u) & ~15ull;    /* w[1] is 32 bits: no wrap */
++		if (step > image_size - off || image_size - off - step < 16) {
++			return 0;
++		}
++		off += step;
++		w = (const volatile uint32_t *)(base + off);
++	}
++	if (w[0] != UEFD_MAGIC || image_size - off - 16 < (uint64_t)w[1]) {
++		return 0;
++	}
++	return off;
++}
++
+ /* ---- LK's device tree: /chosen linux,initrd-start / linux,initrd-end, found and set in place ---- */
+ 
+ #define UPL_FDT_MAGIC       0xd00dfeedu
+@@ -126,6 +190,16 @@ static inline const volatile struct uepl_header *uepl_check(uint64_t base, uint6
+ #define UPL_FDT_PROP        3u
+ #define UPL_FDT_NOP         4u
+ #define UPL_FDT_END         9u
++#define UPL_FDT_HEADER      40u
++/* LK's device tree reservation: mblock "mb_dtb" 0x47c80000 size 0x400000 (every expdb LK log), the FD's "LK DTB" */
++#define UPL_LK_DTB_RESERVED 0x400000u
++
++/* How much of LK's tree may be read: its totalsize when the header has the magic and the size fits LK's
++ * reservation; else the whole reservation (as a window to keep clear; a parse of it then fails on totalsize). */
++static inline uint64_t upl_dtb_window(uint32_t magic, uint32_t total)
++{
++	return magic == UPL_FDT_MAGIC && total >= UPL_FDT_HEADER && total <= UPL_LK_DTB_RESERVED ? total : UPL_LK_DTB_RESERVED;
++}
+ 
+ struct fdt_initrd {
+ 	uint64_t start_at, end_at;  /* the values' addresses */
+@@ -183,6 +257,12 @@ static inline int fdt_initrd_find(uint64_t fdt, uint64_t max, struct fdt_initrd
+ 		*why = "LK's device tree has a header that does not hold together";
+ 		return 0;
+ 	}
++	/* the two blocks: after the 40-byte header, and apart from each other (each already inside totalsize) */
++	if (off_struct < UPL_FDT_HEADER || off_strings < UPL_FDT_HEADER ||
++	    (off_struct < off_strings + size_strings && off_strings < off_struct + size_struct)) {
++		*why = "LK's device tree has its structure and strings blocks over the header or over each other";
++		return 0;
++	}
+ 	st = h + off_struct;
+ 	strs = h + off_strings;
+ 	for (;;) {
+diff --git a/tests/chainboot_test.py b/tests/chainboot_test.py
+index a86baaf..7361cab 100644
+--- a/tests/chainboot_test.py
++++ b/tests/chainboot_test.py
+@@ -48,11 +48,15 @@ def boot_v4(kernel, ramdisk, cmdline=b'bootopt=64S3,32N2,64N2', signature=b''):
+ 
+ 
+ class Chainboot(unittest.TestCase):
++    mark = True     # the program carries mtkloader.c's empty "HAKIOS:UEPL-END" length slot
++
+     def run_chain(self, boot, payload=b'', env=None, uefi=None, extra=()):
+         with tempfile.TemporaryDirectory() as tmp:
+             tmp = Path(tmp)
+             (tmp / 'boot.img').write_bytes(boot)
+             prog = arm64_image(0x3000, 0x2000000, 0xaa)
++            if self.mark:
++                prog = prog[:0x200] + b'HAKIOS:UEPL-END\0' + bytes(8) + prog[0x218:]
+             (tmp / 'prog.bin').write_bytes(prog)
+             args = [sys.executable, str(CHAIN), str(tmp / 'boot.img'), str(tmp / 'prog.bin'), str(tmp / 'out.img')]
+             if payload:
+@@ -216,6 +220,8 @@ class Chainboot(unittest.TestCase):
+         self.assertEqual(blob[off + 64:off + 0x1000], b'\0' * (0x1000 - 64))
+         self.assertEqual(blob[off + 0x1000:off + 0x1000 + len(fat)], fat)
+         self.assertEqual(len(blob), off + 0x1000 + len(fat))
++        self.assertEqual(blob[0x200:0x210], b'HAKIOS:UEPL-END\0')
++        self.assertEqual(struct.unpack_from('<Q', blob, 0x210)[0], len(blob), 'after the marker: the exact blob length')
+         image_size = struct.unpack_from('<Q', blob, 0x10)[0]
+         self.assertGreaterEqual(image_size, len(blob))
+         self.assertEqual(image_size % 0x100000, 0)
+@@ -255,6 +261,11 @@ class Chainboot(unittest.TestCase):
+             r, _, _ = self.run_chain(boot, uefi=self.fake_fd(), env=env, extra=['--uefi-payload', str(Path(tmp) / 'fat.img')])
+             self.assertNotEqual(r.returncode, 0)
+             self.assertIn('LK inflates into', r.stderr)
++            self.mark = False                           # a program without the length slot
++            r, _, _ = self.run_chain(boot, uefi=self.fake_fd(), extra=['--uefi-payload', str(Path(tmp) / 'fat.img')])
++            self.mark = True
++            self.assertNotEqual(r.returncode, 0)
++            self.assertIn('length slot', r.stderr)
+ 
+     def test_unknown_versions_and_bad_lz4_are_refused(self):
+         r, _, _ = self.run_chain(boot_v4(b'\x02\x21\x4c\x18' + b'\0' * 100, b''))
+diff --git a/tests/uefipl_test.c b/tests/uefipl_test.c
+index d41b772..c9f4d81 100644
+--- a/tests/uefipl_test.c
++++ b/tests/uefipl_test.c
+@@ -216,6 +216,85 @@ static void test_fdt(void)
+ 	t = make_tree(CELLS4, &total);
+ 	put32(t + 20, 16);
+ 	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why), "a version-16 tree is refused");
++
++	/* reviewer review: blocks over the header or each other, or out of totalsize; the 4 MiB window */
++	{
++		uint32_t st_off, st_size, str_off, str_size;
++		struct { const char *what; int field; uint32_t v; const char *want; } blk[] = {
++			{ "structure over the header", 8, 20, "over the header or over each other" },
++			{ "strings over the header", 12, 8, "over the header or over each other" },
++			{ "strings inside the structure", 12, 0, "over the header or over each other" },   /* v: set below */
++			{ "structure inside the strings", 8, 0, "over the header or over each other" },
++			{ "strings past totalsize", 32, 0, "does not hold together" },
++			{ "structure past totalsize", 36, 0, "does not hold together" },
++		};
++		t = make_tree(CELLS4, &total);
++		st_off = fdt_be32(t + 8); st_size = fdt_be32(t + 36); str_off = fdt_be32(t + 12); str_size = fdt_be32(t + 32);
++		blk[2].v = st_off + 16;
++		blk[3].v = str_off;        /* (structure at the strings' offset, its size unchanged: past totalsize too) */
++		blk[4].v = total - str_off + 1;
++		blk[5].v = total - st_off + 4;
++		(void)st_size; (void)str_size;
++		for (unsigned i = 0; i < sizeof(blk) / sizeof(blk[0]); i++) {
++			t = make_tree(CELLS4, &total);
++			put32(t + blk[i].field, blk[i].v);
++			int ok = fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why);
++			CHECK(!ok, "%s refused (%s)", blk[i].what, why ? why : "accepted");
++			if (i < 3) {
++				CHECK(!ok && why && strstr(why, blk[i].want), "%s: \"%s\" (got %s)", blk[i].what, blk[i].want, why ? why : "-");
++			}
++		}
++		/* the structure block placed exactly after the strings, both inside totalsize: overlap-free, taken */
++		t = make_tree(CELLS4, &total);
++		CHECK(fdt_initrd_find((uint64_t)(uintptr_t)t, 0x400000, &ri, &why), "the plain tree is still taken after the checks");
++	}
++	CHECK(upl_dtb_window(UPL_FDT_MAGIC, 0x1000) == 0x1000, "window: totalsize when it fits LK's reservation");
++	CHECK(upl_dtb_window(UPL_FDT_MAGIC, 0x400000) == 0x400000, "window: exactly 4 MiB");
++	CHECK(upl_dtb_window(UPL_FDT_MAGIC, 0x400001) == 0x400000, "window: a larger totalsize is bounded to 4 MiB");
++	CHECK(upl_dtb_window(UPL_FDT_MAGIC, 0x3ffffff) == 0x400000, "window: the old 64 MiB bound is gone");
++	CHECK(upl_dtb_window(0x12345678, 0x1000) == 0x400000, "window: no magic -> the reservation");
++	CHECK(upl_dtb_window(UPL_FDT_MAGIC, 39) == 0x400000, "window: a header smaller than 40 -> the reservation");
++	t = make_tree(CELLS4, &total);
++	put32(t + 4, 0x500000);    /* a tree that says it is 5 MiB */
++	CHECK(!fdt_initrd_find((uint64_t)(uintptr_t)t, upl_dtb_window(fdt_be32(t), fdt_be32(t + 4)), &ri, &why),
++	      "a tree larger than LK's reservation is refused through the window");
++}
++
++/* ---- the UEFD lookup, overflow-safe ---- */
++static uint8_t uimg[0x10000] __attribute__((aligned(4096)));
++
++static void uefd_at(uint64_t off, uint32_t magic, uint32_t size)
++{
++	memcpy(uimg + off, &magic, 4);
++	memcpy(uimg + off + 4, &size, 4);
++}
++
++static void test_uefd(void)
++{
++	uint64_t base = (uint64_t)(uintptr_t)uimg, isz = sizeof(uimg), max = 0x10000000;
++
++	memset(uimg, 0, sizeof(uimg));
++	uefd_at(0x1000, UEFD_MAGIC, 0x2000);
++	CHECK(uefd_locate(base, isz, max, 0x1000) == 0x1000, "UEFD alone at res3");
++	CHECK(uefd_locate(base, 0x3010, max, 0x1000) == 0x1000, "UEFD ending exactly at image_size");
++	CHECK(uefd_locate(base, 0x300f, max, 0x1000) == 0, "UEFD one byte past image_size");
++	CHECK(uefd_locate(base, isz, max, 0x1008) == 0, "res3 not 16-aligned");
++	CHECK(uefd_locate(base, isz, max, 0) == 0, "res3 0");
++	CHECK(uefd_locate(base, isz, 0x8000, 0x1000) == 0, "image_size above the maximum");
++	CHECK(uefd_locate(base, isz, max, 0xfffffffffffffff0ull) == 0, "res3 near 2^64 (no wrap)");
++	CHECK(uefd_locate(base, isz, max, isz - 8) == 0, "a header cut by image_size");
++	uefd_at(0x1000, UEFD_MAGIC, 0xffffffffu);
++	CHECK(uefd_locate(base, isz, max, 0x1000) == 0, "an FD size of 4 GiB - 1 (no wrap)");
++	memset(uimg, 0, sizeof(uimg));
++	uefd_at(0x100, UEFD_XNUP_MAGIC, 1001);
++	uefd_at(0x100 + ((8 + 1001 + 15) & ~15u), UEFD_MAGIC, 0x100);
++	CHECK(uefd_locate(base, isz, max, 0x100) == 0x100 + ((8 + 1001 + 15) & ~15u), "UEFD after an XNU payload");
++	uefd_at(0x100, UEFD_XNUP_MAGIC, 0xffffffffu);
++	CHECK(uefd_locate(base, isz, max, 0x100) == 0, "an XNU payload of 4 GiB - 1 (no wrap)");
++	uefd_at(0x100, UEFD_XNUP_MAGIC, (uint32_t)(isz - 0x100 - 8));
++	CHECK(uefd_locate(base, isz, max, 0x100) == 0, "an XNU payload that fills the image, no room for UEFD");
++	uefd_at(0x100, 0x11111111, 0x10);
++	CHECK(uefd_locate(base, isz, max, 0x100) == 0, "no UEFD magic");
+ }
+ 
+ /* ---- UEPL ---- */
+@@ -301,6 +380,20 @@ static void test_uepl(void)
+ 	memcpy(img + off + UEPL_DATA_OFF + 32, &tot, 4);
+ 	CHECK(!uepl_check(base, off, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "larger than its size"),
+ 	      "a volume larger than the payload refused");
++
++	/* uepl_locate: bounded by the exact blob length (word 0x40), not the rounded image_size */
++	make_image(off, size);
++	uint64_t exact = off + UEPL_DATA_OFF + size, fd_end = 0x2a10;
++	CHECK(uepl_locate(base, off, fd_end, exact, IMG_SIZE, 0x66f00000, 0x4000000, &why) != 0, "located with its exact end (%s)", why);
++	CHECK(!uepl_locate(base, off, fd_end, 0, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "exact"), "no exact length refused");
++	CHECK(!uepl_locate(base, off, fd_end, IMG_SIZE + 1, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "exact"),
++	      "an exact length above image_size refused");
++	CHECK(!uepl_locate(base, off, off + 1, exact, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "before the end of the FD"),
++	      "UEPL before the FD's end refused");
++	CHECK(!uepl_locate(base, off, fd_end, exact + 0x1000, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "does not end"),
++	      "bytes after the FAT (exact > its end) refused");
++	CHECK(!uepl_locate(base, off, fd_end, exact - 512, IMG_SIZE, 0x66f00000, 0x4000000, &why) && strstr(why, "past the end"),
++	      "a FAT cut by the exact length (still inside the rounded image_size) refused");
+ }
+ 
+ static int patch_file(const char *in, const char *out, uint64_t start, uint64_t end)
+@@ -341,6 +434,7 @@ int main(int argc, char **argv)
+ 		return patch_file(argv[2], argv[3], strtoull(argv[4], 0, 0), strtoull(argv[5], 0, 0));
+ 	}
+ 	test_fdt();
++	test_uefd();
+ 	test_uepl();
+ 	printf(failed ? "uefipl_test: FAILED\n" : "uefipl_test: ok (UEPL container checks, /chosen initrd patch)\n");
+ 	return failed;
+-- 
+2.43.0
+

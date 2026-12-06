@@ -1,0 +1,141 @@
+From 871bf3441ee9df889b8a61cbc17722d66c05a42b Mon Sep 17 00:00:00 2001
+From: xVanTuring <xVanTuring@foxmail.com>
+Date: Thu, 22 Oct 2026 18:51:12 +0800
+Subject: [PATCH 126/319] docs: add the tb128fu port
+
+The Lenovo Xiaoxin Pad 2022 (TB128FU, SM6225) port by xVanTuring:
+UniXNU-tb128fu and uefi-tb128fu. iPadOS 17.7.11 reaches the home screen
+with touch, drawn on the CPU; the Adreno 610 runs under NativeAdreno.
+---
+ docs/.vitepress/config.mts |  2 ++
+ docs/devices/index.md      |  1 +
+ docs/devices/tb128fu.md    | 32 ++++++++++++++++++++++++++++++++
+ docs/zh/devices/index.md   |  1 +
+ docs/zh/devices/tb128fu.md | 32 ++++++++++++++++++++++++++++++++
+ 5 files changed, 68 insertions(+)
+ create mode 100644 docs/devices/tb128fu.md
+ create mode 100644 docs/zh/devices/tb128fu.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 3e62053..e756dd7 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -147,6 +147,7 @@ export default withMermaid(defineConfig({
+                     { text: '一加 6T（fajita）', link: '/zh/devices/fajita' },
+                     { text: '小米 13 Pro（nuwa）', link: '/zh/devices/nuwa' },
+                     { text: '努比亚红魔 8 Pro / 8 Pro+（nx729j）', link: '/zh/devices/nx729j' },
++                    { text: '联想小新 Pad 2022（tb128fu）', link: '/zh/devices/tb128fu' },
+                   ],
+                 },
+               ],
+@@ -334,6 +335,7 @@ export default withMermaid(defineConfig({
+                 { text: 'OnePlus 6T (fajita)', link: '/devices/fajita' },
+                 { text: 'Xiaomi 13 Pro (nuwa)', link: '/devices/nuwa' },
+                 { text: 'Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)', link: '/devices/nx729j' },
++                { text: 'Lenovo Xiaoxin Pad 2022 (tb128fu)', link: '/devices/tb128fu' },
+               ],
+             },
+           ],
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 85a3e4e..26a768f 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -41,6 +41,7 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [OnePlus 6T (fajita)](/devices/fajita) | SDM845 | XNU reaches root mount; no storage driver | johnpanos |
+ | [Xiaomi 13 Pro (nuwa)](/devices/nuwa) | SM8550 | Source kernel builds; platform archives and prelink pending | wh1stl3 |
+ | [Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)](/devices/nx729j) | SM8550 | Board files ported from sheng; runtime not documented | 2713385115 |
++| [Lenovo Xiaoxin Pad 2022 (tb128fu)](/devices/tb128fu) | SM6225 | iPadOS 17 home screen with touch; CPU-rendered; Adreno 610 kernel driver runs | xVanTuring |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/tb128fu.md b/docs/devices/tb128fu.md
+new file mode 100644
+index 0000000..492862c
+--- /dev/null
++++ b/docs/devices/tb128fu.md
+@@ -0,0 +1,32 @@
++# Lenovo Xiaoxin Pad 2022 (tb128fu)
++
++tb128fu is the Lenovo Xiaoxin Pad 2022 (TB128FU) with the Snapdragon 680 (SM6225) SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The firmware is [uefi-tb128fu](https://github.com/xVanTuring/uefi-tb128fu), a Mu-only platform on the uefi-sheng tree.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-tb128fu](https://github.com/xVanTuring/UniXNU-tb128fu) | [xVanTuring](https://github.com/xVanTuring) | iPadOS 17.7.11 home screen with touch on the tablet |
++| [uefi-tb128fu](https://github.com/xVanTuring/uefi-tb128fu) | [xVanTuring](https://github.com/xVanTuring) | UEFI, UniXNU menu and DarwinBoot run on the tablet |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| UEFI firmware and UniXNU menu | Works. Mu-only: the stock ABL carries no separable vendor DXE modules; the display is the splash buffer ABL leaves scanning out |
++| Payload volume and DarwinBoot | Works. The image is flashed to `boot_a`; the ABL `fastboot boot` buffer is too small for it |
++| XNU and the root | iPadOS 17.7.11 kernel on all 8 cores; verified OS/SystemOS root and Data volume on UFS |
++| iOS userland | Home screen 70–95 s after boot, CPU-rendered into the frame buffer |
++| Touch | Himax HX83102E over SPI; the kernel downloads its firmware |
++| GPU | Adreno 610 (no GMU) runs under NativeAdreno; the Metal user space is not built yet, so Settings opens white |
++| Not working | Audio, Wi-Fi, battery, buttons, sleep |
++
++## Notes
++
++SM6225 facts that differ from sheng and may help other ports:
++
++- The EL1 virtual timer is INTID 19 (the DT lists timer PPIs 1, 2, 3, 0). INTID 27 is another source that stays asserted.
++- SGIs do not arrive, so the IPIs are software-pended SPIs above the last SPI the device tree uses.
++- The GPU SMMU firmware ignores fault writes to S2CR and turns bypass into fault; translate writes work.
++
++## Maintenance
++
++The maintainer owns the repositories and their release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 16d8350..4a82e61 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -41,6 +41,7 @@
+ | [一加 6T（fajita）](/zh/devices/fajita) | SDM845 | XNU 已到根挂载，无存储驱动 | johnpanos |
+ | [小米 13 Pro（nuwa）](/zh/devices/nuwa) | SM8550 | 源内核可编译，平台静态库和预链接待完成 | wh1stl3 |
+ | [努比亚红魔 8 Pro / 8 Pro+（nx729j）](/zh/devices/nx729j) | SM8550 | 板级文件从 sheng 移植，运行时未记录 | 2713385115 |
++| [联想小新 Pad 2022（tb128fu）](/zh/devices/tb128fu) | SM6225 | 已到 iPadOS 17 主屏幕，触控可用；CPU 渲染；Adreno 610 内核驱动已运行 | xVanTuring |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/tb128fu.md b/docs/zh/devices/tb128fu.md
+new file mode 100644
+index 0000000..f3c8a01
+--- /dev/null
++++ b/docs/zh/devices/tb128fu.md
+@@ -0,0 +1,32 @@
++# 联想小新 Pad 2022（tb128fu）
++
++tb128fu 是搭载骁龙 680（SM6225）的联想小新 Pad 2022（TB128FU）。下面的移植是独立的社区项目，UniXNU 组织不维护它。固件是 [uefi-tb128fu](https://github.com/xVanTuring/uefi-tb128fu)，基于 uefi-sheng 树的纯 Mu 平台。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-tb128fu](https://github.com/xVanTuring/UniXNU-tb128fu) | [xVanTuring](https://github.com/xVanTuring) | 已在平板上到达 iPadOS 17.7.11 主屏幕，触控可用 |
++| [uefi-tb128fu](https://github.com/xVanTuring/uefi-tb128fu) | [xVanTuring](https://github.com/xVanTuring) | UEFI、UniXNU 菜单和 DarwinBoot 在平板上运行 |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| UEFI 固件和 UniXNU 菜单 | 工作。纯 Mu：原厂 ABL 没有可拆出的厂商 DXE 模块；显示使用 ABL 留下的启动画面缓冲区 |
++| 负载卷和 DarwinBoot | 工作。镜像刷入 `boot_a`；ABL 的 `fastboot boot` 缓冲区放不下它 |
++| XNU 和根文件系统 | iPadOS 17.7.11 内核运行在全部 8 个核上；UFS 上的已验证 OS/SystemOS 根和 Data 卷 |
++| iOS 用户态 | 开机后 70～95 秒出现主屏幕，由 CPU 渲染到帧缓冲区 |
++| 触控 | SPI 上的 Himax HX83102E；内核下载其固件 |
++| GPU | Adreno 610（无 GMU）在 NativeAdreno 下运行；Metal 用户态尚未构建，因此设置打开为白屏 |
++| 未工作 | 音频、Wi-Fi、电池、按键、休眠 |
++
++## 说明
++
++以下 SM6225 的情况与 sheng 不同，可能对其他移植有帮助：
++
++- EL1 虚拟定时器是 INTID 19（设备树列出的定时器 PPI 为 1、2、3、0）。INTID 27 是另一个一直有效的中断源。
++- SGI 收不到，因此核间中断改用设备树已用 SPI 之上、由软件挂起的 SPI。
++- GPU SMMU 的固件会忽略对 S2CR 的 fault 写入，并把 bypass 改成 fault；translate 写入有效。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+-- 
+2.43.0
+

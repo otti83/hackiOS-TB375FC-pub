@@ -1,0 +1,69 @@
+From afe7ff869b1045b83d5f9c93ce4afc5995ee531d Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 23:17:50 +0800
+Subject: [PATCH 050/319] chore(gpu): update the GPU module pointers
+
+ArmSmmu4K, NativeAdreno and NativeMetal gain the cheaper SMMU table
+operations, the user BO pool, per-process Metal devices, the target GPU
+families and the pipeline journal. check-smmu4k-live.py follows the new
+test counts and runs the mixed-size alias checks.
+---
+ drivers/NativeAdreno         |  2 +-
+ drivers/NativeMetal          |  2 +-
+ kits/ArmSmmu4K               |  2 +-
+ scripts/check-smmu4k-live.py | 17 +++++++++++++++--
+ 4 files changed, 18 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/NativeAdreno b/drivers/NativeAdreno
+index 04aa607..805c7e4 160000
+--- a/drivers/NativeAdreno
++++ b/drivers/NativeAdreno
+@@ -1 +1 @@
+-Subproject commit 04aa607911c914028fcc9d657b97c004128a93a4
++Subproject commit 805c7e4bfb7451eb6923f4a14dea8c657b9be7d2
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index 00de7a5..6dcd4cb 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit 00de7a59add4f02a9db54fcc606a6ac8d35704e4
++Subproject commit 6dcd4cbb69eb5625988706de42aa8ad3009b8ee7
+diff --git a/kits/ArmSmmu4K b/kits/ArmSmmu4K
+index 29f386a..4d0d659 160000
+--- a/kits/ArmSmmu4K
++++ b/kits/ArmSmmu4K
+@@ -1 +1 @@
+-Subproject commit 29f386aea7a8a01798921178ee6055aa756ac049
++Subproject commit 4d0d6598b1a36aeec3de01091893fa6660e49388
+diff --git a/scripts/check-smmu4k-live.py b/scripts/check-smmu4k-live.py
+index 50b087f..6e57443 100644
+--- a/scripts/check-smmu4k-live.py
++++ b/scripts/check-smmu4k-live.py
+@@ -45,9 +45,22 @@ counts = re.search(r'(\d+) native4K lower/upper mapping profiles, (\d+) I/O/cach
+ if not counts or int(counts[1]) != 3264:
+     raise SystemExit('Expected independent profile coverage absent')
+ pairs = re.search(r'(\d+) dual-region native4K profiles and (\d+) dual-region failure/alias/isolation controls', host.stdout)
+-if not pairs or tuple(map(int,pairs.groups())) != (1632,619):
++if not pairs or tuple(map(int,pairs.groups())) != (1632,339):
+     raise SystemExit('Expected dual-region coverage absent')
+-(out / 'host.log').write_text(host.stdout)
++batches = re.search(r'(\d+) batched scattered-page map/unmap transactions', host.stdout)
++if not batches or int(batches[1]) != 174:
++    raise SystemExit('Expected batched update coverage absent')
++alias_test = out / 'test-alias'
++subprocess.run(['xcrun', 'clang', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
++                '-DARM_SMMU4K_TEST_COVERAGE', '-fsanitize-coverage=trace-pc-guard',
++                '-I', kit, kit / 'test_alias.c', *[s for s in sources if s.stem != 'ArmSmmu4KLive'], '-o', alias_test], check=True, timeout=60)
++alias = subprocess.run([alias_test], check=True, capture_output=True, text=True, timeout=120)
++print(alias.stdout, end='')
++if not re.search(r'PASS: 15000 sorted alias checks', alias.stdout):
++    raise SystemExit('Expected sorted alias coverage absent')
++if 'PASS: mixed-size alias gap/long-range controls and bounded compiler-coverage work' not in alias.stdout:
++    raise SystemExit('Expected bounded mixed-size alias controls absent')
++(out / 'host.log').write_text(host.stdout + alias.stdout)
+ 
+ flags = ['-target', 'arm64-apple-ios17.0', '-O2', '-Wall', '-Wextra', '-Werror',
+          '-Wno-incompatible-sysroot', '-ffreestanding', '-mgeneral-regs-only']
+-- 
+2.43.0
+

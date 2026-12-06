@@ -1,0 +1,39 @@
+Cloning into 'Mu-Silicium'...
+Updating files:  87% (2048/2343)Updating files:  88% (2062/2343)Updating files:  89% (2086/2343)Updating files:  90% (2109/2343)Updating files:  91% (2133/2343)Updating files:  92% (2156/2343)Updating files:  93% (2179/2343)Updating files:  94% (2203/2343)Updating files:  95% (2226/2343)Updating files:  96% (2250/2343)Updating files:  97% (2273/2343)Updating files:  98% (2297/2343)Updating files:  99% (2320/2343)Updating files: 100% (2343/2343)Updating files: 100% (2343/2343), done.
+HEAD is now at 964a886f Exynos: MemoryMapLib: Map GICH & GICV
+964a886f3d1ad3f35137435b11287c8d6827437b Sun Sep 13 16:18:09 2026 +0200 Exynos: MemoryMapLib: Map GICH & GICV
+Cloning into 'UniXNU'...
+HEAD is now at 5dc00d2 build(drivers): pin ArmCpu and AppleKeyStoreState to their main revisions
+5dc00d201496a1e7a72d1f5db23f041eb94ace1c Sat Nov 7 23:00:55 2026 +0800 build(drivers): pin ArmCpu and AppleKeyStoreState to their main revisions
+--- Mu-Silicium .gitmodules
+[submodule "Binaries"]
+	path = Binaries
+	url = https://github.com/Project-Silicium/Device-Binaries.git
+[submodule "Common/Mu"]
+	path = Common/Mu
+	url = https://github.com/microsoft/mu_plus.git
+	branch = release/202511
+[submodule "Common/Mu_OEM_Sample"]
+	path = Common/Mu_OEM_Sample
+	url = https://github.com/microsoft/mu_oem_sample.git
+	branch = release/202511
+[submodule "Mu_Basecore"]
+	path = Mu_Basecore
+	url = https://github.com/microsoft/mu_basecore.git
+	branch = release/202511
+[submodule "Silicium-ACPI"]
+	path = Silicium-ACPI
+	url = https://github.com/Project-Silicium/Silicium-ACPI.git
+[submodule "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
+	path = Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl
+	url = https://github.com/openssl/openssl.git
+	branch = 67b5686b4419b4cb8caa502711c41815f5279751
+--- Mu-Silicium submodule pins
+-b36d6529fa2a51c602bffefdee545feb098f2bde Binaries
+-d491bf02de6974425e247e4b7d33a99b6d66d225 Common/Mu
+-841317731fb907cd366222d831a96ab0974b4101 Common/Mu_OEM_Sample
+-7e2a44a7129856365a8d71eff83de38877b47e66 Mu_Basecore
+-94896d455b758765f9cef0dc60e1bc447f53bee5 Silicium-ACPI
+-67b5686b4419b4cb8caa502711c41815f5279751 Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl
+--- UniXNU DarwinBoot pin
+160000 commit 3c75734014cdab0acd9541e88057b7606ee7ae08	drivers/DarwinBoot

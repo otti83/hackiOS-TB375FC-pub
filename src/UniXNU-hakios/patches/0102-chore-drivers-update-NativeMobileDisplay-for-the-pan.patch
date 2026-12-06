@@ -1,0 +1,23 @@
+From 5a9264bd91fa52821fc4c333f2e8ce8a28e35981 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 03:50:29 +0800
+Subject: [PATCH 102/319] chore(drivers): update NativeMobileDisplay for the
+ panel refresh rate
+
+Picks up the display change that publishes IOMFBDisplayRefresh at the
+rate given by sheng-vsync=<Hz>, so the render server paces its frames
+by the panel instead of its own 1/60 s heartbeat.
+---
+ drivers/NativeMobileDisplay | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeMobileDisplay b/drivers/NativeMobileDisplay
+index eb9c949..c031d88 160000
+--- a/drivers/NativeMobileDisplay
++++ b/drivers/NativeMobileDisplay
+@@ -1 +1 @@
+-Subproject commit eb9c949164826c2e52f2771eac19e4b8bd8a3dae
++Subproject commit c031d882b9721d943383d11f66dc4748252ce929
+-- 
+2.43.0
+

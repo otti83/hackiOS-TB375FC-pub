@@ -1,0 +1,103 @@
+== copy Mu-Silicium (with Mu_Basecore + Common/Mu submodules)
+== overlay liimagination uefi-tb375fc (9ec6f2b)
+== firmware device tree (created: mt6897.dtsi; patched: tb375fc.dts)
+-rw-r--r-- 1 root root 1862 Nov 28 16:40 /root/stage0/work/Mu-Silicium/Resources/DTBs/tb375fc.dtb
+/dts-v1/;
+
+/ {
+	#address-cells = <0x02>;
+	#size-cells = <0x02>;
+	interrupt-parent = <0x01>;
+	model = "Lenovo Xiaoxin Pad Pro 12.7 (2025) TB375FC";
+	compatible = "lenovo,tb375fc\0mediatek,MT6897";
+
+	cpus {
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		timebase-frequency = <0xc65d40>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x00>;
+			enable-method = "psci";
+		};
+
+		cpu@100 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x100>;
+			enable-method = "psci";
+		};
+
+		cpu@200 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x200>;
+			enable-method = "psci";
+		};
+
+		cpu@300 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a510";
+			reg = <0x300>;
+			enable-method = "psci";
+		};
+
+		cpu@400 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x400>;
+			enable-method = "psci";
+		};
+
+		cpu@500 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x500>;
+			enable-method = "psci";
+		};
+
+		cpu@600 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x600>;
+			enable-method = "psci";
+		};
+
+		cpu@700 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a715";
+			reg = <0x700>;
+			enable-method = "psci";
+		};
+	};
+
+	psci {
+		compatible = "arm,psci-1.0";
+		method = "smc";
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <0x01 0x0d 0x04 0x00 0x01 0x0e 0x04 0x00 0x01 0x0b 0x04 0x00 0x01 0x0a 0x04 0x00>;
+		clock-frequency = <0xc65d40>;
+== UniXNU tree (5dc00d2): package/UniXNUPkg + drivers/DarwinBoot, by copy (no symlinks)
+== apply liimagination UniXNULib diff (package/ hunks only of source-diffs/UniXNU-uncommitted/working-tree.patch)
+Checking patch package/UniXNUPkg/Library/UniXNULib/Config.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Internal.h...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Main.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Menu.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Ui.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Config.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Internal.h...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Main.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Menu.c...
+Checking patch package/UniXNUPkg/Library/UniXNULib/Ui.c...
+Applied patch package/UniXNUPkg/Library/UniXNULib/Config.c cleanly.
+Applied patch package/UniXNUPkg/Library/UniXNULib/Internal.h cleanly.
+Applied patch package/UniXNUPkg/Library/UniXNULib/Main.c cleanly.
+Applied patch package/UniXNUPkg/Library/UniXNULib/Menu.c cleanly.
+Applied patch package/UniXNUPkg/Library/UniXNULib/Ui.c cleanly.
+50:  "timeout = -1\n"
+== done

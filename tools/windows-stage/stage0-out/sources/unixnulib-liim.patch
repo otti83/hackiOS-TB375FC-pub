@@ -1,0 +1,188 @@
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Config.c b/package/UniXNUPkg/Library/UniXNULib/Config.c
+index ed39c6b..1d694bd 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Config.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Config.c
+@@ -32,10 +32,22 @@
+ // firmware": the least surprising thing for an unattended machine, since
+ // the platform's boot manager then carries on as if UniXNU were absent.
+ //
++//
++// TB375FC bring-up: boot.timeout is -1, meaning "wait for input forever".
++//
++// The stock value of 10 made the menu paint, time out after ten seconds, pick
++// the default entry ("Return to firmware") and hand control back to BDS, which
++// then reported "No Operating System Found" and reset the board. On this board
++// the debug console is silenced and the panel is the only output, so a menu
++// that disappears after ten seconds is indistinguishable from a menu that
++// never appeared - which is what sent the bring-up chasing the wrong problem.
++// Every bring-up checkpoint, including "menu returned", was reached on the
++// unit on 2026-11-07 before this was understood.
++//
+ STATIC CONST CHAR8  mBuiltinConfig[] =
+   "version = 1\n"
+   "[boot]\n"
+-  "timeout = 10\n"
++  "timeout = -1\n"
+   "rotate = 2\n"
+   "[ui]\n"
+   "title = \"UniXNU\"\n"
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Internal.h b/package/UniXNUPkg/Library/UniXNULib/Internal.h
+index 2524c40..f3e16c2 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Internal.h
++++ b/package/UniXNUPkg/Library/UniXNULib/Internal.h
+@@ -47,6 +47,18 @@ UniXNULogInit (
+   VOID
+   );
+ 
++//
++// Stop writing log lines into the framebuffer.
++//
++// Called once the UniXNU UI has taken over the panel. On boards whose only log
++// channel is a framebuffer console, continuing to log would repaint - and on
++// scroll, wipe - the menu that was just drawn.
++//
++VOID
++UniXNULogYieldPanel (
++  VOID
++  );
++
+ VOID
+ EFIAPI
+ UniXNULog (
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Main.c b/package/UniXNUPkg/Library/UniXNULib/Main.c
+index c54a57a..3134ca0 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Main.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Main.c
+@@ -11,6 +11,32 @@
+ 
+ STATIC EFI_SERIAL_IO_PROTOCOL  *mSerial;
+ 
++//
++// TB375FC: once the UniXNU UI owns the panel, the debug console must stop
++// writing to it.
++//
++// On this board the only log channel is FrameBufferSerialPortLib, which paints
++// text straight into the same framebuffer the menu draws into. When the
++// console scrolls past its last row it calls ZeroMem over the whole visible
++// surface, which erases the menu that was just drawn: the panel ends up
++// showing the last log line and nothing else. That is exactly the state the
++// unit was stuck in on 2026-11-07 - "menu: shown 4 entries" and a blank panel.
++//
++// The menu draws first (Menu.c calls UniXNUUiDrawFrame) and logs second, so
++// the log line that reports the menu is what destroys it. Setting this flag
++// when the UI enters graphics mode keeps the panel stable; the serial port, if
++// one exists, still receives every line.
++//
++STATIC BOOLEAN  mPanelOwnedByUi = FALSE;
++
++VOID
++UniXNULogYieldPanel (
++  VOID
++  )
++{
++  mPanelOwnedByUi = TRUE;
++}
++
+ VOID
+ UniXNULogInit (
+   VOID
+@@ -39,7 +65,10 @@ UniXNULog (
+   VA_END (Args);
+   AsciiStrCatS (Line, sizeof (Line), "\r\n");
+ 
+-  DEBUG ((PcdGet32 (PcdUniXNUDebugLevel), "%a", Line));
++  if (!mPanelOwnedByUi) {
++    DEBUG ((PcdGet32 (PcdUniXNUDebugLevel), "%a", Line));
++  }
++
+   if (mSerial != NULL) {
+     Size = AsciiStrLen (Line);
+     mSerial->Write (mSerial, &Size, Line);
+@@ -168,4 +197,4 @@ UniXNURun (
+     gBS->SetWatchdogTimer (0, 0, 0, NULL);
+     Countdown = FALSE;
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Menu.c b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+index e3e4619..3d849a0 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Menu.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+@@ -124,6 +124,27 @@ UniXNUMenuRun (
+     RotateMs = DEFAULT_ROTATE_SEC * 1000;
+   }
+ 
++  //
++  // Log BEFORE drawing, never after.
++  //
++  // On a board whose only log channel is a framebuffer console, the console
++  // and this menu share one surface. Logging after drawing therefore destroys
++  // the very frame it is reporting: the console paints the line over the menu,
++  // and once it scrolls past its last row it clears the whole visible area.
++  // That is exactly the state the TB375FC unit was stuck in - a menu that had
++  // been drawn correctly, replaced by a single line reading "menu: shown 4
++  // entries". Measured on 2026-11-07.
++  //
++  UniXNULog (
++    "menu: shown %u entries, default %u '%a', timeout %d ms, input %a, rotate %u ms",
++    (UINT32)Count,
++    (UINT32)Config->DefaultIndex,
++    (Config->Entries[Config->DefaultIndex].Id != NULL) ? Config->Entries[Config->DefaultIndex].Id : "?",
++    (INT32)RemainingMs,
++    HasInput ? "yes" : "no",
++    (UINT32)RotateMs
++    );
++
+   UniXNUUiDrawFrame (Ui, Config);
+   for (Index = 0; Index < Count; Index++) {
+     UniXNUUiDrawEntry (Ui, Config, Index, Index == Selected);
+@@ -139,16 +160,6 @@ UniXNUMenuRun (
+     UniXNUUiDrawStatus (Ui, 2, Ui->Notice);
+   }
+ 
+-  UniXNULog (
+-    "menu: shown %u entries, default %u '%a', timeout %d ms, input %a, rotate %u ms",
+-    (UINT32)Count,
+-    (UINT32)Config->DefaultIndex,
+-    (Config->Entries[Config->DefaultIndex].Id != NULL) ? Config->Entries[Config->DefaultIndex].Id : "?",
+-    (INT32)RemainingMs,
+-    HasInput ? "yes" : "no",
+-    (UINT32)RotateMs
+-    );
+-
+   if (RemainingMs == 0) {
+     UniXNULog ("menu: timeout 0, booting default");
+     return Config->DefaultIndex;
+@@ -480,4 +491,4 @@ UniXNUMenuConfirm (
+ 
+     return FALSE;
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Ui.c b/package/UniXNUPkg/Library/UniXNULib/Ui.c
+index 4b06ab4..393a036 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Ui.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Ui.c
+@@ -691,6 +691,13 @@ UniXNUUiInit (
+ 
+   if (Ui->Mode == UniXNUUiGraphics) {
+     UniXNULog ("ui: graphics %ux%u, scale %u, %a layout", Ui->Width, Ui->Height, (UINT32)Ui->Scale, Ui->Portrait ? "portrait" : "landscape");
++
++    //
++    // The menu is about to be drawn into this same framebuffer. Stop logging
++    // to it, or the console's scroll-clear will erase the menu (see the long
++    // note in Main.c).
++    //
++    UniXNULogYieldPanel ();
+   } else if (Ui->Mode == UniXNUUiText) {
+     UniXNULog ("ui: text console %ux%u", (UINT32)Ui->TextColumns, (UINT32)Ui->TextRows);
+   } else {
+@@ -915,4 +922,4 @@ UniXNUUiDrawStatus (
+   Y  = Ui->FooterTop + Line * (Ch + Ch / 3);
+   FillRect (Ui, 0, Y, Ui->Width, Ch, mBackground);
+   DrawCentered (Ui, Y, Text, Ui->Scale, (Line == 0) ? mText : mDim);
+-}
++}
+\ No newline at end of file

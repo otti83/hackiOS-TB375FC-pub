@@ -1,0 +1,189 @@
+== FD 5908a4f16ce7a0e8f4fe13d76c6724fada374b9ed15b97f188d2918875eaf8bd
+== payload fc1630a45c6a87c4ade25c5e4a0dc1083e344419aed6434dc008bcf706940197
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
++   10s DARWINBOOT: hand-off to the kernel
++   14s [HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
++   14s [HAKIOS-XNU] K2 boot CPU: MMU and caches on next
++   14s [HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, every end (STOP, stall, panic) returns to Android: hold hakios-hold s, then PSCI S
++   14s [HAKIOS-XNU] TOPRGU mapped: markers until K11, then only the 1 s pulse kick the watchdog
++   14s [HAKIOS-XNU] K0a and K0b found in the ring
++   14s [HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
++   14s [HAKIOS-XNU] K4 serial_init
++   14s [HAKIOS-XNU] stage: kprintf
++   14s [HAKIOS-XNU] K5 PE_create_console
++   14s [HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
++   14s [HAKIOS-XNU] K5c no panic region (none in the ADT)
++   14s [HAKIOS-XNU] K5d initialize console: graphics mode
++   14s [HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff168a81000
++   14s [HAKIOS-XNU] K6 PE_create_console returned
++   14s [HAKIOS-XNU] K7 PE_init_printf returned
++   14s [HAKIOS-XNU] K8 machine_startup
++   14s [HAKIOS-XNU] K9 kernel_bootstrap
++   14s [HAKIOS-XNU] stage: vm_mem_bootstrap
++   14s [HAKIOS-XNU] stage: pmap_steal
++   14s [HAKIOS-XNU] stage: kmem
++   14s [HAKIOS-XNU] stage: zalloc
++   14s [HAKIOS-XNU] stage: atm_init
++   14s [HAKIOS-XNU] stage: ktrace
++   14s [HAKIOS-XNU] stage: percpu
++   14s [HAKIOS-XNU] stage: event
++   14s [HAKIOS-XNU] stage: codesigning
++   14s [HAKIOS-XNU] stage: oslog
++   14s [HAKIOS-XNU] stage: UBSan minimal runtime init
++   14s [HAKIOS-XNU] stage: telemetry_init
++   14s [HAKIOS-XNU] stage: console_init
++   14s [HAKIOS-XNU] stage: stackshot_init
++   14s [HAKIOS-XNU] stage: sched_init
++   14s [HAKIOS-XNU] stage: mac_policy_init
++   14s [HAKIOS-XNU] stage: mach_ipc
++   14s [HAKIOS-XNU] stage: PMAP_ACTIVATE_KERNEL
++   14s [HAKIOS-XNU] stage: mapping_free_prime
++   14s [HAKIOS-XNU] stage: machine_init
++   14s [HAKIOS-XNU] stage: thread_machine_init_template
++   14s [HAKIOS-XNU] stage: clock_init
++   14s [HAKIOS-XNU] stage: thread_group_init
++   14s [HAKIOS-XNU] stage: coalitions_init
++   14s [HAKIOS-XNU] stage: code_signing_init
++   14s [HAKIOS-XNU] stage: task_init
++   14s [HAKIOS-XNU] stage: thread_init
++   14s [HAKIOS-XNU] stage: restartable_init
++   14s [HAKIOS-XNU] stage: workq_init
++   14s [HAKIOS-XNU] stage: turnstiles_init
++   14s [HAKIOS-XNU] stage: mach_init_activity_id
++   14s [HAKIOS-XNU] stage: exception_init
++   14s [HAKIOS-XNU] stage: kernel_thread_create
++   14s [HAKIOS-XNU] stage: load_context - done
++   14s [HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
++   14s [HAKIOS-XNU] stage: idle_thread_create
++   14s [HAKIOS-XNU] stage: sched_startup
++   14s [HAKIOS-XNU] stage: thread_daemon_init
++   14s [HAKIOS-XNU] stage: thread_call
++   14s [HAKIOS-XNU] stage: thread_bind
++   14s [HAKIOS-XNU] stage: mapping_adjust
++   14s [HAKIOS-XNU] stage: clock_service_create
++   14s [HAKIOS-XNU] stage: kdp_init
++   14s [HAKIOS-XNU] stage: bootprofile_init
++   14s [HAKIOS-XNU] stage: sysctl
++   14s [HAKIOS-XNU] stage: PE_init_iokit
++   14s [HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
++   14s [HAKIOS-XNU] K11 PE_init_iokit
++   14s [HAKIOS-XNU] K12 PE_init_iokit returned
++   14s [HAKIOS-XNU] stage: early_boot
++   14s [HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff168a81000
++   14s [HAKIOS-XNU] stage: mac_policy_initmach
++   14s [HAKIOS-XNU] stage: vnguard_policy_init
++   14s [HAKIOS-XNU] stage: dtrace_early_init
++   14s [HAKIOS-XNU] stage: trust_cache_init
++   14s [HAKIOS-XNU] stage: OSKextRemoveKextBootstrap
++   14s [HAKIOS-XNU] stage: machine_lockdown
++   14s [HAKIOS-XNU] stage: kernel_do_post - done
++   14s [HAKIOS-XNU] stage: PE_lockdown_iokit
++   14s [HAKIOS-XNU] K13 bsd_init
++   14s [HAKIOS-XNU] stage: bsd_init enter
++   14s [HAKIOS-XNU] bsd_init: calling kauth_init
++   14s [HAKIOS-XNU] bsd_init: calling process_name
++   14s [HAKIOS-XNU] bsd_init: calling get_bsdthread_info
++   14s [HAKIOS-XNU] bsd_init: calling chgproccnt
++   14s [HAKIOS-XNU] bsd_init: calling kmem_suballoc
++   14s [HAKIOS-XNU] bsd_init: calling bsd_bufferinit
++   17s [HAKIOS-XNU] bsd_init: calling IOKitInitializeTime
++   17s [HAKIOS-XNU] bsd_init: calling vfsinit
++   17s [HAKIOS-XNU] bsd_init: calling proc_uuid_policy_init()
++   17s [HAKIOS-XNU] bsd_init: calling mbinit
++   17s [HAKIOS-XNU] bsd_init: calling knote_init
++   17s [HAKIOS-XNU] bsd_init: calling eventhandler_init
++   17s [HAKIOS-XNU] bsd_init: calling aio_init
++   17s [HAKIOS-XNU] bsd_init: calling pshm_cache_init
++   17s [HAKIOS-XNU] bsd_init: calling psem_cache_init
++   17s [HAKIOS-XNU] bsd_init: calling nwk_wq_init
++   17s [HAKIOS-XNU] bsd_init: calling dlil_init
++   17s [HAKIOS-XNU] bsd_init: calling socketinit
++   17s [HAKIOS-XNU] bsd_init: calling domaininit
++   17s [HAKIOS-XNU] bsd_init: calling skywalk_init
++   17s [HAKIOS-XNU] bsd_init: calling memorystatus_freeze_init
++   17s [HAKIOS-XNU] bsd_init: calling memorystatus_init
++   17s [HAKIOS-XNU] bsd_init: calling sysctl_mib_init
++   17s [HAKIOS-XNU] bsd_init: calling bsd_autoconf
++   17s [HAKIOS-XNU] bsd_init: calling loopattach
++   17s [HAKIOS-XNU] bsd_init: calling ether_family_init
++   17s [HAKIOS-XNU] bsd_init: calling net_init_run
++   17s skip attaching fsw to lo0 using legacy TX model[HAKIOS-XNU] bsd_init: calling inittodr
++   17s [HAKIOS-XNU] bsd_init: calling setconf
++   17s [HAKIOS-XNU] FIRST WFI now: k3=1 s. If the screen dies here, WFI is the cause
++   17s [HAKIOS-XNU] K-idle: first WFI returned after 104916 us (woken by an interrupt)
++   24s [HAKIOS-XNU] idle: wfi=12 idle=99% irq=24 pulse=10
++   25s [HAKIOS-XNU] mem: span phys=0x10007c000 max_mem=0x130000000 pages=1208265 (4 KiB)
++   25s [HAKIOS-XNU] mem: t=10s free=1203791 active=0 inactive=0 wire=41375 avail=1203791 crit=49807 compressed=0 jetsam=0 execs=0
++   35s [HAKIOS-XNU] idle: wfi=24 idle=99% irq=37 pulse=20
++   35s [HAKIOS-XNU] mem: t=20s free=1203791 active=0 inactive=0 wire=41375 avail=1203791 crit=49807 compressed=0 jetsam=0 execs=0
++   49s [HAKIOS-XNU] idle: wfi=36 idle=99% irq=49 pulse=30
++   49s [HAKIOS-XNU] mem: t=30s free=1203791 active=0 inactive=0 wire=41375 avail=1203791 crit=49807 compressed=0 jetsam=0 execs=0
++   56s [HAKIOS-XNU] idle: wfi=48 idle=99% irq=61 pulse=40
++   56s [HAKIOS-XNU] mem: t=40s free=1203791 active=0 inactive=0 wire=41375 avail=1203791 crit=49807 compressed=0 jetsam=0 execs=0
++   56s [HAKIOS-XNU] STOP: observation limit, 40 s after the pulse start (K11); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop armed (hold
++   60s [HAKIOS-XNU] reset: PSCI SYSTEM_RESET (observation limit, 40 s after the pulse start (K11)); TOPRGU backstop armed
+== QEMU RESET (PSCI SYSTEM_RESET) at +61s: the VM paused on its reset request
+== stopped after 66s (QEMU reset at +61s)
+== qemu -d guest_errors,unimp lines: 0
+== ring: XNU lines
+1082
+837:[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+838:[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+840:[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, every end (STOP, stall, panic) returns to Android: hold hakios-hold s, then PSCI SYSTEM_RESET
+841:[HAKIOS-XNU] TOPRGU mapped: markers until K11, then only the 1 s pulse kick the watchdog
+842:[HAKIOS-XNU] K0a and K0b found in the ring
+843:[HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
+844:[HAKIOS-XNU] K4 serial_init
+845:[HAKIOS-XNU] stage: kprintf
+846:[HAKIOS-XNU] K5 PE_create_console
+847:[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+848:[HAKIOS-XNU] K5c no panic region (none in the ADT)
+849:[HAKIOS-XNU] K5d initialize console: graphics mode
+850:[HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff168a81000
+852:[HAKIOS-XNU] K6 PE_create_console returned
+853:[HAKIOS-XNU] K7 PE_init_printf returned
+854:[HAKIOS-XNU] K8 machine_startup
+855:[HAKIOS-XNU] K9 kernel_bootstrap
+857:[HAKIOS-XNU] stage: vm_mem_bootstrap
+858:[HAKIOS-XNU] stage: pmap_steal
+863:[HAKIOS-XNU] stage: kmem
+889:[HAKIOS-XNU] stage: zalloc
+903:[HAKIOS-XNU] stage: atm_init
+904:[HAKIOS-XNU] stage: ktrace
+905:[HAKIOS-XNU] stage: percpu
+906:[HAKIOS-XNU] stage: event
+907:[HAKIOS-XNU] stage: codesigning
+908:[HAKIOS-XNU] stage: oslog
+914:[HAKIOS-XNU] stage: UBSan minimal runtime init
+915:[HAKIOS-XNU] stage: telemetry_init
+916:[HAKIOS-XNU] stage: console_init
+917:[HAKIOS-XNU] stage: stackshot_init
+918:[HAKIOS-XNU] stage: sched_init
+921:[HAKIOS-XNU] stage: mac_policy_init
+922:[HAKIOS-XNU] stage: mach_ipc
+924:[HAKIOS-XNU] stage: PMAP_ACTIVATE_KERNEL
+925:[HAKIOS-XNU] stage: mapping_free_prime
+926:[HAKIOS-XNU] stage: machine_init
+928:[HAKIOS-XNU] stage: thread_machine_init_template
+929:[HAKIOS-XNU] stage: clock_init
+930:[HAKIOS-XNU] stage: thread_group_init
+931:[HAKIOS-XNU] stage: coalitions_init
+932:[HAKIOS-XNU] stage: code_signing_init
+933:[HAKIOS-XNU] stage: task_init
+934:[HAKIOS-XNU] stage: thread_init
+935:[HAKIOS-XNU] stage: restartable_init
+936:[HAKIOS-XNU] stage: workq_init
+937:[HAKIOS-XNU] stage: turnstiles_init
+938:[HAKIOS-XNU] stage: mach_init_activity_id
+939:[HAKIOS-XNU] stage: exception_init
+941:[HAKIOS-XNU] stage: kernel_thread_create
+942:[HAKIOS-XNU] stage: load_context - done
+943:[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+944:[HAKIOS-XNU] stage: idle_thread_create
+945:[HAKIOS-XNU] stage: sched_startup
+946:[HAKIOS-XNU] stage: thread_daemon_init
+947:[HAKIOS-XNU] stage: thread_call
+948:[HAKIOS-XNU] stage: thread_bind
+949:[HAKIOS-XNU] stage: mapping_adjust
+950:[HAKIOS-XNU] stage: clock_service_create
+951:[HAKIOS-XNU] stage: kdp_init

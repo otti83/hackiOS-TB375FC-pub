@@ -1,0 +1,84 @@
+From 18155b4e441b68d54f841f08b7633f90822eb596 Mon Sep 17 00:00:00 2001
+From: Shad0w23333 <62667668+Shad0w23333@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 10:33:24 -0800
+Subject: [PATCH 273/319] docs(drivers): add the Adreno830 community driver for
+ the OnePlus 13T
+
+---
+ docs/drivers/community-adreno830.md    | 15 +++++++++++++++
+ docs/drivers/repositories.md           |  1 +
+ docs/zh/drivers/community-adreno830.md | 15 +++++++++++++++
+ docs/zh/drivers/repositories.md        |  1 +
+ 4 files changed, 32 insertions(+)
+ create mode 100644 docs/drivers/community-adreno830.md
+ create mode 100644 docs/zh/drivers/community-adreno830.md
+
+diff --git a/docs/drivers/community-adreno830.md b/docs/drivers/community-adreno830.md
+new file mode 100644
+index 0000000..a1e7b3e
+--- /dev/null
++++ b/docs/drivers/community-adreno830.md
+@@ -0,0 +1,15 @@
++# Adreno830
++
++Adreno 830 (Gen8) kernel GPU driver for the OnePlus 13T (PKX110, SM8750), started from Adreno740 `5c8c145`. It brings up the GMU, CP and SMMU and serves the accelerator interfaces that AdrenoMetal, metal2vulkan and Turnip use.
++
++| Repository | Maintainer | Scope |
++| --- | --- | --- |
++| [Adreno830](https://github.com/Shad0w23333/Adreno830) | [Shad0w23333](https://github.com/Shad0w23333) | Adreno 830 kernel GPU driver for the OnePlus 13T (PKX110, SM8750). Its board inputs are in the device repository [Shad0w23333/UniXNU-Pagani_SM8750](https://github.com/Shad0w23333/UniXNU-Pagani_SM8750). |
++
++## State
++
++OnePlus 13T, iPadOS 17.7.11 (21H461), 2026-10-30 to 2026-11-01: the driver runs the desktop through Metal on hardware; system apps, widgets and Control Center render. Host tests: 45 passed, 1 skipped. See [docs/PROGRESS.md](https://github.com/Shad0w23333/Adreno830/blob/main/docs/PROGRESS.md).
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the driver and its state; it does not take over maintenance.
+diff --git a/docs/drivers/repositories.md b/docs/drivers/repositories.md
+index 4215b1d..98d920f 100644
+--- a/docs/drivers/repositories.md
++++ b/docs/drivers/repositories.md
+@@ -52,6 +52,7 @@ These repositories are maintained by their owners. They are linked from the devi
+ | NativeEmmc | Redmi Note 9 | [Dracen-W/NativeEmmc](https://github.com/Dracen-W/NativeEmmc) | [NativeEmmc](/drivers/community-native-emmc) |
+ | NativeDwc3 | Xiaomi Pad 5 | [Lux12138/NativeDwc3](https://github.com/Lux12138/NativeDwc3) | [NativeDwc3](/drivers/community-native-dwc3) |
+ | unixnu-nativefocaltechtouch | Galaxy Tab S7 FE Wi-Fi | [RigoLigoRLC/unixnu-nativefocaltechtouch](https://github.com/RigoLigoRLC/unixnu-nativefocaltechtouch) | [unixnu-nativefocaltechtouch](/drivers/community-nativefocaltechtouch) |
++| Adreno830 | OnePlus 13T (SM8750) | [Shad0w23333/Adreno830](https://github.com/Shad0w23333/Adreno830) | [Adreno830](/drivers/community-adreno830) |
+ 
+ ## Device forks
+ 
+diff --git a/docs/zh/drivers/community-adreno830.md b/docs/zh/drivers/community-adreno830.md
+new file mode 100644
+index 0000000..5db4921
+--- /dev/null
++++ b/docs/zh/drivers/community-adreno830.md
+@@ -0,0 +1,15 @@
++# Adreno830
++
++面向一加 13T（PKX110，SM8750）的 Adreno 830（Gen8）内核 GPU 驱动，从 Adreno740 `5c8c145` 起步。它拉起 GMU、CP 和 SMMU，并提供 AdrenoMetal、metal2vulkan 和 Turnip 使用的加速器接口。
++
++| 仓库 | 维护者 | 范围 |
++| --- | --- | --- |
++| [Adreno830](https://github.com/Shad0w23333/Adreno830) | [Shad0w23333](https://github.com/Shad0w23333) | 面向一加 13T（PKX110，SM8750）的 Adreno 830 内核 GPU 驱动。板级输入在设备仓库 [Shad0w23333/UniXNU-Pagani_SM8750](https://github.com/Shad0w23333/UniXNU-Pagani_SM8750)。 |
++
++## 状态
++
++一加 13T，iPadOS 17.7.11（21H461），2026-10-30 至 2026-11-01：驱动在真机上通过 Metal 跑桌面，系统应用、小组件和控制中心都能渲染。主机测试 45 项通过、1 项跳过。详见 [docs/PROGRESS.md](https://github.com/Shad0w23333/Adreno830/blob/main/docs/PROGRESS.md)。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录驱动及其状态，不接管维护。
+diff --git a/docs/zh/drivers/repositories.md b/docs/zh/drivers/repositories.md
+index cd8998f..6245dcc 100644
+--- a/docs/zh/drivers/repositories.md
++++ b/docs/zh/drivers/repositories.md
+@@ -52,6 +52,7 @@
+ | NativeEmmc | Redmi Note 9 | [Dracen-W/NativeEmmc](https://github.com/Dracen-W/NativeEmmc) | [NativeEmmc](/zh/drivers/community-native-emmc) |
+ | NativeDwc3 | 小米平板 5 | [Lux12138/NativeDwc3](https://github.com/Lux12138/NativeDwc3) | [NativeDwc3](/zh/drivers/community-native-dwc3) |
+ | unixnu-nativefocaltechtouch | Galaxy Tab S7 FE Wi-Fi | [RigoLigoRLC/unixnu-nativefocaltechtouch](https://github.com/RigoLigoRLC/unixnu-nativefocaltechtouch) | [unixnu-nativefocaltechtouch](/zh/drivers/community-nativefocaltechtouch) |
++| Adreno830 | 一加 13T（SM8750） | [Shad0w23333/Adreno830](https://github.com/Shad0w23333/Adreno830) | [Adreno830](/zh/drivers/community-adreno830) |
+ 
+ ## 设备分支
+ 
+-- 
+2.43.0
+

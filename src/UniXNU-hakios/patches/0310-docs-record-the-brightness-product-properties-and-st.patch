@@ -1,0 +1,62 @@
+From b936519575e532872ad86456657bcb9cef9915df Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Sat, 7 Nov 2026 03:02:26 +0800
+Subject: [PATCH 310/319] docs: record the brightness product properties and
+ state
+
+---
+ docs/drivers/sheng-backlight.md    | 6 ++++--
+ docs/zh/drivers/sheng-backlight.md | 6 ++++--
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/docs/drivers/sheng-backlight.md b/docs/drivers/sheng-backlight.md
+index c61a773..526d09f 100644
+--- a/docs/drivers/sheng-backlight.md
++++ b/docs/drivers/sheng-backlight.md
+@@ -11,8 +11,8 @@ Device: Xiaomi Pad 6S Pro (sheng).
+ | OS | State | Features |
+ | --- | --- | --- |
+ | iPadOS 17 | Working | Manual brightness, backlight off on sleep |
+-| iPadOS 27.0.1 (24A446) | Working | `BrightnessControl` reads the nits range and slider table; the driver reads the level from both controllers |
+-| iPadOS 27.0.1 (24A446) | Not verified | The slider reaching the panel, backlight off on sleep |
++| iPadOS 27.0.1 (24A446) | Working | Manual brightness |
++| iPadOS 27.0.1 (24A446) | Not verified | Backlight off on sleep |
+ 
+ ## Hardware
+ 
+@@ -32,6 +32,8 @@ Published properties:
+ | `IODisplayParameters.brightness` | iPadOS 17 | `min`, `max`, `value` as levels |
+ | `IODisplayParameters.BrightnessMilliNits` | `BrightnessControl`, iPadOS 27 | `min`, `max`, `value` in millinits |
+ | `backlight-marketing-table` | CoreBrightness, iPadOS 27 | Signed 16.16 nits at equally spaced slider positions. Display creation fails without it |
++| `LmaxProduct` | `BrightnessControl`, iPadOS 27 | 4 bytes of 16.16 nits. At zero the slider table rescales to infinity and every position means the maximum |
++| `LmidProduct`, `LminProduct` | `BrightnessControl`, iPadOS 27 | Numbers in nits |
+ | `backlight-calibration-parameters` | CoreBrightness, iPadOS 27 | `lMinProduct`, `lMidProduct`, `lMaxProduct`, `lMinPanel`, `lMidPanel`, `lMaxPanel` as 16.16 nits |
+ 
+ Accepted requests:
+diff --git a/docs/zh/drivers/sheng-backlight.md b/docs/zh/drivers/sheng-backlight.md
+index 7990278..af9100a 100644
+--- a/docs/zh/drivers/sheng-backlight.md
++++ b/docs/zh/drivers/sheng-backlight.md
+@@ -11,8 +11,8 @@ ShengBacklight 把 sheng 面板的两颗 KTZ8866 背光控制器接入 CoreBrigh
+ | 系统 | 状态 | 功能 |
+ | --- | --- | --- |
+ | iPadOS 17 | 可用 | 手动调节亮度，熄屏关闭背光 |
+-| iPadOS 27.0.1（24A446） | 可用 | `BrightnessControl` 读取尼特范围和滑块表，驱动读取两颗控制器的等级 |
+-| iPadOS 27.0.1（24A446） | 未验证 | 滑块调节面板亮度，熄屏关闭背光 |
++| iPadOS 27.0.1（24A446） | 可用 | 手动调节亮度 |
++| iPadOS 27.0.1（24A446） | 未验证 | 熄屏关闭背光 |
+ 
+ ## 硬件
+ 
+@@ -32,6 +32,8 @@ ShengBacklight 把 sheng 面板的两颗 KTZ8866 背光控制器接入 CoreBrigh
+ | `IODisplayParameters.brightness` | iPadOS 17 | 以等级表示的 `min`、`max`、`value` |
+ | `IODisplayParameters.BrightnessMilliNits` | `BrightnessControl`，iPadOS 27 | 以毫尼特表示的 `min`、`max`、`value` |
+ | `backlight-marketing-table` | CoreBrightness，iPadOS 27 | 滑块等间距位置对应的有符号 16.16 尼特。缺少时无法创建显示对象 |
++| `LmaxProduct` | `BrightnessControl`，iPadOS 27 | 4 字节的 16.16 尼特。为 0 时滑块表缩放为无穷大，所有位置都对应最大值 |
++| `LmidProduct`、`LminProduct` | `BrightnessControl`，iPadOS 27 | 以尼特表示的数值 |
+ | `backlight-calibration-parameters` | CoreBrightness，iPadOS 27 | `lMinProduct`、`lMidProduct`、`lMaxProduct`、`lMinPanel`、`lMidPanel`、`lMaxPanel`，均为 16.16 尼特 |
+ 
+ 接受的请求：
+-- 
+2.43.0
+

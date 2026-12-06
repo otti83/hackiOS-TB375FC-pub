@@ -1,0 +1,40 @@
+From 80534d64e343318ed8a665e5e5cd7fff6eda60f7 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Wed, 4 Nov 2026 19:35:50 +0800
+Subject: [PATCH 265/319] docs: record missing Home Screen artwork with the
+ icon agent disabled
+
+---
+ docs/guide/skip-setup.md    | 2 +-
+ docs/zh/guide/skip-setup.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index e5b1928..159cede 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -89,7 +89,7 @@ Setup depends on services that do not run on this platform. The board disables t
+ sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
+ ```
+ 
+-For a sheng icon service comparison, `sheng-lite=2` extends the usual `sheng-lite=1` job list with `com.apple.iconservices.iconservicesagent`. The board writes the policy before launchd starts. This can leave uncached app icons blank.
++For a sheng icon service comparison, `sheng-lite=2` extends the usual `sheng-lite=1` job list with `com.apple.iconservices.iconservicesagent`. The board writes the policy before launchd starts. On the tested iPadOS 27 boot, all app icon artwork was missing from the visible Home Screen and Dock. Settings still opened.
+ 
+ `com.apple.CommCenter` is the cellular service. The list is board specific. Keep the services the userland needs and remove the ones that block the first boot.
+ 
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index 43d0151..516b775 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -89,7 +89,7 @@ Setup 依赖的服务在这个平台上不运行。板级文件用启动参数
+ sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
+ ```
+ 
+-在 sheng 上对比图标服务时，`sheng-lite=2` 会在 `sheng-lite=1` 的作业名单中额外停用 `com.apple.iconservices.iconservicesagent`。板级代码在 launchd 启动前写入策略。没有缓存的应用图标可能显示为空白。
++在 sheng 上对比图标服务时，`sheng-lite=2` 会在 `sheng-lite=1` 的作业名单中额外停用 `com.apple.iconservices.iconservicesagent`。板级代码在 launchd 启动前写入策略。在 iPadOS 27 真机测试中，当前主屏页面和 Dock 上的应用图标图案全部缺失，「设置」仍可打开。
+ 
+ `com.apple.CommCenter` 是蜂窝服务。列表是板级配置。保留用户态需要的服务，移除阻塞首次启动的服务。
+ 
+-- 
+2.43.0
+

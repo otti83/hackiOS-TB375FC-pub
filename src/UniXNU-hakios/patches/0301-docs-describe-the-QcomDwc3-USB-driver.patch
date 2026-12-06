@@ -1,0 +1,244 @@
+From f2823cd82ec0a36479c8e10a025d81dd85daaa50 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Fri, 6 Nov 2026 23:34:22 +0800
+Subject: [PATCH 301/319] docs: describe the QcomDwc3 USB driver
+
+Add the driver page in both languages and list it in the adaptation sequence.
+Describe the union statfs patch and the USB and lock state boot arguments.
+---
+ docs/.vitepress/config.mts               |  1 +
+ docs/drivers/apple-key-store-state.md    |  2 ++
+ docs/drivers/qcom-dwc3.md                | 45 ++++++++++++++++++++++++
+ docs/porting/drivers.md                  |  1 +
+ docs/xnu/boot-arguments.md               |  4 +++
+ docs/xnu/patch-reference.md              |  1 +
+ docs/zh/drivers/apple-key-store-state.md |  2 ++
+ docs/zh/drivers/qcom-dwc3.md             | 45 ++++++++++++++++++++++++
+ docs/zh/porting/drivers.md               |  1 +
+ docs/zh/xnu/boot-arguments.md            |  4 +++
+ docs/zh/xnu/patch-reference.md           |  1 +
+ 11 files changed, 107 insertions(+)
+ create mode 100644 docs/drivers/qcom-dwc3.md
+ create mode 100644 docs/zh/drivers/qcom-dwc3.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 8f92470..af454bb 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -67,6 +67,7 @@ function taskSidebars(prefix: string, zh: boolean) {
+       item('GPU and Metal', 'GPU 与 Metal', 'porting/gpu'),
+       item('Wi-Fi', 'Wi-Fi', 'porting/network'),
+       item('Bluetooth', '蓝牙', 'drivers/qca-bluetooth'),
++      item('USB', 'USB', 'drivers/qcom-dwc3'),
+       item('Baseband and cellular', '基带与移动网络', 'porting/baseband'),
+       item('DSP, audio and power', 'DSP、音频与电源', 'porting/power'),
+       item('Develop a driver', '开发驱动', 'drivers/overview'),
+diff --git a/docs/drivers/apple-key-store-state.md b/docs/drivers/apple-key-store-state.md
+index fc012c1..053b14f 100644
+--- a/docs/drivers/apple-key-store-state.md
++++ b/docs/drivers/apple-key-store-state.md
+@@ -10,6 +10,8 @@ The component handles AppleKeyStore selectors and the state callbacks used by th
+ 
+ Key wrapping is software: the device key derives from the identity the board returns through `native_aks_device_id`, and the keychain uses it to store and read items. This is not hardware data protection. Reference key operations and device lock are unsupported.
+ 
++Without a keybag the board sets `sheng-aks-sls=3`, which reports no passcode.
++
+ ## Integration
+ 
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+diff --git a/docs/drivers/qcom-dwc3.md b/docs/drivers/qcom-dwc3.md
+new file mode 100644
+index 0000000..00a9c9a
+--- /dev/null
++++ b/docs/drivers/qcom-dwc3.md
+@@ -0,0 +1,45 @@
++# QcomDwc3
++
++QcomDwc3 runs Apple's USB device and host stacks on a Qualcomm DWC3 controller.
++
++[Source](https://github.com/UniXNU/UniXNU-sheng/tree/main/drivers/QcomDwc3).
++
++## Status
++
++Device: Xiaomi Pad 6S Pro (sheng), iPadOS 27.0.1 (24A446).
++
++| State | Features |
++| --- | --- |
++| Working | Enumeration at 10 Gbps on a USB 3 cable and 480 Mbps on a USB 2 cable, re-enumeration, Trust dialog, pairing with a Mac, lockdown sessions and service start |
++| Partial | Host mode: Apple's xHCI stack runs and completes commands; enumerating a peripheral is not verified |
++| Not tested | Sustained transfers, app installation, the reverse cable orientation on USB 3 |
++
++`fairplayd.A2` and `adid` stay disabled. With both enabled, SpringBoard does not finish starting.
++
++## Layers
++
++`QcomDwc3Xdci` derives from `AppleUSBXDCI` and `QcomDwc3Xhci` from `AppleUSBXHCI`. Each supplies the register window, interrupt, power and PHYs. `IOUSBDeviceFamily`, `AppleUSBDeviceMux`, `IOUSBHostFamily`, `USBDeviceConfiguration` and `lockdownd` run unchanged.
++
++UCSI over the charger's GLINK channel reports the cable partner: a host selects device mode and a peripheral selects host mode. Until UCSI answers, the charger's online value stands in for a host. One role runs at a time, with a core soft reset between roles.
++
++## Board integration
++
++The board supplies the eUSB2 repeater, QMP PHY, retimer, rails and SMMU context. On sheng, `sheng-usb=1` starts the driver. The eUSB2 reference is 38.4 MHz. Stream 0x40 uses its own stage 1 context with write-back inner shareable blocks, because `AppleUSBXDCI` does no cache maintenance.
++
++`AppleUSBXDCI` has no personality, so the driver loads the kext before registering its subclass. The prelink roots add the device and host stacks and leave out `AppleOnboardSerial` and `AppleSMC`, which the host stack only names in a metaclass comparison.
++
++## Pairing with a Mac
++
++A Mac and `lockdownd` need these system answers:
++
++| Answer | Source | Effect |
++| --- | --- | --- |
++| `chip-id`, `board-id`, `security-domain` in `/chosen` | Board and OS profile | MobileDevice finds the model in its device map and needs no software update |
++| One file system number for `/System` and system daemons | [`native-union-statfs-fsid`](/xnu/patch-reference) | SpringBoard accepts the daemon's `CFUserNotification` and shows Trust |
++| Lock state 3, no passcode | [`sheng-aks-sls=3`](/drivers/apple-key-store-state) | `lockdownd` completes Trust without asking for a passcode |
++
++## Verification
++
++1. Boot and connect the tablet to a Mac.
++2. Unlock the tablet and tap Trust.
++3. The Mac reports the device as paired and lockdown sessions start.
+diff --git a/docs/porting/drivers.md b/docs/porting/drivers.md
+index 3e0b0f7..0b705a8 100644
+--- a/docs/porting/drivers.md
++++ b/docs/porting/drivers.md
+@@ -43,6 +43,7 @@ Use the reported target tree for low-level build commands. Components are under
+ | 5 | GPU and Metal | [GPU](/porting/gpu) | Adreno740, AdrenoMetal, Sm8550Platform, AdrenoFirmware, AdrenoPM4, AirNir |
+ | 6 | Wi-Fi | [Network](/porting/network) | Ath12kWifi, WifiProbe, WifiNet, MhiBoot |
+ | 6 | Bluetooth | [QcaBluetooth](/drivers/qca-bluetooth) | Linux initialization, GENI DMA, UART.SK, BlueTool |
++| 6 | USB | [QcomDwc3](/drivers/qcom-dwc3) | AppleUSBXDCI, AppleUSBXHCI, UCSI, eUSB2, QMP PHY |
+ | 6a | Baseband and cellular, when fitted | [Baseband](/porting/baseband) | QcomBaseband, modem boot, QRTR, IPA/GSI |
+ | 7 | DSP, audio, battery, CPU frequency, platform power | [DSP and power](/porting/power) | AdspProbe, AudioProbe, ShengBattery, CpuFreqProbe, ShengPlatformPower |
+ | 8 | OS services and packaging | [OS integration](/porting/platform#block-and-os-services) and [firmware](/porting/uefi-firmware) | SoftwareAES, AppleKeyStoreState, XnuPrelink, DarwinBoot, ShengPreflight |
+diff --git a/docs/xnu/boot-arguments.md b/docs/xnu/boot-arguments.md
+index 1d669dc..68f6dcd 100644
+--- a/docs/xnu/boot-arguments.md
++++ b/docs/xnu/boot-arguments.md
+@@ -67,6 +67,10 @@ Use `amfi_get_out_of_my_way=1` only in a diagnostic boot. It changes the securit
+ | `sheng-touch-mode=<n>` | Forces the touch SPI mode |
+ | `sheng-touch-hid=1` | Publishes touch contacts to HID |
+ | `sheng-aks=1` | Enables the AKS path |
++| `sheng-aks-sls=<n>` | Selects the reported lock state; 3 means no passcode |
++| `sheng-usb=<n>` | Runs QcomDwc3; 2 adds register sampling, 3 also cycles the bus once |
++| `sheng-usb-host=<s>` | Forces USB host mode after a delay |
++| `sheng-usb-back=<s>` | Returns to the cable's role after this time in forced host mode |
+ | `sheng-gpu-power=<n>` | Selects the GPU power sequence |
+ | `sheng-gpu-metal=1` | Enables the Metal path |
+ | `sheng-gpu-addon=1` | Mounts the GPU addon content |
+diff --git a/docs/xnu/patch-reference.md b/docs/xnu/patch-reference.md
+index 389bf92..71e8c35 100644
+--- a/docs/xnu/patch-reference.md
++++ b/docs/xnu/patch-reference.md
+@@ -83,6 +83,7 @@ Format 2 applies `[kernel] patch_series` in declared order. Series can reference
+ | `native-priv-work-interval` | Grants `PRIV_WORK_INTERVAL` before policy evaluation |
+ | `native-work-interval-soft-fail` | Soft-fails a refused CA client work interval |
+ | `native-union-getattrlistbulk` | Continues a bulk directory read in the lower union directory |
++| `native-union-statfs-fsid` | Reports the root volume's file system number through `statfs64` for a union over the root |
+ | `null-root-media` | Handles a null root in `IOService::setRootMedia` |
+ | `published-freezer-condition` | Fixes the freezer default condition |
+ 
+diff --git a/docs/zh/drivers/apple-key-store-state.md b/docs/zh/drivers/apple-key-store-state.md
+index f35f533..9c52e6f 100644
+--- a/docs/zh/drivers/apple-key-store-state.md
++++ b/docs/zh/drivers/apple-key-store-state.md
+@@ -10,6 +10,8 @@
+ 
+ 密钥封装由软件完成：设备密钥来自板级通过 `native_aks_device_id` 返回的标识，keychain 用它存取条目。这不是硬件数据保护。不支持引用密钥操作和设备锁定。
+ 
++没有 keybag 时，板级设置 `sheng-aks-sls=3`，上报无密码。
++
+ ## 集成
+ 
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+diff --git a/docs/zh/drivers/qcom-dwc3.md b/docs/zh/drivers/qcom-dwc3.md
+new file mode 100644
+index 0000000..c1f4114
+--- /dev/null
++++ b/docs/zh/drivers/qcom-dwc3.md
+@@ -0,0 +1,45 @@
++# QcomDwc3
++
++QcomDwc3 让苹果的 USB 设备栈和主机栈运行在高通 DWC3 控制器上。
++
++[源码](https://github.com/UniXNU/UniXNU-sheng/tree/main/drivers/QcomDwc3)。
++
++## 状态
++
++设备：小米平板 6S Pro（sheng），iPadOS 27.0.1（24A446）。
++
++| 状态 | 功能 |
++| --- | --- |
++| 可用 | USB 3 线缆 10 Gbps、USB 2 线缆 480 Mbps 枚举，重新枚举，信任弹窗，与 Mac 配对，lockdown 会话和服务启动 |
++| 部分可用 | 主机模式：苹果 xHCI 栈可运行并完成命令，外设枚举尚未验证 |
++| 未测试 | 持续传输、安装应用、USB 3 线缆反向插入 |
++
++`fairplayd.A2` 和 `adid` 保持禁用。两者都启用时，SpringBoard 无法完成启动。
++
++## 分层
++
++`QcomDwc3Xdci` 派生自 `AppleUSBXDCI`，`QcomDwc3Xhci` 派生自 `AppleUSBXHCI`。两者提供寄存器窗口、中断、电源和 PHY。`IOUSBDeviceFamily`、`AppleUSBDeviceMux`、`IOUSBHostFamily`、`USBDeviceConfiguration` 和 `lockdownd` 不做修改。
++
++UCSI 通过充电器的 GLINK 通道报告线缆对端：对端是主机时进入设备模式，对端是外设时进入主机模式。UCSI 应答前，用充电器的在线状态判断主机。同一时间只运行一个角色，切换角色时对核心做软复位。
++
++## 板级集成
++
++板级提供 eUSB2 中继器、QMP PHY、retimer、电源轨和 SMMU 上下文。在 sheng 上，`sheng-usb=1` 启动驱动。eUSB2 参考时钟为 38.4 MHz。`AppleUSBXDCI` 不做缓存维护，所以 stream 0x40 使用独立的 stage 1 上下文，并映射为 write-back inner shareable。
++
++`AppleUSBXDCI` 没有 personality，驱动要先加载该 kext，再注册子类。prelink roots 加入设备栈和主机栈，并排除 `AppleOnboardSerial` 和 `AppleSMC`，主机栈只在 metaclass 比较中用到这两者。
++
++## 与 Mac 配对
++
++Mac 和 `lockdownd` 需要系统给出以下信息：
++
++| 信息 | 来源 | 作用 |
++| --- | --- | --- |
++| `/chosen` 中的 `chip-id`、`board-id`、`security-domain` | 板级和 OS 配置 | MobileDevice 在设备表中找到型号，不要求更新软件 |
++| `/System` 与系统守护进程使用同一个文件系统编号 | [`native-union-statfs-fsid`](/zh/xnu/patch-reference) | SpringBoard 接受守护进程的 `CFUserNotification`，显示信任弹窗 |
++| 锁定状态 3，无密码 | [`sheng-aks-sls=3`](/zh/drivers/apple-key-store-state) | `lockdownd` 不要求输入密码即可完成信任 |
++
++## 验证
++
++1. 启动设备并连接 Mac。
++2. 解锁平板并点击“信任”。
++3. Mac 报告设备已配对，lockdown 会话随之启动。
+diff --git a/docs/zh/porting/drivers.md b/docs/zh/porting/drivers.md
+index e1f605c..0ebd29a 100644
+--- a/docs/zh/porting/drivers.md
++++ b/docs/zh/porting/drivers.md
+@@ -40,6 +40,7 @@ SoC 操作放入共享支持，板级连接和策略放入设备仓库，OS ABI
+ | 5 | GPU 与 Metal | [GPU](/zh/porting/gpu) | Adreno740、AdrenoMetal、Sm8550Platform、AdrenoFirmware、AdrenoPM4、AirNir |
+ | 6 | Wi-Fi | [网络](/zh/porting/network) | Ath12kWifi、WifiProbe、WifiNet、MhiBoot |
+ | 6 | 蓝牙 | [QcaBluetooth](/zh/drivers/qca-bluetooth) | Linux 初始化、GENI DMA、UART.SK、BlueTool |
++| 6 | USB | [QcomDwc3](/zh/drivers/qcom-dwc3) | AppleUSBXDCI、AppleUSBXHCI、UCSI、eUSB2、QMP PHY |
+ | 6a | 基带与移动网络，有基带时适配 | [基带](/zh/porting/baseband) | QcomBaseband、modem 启动、QRTR、IPA/GSI |
+ | 7 | DSP、音频、电池、CPU 调频、平台电源 | [DSP 与电源](/zh/porting/power) | AdspProbe、AudioProbe、ShengBattery、CpuFreqProbe、ShengPlatformPower |
+ | 8 | OS 服务和打包 | [OS 集成](/zh/porting/platform#block-and-os-services)与[固件](/zh/porting/uefi-firmware) | SoftwareAES、AppleKeyStoreState、XnuPrelink、DarwinBoot、ShengPreflight |
+diff --git a/docs/zh/xnu/boot-arguments.md b/docs/zh/xnu/boot-arguments.md
+index df094e6..da3423f 100644
+--- a/docs/zh/xnu/boot-arguments.md
++++ b/docs/zh/xnu/boot-arguments.md
+@@ -67,6 +67,10 @@ mtype -i out/<device>/<os_profile>/<config>/payload/payload.img ::/EFI/UniXNU/un
+ | `sheng-touch-mode=<n>` | 强制触控 SPI 模式 |
+ | `sheng-touch-hid=1` | 把触控点发布到 HID |
+ | `sheng-aks=1` | 启用 AKS 路径 |
++| `sheng-aks-sls=<n>` | 选择上报的锁定状态；3 表示无密码 |
++| `sheng-usb=<n>` | 运行 QcomDwc3；2 增加寄存器采样，3 另外让总线断开重连一次 |
++| `sheng-usb-host=<s>` | 延时后强制进入 USB 主机模式 |
++| `sheng-usb-back=<s>` | 强制主机模式持续该时间后，回到线缆决定的角色 |
+ | `sheng-gpu-power=<n>` | 选择 GPU 电源序列 |
+ | `sheng-gpu-metal=1` | 启用 Metal 路径 |
+ | `sheng-gpu-addon=1` | 挂载 GPU addon 内容 |
+diff --git a/docs/zh/xnu/patch-reference.md b/docs/zh/xnu/patch-reference.md
+index 4de4d7b..fd46670 100644
+--- a/docs/zh/xnu/patch-reference.md
++++ b/docs/zh/xnu/patch-reference.md
+@@ -85,6 +85,7 @@
+ | `native-priv-work-interval` | 在策略评估前授予 `PRIV_WORK_INTERVAL` |
+ | `native-work-interval-soft-fail` | 被拒绝的 CA client work interval 软失败 |
+ | `native-union-getattrlistbulk` | 批量目录读取继续到 union 下层目录 |
++| `native-union-statfs-fsid` | 对覆盖在根卷上的 union，`statfs64` 报告根卷的文件系统编号 |
+ | `null-root-media` | 处理 `IOService::setRootMedia` 的空 root |
+ | `published-freezer-condition` | 修正 freezer 默认条件 |
+ 
+-- 
+2.43.0
+

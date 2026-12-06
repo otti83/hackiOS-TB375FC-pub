@@ -1,0 +1,54 @@
+==== boot 1: expect uefi
+== continue to the loader entry T05thread:01;
+== loader entry (LK state): x0=0x47c80000 x1=0x0 x2=0x0 x3=0x0 x4=0xffffffffffffffff sp=0x0 pc=0x40000000 cpsr=0x600003c5 sctlr=0x30c50838 vbar=0x0
+PASS boot 1: the loader was entered at 0x40000000
+== nonce record before: []
+== continue to the stub T05thread:01;
+== stub after 1.0s: x0=0x4a000400 x1=0x4a000460 x2=0x40 x3=0x3f x4=0xffffffffffffffff sp=0x4003ff40 pc=0x4a000000 cpsr=0x200003c5 sctlr=0x30c51838 vbar=0x40000800
+PASS boot 1: the loader took the uefi path (stub x0 0x4a000400)
+== pmsg live bytes before: b'pmsg: other lines\nHAKIOS:BOOT-UEFI:0123456789abcdef\nHAKIOS:BOOT-XNU\n'
+== pmsg live bytes now:    b'pmsg: other lines\n---------------------------------\n---------------\n'
+PASS boot 1: no request is left in the live bytes
+PASS boot 1: the loader wrote only "-" into pmsg (46 bytes)
+== nonce record now: ['0x123456789abcdef', '0x123456789abcdef', '0x123456789abcdef']
+PASS boot 1: the nonce record holds 0x0123456789abcdef, 3 copies that check
+== ramoops console:
+   | boot: UEFI (requested)
+   | UEFI: FD 0x800000 bytes at 0x421c6a10 -> 0x40000000, nonce 0x123456789abcdef, x0 0x47c80000 SCTLR 0x30c50838 VBAR 0x0
+PASS boot 1: the console says "boot: UEFI (requested)"
+== parameter block at 0x4a000400: dst=0x40000000 src=0x421c6a10 len=0x800000 x0=0x47c80000 x1=0x0 x2=0x0 x3=0x0 daif=0x3c0 sp=0x0 sctlr=0x30c50838 vbar=0x0
+PASS the block copies the whole FD to 0x40000000
+PASS the FD in the image (at 0x421c6a10) is SILICIUM_UEFI.fd byte for byte
+== continue to the branch T05thread:01;
+== FD entry: x0=0x47c80000 x1=0x0 x2=0x0 x3=0x0 x4=0x3c0 sp=0x0 pc=0x40000000 cpsr=0x800003c5 sctlr=0x30c50838 vbar=0x0
+PASS the stub branched to 0x40000000
+PASS 0x800000 bytes at 0x40000000 == SILICIUM_UEFI.fd, byte for byte
+PASS x0 = the DTB address 0x47c80000
+PASS x1..x3 as LK left them
+PASS SP as LK left it (0x0)
+PASS PSTATE as LK left it: EL1h, DAIF 0xf (CPSR 0x800003c5, at entry 0x600003c5; NZCV not compared)
+PASS SCTLR_EL1 as LK left it (0x30c50838; M=0 C=0 I=0)
+PASS VBAR_EL1 as LK left it (0x0)
+PASS at the FD entry the nonce record holds 0x0123456789abcdef
+PASS at the FD entry the requests are still wiped
+PASS replay: the flagged pmsg snapshot is back in place
+==== boot 2 (replayed snapshot): expect android
+== continue to the loader entry T05thread:01;
+== loader entry (LK state): x0=0x47c80000 x1=0x0 x2=0x0 x3=0x0 x4=0xffffffffffffffff sp=0x0 pc=0x40000000 cpsr=0x600003c5 sctlr=0x30c50838 vbar=0x0
+PASS boot 2 (replayed snapshot): the loader was entered at 0x40000000
+== nonce record before: ['0x123456789abcdef', '0x123456789abcdef', '0x123456789abcdef']
+== continue to the stub T05thread:01;
+== stub after 0.0s: x0=0x47c80000 x1=0x40000000 x2=0x40040000 x3=0x2186a00 x4=0x40000000 sp=0x4003ff10 pc=0x4a000000 cpsr=0x600003c5 sctlr=0x30c51838 vbar=0x40000800
+PASS boot 2 (replayed snapshot): the loader took the android path (stub x0 0x47c80000)
+== pmsg live bytes before: b'pmsg: other lines\nHAKIOS:BOOT-UEFI:0123456789abcdef\nHAKIOS:BOOT-XNU\n'
+== pmsg live bytes now:    b'pmsg: other lines\n---------------------------------\n---------------\n'
+PASS boot 2 (replayed snapshot): no request is left in the live bytes
+PASS boot 2 (replayed snapshot): the loader wrote only "-" into pmsg (46 bytes)
+== nonce record now: ['0x123456789abcdef', '0x123456789abcdef', '0x123456789abcdef']
+PASS boot 2 (replayed snapshot): the nonce record is unchanged
+== ramoops console:
+   | boot: UEFI request with the nonce already taken 0x123456789abcdef (a replayed pstore snapshot): Android
+   | starting Android
+PASS boot 2 (replayed snapshot): the console says "starting Android"
+PASS boot 2 (replayed snapshot): the console gives the reason "nonce already taken"
+== ALL PASSED

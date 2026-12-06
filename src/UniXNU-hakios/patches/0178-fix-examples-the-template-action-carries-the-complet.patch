@@ -1,0 +1,42 @@
+From bb3c767cd02f39518a5b8e4f203db32cddf92106 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 14:41:43 +0800
+Subject: [PATCH 178/319] fix(examples): the template action carries the
+ complete tool set
+
+The tools step mirrors the sheng action: dtc, llvm, lld, cmake, mtools and the
+ipsw tap, asserted before the build. The firmware checkout comes with its
+submodules; the firmware volume builds from them.
+---
+ examples/device/.github/workflows/package.yml | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/examples/device/.github/workflows/package.yml b/examples/device/.github/workflows/package.yml
+index 5400c29..7576303 100644
+--- a/examples/device/.github/workflows/package.yml
++++ b/examples/device/.github/workflows/package.yml
+@@ -40,8 +40,20 @@ jobs:
+         with:
+           repository: REPLACE/uefi-example   # this board's firmware checkout
+           path: uefi-example
++          submodules: recursive   # the firmware volume builds from the checkout's submodules
+       - name: tools
+-        run: brew install dtc llvm
++        run: |
++          brew install dtc llvm lld cmake mtools blacktop/tap/ipsw
++          # Fail fast, naming the tool, before forty minutes of build.
++          ok=1
++          for t in clang xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool \
++                   mformat mcopy ipsw; do
++            command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
++          done
++          for t in lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy; do
++            [ -f "/opt/homebrew/opt/llvm/bin/$t" ] || [ -f "/opt/homebrew/opt/lld/bin/$t" ] || { echo "missing tool: $t"; ok=0; }
++          done
++          [ "$ok" = 1 ]
+       - name: platform seed
+         env:
+           seed: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+-- 
+2.43.0
+

@@ -1,0 +1,81 @@
+From 738157e4a2024e636b76e8c9dc84778c62ba4064 Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Tue, 3 Nov 2026 00:48:19 +0800
+Subject: [PATCH 220/319] fix(diagnostics): pin the seven-issue trace selection
+
+---
+ components.toml                       | 6 +++---
+ drivers/Adreno740                     | 2 +-
+ drivers/AdrenoMetal                   | 2 +-
+ drivers/GopFramebuffer                | 2 +-
+ scripts/build-sheng-source-storage.py | 2 +-
+ 5 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 17be398..42b5a32 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "581c20e307ce03ad939f6c16acca505517ada4e5"
++revision = "c0f283c503897eb228ee8583971b99b0649e6e1a"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "4050bded0a682bb63f467b96cc1fff5b9cd9aca9"
++revision = "89f383fdd6003d1614e08669684673c5ee0c9b54"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -211,7 +211,7 @@ kind = "driver"
+ function = "UEFI GOP framebuffer and MobileFramebuffer integration"
+ scope = "display"
+ repository = "https://github.com/UniXNU/GopFramebuffer.git"
+-revision = "aabd4eb31788a979b16d8b256e38c25800200d6a"
++revision = "da2c4bb72847fa24f9853903e8c4a8853da9e5a6"
+ path = "drivers/GopFramebuffer"
+ hardware = ["UEFI GOP framebuffer"]
+ os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index 581c20e..c0f283c 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit 581c20e307ce03ad939f6c16acca505517ada4e5
++Subproject commit c0f283c503897eb228ee8583971b99b0649e6e1a
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 4050bde..89f383f 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 4050bded0a682bb63f467b96cc1fff5b9cd9aca9
++Subproject commit 89f383fdd6003d1614e08669684673c5ee0c9b54
+diff --git a/drivers/GopFramebuffer b/drivers/GopFramebuffer
+index aabd4eb..da2c4bb 160000
+--- a/drivers/GopFramebuffer
++++ b/drivers/GopFramebuffer
+@@ -1 +1 @@
+-Subproject commit aabd4eb31788a979b16d8b256e38c25800200d6a
++Subproject commit da2c4bb72847fa24f9853903e8c4a8853da9e5a6
+diff --git a/scripts/build-sheng-source-storage.py b/scripts/build-sheng-source-storage.py
+index 93561cf..697f168 100644
+--- a/scripts/build-sheng-source-storage.py
++++ b/scripts/build-sheng-source-storage.py
+@@ -231,7 +231,7 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
+         objects.append(output)
+         inputs[str(source)] = build.sha(source)
+     if latency:
+-        for name in ('BootLatencyStore.h','BootLatencyUnwind.h','BootLatencyTrace.h','BootLatencyIpc.h','BootLatencyFiles.h'):
++        for name in ('BootLatencyStore.h','BootLatencyUnwind.h','BootLatencyTrace.h','BootLatencyFiles.h'):
+             inputs[str(latency.with_name(name))] = build.sha(latency.with_name(name))
+     archive = out / 'libShengSourceStorage.a'
+     archive.unlink(missing_ok=True)
+-- 
+2.43.0
+

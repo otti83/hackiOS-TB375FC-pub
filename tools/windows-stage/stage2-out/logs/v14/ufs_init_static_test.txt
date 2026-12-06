@@ -1,0 +1,14 @@
+PASS BLOCK: init block found
+PASS NOWRITE: none
+PASS CDB: ['0x28', '0x00', '0x25']
+PASS NOFLAGW: ['dlen ? 0x40 : 0x00']
+PASS DDREAD: dw0 ['(1u << 28) | (dd << 25)'] xfer dd ['0', '0', 'dlen ? 2u : 0u']
+PASS NOCE: ['(1u << 28) | (dd << 25)']
+PASS DMESET: dme_set ['HKI_A_DBGCLK', 'HKI_A_SAVEPC', 'HKI_A_TXLCC', 'HKI_A_UNIPROPDC'] uic ['HKI_DME_GET', 'HKI_DME_SET', 'HKI_LINKUP']
+PASS QUERY: fn ['set ? 0x81 : 0x01'] op ['0x06'] idn ['0x01']
+PASS NOPHY: no M-PHY address
+PASS LUN: ['HKU_LUN']
+PASS GATE: hku_arg == 2 -> hki_start(); calls 1
+PASS VER
+PASS SYM: hki_probe, hki_uic in the kernel
+ALL PASSED

@@ -1,0 +1,296 @@
+# HakiOS v59: log-only freeze diagnostics: hakios_freeze_dump() lists the threads of backboardd, SpringBoard and hid* (state, wait event, block hint, saved user pc/lr/sp).
+--- a/osfmk/kern/task.c	2026-12-03 03:30:26.605680983 +0900
++++ b/osfmk/kern/task.c	2026-12-03 03:30:26.609395741 +0900
+@@ -10285,3 +10285,292 @@
+ 	char *name = proc_best_name(task_get_proc_raw(task));
+ 	strlcpy(buf, name, size);
+ }
++
++#include <vm/vm_object.h>
++
++/*
++ * HakiOS v60: what a host buffer's user range is made of (called by the Mali driver when it makes a buffer over a task's memory), and a decoder
++ * for the vm_object a stuck thread waits on. Log / classification only; the map and object locks are only tried (a failed try says "unknown").
++ */
++struct hk_vmrange {
++	uint64_t obj, size;
++	uint32_t cls, refs, flags, pad;   /* cls 0 unknown, 1 shared (ref_count > 1), 2 only this mapping, 3 file-backed or a submap */
++};
++size_t hakios_vm_object_decode(uint64_t addr, char *buf, size_t size);
++size_t hakios_mali_host_match(uint64_t obj, char *buf, size_t size) __attribute__((weak));
++int hakios_vm_range_info(task_t task, uint64_t start, uint64_t size, struct hk_vmrange *out);
++
++static unsigned
++hk_classify_object(vm_object_t top, struct hk_vmrange *first)
++{
++	vm_object_t obj = top, next;
++	unsigned file = 0, i, refs;
++
++	if (!vm_object_lock_try_shared(obj)) {
++		return 0;
++	}
++	if (obj->private || obj->phys_contiguous) {
++		vm_object_unlock(obj);
++		return 0;
++	}
++	refs = (unsigned)obj->ref_count;
++	if (first != NULL && first->obj == 0) {
++		first->obj = (uint64_t)(uintptr_t)obj;
++		first->refs = refs;
++		first->size = obj->internal ? (uint64_t)obj->vo_size : 0;
++		first->flags = (obj->internal ? 1 : 0) | (obj->pager_created ? 2 : 0) | (obj->shadow != VM_OBJECT_NULL ? 4 : 0) | (obj->named ? 8 : 0) | ((unsigned)obj->purgable << 4);
++	}
++	for (i = 0; i < 4; i++) {
++		if (!obj->internal && obj->pager_created) {
++			file = 1;
++		}
++		next = obj->shadow;
++		if (next == VM_OBJECT_NULL) {
++			break;
++		}
++		if (!vm_object_lock_try_shared(next)) {
++			vm_object_unlock(obj);
++			return 0;
++		}
++		vm_object_unlock(obj);
++		obj = next;
++	}
++	vm_object_unlock(obj);
++	return file ? 3 : (refs > 1 ? 1 : 2);
++}
++
++int
++hakios_vm_range_info(task_t task, uint64_t start, uint64_t size, struct hk_vmrange *out)
++{
++	vm_map_t map;
++	vm_map_entry_t entry;
++	uint64_t addr = start, end = start + size;
++	unsigned any_unknown = 0, any_shared = 0, any_file = 0, n = 0;
++
++	bzero(out, sizeof *out);
++	if (task == TASK_NULL || end <= start) {
++		return -1;
++	}
++	map = task->map;
++	if (map == VM_MAP_NULL || !vm_map_try_lock_read(map)) {
++		return -2;
++	}
++	while (addr < end && n++ < 64) {
++		unsigned c;
++
++		if (!vm_map_lookup_entry(map, addr, &entry)) {
++			any_unknown = 1;
++			break;
++		}
++		if (entry->is_sub_map) {
++			c = 3;
++		} else if (VME_OBJECT(entry) == VM_OBJECT_NULL) {
++			c = 0;
++		} else {
++			c = hk_classify_object(VME_OBJECT(entry), out);
++		}
++		if (c == 0) {
++			any_unknown = 1;
++			break;
++		}
++		any_shared |= (c == 1);
++		any_file |= (c == 3);
++		addr = entry->vme_end;
++	}
++	vm_map_unlock_read(map);
++	if (addr < end) {
++		any_unknown = 1;
++	}
++	out->cls = any_unknown ? 0 : (any_shared ? 1 : (any_file ? 3 : 2));
++	return 0;
++}
++
++size_t
++hakios_vm_object_decode(uint64_t addr, char *buf, size_t size)
++{
++	static struct vm_object copy;
++	static struct memory_object mo;
++	static struct memory_object_pager_ops ops;
++	char name[24] = "";
++
++	if (addr < (uint64_t)VM_MIN_KERNEL_AND_KEXT_ADDRESS || (addr & 7)) {
++		return (size_t)snprintf(buf, size, "not a kernel object address");
++	}
++	if (ml_nofault_copy((vm_offset_t)addr, (vm_offset_t)&copy, sizeof copy) != sizeof copy) {
++		return (size_t)snprintf(buf, size, "not readable (freed?)");
++	}
++	if (copy.pager != NULL) {
++		if (ml_nofault_copy((vm_offset_t)copy.pager, (vm_offset_t)&mo, sizeof mo) == sizeof mo &&
++		    ml_nofault_copy((vm_offset_t)mo.mo_pager_ops, (vm_offset_t)&ops, sizeof ops) == sizeof ops &&
++		    ops.memory_object_pager_name != NULL) {
++			(void)ml_nofault_copy((vm_offset_t)ops.memory_object_pager_name, (vm_offset_t)name, sizeof name - 1);
++			name[sizeof name - 1] = 0;
++		}
++	}
++	return (size_t)snprintf(buf, size, "ref %d paging %u activity %u internal %u pager_created %u pager %#llx \"%s\" shadow %#llx size %llu resident %u wired %u named %u private %u phys %u copy_strategy %d purgable %u",
++	           copy.ref_count, (unsigned)copy.paging_in_progress, (unsigned)copy.activity_in_progress, (unsigned)copy.internal, (unsigned)copy.pager_created,
++	           (unsigned long long)(uintptr_t)copy.pager, name, (unsigned long long)(uintptr_t)copy.shadow, copy.internal ? (unsigned long long)copy.vo_size : 0ULL,
++	           copy.resident_page_count, copy.wired_page_count, (unsigned)copy.named, (unsigned)copy.private, (unsigned)copy.phys_contiguous, (int)copy.copy_strategy,
++	           (unsigned)copy.purgable);
++}
++
++/*
++ * HakiOS v59: log-only freeze diagnostics (called by the touch diagnostics' watchdog thread when the render server has made no GPU
++ * submit for 5 s while touch reports kept arriving). For backboardd, SpringBoard and every task whose name starts with "hid": one line
++ * per thread with its scheduler state, what it waits for (the event and the block hint) and the user registers saved at its last kernel
++ * entry (pc, lr, sp: where in user space the thread sits; subtract the shared region slide and symbolise offline). The values are copied
++ * into a static buffer while the (only tried, bounded) task list and task locks are held; the printing happens after both are released.
++ * Called only from one thread, at most twice. Nothing is changed.
++ */
++#define HK_FREEZE_MAX 160
++struct hk_freeze_rec {
++	char name[16];
++	uint64_t tid, ev, pc, lr, sp;
++	unsigned state, hint, pending, pri;
++	uint64_t obj;   /* ev - 2 of an uninterruptible wait with a kernel pointer in the event (a vm_object waiter), else 0 */
++	int pid, nthreads, kind;   /* kind 0 thread, 1 task header, 2 task lock busy, 3 too many threads */
++};
++static struct hk_freeze_rec hk_freeze_recs[HK_FREEZE_MAX];
++
++void hakios_freeze_dump(const char *why);
++void hakios_widget_dump(const char *why);
++static void hk_dump_tasks(const char *why, const char *const *want, unsigned nwant);
++
++void
++hakios_freeze_dump(const char *why)
++{
++	static const char *const want[] = {"backboardd", "SpringBoard", "hid"};
++
++	hk_dump_tasks(why, want, sizeof want / sizeof want[0]);
++}
++
++/* v63: the same dump for the widget path (chronod, the WidgetRenderer hosts, SpringBoard), asked for at fixed times by the touch diagnostics' thread */
++void
++hakios_widget_dump(const char *why)
++{
++	static const char *const want[] = {"chronod", "WidgetRenderer", "SpringBoard"};
++
++	hk_dump_tasks(why, want, sizeof want / sizeof want[0]);
++}
++
++static void
++hk_dump_tasks(const char *why, const char *const *want, unsigned nwant)
++{
++	task_t task;
++	unsigned spins = 0, n = 0, i, overflow = 0;
++
++	printf("K-freeze: dump (%s), vm_kernel_slide %#lx\n", why, (unsigned long)vm_kernel_slide);
++	while (!lck_mtx_try_lock(&tasks_threads_lock)) {
++		if (++spins > 3000000) {
++			printf("K-freeze: tasks_threads_lock is held for ~100 ms: the task list is not walked\n");
++			return;
++		}
++	}
++	queue_iterate(&tasks, task, task_t, tasks) {
++		char name[32];
++		unsigned j, matched = 0, k = 0;
++		thread_t thread;
++
++		task_best_name(task, name, sizeof name);
++		for (j = 0; j < nwant; j++) {
++			if (strncmp(name, want[j], strlen(want[j])) == 0) {
++				matched = 1;
++			}
++		}
++		if (!matched) {
++			continue;
++		}
++		if (n >= HK_FREEZE_MAX) {
++			overflow = 1;
++			break;
++		}
++		strlcpy(hk_freeze_recs[n].name, name, sizeof hk_freeze_recs[n].name);
++		hk_freeze_recs[n].pid = task_pid(task);
++		if (!task_lock_try(task)) {
++			hk_freeze_recs[n++].kind = 2;
++			continue;
++		}
++		hk_freeze_recs[n].nthreads = task->thread_count;
++		hk_freeze_recs[n++].kind = 1;
++		queue_iterate(&task->threads, thread, thread_t, task_threads) {
++			struct arm_saved_state *ss;
++			struct hk_freeze_rec *r;
++
++			if (n >= HK_FREEZE_MAX) {
++				overflow = 1;
++				break;
++			}
++			if (++k > 80) {
++				strlcpy(hk_freeze_recs[n].name, name, sizeof hk_freeze_recs[n].name);
++				hk_freeze_recs[n++].kind = 3;
++				break;
++			}
++			r = &hk_freeze_recs[n++];
++			strlcpy(r->name, name, sizeof r->name);
++			r->kind = 0;
++			r->tid = thread->thread_id;
++			r->state = (unsigned)thread->state;
++			r->ev = (uint64_t)thread->wait_event;
++			r->hint = (unsigned)thread->block_hint;
++			r->pending = (unsigned)thread->pending_block_hint;
++			r->pri = (unsigned)thread->sched_pri;
++			r->pc = r->lr = r->sp = 0;
++			r->obj = 0;
++			if ((thread->state & TH_UNINT) && (r->ev & 7) == 2 && r->ev > (uint64_t)VM_MIN_KERNEL_AND_KEXT_ADDRESS) {
++				r->obj = r->ev - 2;
++			}
++			ss = get_user_regs(thread);
++			if (ss != NULL && is_saved_state64(ss)) {
++				r->pc = get_saved_state_pc(ss);
++				r->lr = get_saved_state_lr(ss);
++				r->sp = get_saved_state_sp(ss);
++			}
++		}
++		task_unlock(task);
++		if (overflow) {
++			break;
++		}
++	}
++	lck_mtx_unlock(&tasks_threads_lock);
++	for (i = 0; i < n; i++) {
++		const struct hk_freeze_rec *r = &hk_freeze_recs[i];
++
++		if (r->kind == 1) {
++			printf("K-freeze: task %s pid %d threads %d\n", r->name, r->pid, r->nthreads);
++		} else if (r->kind == 2) {
++			printf("K-freeze: task %s pid %d: the task lock is held (threads not walked)\n", r->name, r->pid);
++		} else if (r->kind == 3) {
++			printf("K-freeze: %s: more than 80 threads, the rest is not listed\n", r->name);
++		} else {
++			printf("K-freeze: %s tid %llu st %#x ev %#llx hint %u/%u pri %u pc %#llx lr %#llx sp %#llx\n", r->name, (unsigned long long)r->tid,
++			    r->state, (unsigned long long)r->ev, r->hint, r->pending, r->pri, (unsigned long long)r->pc, (unsigned long long)r->lr,
++			    (unsigned long long)r->sp);
++		}
++	}
++	for (i = 0; i < n; i++) {
++		unsigned j, seen = 0;
++
++		if (hk_freeze_recs[i].kind != 0 || hk_freeze_recs[i].obj == 0) {
++			continue;
++		}
++		for (j = 0; j < i; j++) {
++			if (hk_freeze_recs[j].kind == 0 && hk_freeze_recs[j].obj == hk_freeze_recs[i].obj) {
++				seen = 1;
++			}
++		}
++		if (!seen) {
++			static char text[360];
++
++			hakios_vm_object_decode(hk_freeze_recs[i].obj, text, sizeof text);
++			printf("K-freeze: tid %llu waits on vm_object %#llx: %s\n", (unsigned long long)hk_freeze_recs[i].tid, (unsigned long long)hk_freeze_recs[i].obj, text);
++			if (hakios_mali_host_match != NULL) {
++				hakios_mali_host_match(hk_freeze_recs[i].obj, text, sizeof text);
++				printf("K-freeze: Mali host buffers over that object: %s\n", text);
++			}
++		}
++	}
++	if (overflow) {
++		printf("K-freeze: the record buffer (%d) is full, the rest is not listed\n", HK_FREEZE_MAX);
++	}
++	printf("K-freeze: dump done\n");
++}

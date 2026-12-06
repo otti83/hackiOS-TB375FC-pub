@@ -1,0 +1,789 @@
+From 7da8ed996ea58bc2f72017245c4ef862e56d83e6 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 01:47:53 +0800
+Subject: [PATCH 063/319] feat(package): add a portrait menu layout chosen by
+ aspect ratio
+
+The boot menu uses a column layout on a framebuffer whose width/height
+is below [ui] portrait_below (default 800 thousandths): the vector logo
+on top, numbered entry cards at the bottom and wrapping status lines.
+[ui] layout forces landscape or portrait. qemu-run.py gains
+--display-size to test tall panels, and smoke.sh a layout scenario.
+---
+ docs/reference/boot-configuration.md          |   6 +
+ docs/reference/qemu.md                        |   1 +
+ docs/zh/reference/boot-configuration.md       |   6 +
+ docs/zh/reference/qemu.md                     |   1 +
+ package/Scripts/smoke.sh                      |  16 +-
+ package/UniXNUPkg/Library/UniXNULib/Config.c  |  14 +
+ .../UniXNUPkg/Library/UniXNULib/Internal.h    |  32 ++
+ package/UniXNUPkg/Library/UniXNULib/Ui.c      | 500 +++++++++++++++++-
+ 8 files changed, 555 insertions(+), 21 deletions(-)
+
+diff --git a/docs/reference/boot-configuration.md b/docs/reference/boot-configuration.md
+index ab00071..39df8ac 100644
+--- a/docs/reference/boot-configuration.md
++++ b/docs/reference/boot-configuration.md
+@@ -18,6 +18,8 @@ default = "xnu"
+ title = "UniXNU"
+ scale = 0
+ logo = true
++layout = "auto"
++portrait_below = 800
+ console = "auto"
+ ```
+ 
+@@ -38,8 +40,12 @@ console = "auto"
+ | `title` | `UniXNU` | Menu title |
+ | `scale` | 0 | Glyph scale. 0 selects automatically |
+ | `logo` | true | Draws the logo |
++| `layout` | `auto` | `auto`, `landscape` or `portrait` |
++| `portrait_below` | 800 | With `auto`, portrait when width / height times 1000 is below this value |
+ | `console` | `auto` | `auto`, `graphics`, `text` or `none` |
+ 
++The portrait layout is a column for a tall panel such as a phone. The logo floats at the top, the entries are numbered cards at the bottom, and the status lines wrap under a rule. The logo carries the UniXNU wordmark, so the title text appears only when `logo` is false or `title` is not `UniXNU`. With `auto`, a 1080x2400 panel (ratio 450) is portrait, a 3:4 tablet (750) is portrait, and a 4:5 panel (800) or any wider one keeps the landscape layout. Without a `scale` value, the portrait layout picks a glyph scale of width / 270, so a 1080 pixel wide panel shows about 33 characters per line.
++
+ ### driver
+ 
+ ```toml
+diff --git a/docs/reference/qemu.md b/docs/reference/qemu.md
+index 0770153..29a6e93 100644
+--- a/docs/reference/qemu.md
++++ b/docs/reference/qemu.md
+@@ -43,6 +43,7 @@ python3 package/Scripts/qemu-run.py out/esp \
+ | `--expect REGEX` | Pattern that must match the serial log |
+ | `--reject REGEX` | Pattern that must not match |
+ | `--no-gop` | No display device, text console only |
++| `--display-size WxH` | Virtio GPU display of this size instead of ramfb, for example `1080x2400` for a portrait panel. The firmware needs at least 640 pixels of width |
+ | `--disk FILE` | Extra read-only raw disk |
+ | `--timeout SECONDS` | Run timeout |
+ | `--cpus N` | Virtual CPU count |
+diff --git a/docs/zh/reference/boot-configuration.md b/docs/zh/reference/boot-configuration.md
+index 6a7d419..3a69f24 100644
+--- a/docs/zh/reference/boot-configuration.md
++++ b/docs/zh/reference/boot-configuration.md
+@@ -18,6 +18,8 @@ default = "xnu"
+ title = "UniXNU"
+ scale = 0
+ logo = true
++layout = "auto"
++portrait_below = 800
+ console = "auto"
+ ```
+ 
+@@ -38,8 +40,12 @@ console = "auto"
+ | `title` | `UniXNU` | 菜单标题 |
+ | `scale` | 0 | 字形缩放，0 自动 |
+ | `logo` | true | 绘制标志 |
++| `layout` | `auto` | `auto`、`landscape` 或 `portrait` |
++| `portrait_below` | 800 | `auto` 时，宽 / 高乘以 1000 低于此值则使用竖屏 |
+ | `console` | `auto` | `auto`、`graphics`、`text` 或 `none` |
+ 
++竖屏布局是为手机等竖向屏幕设计的单列版式：标志位于顶部，菜单项是底部带编号的卡片，状态行在分隔线下自动换行。标志自带 UniXNU 字标，所以只有 `logo` 为 false 或 `title` 不是 `UniXNU` 时才绘制标题文字。`auto` 下，1080x2400 的屏幕（比值 450）和 3:4 平板（750）使用竖屏，4:5（800）及更宽的屏幕保持横屏布局。未设置 `scale` 时，竖屏布局取 宽度 / 270 作为字形缩放，1080 像素宽的屏幕每行约 33 个字符。
++
+ ### driver
+ 
+ ```toml
+diff --git a/docs/zh/reference/qemu.md b/docs/zh/reference/qemu.md
+index 6f98e86..939bfa9 100644
+--- a/docs/zh/reference/qemu.md
++++ b/docs/zh/reference/qemu.md
+@@ -43,6 +43,7 @@ python3 package/Scripts/qemu-run.py out/esp \
+ | `--expect REGEX` | 必须匹配串口日志 |
+ | `--reject REGEX` | 必须不匹配 |
+ | `--no-gop` | 无显示设备，只用文本控制台 |
++| `--display-size WxH` | 使用该尺寸的 virtio GPU 显示器代替 ramfb，例如竖屏用 `1080x2400`。固件要求宽度至少 640 像素 |
+ | `--disk FILE` | 额外只读 raw 磁盘 |
+ | `--timeout SECONDS` | 运行超时 |
+ | `--cpus N` | 虚拟 CPU 数量 |
+diff --git a/package/Scripts/smoke.sh b/package/Scripts/smoke.sh
+index 111ae81..252be3c 100755
+--- a/package/Scripts/smoke.sh
++++ b/package/Scripts/smoke.sh
+@@ -10,7 +10,10 @@
+ #   4. block slice: UniXNU on a bare ESP finds its config on a FAT volume
+ #      at the start of a GPT partition named "userdata" and publishes the
+ #      rest of that partition as its own block device (needs mtools, or a
+-#      python with pyfatfs in FAT_PYTHON; skipped otherwise).
++#      python with pyfatfs in FAT_PYTHON; skipped otherwise);
++#   5. kext staging and the XNU loader protocol revisions;
++#   6. layout: a tall 1080x2400 display gets the portrait layout, and a
++#      800x1000 display (width/height exactly at the threshold) keeps landscape.
+ # Logs and screenshots go to Build/Smoke/.
+ set -euo pipefail
+ 
+@@ -111,4 +114,15 @@ for variant in v2 v1 v1-empty missing-loader unknown nullboot missing-file bad-i
+     --log "$SMOKE/kext-$variant.log" --expect "$expected" --reject "$reject" --reject 'ASSERT'
+ done
+ 
++echo "== scenario 6: portrait and landscape layout by aspect ratio"
++python3 "$ROOT/Scripts/qemu-run.py" "$ESP" --display-size 1080x2400 --finish-on-expect \
++  --log "$SMOKE/portrait.log" --screenshot "$SMOKE/portrait.png" \
++  --expect 'UNIXNU: ui: graphics 1080x2400, scale 4, portrait layout' \
++  --expect 'UNIXNU: menu: shown 4 entries' \
++  --reject 'ASSERT'
++python3 "$ROOT/Scripts/qemu-run.py" "$ESP" --display-size 800x1000 --finish-on-expect \
++  --log "$SMOKE/threshold.log" \
++  --expect 'UNIXNU: ui: graphics 800x1000, scale 1, landscape layout' \
++  --reject 'ASSERT'
++
+ echo "== smoke test passed; logs and menu.png in $SMOKE"
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Config.c b/package/UniXNUPkg/Library/UniXNULib/Config.c
+index 03fe573..f174130 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Config.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Config.c
+@@ -1341,6 +1341,7 @@ ApplyRoot (
+   TOML_NODE    *Acpi;
+   TOML_NODE    *Default;
+   CONST CHAR8  *Console;
++  CONST CHAR8  *Layout;
+   UINTN        Index;
+ 
+   if (TomlGetInteger (Root, "version", 0) != UNIXNU_SCHEMA_VERSION) {
+@@ -1357,6 +1358,19 @@ ApplyRoot (
+   Config->Title   = UniXNUAsciiToUnicode (TomlGetString (Ui, "title", "UniXNU"));
+   Config->Scale   = (UINTN)MAX (0, TomlGetInteger (Ui, "scale", 0));
+   Config->ShowLogo = TomlGetBoolean (Ui, "logo", TRUE);
++  Layout          = TomlGetString (Ui, "layout", "auto");
++  if (AsciiStrCmp (Layout, "landscape") == 0) {
++    Config->Layout = UniXNULayoutLandscape;
++  } else if (AsciiStrCmp (Layout, "portrait") == 0) {
++    Config->Layout = UniXNULayoutPortrait;
++  } else {
++    Config->Layout = UniXNULayoutAuto;
++    if (AsciiStrCmp (Layout, "auto") != 0) {
++      ConfigError (Config, "[ui] layout '%a' is not auto, landscape or portrait", Layout);
++    }
++  }
++
++  Config->PortraitBelow = (UINTN)MAX (1, TomlGetInteger (Ui, "portrait_below", UNIXNU_PORTRAIT_BELOW_DEFAULT));
+   Console         = TomlGetString (Ui, "console", "auto");
+   if (AsciiStrCmp (Console, "graphics") == 0) {
+     Config->Console = UniXNUConsoleGraphics;
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Internal.h b/package/UniXNUPkg/Library/UniXNULib/Internal.h
+index 7965f47..18e442b 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Internal.h
++++ b/package/UniXNUPkg/Library/UniXNULib/Internal.h
+@@ -230,6 +230,19 @@ typedef enum {
+   UniXNUConsoleNone
+ } UNIXNU_CONSOLE;
+ 
++//
++// [ui] layout: landscape (the original arrangement) or portrait (a column
++// laid out for a tall panel). Auto picks portrait when width / height is below
++// PortraitBelow.
++//
++typedef enum {
++  UniXNULayoutAuto,
++  UniXNULayoutLandscape,
++  UniXNULayoutPortrait
++} UNIXNU_LAYOUT;
++
++#define UNIXNU_PORTRAIT_BELOW_DEFAULT  800   ///< width/height in thousandths.
++
+ typedef struct {
+   //
+   // [boot]
+@@ -246,6 +259,8 @@ typedef struct {
+   CHAR16         *Title;
+   UINTN          Scale;            ///< 0 = automatic.
+   BOOLEAN        ShowLogo;
++  UNIXNU_LAYOUT      Layout;
++  UINTN          PortraitBelow;    ///< Auto threshold, width/height in thousandths.
+   //
+   // Injection, after kits are merged in.
+   //
+@@ -483,6 +498,10 @@ typedef struct {
+   UINT32                          Width;
+   UINT32                          Height;
+   UINTN                           Scale;
++  BOOLEAN                         Portrait;         ///< Column layout for a tall panel.
++  UINTN                           Margin;           ///< Portrait side margin.
++  UINTN                           CardHeight;       ///< Portrait entry card height.
++  UINTN                           StatusLines;      ///< Portrait status lines in use.
+   UINTN                           MenuTop;
+   UINTN                           RowHeight;
+   UINTN                           MenuLeft;
+@@ -495,6 +514,19 @@ typedef struct {
+   CHAR16                          Notice[96];       ///< Result of the last boot attempt.
+ } UNIXNU_UI;
+ 
++/**
++  Decide whether the menu uses the portrait layout. Landscape never does and
++  portrait always does. Auto does when Width * 1000 < PortraitBelow * Height,
++  an exact integer comparison of the aspect ratio.
++**/
++BOOLEAN
++UniXNUUiChoosePortrait (
++  IN UNIXNU_LAYOUT  Layout,
++  IN UINTN          PortraitBelow,
++  IN UINT32         Width,
++  IN UINT32         Height
++  );
++
+ VOID
+ UniXNUUiInit (
+   IN  UNIXNU_CONFIG  *Config,
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Ui.c b/package/UniXNUPkg/Library/UniXNULib/Ui.c
+index 45058ba..dec0412 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Ui.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Ui.c
+@@ -21,6 +21,8 @@ STATIC CONST EFI_GRAPHICS_OUTPUT_BLT_PIXEL  mRow         = PIXEL (0x17, 0x1A, 0x
+ STATIC CONST EFI_GRAPHICS_OUTPUT_BLT_PIXEL  mError       = PIXEL (0xFF, 0x8A, 0x80);
+ STATIC CONST EFI_GRAPHICS_OUTPUT_BLT_PIXEL  mRule        = PIXEL (0x26, 0x2A, 0x31);
+ STATIC CONST EFI_GRAPHICS_OUTPUT_BLT_PIXEL  mMarker      = PIXEL (0xFF, 0xFF, 0xFF);
++STATIC CONST EFI_GRAPHICS_OUTPUT_BLT_PIXEL  mBadge       = PIXEL (0x26, 0x2A, 0x31);
++STATIC CONST EFI_GRAPHICS_OUTPUT_BLT_PIXEL  mBadgeOn     = PIXEL (0x1B, 0x44, 0xA6);
+ 
+ //
+ // Rows of the status area (UniXNUUiDrawStatus Line numbers).
+@@ -184,6 +186,457 @@ TextPrintAt (
+   Out->SetAttribute (Out, EFI_LIGHTGRAY | EFI_BACKGROUND_BLACK);
+ }
+ 
++STATIC
++CONST CHAR16 *
++TypeTag (
++  IN UNIXNU_ENTRY  *Entry
++  )
++{
++  switch (Entry->Type) {
++    case UniXNUEntryLinux:
++      return L"linux";
++    case UniXNUEntryXnu:
++      return L"xnu";
++    case UniXNUEntryAction:
++      return L"action";
++    default:
++      return L"efi";
++  }
++}
++
++
++// ---------------------------------------------------------------------------
++// Portrait layout
++//
++// A tall panel gets a column instead of the landscape arrangement. The logo,
++// title and provenance float in the free space at the top. The entries are
++// cards at the bottom, where a thumb reaches them, each with a number badge,
++// the title and the entry type under it. The status lines sit under a rule at
++// the very bottom and wrap onto a second row instead of running off the side.
++// The logo carries the UniXNU wordmark, so the pixel-font title is drawn only
++// when there is no logo or the configuration gives a different title.
++// ---------------------------------------------------------------------------
++
++#define PORTRAIT_TEXT_MAX    127
++#define PORTRAIT_STATUS_ROWS 2     // Text rows per status line.
++
++//
++// Copy Text into Out (PORTRAIT_TEXT_MAX + 1 characters) cut to MaxChars with
++// a trailing "..." when it is longer.
++//
++STATIC
++VOID
++FitText (
++  IN  CONST CHAR16  *Text,
++  IN  UINTN         MaxChars,
++  OUT CHAR16        *Out
++  )
++{
++  UINTN  Len;
++
++  MaxChars = MIN (MaxChars, (UINTN)PORTRAIT_TEXT_MAX);
++  Len      = MIN (StrLen (Text), (UINTN)PORTRAIT_TEXT_MAX);
++  if (Len > MaxChars) {
++    if (MaxChars > 3) {
++      CopyMem (Out, Text, (MaxChars - 3) * sizeof (CHAR16));
++      Out[MaxChars - 3] = L'.';
++      Out[MaxChars - 2] = L'.';
++      Out[MaxChars - 1] = L'.';
++      Len               = MaxChars;
++    } else {
++      CopyMem (Out, Text, MaxChars * sizeof (CHAR16));
++      Len = MaxChars;
++    }
++  } else {
++    CopyMem (Out, Text, Len * sizeof (CHAR16));
++  }
++
++  Out[Len] = L'\0';
++}
++
++//
++// Split Text over two rows of MaxChars at the last space that fits; the second
++// row is cut with "..." if it still does not fit.
++//
++STATIC
++VOID
++WrapText (
++  IN  CONST CHAR16  *Text,
++  IN  UINTN         MaxChars,
++  OUT CHAR16        *First,
++  OUT CHAR16        *Second
++  )
++{
++  UINTN  Len;
++  UINTN  Cut;
++
++  MaxChars = MIN (MAX (MaxChars, (UINTN)1), (UINTN)PORTRAIT_TEXT_MAX);
++  Len      = StrLen (Text);
++  if (Len <= MaxChars) {
++    FitText (Text, MaxChars, First);
++    Second[0] = L'\0';
++    return;
++  }
++
++  Cut = MaxChars;
++  while ((Cut > 0) && (Text[Cut] != L' ')) {
++    Cut--;
++  }
++
++  if (Cut == 0) {
++    Cut = MaxChars;
++  }
++
++  CopyMem (First, Text, Cut * sizeof (CHAR16));
++  First[Cut] = L'\0';
++  while (Text[Cut] == L' ') {
++    Cut++;
++  }
++
++  FitText (Text + Cut, MaxChars, Second);
++}
++
++//
++// Draw Text cut to Width pixels, horizontally centered in [Left, Left + Width).
++//
++STATIC
++VOID
++DrawCenteredIn (
++  IN UNIXNU_UI                          *Ui,
++  IN UINTN                          Left,
++  IN UINTN                          Width,
++  IN UINTN                          Y,
++  IN CONST CHAR16                   *Text,
++  IN UINTN                          Scale,
++  IN EFI_GRAPHICS_OUTPUT_BLT_PIXEL  Foreground
++  )
++{
++  CHAR16  Fit[PORTRAIT_TEXT_MAX + 1];
++  UINTN   Cw;
++  UINTN   W;
++
++  Cw = UNIXNU_GLYPH_WIDTH * Scale;
++  FitText (Text, Width / Cw, Fit);
++  W = StrLen (Fit) * Cw;
++  DrawText (Ui, Left + (Width - W) / 2, Y, Fit, Scale, Foreground, mBackground, 0);
++}
++
++STATIC
++UINTN
++FooterScale (
++  IN UNIXNU_UI  *Ui
++  )
++{
++  return (Ui->Scale > 1) ? Ui->Scale - 1 : 1;
++}
++
++STATIC
++UINTN
++FooterPitch (
++  IN UNIXNU_UI  *Ui
++  )
++{
++  UINTN  Ch;
++
++  Ch = UNIXNU_GLYPH_HEIGHT * FooterScale (Ui);
++  return Ch + Ch / 3;
++}
++
++//
++// Draw (or only measure) the header block with its top at Top. Returns its
++// height: logo, title, accent rule, version and the configuration source.
++//
++STATIC
++UINTN
++PortraitHeader (
++  IN UNIXNU_UI      *Ui,
++  IN UNIXNU_CONFIG  *Config,
++  IN BOOLEAN        Draw,
++  IN UINTN          Top,
++  IN UINTN          Logo
++  )
++{
++  UINTN                          Ch;
++  UINTN                          Fch;
++  UINTN                          Inner;
++  UINTN                          TitleScale;
++  UINTN                          Y;
++  UINTN                          Rule;
++  EFI_GRAPHICS_OUTPUT_BLT_PIXEL  *Buffer;
++  CHAR16                         Line[128];
++
++  Ch    = UNIXNU_GLYPH_HEIGHT * Ui->Scale;
++  Fch   = UNIXNU_GLYPH_HEIGHT * FooterScale (Ui);
++  Inner = Ui->Width - 2 * Ui->Margin;
++  Y     = Top;
++
++  if (Logo > 0) {
++    if (Draw) {
++      Buffer = AllocatePool (Logo * Logo * sizeof (EFI_GRAPHICS_OUTPUT_BLT_PIXEL));
++      if (Buffer != NULL) {
++        UniXNULogoRender (Buffer, Logo, mBackground);
++        Ui->Gop->Blt (Ui->Gop, Buffer, EfiBltBufferToVideo, 0, 0, (Ui->Width - Logo) / 2, Y, Logo, Logo, 0);
++        FreePool (Buffer);
++      }
++    }
++
++    Y += Logo + Ch;
++  }
++
++  //
++  // One and a half times the text size when the title fits the column, the
++  // text size otherwise.
++  //
++  if ((Logo == 0) || (StrCmp (Config->Title, L"UniXNU") != 0)) {
++    TitleScale = (StrLen (Config->Title) * UNIXNU_GLYPH_WIDTH * Ui->Scale * 3 / 2 <= Inner) ? Ui->Scale * 3 / 2 : Ui->Scale;
++    if (Draw) {
++      DrawCenteredIn (Ui, Ui->Margin, Inner, Y, Config->Title, TitleScale, mText);
++    }
++
++    Y += UNIXNU_GLYPH_HEIGHT * TitleScale + Ch / 2;
++  }
++
++  Rule = MAX ((UINTN)2, Ui->Scale);
++  if (Draw) {
++    FillRect (Ui, (Ui->Width - Inner / 5) / 2, Y, Inner / 5, Rule, mAccent);
++  }
++
++  Y += Rule + Ch / 2;
++  if (Draw) {
++    UnicodeSPrint (Line, sizeof (Line), L"version %a", UNIXNU_VERSION_STRING);
++    DrawCenteredIn (Ui, Ui->Margin, Inner, Y, Line, FooterScale (Ui), mDim);
++  }
++
++  Y += Fch + Fch / 3;
++  if (Draw) {
++    DrawCenteredIn (Ui, Ui->Margin, Inner, Y, Config->SourceLabel, FooterScale (Ui), mDim);
++  }
++
++  Y += Fch;
++  return Y - Top;
++}
++
++STATIC
++VOID
++DrawPortraitStatusRow (
++  IN UNIXNU_UI                          *Ui,
++  IN UINTN                          Row,
++  IN CONST CHAR16                   *Text,
++  IN EFI_GRAPHICS_OUTPUT_BLT_PIXEL  Color
++  )
++{
++  CHAR16  First[PORTRAIT_TEXT_MAX + 1];
++  CHAR16  Second[PORTRAIT_TEXT_MAX + 1];
++  UINTN   Fs;
++  UINTN   Pitch;
++  UINTN   Y;
++  UINTN   Inner;
++
++  Fs    = FooterScale (Ui);
++  Pitch = FooterPitch (Ui);
++  Inner = Ui->Width - 2 * Ui->Margin;
++  Y     = Ui->FooterTop + Row * Pitch;
++  FillRect (Ui, 0, Y, Ui->Width, PORTRAIT_STATUS_ROWS * Pitch, mBackground);
++  WrapText (Text, Inner / (UNIXNU_GLYPH_WIDTH * Fs), First, Second);
++  DrawCenteredIn (Ui, Ui->Margin, Inner, Y, First, Fs, Color);
++  if (Second[0] != L'\0') {
++    DrawCenteredIn (Ui, Ui->Margin, Inner, Y + Pitch, Second, Fs, Color);
++  }
++}
++
++STATIC
++VOID
++DrawFramePortrait (
++  IN UNIXNU_UI      *Ui,
++  IN UNIXNU_CONFIG  *Config
++  )
++{
++  UINTN   Ch;
++  UINTN   Fch;
++  UINTN   Pad;
++  UINTN   Pitch;
++  UINTN   Top;
++  UINTN   FooterRows;
++  UINTN   ListBottom;
++  UINTN   MaxRows;
++  UINTN   Logo;
++  UINTN   HeaderH;
++  UINTN   Other;
++  UINTN   Free;
++  UINTN   Extra;
++  UINTN   Inner;
++  BOOLEAN HasNote;
++  CHAR16  Line[160];
++
++  Ch    = UNIXNU_GLYPH_HEIGHT * Ui->Scale;
++  Fch   = UNIXNU_GLYPH_HEIGHT * FooterScale (Ui);
++  Inner = Ui->Width - 2 * Ui->Margin;
++  FillRect (Ui, 0, 0, Ui->Width, Ui->Height, mBackground);
++
++  //
++  // Footer: the countdown and key help lines, the result of the last boot
++  // attempt when there is one, then the configuration problem and the
++  // injection summary; each is two rows tall.
++  //
++  HasNote       = (Config->Error[0] != '\0') || (Config->Notice[0] != '\0');
++  Ui->StatusLines = (Ui->Notice[0] != L'\0') ? STATUS_LINES : 2;
++  FooterRows    = (Ui->StatusLines + (HasNote ? 1 : 0) + ((Ui->Info[0] != L'\0') ? 1 : 0)) * PORTRAIT_STATUS_ROWS;
++  Ui->FooterTop = Ui->Height - Ui->Height / 32 - FooterRows * FooterPitch (Ui);
++  FillRect (Ui, Ui->Margin, Ui->FooterTop - Fch, Inner, MAX ((UINTN)1, Ui->Scale / 2), mRule);
++
++  //
++  // Cards: two text lines inside a padded box, a gap between cards.
++  //
++  Pad            = Ch / 2;
++  Ui->CardHeight = Ch + Fch + 2 * Pad;
++  Pitch          = Ui->CardHeight + Ui->Scale * 3;
++  Ui->RowHeight  = Pitch;
++  ListBottom     = Ui->FooterTop - Fch * 2;
++  Top            = Ui->Height / 20;
++
++  //
++  // Cards first, from the bottom up; the header (without the logo) gets what
++  // is above them. The logo takes the space the header leaves free, as large
++  // as the column allows, and is dropped when less than 128 pixels remain.
++  //
++  HeaderH = PortraitHeader (Ui, Config, FALSE, 0, 0);
++  MaxRows = (ListBottom > Top + HeaderH + Ch) ? (ListBottom - Top - HeaderH - Ch) / Pitch : 0;
++  Ui->VisibleRows = MIN (Config->EntryCount, MAX (MaxRows, (UINTN)1));
++  Ui->MenuTop     = ListBottom - Ui->VisibleRows * Pitch + Ui->Scale * 3;
++
++  //
++  // Header height without the logo, whether or not the title shows beside it.
++  //
++  Other = PortraitHeader (Ui, Config, FALSE, 0, 1) - 1 - Ch;
++  Logo  = 0;
++  Free  = (Ui->MenuTop > Top + Ch) ? Ui->MenuTop - Ch - Top : 0;
++  if (Config->ShowLogo && (Free > Other + Ch * 2)) {
++    Logo = MIN (MIN (Inner * 8 / 10, (UINTN)Ui->Height / 4), Free - Other - Ch * 2);
++    if (Logo < 128) {
++      Logo = 0;
++    }
++  }
++
++  //
++  // The header floats in the space the cards leave free.
++  //
++  HeaderH = PortraitHeader (Ui, Config, FALSE, 0, Logo);
++  Extra   = (Free > HeaderH) ? (Free - HeaderH) / 2 : 0;
++  PortraitHeader (Ui, Config, TRUE, Top + Extra, Logo);
++
++  Line[0] = L'\0';
++  Extra   = Ui->StatusLines * PORTRAIT_STATUS_ROWS;
++  if (Config->Error[0] != '\0') {
++    UnicodeSPrint (Line, sizeof (Line), L"config error: %a", Config->Error);
++  } else if (Config->Notice[0] != '\0') {
++    UnicodeSPrint (Line, sizeof (Line), L"%a", Config->Notice);
++  }
++
++  if (Line[0] != L'\0') {
++    DrawPortraitStatusRow (Ui, Extra, Line, mError);
++    Extra += PORTRAIT_STATUS_ROWS;
++  }
++
++  if (Ui->Info[0] != L'\0') {
++    DrawPortraitStatusRow (Ui, Extra, Ui->Info, mDim);
++  }
++}
++
++STATIC
++VOID
++DrawEntryPortrait (
++  IN UNIXNU_UI      *Ui,
++  IN UNIXNU_CONFIG  *Config,
++  IN UINTN          Index,
++  IN BOOLEAN        Selected
++  )
++{
++  UNIXNU_ENTRY                   *Entry;
++  EFI_GRAPHICS_OUTPUT_BLT_PIXEL  Bg;
++  UINTN                          Ch;
++  UINTN                          Fs;
++  UINTN                          Fch;
++  UINTN                          Pad;
++  UINTN                          Badge;
++  UINTN                          X;
++  UINTN                          Y;
++  UINTN                          Width;
++  UINTN                          TextX;
++  UINTN                          TextW;
++  UINTN                          DigitW;
++  CHAR16                         Fit[PORTRAIT_TEXT_MAX + 1];
++  CHAR16                         Number[8];
++
++  Entry = &Config->Entries[Index];
++  Ch    = UNIXNU_GLYPH_HEIGHT * Ui->Scale;
++  Fs    = FooterScale (Ui);
++  Fch   = UNIXNU_GLYPH_HEIGHT * Fs;
++  Pad   = Ch / 2;
++  X     = Ui->Margin;
++  Y     = Ui->MenuTop + Index * Ui->RowHeight;
++  Width = Ui->Width - 2 * Ui->Margin;
++  Bg    = Selected ? mAccent : mRow;
++
++  FillRect (Ui, X, Y, Width, Ui->CardHeight, Bg);
++  if (Selected) {
++    FillRect (Ui, X, Y, Ui->Scale * 2, Ui->CardHeight, mMarker);
++  }
++
++  //
++  // Number badge, centered vertically in the card.
++  //
++  Badge = Ch * 3 / 2;
++  FillRect (Ui, X + Pad, Y + (Ui->CardHeight - Badge) / 2, Badge, Badge, Selected ? mBadgeOn : mBadge);
++  UnicodeSPrint (Number, sizeof (Number), L"%u", (UINT32)Index + 1);
++  DigitW = StrLen (Number) * UNIXNU_GLYPH_WIDTH * Ui->Scale;
++  DrawText (
++    Ui,
++    X + Pad + (Badge - MIN (DigitW, Badge)) / 2,
++    Y + (Ui->CardHeight - Ch) / 2,
++    Number,
++    Ui->Scale,
++    mText,
++    Selected ? mBadgeOn : mBadge,
++    Badge
++    );
++
++  TextX = X + Pad + Badge + Pad;
++  TextW = (X + Width > TextX + Pad) ? X + Width - Pad - TextX : 0;
++  FitText (Entry->Title, TextW / (UNIXNU_GLYPH_WIDTH * Ui->Scale), Fit);
++  DrawText (Ui, TextX, Y + Pad, Fit, Ui->Scale, mText, Bg, 0);
++  DrawText (Ui, TextX, Y + Ui->CardHeight - Pad - Fch, TypeTag (Entry), Fs, Selected ? mText : mDim, Bg, 0);
++}
++
++STATIC
++VOID
++DrawStatusPortrait (
++  IN UNIXNU_UI         *Ui,
++  IN UINTN         Line,
++  IN CONST CHAR16  *Text
++  )
++{
++  DrawPortraitStatusRow (Ui, Line * PORTRAIT_STATUS_ROWS, Text, (Line == 0) ? mText : mDim);
++}
++
++BOOLEAN
++UniXNUUiChoosePortrait (
++  IN UNIXNU_LAYOUT  Layout,
++  IN UINTN          PortraitBelow,
++  IN UINT32         Width,
++  IN UINT32         Height
++  )
++{
++  if (Layout == UniXNULayoutLandscape) {
++    return FALSE;
++  }
++
++  if (Layout == UniXNULayoutPortrait) {
++    return TRUE;
++  }
++
++  return (Height != 0) && ((UINT64)Width * 1000 < (UINT64)PortraitBelow * Height);
++}
++
+ // ---------------------------------------------------------------------------
+ // Public
+ // ---------------------------------------------------------------------------
+@@ -213,7 +666,17 @@ UniXNUUiInit (
+       Ui->Mode   = UniXNUUiGraphics;
+       Ui->Width  = Ui->Gop->Mode->Info->HorizontalResolution;
+       Ui->Height = Ui->Gop->Mode->Info->VerticalResolution;
+-      Ui->Scale  = (Config->Scale > 0) ? Config->Scale : MAX (1, Ui->Height / 540);
++      Ui->Portrait = UniXNUUiChoosePortrait (Config->Layout, Config->PortraitBelow, Ui->Width, Ui->Height);
++      if (Ui->Portrait) {
++        //
++        // The column is as wide as the short side: about 33 characters of
++        // the normal size across a 1080 pixel panel.
++        //
++        Ui->Margin = Ui->Width / 12;
++        Ui->Scale  = (Config->Scale > 0) ? Config->Scale : MAX (1, Ui->Width / 270);
++      } else {
++        Ui->Scale = (Config->Scale > 0) ? Config->Scale : MAX (1, Ui->Height / 540);
++      }
+     }
+   }
+ 
+@@ -224,7 +687,7 @@ UniXNUUiInit (
+   }
+ 
+   if (Ui->Mode == UniXNUUiGraphics) {
+-    UniXNULog ("ui: graphics %ux%u, scale %u", Ui->Width, Ui->Height, (UINT32)Ui->Scale);
++    UniXNULog ("ui: graphics %ux%u, scale %u, %a layout", Ui->Width, Ui->Height, (UINT32)Ui->Scale, Ui->Portrait ? "portrait" : "landscape");
+   } else if (Ui->Mode == UniXNUUiText) {
+     UniXNULog ("ui: text console %ux%u", (UINT32)Ui->TextColumns, (UINT32)Ui->TextRows);
+   } else {
+@@ -276,6 +739,11 @@ UniXNUUiDrawFrame (
+     return;
+   }
+ 
++  if (Ui->Portrait) {
++    DrawFramePortrait (Ui, Config);
++    return;
++  }
++
+   Cw = UNIXNU_GLYPH_WIDTH * Ui->Scale;
+   Ch = UNIXNU_GLYPH_HEIGHT * Ui->Scale;
+   FillRect (Ui, 0, 0, Ui->Width, Ui->Height, mBackground);
+@@ -333,24 +801,6 @@ UniXNUUiDrawFrame (
+   }
+ }
+ 
+-STATIC
+-CONST CHAR16 *
+-TypeTag (
+-  IN UNIXNU_ENTRY  *Entry
+-  )
+-{
+-  switch (Entry->Type) {
+-    case UniXNUEntryLinux:
+-      return L"linux";
+-    case UniXNUEntryXnu:
+-      return L"xnu";
+-    case UniXNUEntryAction:
+-      return L"action";
+-    default:
+-      return L"efi";
+-  }
+-}
+-
+ VOID
+ UniXNUUiDrawEntry (
+   IN UNIXNU_UI      *Ui,
+@@ -388,6 +838,11 @@ UniXNUUiDrawEntry (
+     return;
+   }
+ 
++  if (Ui->Portrait) {
++    DrawEntryPortrait (Ui, Config, Index, Selected);
++    return;
++  }
++
+   Cw  = UNIXNU_GLYPH_WIDTH * Ui->Scale;
+   Ch  = UNIXNU_GLYPH_HEIGHT * Ui->Scale;
+   Y   = Ui->MenuTop + Index * Ui->RowHeight;
+@@ -439,6 +894,11 @@ UniXNUUiDrawStatus (
+     return;
+   }
+ 
++  if (Ui->Portrait) {
++    DrawStatusPortrait (Ui, Line, Text);
++    return;
++  }
++
+   Ch = UNIXNU_GLYPH_HEIGHT * Ui->Scale;
+   Y  = Ui->FooterTop + Line * (Ch + Ch / 3);
+   FillRect (Ui, 0, Y, Ui->Width, Ch, mBackground);
+-- 
+2.43.0
+

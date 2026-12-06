@@ -1,0 +1,19 @@
+From f0325cd745793fd0fb51e5d323ec1c6860695451 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 19:01:08 +0800
+Subject: [PATCH 048/319] chore(ufs): update the NativeUfs module pointer
+
+---
+ drivers/NativeUfs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeUfs b/drivers/NativeUfs
+index 6015ffd..04b748e 160000
+--- a/drivers/NativeUfs
++++ b/drivers/NativeUfs
+@@ -1 +1 @@
+-Subproject commit 6015ffdf315697761f09d957673f184831968d94
++Subproject commit 04b748e613d6d34f6e7868d714db36184722924d
+-- 
+2.43.0
+

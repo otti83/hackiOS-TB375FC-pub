@@ -1,0 +1,84 @@
+== uefi: 66124 bytes + stock GKI Image + UEFI FD, entered at 0x40000000 with x0 = 0x47c80000 (as LK)
+== case a: --expect android --reason boot: Android
+   ==== boot 1: expect android
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the android path (pc 0x4a000000, x0 0x47c80000)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (0 bytes)
+   PASS boot 1: the nonce record is unchanged
+   PASS boot 1: the console says "starting Android"
+   PASS boot 1: the console gives the reason "boot: Android"
+   == ALL PASSED
+== case b: --expect uefi --nonce 0123456789abcdef --full --replay /tmp/tmp.HfIchckbO6/pmsg-b.bin
+   ==== boot 1: expect uefi
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the uefi path (pc 0x4a000000, x0 0x4a000400)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (46 bytes)
+   PASS boot 1: the nonce record holds 0x0123456789abcdef, 3 copies that check
+   PASS boot 1: the console says "boot: UEFI (requested)"
+   PASS the block copies 0x99a00 bytes of the FD to 0x40000000 (trimmed: the loader filled the other 0x766600)
+   PASS the FD in the image (at 0x421c6a20) is SILICIUM_UEFI.fd byte for byte
+   PASS the trimmed FD's tail is filled in at 0x40000000 + 0x99a00 before the stub runs
+   PASS the stub branched to 0x40000000
+   PASS 0x800000 bytes at 0x40000000 == SILICIUM_UEFI.fd, byte for byte
+   PASS x0 = the DTB address 0x47c80000
+   PASS x1..x3 as LK left them
+   PASS SP as LK left it (0x0)
+   PASS PSTATE as LK left it: EL1h, DAIF 0xf (CPSR 0x800003c5, at entry 0x600003c5; NZCV not compared)
+   PASS SCTLR_EL1 as LK left it (0x30c50838; M=0 C=0 I=0)
+   PASS VBAR_EL1 as LK left it (0x0)
+   PASS at the FD entry the nonce record holds 0x0123456789abcdef
+   PASS at the FD entry the requests are still wiped
+   PASS replay: the flagged pmsg snapshot is back in place
+   ==== boot 2 (replayed snapshot): expect android
+   PASS boot 2 (replayed snapshot): the loader was entered at 0x40000000
+   PASS boot 2 (replayed snapshot): the loader took the android path (pc 0x4a000000, x0 0x47c80000)
+   PASS boot 2 (replayed snapshot): no request is left in the live bytes
+   PASS boot 2 (replayed snapshot): the loader wrote only "-" into pmsg (46 bytes)
+   PASS boot 2 (replayed snapshot): the nonce record is unchanged
+   PASS boot 2 (replayed snapshot): the console says "starting Android"
+   PASS boot 2 (replayed snapshot): the console gives the reason "nonce already taken"
+   == ALL PASSED
+== case d: --expect android --reason boot: Android --stale HAKIOS:BOOT-UEFI:0123456789abcdef
+   ==== boot 1: expect android
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the android path (pc 0x4a000000, x0 0x47c80000)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (0 bytes)
+   PASS boot 1: the stale text in the dead bytes is untouched (and did not select a path)
+   PASS boot 1: the nonce record is unchanged
+   PASS boot 1: the console says "starting Android"
+   PASS boot 1: the console gives the reason "boot: Android"
+   == ALL PASSED
+== case e: --expect uefi --nonce fedcba9876543210
+   ==== boot 1: expect uefi
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the uefi path (pc 0x4a000000, x0 0x4a000400)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (32 bytes)
+   PASS boot 1: the nonce record holds 0xfedcba9876543210, 3 copies that check
+   PASS boot 1: the console says "boot: UEFI (requested)"
+   == ALL PASSED
+== case f: --expect uefi --nonce 2222222222222222
+   ==== boot 1: expect uefi
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the uefi path (pc 0x4a000000, x0 0x4a000400)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (93 bytes)
+   PASS boot 1: the nonce record holds 0x2222222222222222, 3 copies that check
+   PASS boot 1: the console says "boot: UEFI (requested)"
+   == ALL PASSED
+== case g: --expect android --reason without a nonce
+   ==== boot 1: expect android
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the android path (pc 0x4a000000, x0 0x47c80000)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (68 bytes)
+   PASS boot 1: the nonce record is unchanged
+   PASS boot 1: the console says "starting Android"
+   PASS boot 1: the console gives the reason "without a nonce"
+   == ALL PASSED
+d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1  /home/<user>/hakios/qemu-uefi/after-copy.bin
+d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/SILICIUM_UEFI-2b-alpha.fd
+== RESULT: uefi: all 6 cases passed (logs in /home/<user>/hakios/qemu-uefi)

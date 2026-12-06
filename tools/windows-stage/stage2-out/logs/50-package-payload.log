@@ -1,0 +1,33 @@
+start 2026-11-28T14:21:37Z
++ ./unixnu build payload -D /root/stage2/device-tb375fc-17 --owner-trust-cache /root/stage2/rootfs-out/trustcache.bundle --data-ramdisk /root/stage2/rootfs-out/root.img --unique-chip-id <seed> --uefi /root/stage1d/work-alpha/Mu-Silicium
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== submodules /root/stage2/UniXNU
+== tree /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree
+== payload
+== kernel args: -v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/patch-xnu-entry-probe.py /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/stage/EFI/UniXNU/Payloads/kernel.macho --panic-screen --no-reset
++ /usr/bin/dtc -I dts -O dtb -o /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/device-tree/hardware.dtb -i /root/stage2/device-tb375fc-17/soc/mt6897/dts /root/stage2/device-tb375fc-17/dts/tb375fc.dts
+== payload: /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/payload.img (64 MiB)
+== next: run ./unixnu bootimg to pack this payload into the boot image
+payload rc=0 2s
+total 50920
+drwxr-xr-x 2 root root     4096 Nov 28 23:21 .
+drwxr-xr-x 9 root root     4096 Nov 28 23:21 ..
+-rw-r--r-- 1 root root 67108864 Nov 28 23:21 payload.img
+-rw-r--r-- 1 root root      754 Nov 28 23:21 payload.json
+{
+  "kernel_sha256": "722db2b34a56918ba492d1c56f7e549b5910e6d9d1b3edf6816eadc0d0f2b7a4",
+  "payload_kernel_sha256": "b114e65069545bb3983e4e41fd0df37f39f5a2ee6f59d4b86efeb70cae041248",
+  "adt_sha256": "d0b7b558912a78dcee9a18eff94b4bc06eb56699717a5a59cbac2a919bd3abc5",
+  "kernel_args": "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1",
+  "trust_cache_sha256": "f2bbc322252ef5e9d3c63e70597289ae6cc23c495c509be6af042b9012f7e3ff",
+  "gpu_addon_sha256": null,
+  "data_ramdisk_sha256": "3d1449412ae4f4e8d893d2a3b514fe60f10ceb3fa16f6d0338acc776a3c8d41c",
+  "skip_setup": false,
+  "panic_screen": true,
+  "payload_sha256": "f782847b30ab907f588b3f449a87dd179f9fb480bdd14502b836268ba5b40a1e",
+  "payload_bytes": 67108864,
+  "hardware_tested": false
+}
+end 2026-11-28T14:21:39Z
+done

@@ -1,0 +1,55 @@
+# MediaTek Dimensity 8300 (MT6897). What every board with this chip shares: where its blocks are.
+# Source: the Lenovo TB375FC prebuilt dtb.img (LosSantosPro/android_device_lenovo_TB375FC @ 5a808ef,
+# prebuilts/dtb/dtb.img), which is MediaTek's own mt6897.dts (mt6897-devs/android_kernel_device_modules_6.1
+# @ 12b6f0bb) compiled. Line numbers "dtb:N" are of third_party/mt6897/decoded/TB375FC_dtb.dts in the
+# HakiOS port project. Same values hold for other MT6897 boards (POCO X6 Pro / Redmi K70E "duchamp").
+#
+# Draft for the MT6897 port: checked with tools/boards.py, not yet run on hardware.
+name = "mt6897"
+description = "MediaTek Dimensity 8300 (MT6897)"
+
+[platform]
+io_base = 0x0c000000                # from the GIC / MCUSYS ...
+io_size = 0x14000000                # ... to 0x20000000: the highest node of the DT is 0x1f816000
+gic_dist = 0x0c400000               # /interrupt-controller (arm,gic-v3) reg 0 (0x40000)            dtb:439
+gic_redist = 0x0c440000             # ... reg 1, ONE region of 0x200000 for 8 cores, no stride given dtb:439
+                                    #     (GIC-600 0x20000 frames or GIC-700 0x40000: read GICR_TYPER on the device;
+                                    #     the loader's hard-coded redist size 0x100000 must become 0x200000)
+uart0 = 0x11001000                  # /soc/serial@11001000 (mediatek,mt6577-uart), SPI 250         dtb:4690
+                                    #     (0x11002000 is uart1 here; no console= on production firmware)
+cores = 8                           # cpu0-3 Cortex-A510 (MPIDR 0x000-0x300), cpu4-6 A715 (0x400-0x600),
+core_shift = 8                      # cpu7 A715 prime (0x700): Aff1 is the core, Aff2 = 0       dtb:138-200
+big_cores = [4, 5, 6, 7]            # the Cortex-A715s (7 is the 3.35 GHz prime core)
+psci = "smc"                        # /psci: arm,psci-1.0, method smc                              dtb:427-430
+gic_redist_size = 0x200000          # the redistributors' one region (8 cores)                     dtb:439
+uart_console = false                # no console= in production, uart0 probably unclocked: no kernel UART until seen
+
+[blocks]
+topckgen = 0x10000000               # /soc/topckgen@10000000                                       dtb:4890
+infracfg_ao = 0x10001000            # /soc/infracfg-ao@10001000                                    dtb:4894
+gpio = 0x10005000                   # /soc/gpio@10005000 (pinctrl mediatek,mt6897-pinctrl)          dtb:4951
+spm = 0x1c001000                    # /sleep@1c001000 (also mediatek,mt6897-scpsys): moved from 0x10006000  dtb:11336
+toprgu = 0x1c00a000                 # /soc/watchdog@1c00a000 (mt6897-wdt, mt6589-wdt): moved from 0x10007000 dtb:4736
+apmixed = 0x1000c000                # /soc/apmixed@1000c000                                         dtb:6486
+keypad = 0x1c00e000                 # /soc/kp@1c00e000: moved from 0x10010000                       dtb:7511
+spi2 = 0x11012000                   # /soc/spi2@11012000: the NT36532 touch (Lenovo dtbo)            dtb:7903
+msdc1 = 0x11240000                  # /soc/mmc@11240000: the SD slot. There is NO msdc0: storage is UFS  dtb:7522
+mfgcfg = 0x13fbf000                 # gpufreq "mfg_top_config" (the GPU's top config; power goes through GPUEB)
+mali = 0x13000000                   # /soc/mali@13000000, 0x480000: Mali-G615 MC6, Valhall CSF (not the G52 driver) dtb:8011
+mmsys = 0x14000000                  # /soc/dispsys-config@14000000                                   dtb:8360
+disp_mutex0 = 0x14001000            # /soc/disp-mutex0@14001000                                      dtb:8417
+smi_common = 0x1e801000             # /smi-disp-comm@1e801000                                       dtb:3631
+disp_ovl0 = 0x14402000              # /soc/disp-ovl0@14402000 (ovlsys0): moved from 0x1400b000. Has iommus:
+                                    #     its L0_ADDR may hold an IOVA                                dtb:8453
+conn = 0x18000000                   # /soc/wifi (connac3 "soc7_0", gen4m): not the MT6631 sequences
+
+disp1_ovl0 = 0x14602000             # /soc/disp1-ovl0@14602000: the second display pipe (dual DSI)   dtb:8498
+dsi0 = 0x1400d000                   # /soc/dsi@1400d000 (master)                                    dtb:8428
+dsi1 = 0x1420d000                   # /soc/dsi@1420d000 (dual-dsi slave, enabled by the dtbo)       dtb:8438
+ufshci = 0x112b0000                 # /soc/ufshci@112b0000 (mediatek,mt8183-ufshci): the storage    dtb:7978
+gpueb = 0x13c00000                  # /soc/gpueb@13c00000: GPU MCU (power, DVFS); mbox 0x13c62000    dtb:8317
+spmi_pmif = 0x1cc04000              # /soc/spmi@1cc04000: PMIC MT6363/MT6368/MT6685 (no pwrap)       dtb:5459
+disp_iommu = 0x1e802000             # display M4U (mediatek,mt6897-disp-iommu)
+
+# No [cpufreq]: CPU clocks are firmware-managed (mediatek-cpufreq-hw, MCUPM 0x0c070000);
+# the MT6768 ARMPLL poke must not be used here.

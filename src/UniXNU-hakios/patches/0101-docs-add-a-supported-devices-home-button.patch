@@ -1,0 +1,53 @@
+From e738c6fc1f51fdaefb323de53d047d7192e17e74 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 03:45:25 +0800
+Subject: [PATCH 101/319] docs: add a supported devices home button
+
+---
+ docs/index.md    | 6 +++---
+ docs/zh/index.md | 6 +++---
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/docs/index.md b/docs/index.md
+index 2023173..7f7aadf 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -10,12 +10,12 @@ hero:
+     - theme: brand
+       text: Start here
+       link: /guide/overview
++    - theme: brand
++      text: Supported devices
++      link: /devices/
+     - theme: alt
+       text: Port a device
+       link: /porting/
+-    - theme: alt
+-      text: Device notes
+-      link: /devices/
+     - theme: alt
+       text: GitHub
+       link: https://github.com/UniXNU/UniXNU
+diff --git a/docs/zh/index.md b/docs/zh/index.md
+index ae54377..98d91ae 100644
+--- a/docs/zh/index.md
++++ b/docs/zh/index.md
+@@ -10,12 +10,12 @@ hero:
+     - theme: brand
+       text: 从这里开始
+       link: /zh/guide/overview
++    - theme: brand
++      text: 支持的设备
++      link: /zh/devices/
+     - theme: alt
+       text: 移植设备
+       link: /zh/porting/
+-    - theme: alt
+-      text: 设备说明
+-      link: /zh/devices/
+     - theme: alt
+       text: GitHub
+       link: https://github.com/UniXNU/UniXNU
+-- 
+2.43.0
+

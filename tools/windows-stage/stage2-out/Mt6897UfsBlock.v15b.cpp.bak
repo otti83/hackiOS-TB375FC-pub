@@ -1,0 +1,310 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+// Mt6897UfsBlock: the whole of UFS LU2 as a read-only IOBlockStorageDevice; Apple's prelinked IOStorageFamily then publishes the
+// whole-disk IOMedia, the GPT partitions (IOGUIDPartitionScheme) and their BSD nodes.
+//
+// Reused from billyham07/UniXNU-tb375fc cc4da0e (BSD-2-Clause-Patent, LICENSE.UniXNU-tb375fc):
+//   - late class registration of a source-compiled IOBlockStorageDevice under the original IOStorageFamily class
+//     (package/Tb375fcUfs.cpp:298-316 native_source_storage_start, scripts/build-tb375fc-storage.py:31-77), itself from
+//     UniXNU scripts/build-sheng-source-storage.py and UniXNU-sheng package/SourceStorage.cpp;
+//   - the IOBlockStorageDevice method set and doAsyncReadWrite shape (package/Tb375fcUfs.cpp:78-262).
+// Changed: the whole LU instead of fixed windows; no VerifiedRoot policy (nothing is mounted from it yet); transport = the ShengUfs
+// core of Mt6897Ufs.cpp (mt6897_ufs_read) instead of Tb375fcDiag.c; SCSI errors mapped to IOReturn; diagnostics for the HakiOS ring.
+// This object's static initializers run late (build-mt6897-ufs.py removes __mod_init_func), after IOStorageFamily is loaded.
+
+#include <IOKit/IOLib.h>
+#include <IOKit/IOService.h>
+#include <IOKit/IOPlatformExpert.h>
+#include <IOKit/IOBufferMemoryDescriptor.h>
+#include <IOKit/storage/IOBlockStorageDevice.h>
+#include <IOKit/storage/IOMedia.h>
+#include <libkern/OSKextLib.h>
+#include <libkern/c++/OSIterator.h>
+#include <mach/kmod.h>
+#include <pexpert/pexpert.h>
+
+extern kmod_info_t g_kernel_kmod_info;
+extern "C" void mt6897_storage_base_init (void) __asm__ ("__GLOBAL__sub_I_IOBlockStorageDevice.cpp");
+extern "C" void mt6897_storage_disk_init (void) __asm__ ("__GLOBAL__sub_I_Mt6897UfsBlock.cpp");
+extern "C" uint64_t mt6897_ufs_blocks (void);
+extern "C" IOReturn mt6897_ufs_read (uint64_t lba, uint32_t blocks, void *dst);
+
+static const OSMetaClass *storageParent;
+extern "C" const OSMetaClass *mt6897_storage_parent (void)
+{
+  if (!storageParent) panic ("Mt6897Ufs: original IOStorageFamily not ready");
+  return storageParent;
+}
+
+class Mt6897UfsBlock : public IOBlockStorageDevice {
+  OSDeclareDefaultStructors (Mt6897UfsBlock)
+  IOLock *gate = nullptr;
+  uint8_t *bounce = nullptr;                                         // TODO: IODMACommand into the caller's pages (PORTING.md)
+  uint64_t blocks = 0, reads = 0, blocksRead = 0, failures = 0;
+  bool online = false;
+  static constexpr uint32_t kBounceBlocks = 256;                    // 1 MiB, ShengUfs kXferMax
+public:
+  bool start (IOService *) override;
+  void stop (IOService *) override;
+  void free () override;
+  IOReturn doEjectMedia () override { return kIOReturnUnsupported; }
+  IOReturn doFormatMedia (UInt64) override { return kIOReturnUnsupported; }
+  UInt32 doGetFormatCapacities (UInt64 *, UInt32) const override { return 0; }
+  char *getVendorString () override { return const_cast<char *> ("TB375FC"); }
+  char *getProductString () override { return const_cast<char *> ("MT6897 UFS LU2 (read-only)"); }
+  char *getRevisionString () override { return const_cast<char *> ("S2"); }
+  char *getAdditionalDeviceInfoString () override { return const_cast<char *> ("Mt6897Ufs: ShengUfs core, LUN 2"); }
+  IOReturn reportBlockSize (UInt64 *v) override { *v = 4096; return kIOReturnSuccess; }
+  IOReturn reportMaxValidBlock (UInt64 *v) override { *v = blocks - 1; return kIOReturnSuccess; }
+  IOReturn reportEjectability (bool *v) override { *v = false; return kIOReturnSuccess; }
+  IOReturn reportRemovability (bool *v) override { *v = false; return kIOReturnSuccess; }
+  IOReturn reportWriteProtection (bool *v) override { *v = true; return kIOReturnSuccess; }
+  IOReturn reportMediaState (bool *present, bool *changed) override { *present = online; if (changed) *changed = false; return kIOReturnSuccess; }
+  IOReturn doSynchronizeCache () override { return online ? kIOReturnSuccess : kIOReturnNotReady; }
+  IOReturn doSynchronize (UInt64, UInt64, IOOptionBits) override { return doSynchronizeCache (); }
+  IOReturn getWriteCacheState (bool *v) override { *v = false; return kIOReturnSuccess; }
+  IOReturn setWriteCacheState (bool) override { return kIOReturnUnsupported; }
+  IOReturn doAsyncReadWrite (IOMemoryDescriptor *, UInt64, UInt64, IOStorageAttributes *, IOStorageCompletion *) override;
+};
+OSDefineMetaClassAndStructors (Mt6897UfsBlock, IOBlockStorageDevice)
+
+bool Mt6897UfsBlock::start (IOService *provider)
+{
+  blocks = mt6897_ufs_blocks ();
+  if (!blocks || !IOBlockStorageDevice::start (provider)) return false;
+  gate = IOLockAlloc ();
+  bounce = static_cast<uint8_t *> (IOMallocAligned (kBounceBlocks * 4096, 4096));
+  if (!gate || !bounce) return false;
+  online = true;
+  setProperty ("Mt6897Ufs read-only", true);
+  registerService ();
+  IOLog ("K-ufs4: block device published: LU2 %llu blocks of 4096 B, write-protected\n", blocks);
+  return true;
+}
+
+// Reads only: a request with any other direction is refused before the transport is touched (no WRITE opcode is reachable).
+IOReturn Mt6897UfsBlock::doAsyncReadWrite (IOMemoryDescriptor *buffer, UInt64 block, UInt64 count, IOStorageAttributes *,
+                                          IOStorageCompletion *completion)
+{
+  if (!buffer || !completion || !completion->action || !count || block >= blocks || count > blocks - block ||
+      buffer->getLength () < count * 4096) return kIOReturnBadArgument;
+  if (buffer->getDirection () != kIODirectionIn) return kIOReturnNotWritable;
+  if (!gate) return kIOReturnNotReady;
+  IOLockLock (gate);
+  if (!online) { IOLockUnlock (gate); return kIOReturnNotReady; }
+  uint64_t done = 0;
+  IOReturn status = kIOReturnSuccess;
+  while (done < count) {
+    const uint32_t chunk = count - done > kBounceBlocks ? kBounceBlocks : uint32_t (count - done);
+    status = mt6897_ufs_read (block + done, chunk, bounce);
+    if (status != kIOReturnSuccess) break;
+    if (buffer->writeBytes (done * 4096, bounce, chunk * 4096U) != chunk * 4096U) { status = kIOReturnDMAError; break; }
+    done += chunk;
+  }
+  ++reads;
+  blocksRead += done;
+  if (status != kIOReturnSuccess && ++failures <= 16)
+    IOLog ("K-ufs4: read FAILED block=%llu count=%llu done=%llu status=0x%x\n", block, count, done, status);
+  IOLockUnlock (gate);
+  // SCSI/transport results to IOReturn: success, kIOReturnNotReady (SCSI status), kIOReturnTimeout, kIOReturnIOError pass through.
+  // The completion is called directly, as billyham07 does: IOStorage::complete lives in the kext and cannot be linked from here.
+  completion->action (completion->target, completion->parameter, status, done * 4096);
+  return kIOReturnSuccess;
+}
+
+void Mt6897UfsBlock::stop (IOService *provider)
+{
+  if (gate) { IOLockLock (gate); online = false; IOLockUnlock (gate); }
+  IOBlockStorageDevice::stop (provider);
+}
+
+void Mt6897UfsBlock::free ()
+{
+  if (bounce) { IOFreeAligned (bounce, kBounceBlocks * 4096); bounce = nullptr; }
+  if (gate) { IOLockFree (gate); gate = nullptr; }
+  IOBlockStorageDevice::free ();
+}
+
+// ---- diagnostics for the HakiOS ring (no OSDynamicCast to kext classes: the class name is compared instead) ------------
+static bool isMedia (OSObject *o) { return o && !strcmp (o->getMetaClass ()->getClassName (), "IOMedia"); }
+
+static void logMedia (IOMedia *m, unsigned index)
+{
+  OSString *bsd = OSDynamicCast (OSString, m->getProperty ("BSD Name"));
+  IOLog ("K-ufs4: media %u %s bsd=%s content=%s size=%llu writable=%u\n", index, m->getName (), bsd ? bsd->getCStringNoCopy () : "-",
+         m->getContent (), m->getSize (), m->isWritable ());
+}
+
+static IOMedia *findMedia (const char *name)
+{
+  IOMedia *found = nullptr;
+  OSIterator *it = IOService::getMatchingServices (IOService::serviceMatching ("IOMedia"));
+  while (it && !found) {
+    OSObject *o = it->getNextObject ();
+    if (!o) break;
+    if (isMedia (o) && !strcmp (static_cast<IOMedia *> (o)->getName (), name)) { found = static_cast<IOMedia *> (o); found->retain (); }
+  }
+  OSSafeReleaseNULL (it);
+  return found;
+}
+
+// v15 root cause of the "super first16 = MiB 7" report: this diagnostic read 8 MiB as eight 1 MiB reads into ONE 1 MiB buffer and
+// printed that buffer afterwards, i.e. the last MiB. The driver path (doAsyncReadWrite: LBA block+done, writeBytes at done*4096)
+// was correct; the Android reference shows the printed bytes are exactly super's MiB 7. v15b reads into buffers that hold the whole
+// request and checks every MiB against the Android reference (logs/stage2b-v15-run1/android-super-8mib-ref.txt).
+
+// One IOMedia read of `bytes` at `offset` into a fresh buffer of exactly that size. Returns the buffer (caller releases) or null.
+static IOBufferMemoryDescriptor *mediaRead (IOService *client, IOMedia *m, uint64_t offset, uint64_t bytes, IOReturn *r, uint64_t *ns)
+{
+  IOBufferMemoryDescriptor *b = IOBufferMemoryDescriptor::inTaskWithOptions (kernel_task, kIODirectionIn, bytes, 4096);
+  if (!b) { *r = kIOReturnNoMemory; return nullptr; }
+  bzero (b->getBytesNoCopy (), bytes);                              // so a short or stale transfer cannot pass the check
+  uint64_t actual = 0, t0 = mach_absolute_time ();
+  *r = m->read (client, offset, b, nullptr, &actual);
+  absolutetime_to_nanoseconds (mach_absolute_time () - t0, ns);
+  if (*r == kIOReturnSuccess && actual != bytes) *r = kIOReturnUnderrun;
+  return b;
+}
+
+// sum32 = sum of the little-endian u32 words of one MiB, mod 2^32 (as the Android reference computes it with od -tu4 | awk).
+static uint32_t sum32 (const uint8_t *p)
+{
+  uint32_t s = 0;
+  for (uint32_t i = 0; i < (1U << 20); i += 4) s += uint32_t (p[i]) | uint32_t (p[i + 1]) << 8 | uint32_t (p[i + 2]) << 16 | uint32_t (p[i + 3]) << 24;
+  return s;
+}
+
+// Android's view of super (sdc79) MiB 0..7, taken 2026-11-30 (logs/stage2b-v15-run1/android-super-8mib-ref.txt).
+// first16 as hex text (data, not opcodes: kept as strings so the static opcode scan of this file stays meaningful).
+static const struct { const char *first; uint32_t sum; } kSuperRef[8] = {
+  { "00000000000000000000000000000000", 0xdccc67bc },
+  { "00000000000000000000000000000000", 0xf192a942 },
+  { "00000000000000000000000000000000", 0x50959284 },
+  { "d5de7926d52c1b6ef566b7424b994c16", 0xbd534008 },
+  { "49b75680ef2e76efc52eb1962a943144", 0xc8a9ba83 },
+  { "dd79d258336b4316748ad87eb4088657", 0xa14aa892 },
+  { "7b2326790f559de7d7f71bf6318cf80d", 0xdd7d3ce7 },
+  { "a3bc6237469cf1e4da7f87d43f5b31b0", 0x7f4942f7 },
+};
+
+// Check `mib` consecutive MiB of p (super MiB first..first+mib-1) against the reference; logs each MiB; returns the mismatches.
+static unsigned checkMib (const char *test, const uint8_t *p, unsigned first, unsigned mib)
+{
+  unsigned bad = 0;
+  for (unsigned i = 0; i < mib; i++) {
+    const uint8_t *q = p + (uint64_t (i) << 20);
+    const unsigned k = first + i;
+    const uint32_t s = sum32 (q);
+    char hex[33];
+    snprintf (hex, sizeof (hex), "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x",
+              q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11], q[12], q[13], q[14], q[15]);
+    const bool ok = !strcmp (hex, kSuperRef[k].first) && s == kSuperRef[k].sum;
+    if (!ok) ++bad;
+    IOLog ("K-ufs4: %s MiB %u first16=%s sum32=%08x %s\n", test, k, hex, s, ok ? "ok" : "MISMATCH");
+  }
+  return bad;
+}
+
+static void logRead (const char *name, uint64_t offset, uint64_t bytes, IOReturn r, uint64_t ns)
+{
+  IOLog ("K-ufs4: IOMedia read %s @%llu %llu B status=0x%x in %llu us (%llu KiB/s)\n", name, offset, bytes, r, ns / 1000,
+         ns ? bytes * 1000000000ULL / ns / 1024 : 0);
+}
+
+// misc: the first 16 bytes must read "bootonce-bootloa" (Android, notes/storage/android-misc-head.bin).
+static unsigned verifyMisc (IOService *client, IOMedia *m)
+{
+  IOReturn r; uint64_t ns = 0;
+  IOBufferMemoryDescriptor *b = mediaRead (client, m, 0, 4096, &r, &ns);
+  if (!b) { IOLog ("K-ufs4: misc buffer allocation failed\n"); return 1; }
+  logRead ("misc", 0, 4096, r, ns);
+  const uint8_t *p = static_cast<const uint8_t *> (b->getBytesNoCopy ());
+  const bool ok = r == kIOReturnSuccess && !memcmp (p, "bootonce-bootloa", 16);
+  IOLog ("K-ufs4: misc first16 '%.16s' %s\n", reinterpret_cast<const char *> (p), ok ? "ok" : "MISMATCH");
+  b->release ();
+  return ok ? 0 : 1;
+}
+
+// super: (A) one 8 MiB read, (B) eight separate 1 MiB reads, (C) one 3 MiB read at offset 5 MiB; every MiB against kSuperRef.
+static unsigned verifySuper (IOService *client, IOMedia *m)
+{
+  unsigned bad = 0;
+  IOReturn r; uint64_t ns = 0;
+  IOBufferMemoryDescriptor *b = mediaRead (client, m, 0, 8ULL << 20, &r, &ns);
+  logRead ("super A (one 8 MiB read)", 0, 8ULL << 20, r, ns);
+  if (b && r == kIOReturnSuccess) bad += checkMib ("A", static_cast<const uint8_t *> (b->getBytesNoCopy ()), 0, 8); else bad += 8;
+  OSSafeReleaseNULL (b);
+  for (unsigned i = 0; i < 8; i++) {
+    b = mediaRead (client, m, uint64_t (i) << 20, 1ULL << 20, &r, &ns);
+    if (b && r == kIOReturnSuccess) bad += checkMib ("B", static_cast<const uint8_t *> (b->getBytesNoCopy ()), i, 1);
+    else { logRead ("super B (1 MiB)", uint64_t (i) << 20, 1ULL << 20, r, ns); ++bad; }
+    OSSafeReleaseNULL (b);
+  }
+  b = mediaRead (client, m, 5ULL << 20, 3ULL << 20, &r, &ns);
+  logRead ("super C (3 MiB at 5 MiB)", 5ULL << 20, 3ULL << 20, r, ns);
+  if (b && r == kIOReturnSuccess) bad += checkMib ("C", static_cast<const uint8_t *> (b->getBytesNoCopy ()), 5, 3); else bad += 3;
+  OSSafeReleaseNULL (b);
+  return bad;
+}
+
+static unsigned verifyThrough (IOService *client, const char *name, unsigned (*check) (IOService *, IOMedia *))
+{
+  IOMedia *m = findMedia (name);
+  if (!m) { IOLog ("K-ufs4: media %s not found\n", name); return 1; }
+  unsigned bad = 1;
+  if (static_cast<IOService *> (m)->open (client, 0, reinterpret_cast<void *> (uintptr_t (kIOStorageAccessReader)))) {
+    bad = check (client, m);
+    static_cast<IOService *> (m)->close (client, 0);
+  } else {
+    IOLog ("K-ufs4: media %s open failed\n", name);
+  }
+  m->release ();
+  return bad;
+}
+
+extern "C" volatile uint64_t native_ufs_irqs;
+
+static void diagnostics (IOService *client)
+{
+  IOSleep (3000);                                                   // let IOBlockStorageDriver and IOGUIDPartitionScheme publish
+  unsigned count = 0;
+  OSIterator *it = IOService::getMatchingServices (IOService::serviceMatching ("IOMedia"));
+  while (it) {
+    OSObject *o = it->getNextObject ();
+    if (!o) break;
+    if (!isMedia (o)) continue;
+    IOMedia *m = static_cast<IOMedia *> (o);
+    if (count < 11 || !strcmp (m->getName (), "super") || !strcmp (m->getName (), "userdata")) logMedia (m, count);
+    ++count;
+  }
+  OSSafeReleaseNULL (it);
+  IOLog ("K-ufs4: IOMedia count %u (whole disk + partitions)\n", count);
+  const unsigned bad = verifyThrough (client, "misc", verifyMisc) + verifyThrough (client, "super", verifySuper);
+  IOLog ("K-ufs4: VERIFY %s (%u mismatches: misc, super A 8 MiB, B 8x1 MiB, C 3 MiB at 5 MiB)\n", bad ? "FAIL" : "PASS", bad);
+  IOLog ("K-ufs4: interrupts %llu; done\n", native_ufs_irqs);
+}
+
+extern "C" void mt6897_ufs_block_start (void)
+{
+  OSReturn status = OSKextLoadKextWithIdentifier ("com.apple.iokit.IOStorageFamily");
+  if (status != kOSReturnSuccess) { IOLog ("K-ufs4: FAILED IOStorageFamily load 0x%x\n", status); return; }
+  const OSSymbol *name = OSSymbol::withCString ("IOBlockStorageDevice");
+  storageParent = name ? OSMetaClass::getMetaClassWithName (name) : nullptr;
+  if (name) name->release ();
+  if (!storageParent || storageParent->getClassSize () != sizeof (IOBlockStorageDevice)) {
+    IOLog ("K-ufs4: FAILED IOBlockStorageDevice size original=%u source=%lu\n", storageParent ? storageParent->getClassSize () : 0,
+           sizeof (IOBlockStorageDevice));
+    return;
+  }
+  void *handle = OSMetaClass::preModLoad (g_kernel_kmod_info.name);
+  if (!handle) { IOLog ("K-ufs4: FAILED class registration start\n"); return; }
+  mt6897_storage_base_init ();
+  mt6897_storage_disk_init ();
+  status = OSMetaClass::postModLoad (handle);
+  if (status != kOSReturnSuccess) { IOLog ("K-ufs4: FAILED class registration 0x%x\n", status); return; }
+  IOService *provider = IOService::getPlatform () ? IOService::getPlatform ()->getProvider () : nullptr;
+  if (!provider) { IOLog ("K-ufs4: FAILED platform root\n"); return; }
+  Mt6897UfsBlock *disk = OSTypeAlloc (Mt6897UfsBlock);
+  const char *step = !disk ? "alloc" : !disk->init (nullptr) ? "init" : !disk->attach (provider) ? "attach" : !disk->start (provider) ? "start" : nullptr;
+  if (step) { IOLog ("K-ufs4: FAILED block device %s\n", step); OSSafeReleaseNULL (disk); return; }
+  diagnostics (disk);
+}

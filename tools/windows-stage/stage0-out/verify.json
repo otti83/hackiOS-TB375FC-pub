@@ -1,0 +1,190 @@
+{
+  "boot_img": {
+    "bytes": 614400,
+    "hex": "0x96000",
+    "sha256": "5cf8c726582c6f81e307c60fda26fb1cb2f3a5684ee88545fb67f89733659488",
+    "header_version": 4,
+    "header_size": 1584,
+    "page_size": 4096,
+    "kernel_size": 605229,
+    "ramdisk_size": 0,
+    "os_version": "0x0",
+    "signature_size": 4096,
+    "limit_0xfac000_margin": 15818752
+  },
+  "kernel_field": {
+    "gzip_bytes": 603367,
+    "inflated_bytes": 8388944,
+    "inflated_sha256": "073665bec9d50cb70d3701e74b7db42610949cbffaddcf1042a8c9022fb0fc1b",
+    "dtb_bytes": 1862
+  },
+  "shim": {
+    "bytes": 336,
+    "sha256": "1e8c24ed71b1e30897289d4fa17d5658e077ea8b8a868fad73332bef85846353",
+    "text_offset": "0x40000000",
+    "image_size": "0x800150",
+    "magic": "ARMd"
+  },
+  "fd": {
+    "bytes": 8388608,
+    "sha256": "e7c13122028833bdd077718836773122a4817329afbd83c695c65ab2b28978ea",
+    "bytes_before_trailing_0xff": 632016
+  },
+  "dtb": {
+    "bytes": 1862,
+    "sha256": "4a1543fc526d5ad192d24f5de5e6dfa72deb7c2fbe791f81e89fcf3b6343c897"
+  },
+  "checks": [
+    {
+      "check": "magic ANDROID!",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "header_version == 4",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "check": "header_size == 1584",
+      "ok": true,
+      "detail": 1584
+    },
+    {
+      "check": "ramdisk_size == 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "cmdline empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "boot signature_size is 0 or a zero-filled 4096 block",
+      "ok": true,
+      "detail": 4096
+    },
+    {
+      "check": "header padding zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "image length == header page + padded kernel + padded signature (page 4096)",
+      "ok": true,
+      "detail": "614400 vs 610304+4096"
+    },
+    {
+      "check": "kernel padding zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "boot signature area all zero",
+      "ok": true,
+      "detail": "4096 bytes"
+    },
+    {
+      "check": "total image size < 0xfac000",
+      "ok": true,
+      "detail": "614400 bytes = 0x96000, limit 0xfac000, margin 15818752"
+    },
+    {
+      "check": "kernel field starts with gzip magic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "gzip stream complete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "bytes after gzip stream == tb375fc.dtb",
+      "ok": true,
+      "detail": "tail 1862 bytes, dtb 1862 bytes"
+    },
+    {
+      "check": "appended DTB magic/size",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "gzip ISIZE == len(shim+FD)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "shim bytes == freshly compiled BootShim",
+      "ok": true,
+      "detail": "336 bytes"
+    },
+    {
+      "check": "FD size == 0x800000",
+      "ok": true,
+      "detail": 8388608
+    },
+    {
+      "check": "payload after shim == SILICIUM_UEFI.fd",
+      "ok": true,
+      "detail": "payload 8388608 bytes"
+    },
+    {
+      "check": "shim[8:16] load address == 0x40000000",
+      "ok": true,
+      "detail": "0x40000000"
+    },
+    {
+      "check": "shim[16:24] image size == FD_SIZE + len(shim)",
+      "ok": true,
+      "detail": "0x800150 == 0x800000+0x150"
+    },
+    {
+      "check": "shim[56:60] == \"ARM\\x64\"",
+      "ok": true,
+      "detail": "41524d64"
+    },
+    {
+      "check": "shim[24:32] flags == 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "shim code0 is ADR x1 (op 0x10, Rd=1)",
+      "ok": true,
+      "detail": "0x10000a81"
+    },
+    {
+      "check": "shim code1 is B (op 0b000101)",
+      "ok": true,
+      "detail": "0x1400000f"
+    },
+    {
+      "check": "ADR x1 target == _Payload == len(shim)",
+      "ok": true,
+      "detail": 336
+    },
+    {
+      "check": "decompressed shim+FD ends below LK DTB 0x47c80000",
+      "ok": true,
+      "detail": "0x40800150"
+    },
+    {
+      "check": "shim staging area above decompressed image",
+      "ok": true,
+      "detail": "0x40870000 >= 0x40800150"
+    },
+    {
+      "check": "FD offset 0 is a firmware volume (_FVH)",
+      "ok": true,
+      "detail": "b'_FVH'"
+    },
+    {
+      "check": "FV length == FD size",
+      "ok": true,
+      "detail": "0x800000"
+    }
+  ],
+  "all_ok": true
+}

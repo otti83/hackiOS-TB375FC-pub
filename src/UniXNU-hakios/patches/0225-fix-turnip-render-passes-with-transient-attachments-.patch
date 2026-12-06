@@ -1,0 +1,136 @@
+From 2d0d39fa62ea99b2433d2c321768efd502b4e17c Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 01:50:06 +0800
+Subject: [PATCH 225/319] fix(turnip): render passes with transient attachments
+ in GMEM
+
+With TU_DEBUG=sysmem every pass rendered in system memory, and the
+3048x2032 pass with RGBA16F and R32F transient attachments wrote and read
+them in DRAM (329 of 9835 full-screen passes over 8.33 ms in
+untagged-102cb4a069) and backed them with up to 96 MiB each. A pass whose
+transient attachment has no memory yet now renders in GMEM; other passes
+keep system memory. Also pin the refusal trace event.
+---
+ components.toml                               |  6 +--
+ drivers/Adreno740                             |  2 +-
+ drivers/AdrenoMetal                           |  2 +-
+ drivers/GopFramebuffer                        |  2 +-
+ ...turnip-transient-attachments-in-gmem.patch | 39 +++++++++++++++++++
+ scripts/data/adreno-compiler-inputs.json      |  3 +-
+ 6 files changed, 47 insertions(+), 7 deletions(-)
+ create mode 100644 patches/mesa/turnip-transient-attachments-in-gmem.patch
+
+diff --git a/components.toml b/components.toml
+index 800aa0d..6861f19 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "c0f283c503897eb228ee8583971b99b0649e6e1a"
++revision = "6dd60f3aa5d3736115599e32c33f974f41557a29"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "20cd265533a9dc327a91a588867410ac5c6e8594"
++revision = "44514aabb067a440677f1ce3060fadf8a9ab49d2"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -211,7 +211,7 @@ kind = "driver"
+ function = "UEFI GOP framebuffer and MobileFramebuffer integration"
+ scope = "display"
+ repository = "https://github.com/UniXNU/GopFramebuffer.git"
+-revision = "da2c4bb72847fa24f9853903e8c4a8853da9e5a6"
++revision = "d5343243982a84882a58c58210f51d988ef19b33"
+ path = "drivers/GopFramebuffer"
+ hardware = ["UEFI GOP framebuffer"]
+ os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index c0f283c..6dd60f3 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit c0f283c503897eb228ee8583971b99b0649e6e1a
++Subproject commit 6dd60f3aa5d3736115599e32c33f974f41557a29
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 20cd265..44514aa 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 20cd265533a9dc327a91a588867410ac5c6e8594
++Subproject commit 44514aabb067a440677f1ce3060fadf8a9ab49d2
+diff --git a/drivers/GopFramebuffer b/drivers/GopFramebuffer
+index da2c4bb..d534324 160000
+--- a/drivers/GopFramebuffer
++++ b/drivers/GopFramebuffer
+@@ -1 +1 @@
+-Subproject commit da2c4bb72847fa24f9853903e8c4a8853da9e5a6
++Subproject commit d5343243982a84882a58c58210f51d988ef19b33
+diff --git a/patches/mesa/turnip-transient-attachments-in-gmem.patch b/patches/mesa/turnip-transient-attachments-in-gmem.patch
+new file mode 100644
+index 0000000..0468a4b
+--- /dev/null
++++ b/patches/mesa/turnip-transient-attachments-in-gmem.patch
+@@ -0,0 +1,39 @@
++diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
++--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
+++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
++@@ -1388,10 +1388,10 @@ use_sysmem_rendering(struct tu_cmd_buffer *cmd,
++                      tu_autotune::rp_ctx_t *rp_ctx,
++                      tu_autotune::rp_key_opt rp_key)
++ {
++-   if (TU_DEBUG(SYSMEM)) {
++-      cmd->state.rp.gmem_disable_reason = "TU_DEBUG(SYSMEM)";
++-      return true;
++-   }
+++   /* TU_DEBUG(SYSMEM) still lets a pass with a transient attachment (below) render in GMEM: in system memory such a pass wrote and
+++    * read every transient attachment in DRAM (a 3048x2032 pass with RGBA16F and R32F transients took 9-12 ms of GPU time) and
+++    * backed it for good. */
+++   const bool forced_sysmem = TU_DEBUG(SYSMEM);
++ 
++    /* can't fit attachments into gmem */
++    if (!cmd->state.tiling->possible) {
++@@ -1444,7 +1444,7 @@ use_sysmem_rendering(struct tu_cmd_buffer *cmd,
++       return true;
++    }
++ 
++-   if (TU_DEBUG(GMEM)) {
+++   if (TU_DEBUG(GMEM) && !forced_sysmem) {
++       cmd->state.rp.gmem_disable_reason = "TU_DEBUG(GMEM)";
++       return false;
++    }
++@@ -1466,6 +1466,11 @@ use_sysmem_rendering(struct tu_cmd_buffer *cmd,
++          return false;
++    }
++ 
+++   if (forced_sysmem) {
+++      cmd->state.rp.gmem_disable_reason = "TU_DEBUG(SYSMEM)";
+++      return true;
+++   }
+++
++    tu_autotune::render_mode optimal_mode =
++       cmd->device->autotune->get_optimal_mode(cmd, rp_ctx, rp_key);
++    bool use_sysmem = optimal_mode == tu_autotune::render_mode::SYSMEM;
+diff --git a/scripts/data/adreno-compiler-inputs.json b/scripts/data/adreno-compiler-inputs.json
+index 5e43891..e2a07ae 100644
+--- a/scripts/data/adreno-compiler-inputs.json
++++ b/scripts/data/adreno-compiler-inputs.json
+@@ -57,7 +57,8 @@
+     "patches/mesa/turnip-render-mode-for-attachment-memory.patch",
+     "patches/mesa/turnip-gmem-mutable-swap.patch",
+     "patches/mesa/turnip-current-queue-priorities.patch",
+-    "patches/mesa/turnip-frame-diagnostics.patch"
++    "patches/mesa/turnip-frame-diagnostics.patch",
++    "patches/mesa/turnip-transient-attachments-in-gmem.patch"
+   ],
+   "integer_fma_reference": {
+     "repository": "https://github.com/ucb-bar/berkeley-softfloat-3",
+-- 
+2.43.0
+

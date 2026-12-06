@@ -1,0 +1,39 @@
+From 627c932a1573483dd44c29b48a113c3761dd8f55 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 08:55:05 +0800
+Subject: [PATCH 168/319] fix(storage): find shipped policy headers in the
+ assembled tree
+
+The ShengUfs component recipe runs this builder without arguments, so the
+--policy-dir flag of the archive entry never reached it and a clean checkout
+still looked for build/verified-root-<build>. Without an explicit directory the
+builder now falls back to the single scripts/policies/*<build> directory of the
+assembled tree, where the device repository's scripts are copied.
+---
+ scripts/build-sheng-source-storage.py | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-sheng-source-storage.py b/scripts/build-sheng-source-storage.py
+index 002f22c..43987b7 100644
+--- a/scripts/build-sheng-source-storage.py
++++ b/scripts/build-sheng-source-storage.py
+@@ -76,7 +76,15 @@ def main():
+     build_id = os.environ.get('UNIXNU_IPSW_BUILD')
+     if not build_id:
+         parser.error('UNIXNU_IPSW_BUILD is not set; run through unixnu build kernel')
+-    policies = (args.policy_dir or tree / f'build/verified-root-{build_id}').resolve()
++    policies = (args.policy_dir or tree / f'build/verified-root-{build_id}')
++    if not args.policy_dir and not policies.is_dir():
++        # A clean checkout ships the signed headers in the assembled tree (scripts/policies, copied
++        # from the device repository); the full block tables stay a local input of the userdata image.
++        shipped = sorted(tree.glob(f'scripts/policies/*{build_id}'))
++        if len(shipped) != 1:
++            parser.error(f'no policy directory for {build_id}: pass --policy-dir or ship scripts/policies/*{build_id}')
++        policies = shipped[0]
++    policies = policies.resolve()
+     # The resolved build tree links the device package as kits/sheng, while an
+     # explicit device repository keeps package/ and drivers/ side by side.
+     package_dirs = [device / 'package']
+-- 
+2.43.0
+

@@ -1,0 +1,270 @@
+From 4671684306b114133ed754eeade798c40e255c65 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 23:28:21 +0800
+Subject: [PATCH 137/319] docs: sort community ports by completion
+
+---
+ docs/.vitepress/config.mts | 84 +++++++++++++++++++-------------------
+ docs/devices/index.md      | 46 ++++++++++-----------
+ docs/zh/devices/index.md   | 46 ++++++++++-----------
+ 3 files changed, 88 insertions(+), 88 deletions(-)
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 8515647..6d364d6 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -120,36 +120,36 @@ export default withMermaid(defineConfig({
+                   text: '社区移植',
+                   collapsed: true,
+                   items: [
++                    { text: 'DroidVM 客户机', link: '/zh/devices/droidvm' },
++                    { text: 'QEMU virt', link: '/zh/devices/qemu' },
++                    { text: '联想小新 Pad 2022（tb128fu）', link: '/zh/devices/tb128fu' },
+                     { text: '小米 13（fuxi）', link: '/zh/devices/fuxi' },
++                    { text: '一加 7 Pro（guacamole）', link: '/zh/devices/guacamole' },
++                    { text: '一加 Ace 5（giulia）', link: '/zh/devices/giulia' },
+                     { text: '小米平板 7 / POCO Pad X1（uke）', link: '/zh/devices/uke' },
+-                    { text: 'Redmi Note 10 Pro（sweet）', link: '/zh/devices/sweet' },
+-                    { text: '一加 Ace 5 Pro（hummer）', link: '/zh/devices/hummer' },
+-                    { text: '小米 6（sagit）', link: '/zh/devices/sagit' },
+                     { text: '小米平板 8 Pro（piano）', link: '/zh/devices/piano' },
++                    { text: '小米 13 Pro（nuwa）', link: '/zh/devices/nuwa' },
++                    { text: '一加 13T（oneplus13t）', link: '/zh/devices/oneplus13t' },
++                    { text: '一加平板 2 Pro（erhai）', link: '/zh/devices/erhai' },
++                    { text: 'OPPO Find X7 Ultra（PHY120）', link: '/zh/devices/phy120' },
++                    { text: 'Redmi K40 Pro（haydn）', link: '/zh/devices/haydn' },
++                    { text: '小米平板 5（nabu）', link: '/zh/devices/nabu' },
++                    { text: '一加 6T（fajita）', link: '/zh/devices/fajita' },
++                    { text: 'Microsoft Surface Duo 2（zeta）', link: '/zh/devices/zeta' },
++                    { text: '一加 Ace 5 Pro（hummer）', link: '/zh/devices/hummer' },
++                    { text: '小米 15（dada）', link: '/zh/devices/dada' },
+                     { text: 'Redmi Note 14 Pro+ 5G（amethyst）', link: '/zh/devices/amethyst' },
+                     { text: 'Redmi K70（vermeer）', link: '/zh/devices/vermeer' },
+-                    { text: 'DroidVM 客户机', link: '/zh/devices/droidvm' },
+-                    { text: 'QEMU virt', link: '/zh/devices/qemu' },
+-                    { text: 'Redmi 9A（dandelion）', link: '/zh/devices/dandelion' },
+-                    { text: 'Galaxy Z Fold3（q2q）', link: '/zh/devices/q2q' },
+-                    { text: '小米 15（dada）', link: '/zh/devices/dada' },
++                    { text: '努比亚红魔 8 Pro / 8 Pro+（nx729j）', link: '/zh/devices/nx729j' },
+                     { text: '小米平板 6（pipa）', link: '/zh/devices/pipa' },
+-                    { text: 'Redmi K40 Pro（haydn）', link: '/zh/devices/haydn' },
+-                    { text: '小米平板 5（nabu）', link: '/zh/devices/nabu' },
+                     { text: 'Galaxy Tab A7 10.4（gta4l）', link: '/zh/devices/gta4l' },
+-                    { text: '一加 13T（oneplus13t）', link: '/zh/devices/oneplus13t' },
+-                    { text: '一加平板 2 Pro（erhai）', link: '/zh/devices/erhai' },
+-                    { text: 'OPPO Find X7 Ultra（PHY120）', link: '/zh/devices/phy120' },
+-                    { text: '一加 7 Pro（guacamole）', link: '/zh/devices/guacamole' },
+-                    { text: 'Redmi K30 5G（picasso）', link: '/zh/devices/picasso' },
+-                    { text: '一加 Ace 5（giulia）', link: '/zh/devices/giulia' },
++                    { text: 'Redmi Note 10 Pro（sweet）', link: '/zh/devices/sweet' },
+                     { text: '一加 5（cheeseburger）', link: '/zh/devices/cheeseburger' },
+-                    { text: 'Microsoft Surface Duo 2（zeta）', link: '/zh/devices/zeta' },
+                     { text: 'Redmi K20 Pro / Mi 9T Pro（raphael）', link: '/zh/devices/raphael' },
+-                    { text: '一加 6T（fajita）', link: '/zh/devices/fajita' },
+-                    { text: '小米 13 Pro（nuwa）', link: '/zh/devices/nuwa' },
+-                    { text: '努比亚红魔 8 Pro / 8 Pro+（nx729j）', link: '/zh/devices/nx729j' },
+-                    { text: '联想小新 Pad 2022（tb128fu）', link: '/zh/devices/tb128fu' },
++                    { text: 'Galaxy Z Fold3（q2q）', link: '/zh/devices/q2q' },
++                    { text: 'Redmi K30 5G（picasso）', link: '/zh/devices/picasso' },
++                    { text: 'Redmi 9A（dandelion）', link: '/zh/devices/dandelion' },
++                    { text: '小米 6（sagit）', link: '/zh/devices/sagit' },
+                   ],
+                 },
+               ],
+@@ -310,36 +310,36 @@ export default withMermaid(defineConfig({
+               text: 'Community ports',
+               collapsed: true,
+               items: [
++                { text: 'DroidVM guest', link: '/devices/droidvm' },
++                { text: 'QEMU virt', link: '/devices/qemu' },
++                { text: 'Lenovo Xiaoxin Pad 2022 (tb128fu)', link: '/devices/tb128fu' },
+                 { text: 'Xiaomi 13 (fuxi)', link: '/devices/fuxi' },
++                { text: 'OnePlus 7 Pro (guacamole)', link: '/devices/guacamole' },
++                { text: 'OnePlus Ace 5 (giulia)', link: '/devices/giulia' },
+                 { text: 'Xiaomi Pad 7 / POCO Pad X1 (uke)', link: '/devices/uke' },
+-                { text: 'Redmi Note 10 Pro (sweet)', link: '/devices/sweet' },
+-                { text: 'OnePlus Ace 5 Pro (hummer)', link: '/devices/hummer' },
+-                { text: 'Xiaomi Mi 6 (sagit)', link: '/devices/sagit' },
+                 { text: 'Xiaomi Pad 8 Pro (piano)', link: '/devices/piano' },
++                { text: 'Xiaomi 13 Pro (nuwa)', link: '/devices/nuwa' },
++                { text: 'OnePlus 13T (oneplus13t)', link: '/devices/oneplus13t' },
++                { text: 'OnePlus Pad 2 Pro (erhai)', link: '/devices/erhai' },
++                { text: 'OPPO Find X7 Ultra (PHY120)', link: '/devices/phy120' },
++                { text: 'Redmi K40 Pro (haydn)', link: '/devices/haydn' },
++                { text: 'Xiaomi Pad 5 (nabu)', link: '/devices/nabu' },
++                { text: 'OnePlus 6T (fajita)', link: '/devices/fajita' },
++                { text: 'Microsoft Surface Duo 2 (zeta)', link: '/devices/zeta' },
++                { text: 'OnePlus Ace 5 Pro (hummer)', link: '/devices/hummer' },
++                { text: 'Xiaomi 15 (dada)', link: '/devices/dada' },
+                 { text: 'Redmi Note 14 Pro+ 5G (amethyst)', link: '/devices/amethyst' },
+                 { text: 'Redmi K70 (vermeer)', link: '/devices/vermeer' },
+-                { text: 'DroidVM guest', link: '/devices/droidvm' },
+-                { text: 'QEMU virt', link: '/devices/qemu' },
+-                { text: 'Redmi 9A (dandelion)', link: '/devices/dandelion' },
+-                { text: 'Galaxy Z Fold3 (q2q)', link: '/devices/q2q' },
+-                { text: 'Xiaomi 15 (dada)', link: '/devices/dada' },
++                { text: 'Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)', link: '/devices/nx729j' },
+                 { text: 'Xiaomi Pad 6 (pipa)', link: '/devices/pipa' },
+-                { text: 'Redmi K40 Pro (haydn)', link: '/devices/haydn' },
+-                { text: 'Xiaomi Pad 5 (nabu)', link: '/devices/nabu' },
+                 { text: 'Galaxy Tab A7 10.4 (gta4l)', link: '/devices/gta4l' },
+-                { text: 'OnePlus 13T (oneplus13t)', link: '/devices/oneplus13t' },
+-                { text: 'OnePlus Pad 2 Pro (erhai)', link: '/devices/erhai' },
+-                { text: 'OPPO Find X7 Ultra (PHY120)', link: '/devices/phy120' },
+-                { text: 'OnePlus 7 Pro (guacamole)', link: '/devices/guacamole' },
+-                { text: 'Redmi K30 5G (picasso)', link: '/devices/picasso' },
+-                { text: 'OnePlus Ace 5 (giulia)', link: '/devices/giulia' },
++                { text: 'Redmi Note 10 Pro (sweet)', link: '/devices/sweet' },
+                 { text: 'OnePlus 5 (cheeseburger)', link: '/devices/cheeseburger' },
+-                { text: 'Microsoft Surface Duo 2 (zeta)', link: '/devices/zeta' },
+                 { text: 'Redmi K20 Pro / Mi 9T Pro (raphael)', link: '/devices/raphael' },
+-                { text: 'OnePlus 6T (fajita)', link: '/devices/fajita' },
+-                { text: 'Xiaomi 13 Pro (nuwa)', link: '/devices/nuwa' },
+-                { text: 'Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)', link: '/devices/nx729j' },
+-                { text: 'Lenovo Xiaoxin Pad 2022 (tb128fu)', link: '/devices/tb128fu' },
++                { text: 'Galaxy Z Fold3 (q2q)', link: '/devices/q2q' },
++                { text: 'Redmi K30 5G (picasso)', link: '/devices/picasso' },
++                { text: 'Redmi 9A (dandelion)', link: '/devices/dandelion' },
++                { text: 'Xiaomi Mi 6 (sagit)', link: '/devices/sagit' },
+               ],
+             },
+           ],
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index f9cec6f..be5fbba 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -8,40 +8,40 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ ## Community ports
+ 
+-The ports listed here are independent. Their maintainers own the repositories; the UniXNU organization does not maintain them. Each entry has its own page.
++The ports listed here are independent. Their maintainers own the repositories; the UniXNU organization does not maintain them. Each entry has its own page. The table is ordered by completion, with the ports that reach userland or a full build chain first.
+ 
+ | Device | SoC | State | Maintainer |
+ | --- | --- | --- | --- |
+-| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Device repositories; stage A and B build inputs | matejkoo217, hanzi123-bilp |
++| [DroidVM guest (crosvm on Gunyah)](/devices/droidvm) | crosvm-gunyah | iPadOS 17 home screen; CPU presentation; Metal widgets and icons; virtio-net works | Droid-VM |
++| [QEMU virt](/devices/qemu) | QEMU virt | iPadOS 17 home screen and Settings; CPU-rendered | xVanTuring |
++| [Lenovo Xiaoxin Pad 2022 (tb128fu)](/devices/tb128fu) | SM6225 | iPadOS 17 home screen with touch; Metal frames presented by the GPU; Adreno 610 runs | xVanTuring |
++| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Kernel links and prelinks; stage B archive chain near complete; no hardware run | matejkoo217, hanzi123-bilp |
++| [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
++| [OnePlus Ace 5 (giulia)](/devices/giulia) | SM8650 | Hello/Setup and GUI progress reached; touch and installation pending | jasper2863, tycykp |
+ | [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | Root mounted and launchd starts; display surface pending | Allenwdk |
+-| [Redmi Note 10 Pro (sweet)](/devices/sweet) | SM7150 | Platform and loader bring-up; no bootable image | dipa-studio |
+-| [OnePlus Ace 5 Pro (hummer)](/devices/hummer) | SM8750 | UEFI layer works; XNU CI trial | 2426120557 |
+-| [Xiaomi Mi 6 (sagit)](/devices/sagit) | MSM8998 | Device repository; status not documented | dmnakzkahziamnk-a11y |
+ | [Xiaomi Pad 8 Pro (piano)](/devices/piano) | SM8750 | Kernel builds and prelinks in CI; not run on the tablet | code002-2 |
++| [Xiaomi 13 Pro (nuwa)](/devices/nuwa) | SM8550 | Source kernel builds; platform archives and prelink pending | wh1stl3 |
++| [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | XNU S1 to S6 reached; root device search panics | IssacL04 |
++| [OnePlus Pad 2 Pro (erhai)](/devices/erhai) | SM8750 | XNU entry bring-up; root and userland not configured | wally001012-cyber |
++| [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; kernel builds in CI | peiyuesheng666 |
++| [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; haydn4 imported from guacamole | xiaomi-haydn-dev |
++| [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
++| [OnePlus 6T (fajita)](/devices/fajita) | SDM845 | XNU reaches root mount; no storage driver | johnpanos |
++| [Microsoft Surface Duo 2 (zeta)](/devices/zeta) | SM8350 | UEFI, menu and payload work; kernel builds, not booted | none24smu |
++| [OnePlus Ace 5 Pro (hummer)](/devices/hummer) | SM8750 | UEFI layer works; XNU CI trial | 2426120557 |
++| [Xiaomi 15 (dada)](/devices/dada) | SM8750 | UEFI firmware works; UniXNU and XNU not run | 7Night-kqx |
+ | [Redmi Note 14 Pro+ 5G (amethyst)](/devices/amethyst) | SM7635 | Board file targets iPhone10,3; no hardware run documented | andr0d1v |
+ | [Redmi K70 (vermeer)](/devices/vermeer) | SM8550 | Source build baseline and sheng-derived device repository | mansar1337, yyx2025 |
+-| [DroidVM guest (crosvm on Gunyah)](/devices/droidvm) | crosvm-gunyah | iPadOS 17 home screen; CPU presentation; Metal widgets and icons; virtio-net works | Droid-VM |
+-| [QEMU virt](/devices/qemu) | QEMU virt | iPadOS 17 home screen and Settings; CPU-rendered | xVanTuring |
+-| [Redmi 9A (dandelion)](/devices/dandelion) | MT6765 | Early bring-up; UEFI port in progress | licg89 |
+-| [Galaxy Z Fold3 (q2q)](/devices/q2q) | SM8350 | Source kernel build harness only | agcarbajo |
+-| [Xiaomi 15 (dada)](/devices/dada) | SM8750 | UEFI firmware works; UniXNU and XNU not run | 7Night-kqx |
++| [Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)](/devices/nx729j) | SM8550 | Board files ported from sheng; runtime not documented | 2713385115 |
+ | [Xiaomi Pad 6 (pipa)](/devices/pipa) | SM8250 | Board and userdata values measured; not run on the tablet | xVanTuring |
+-| [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; haydn4 imported from guacamole | xiaomi-haydn-dev |
+-| [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
+ | [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
+-| [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | XNU S1 to S6 reached; root device search panics | IssacL04 |
+-| [OnePlus Pad 2 Pro (erhai)](/devices/erhai) | SM8750 | XNU entry bring-up; root and userland not configured | wally001012-cyber |
+-| [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; kernel builds in CI | peiyuesheng666 |
+-| [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
+-| [Redmi K30 5G (picasso)](/devices/picasso) | SM7250 | Early skeleton; firmware not built | YinCQL |
+-| [OnePlus Ace 5 (giulia)](/devices/giulia) | SM8650 | Hello/Setup and GUI progress reached; touch and installation pending | jasper2863, tycykp |
++| [Redmi Note 10 Pro (sweet)](/devices/sweet) | SM7150 | Platform and loader bring-up; no bootable image | dipa-studio |
+ | [OnePlus 5 (cheeseburger)](/devices/cheeseburger) | MSM8998 | XNU entry bar observed; MMU and root unverified | DinnerABC |
+-| [Microsoft Surface Duo 2 (zeta)](/devices/zeta) | SM8350 | UEFI, menu and payload work; kernel builds, not booted | none24smu |
+ | [Redmi K20 Pro / Mi 9T Pro (raphael)](/devices/raphael) | SM8150 | New repository; kernel build not passing | penYo22 |
+-| [OnePlus 6T (fajita)](/devices/fajita) | SDM845 | XNU reaches root mount; no storage driver | johnpanos |
+-| [Xiaomi 13 Pro (nuwa)](/devices/nuwa) | SM8550 | Source kernel builds; platform archives and prelink pending | wh1stl3 |
+-| [Nubia RedMagic 8 Pro / 8 Pro+ (nx729j)](/devices/nx729j) | SM8550 | Board files ported from sheng; runtime not documented | 2713385115 |
+-| [Lenovo Xiaoxin Pad 2022 (tb128fu)](/devices/tb128fu) | SM6225 | iPadOS 17 home screen with touch; Metal frames presented by the GPU; Adreno 610 runs | xVanTuring |
++| [Galaxy Z Fold3 (q2q)](/devices/q2q) | SM8350 | Source kernel build harness only | agcarbajo |
++| [Redmi K30 5G (picasso)](/devices/picasso) | SM7250 | Early skeleton; firmware not built | YinCQL |
++| [Redmi 9A (dandelion)](/devices/dandelion) | MT6765 | Early bring-up; UEFI port in progress | licg89 |
++| [Xiaomi Mi 6 (sagit)](/devices/sagit) | MSM8998 | Device repository; status not documented | dmnakzkahziamnk-a11y |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 5e3d339..88a40e5 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -8,40 +8,40 @@
+ 
+ ## 社区移植
+ 
+-这里列出的移植独立维护。仓库归各自维护者所有，UniXNU 组织不维护它们。每个条目有自己的页面。
++这里列出的移植独立维护。仓库归各自维护者所有，UniXNU 组织不维护它们。每个条目有自己的页面。表格按完成度排序，已到用户态或完整构建链的移植在前。
+ 
+ | 设备 | SoC | 状态 | 维护者 |
+ | --- | --- | --- | --- |
+-| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 设备仓库，阶段 A 和 B 构建输入 | matejkoo217、hanzi123-bilp |
++| [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/droidvm) | crosvm-gunyah | iPadOS 17 主屏幕，CPU 呈现，Metal widget 和图标，virtio-net 工作 | Droid-VM |
++| [QEMU virt](/zh/devices/qemu) | QEMU virt | iPadOS 17 主屏幕和 Settings，CPU 渲染 | xVanTuring |
++| [联想小新 Pad 2022（tb128fu）](/zh/devices/tb128fu) | SM6225 | 已到 iPadOS 17 主屏幕，触控可用；Metal 帧由 GPU 呈现；Adreno 610 已运行 | xVanTuring |
++| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 内核可链接和预链接，阶段 B archive 链接近完成，未在真机运行 | matejkoo217、hanzi123-bilp |
++| [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
++| [一加 Ace 5（giulia）](/zh/devices/giulia) | SM8650 | 已到 Hello/Setup 和 GUI 进度条，触控和安装待完成 | jasper2863、tycykp |
+ | [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 根已挂载，launchd 启动；显示 surface 待完成 | Allenwdk |
+-| [Redmi Note 10 Pro（sweet）](/zh/devices/sweet) | SM7150 | 平台和加载器 bring-up，无可启动镜像 | dipa-studio |
+-| [一加 Ace 5 Pro（hummer）](/zh/devices/hummer) | SM8750 | UEFI 层工作，XNU 在 CI 试水 | 2426120557 |
+-| [小米 6（sagit）](/zh/devices/sagit) | MSM8998 | 设备仓库，状态未记录 | dmnakzkahziamnk-a11y |
+ | [小米平板 8 Pro（piano）](/zh/devices/piano) | SM8750 | 内核在 CI 编译并预链接，未在平板上运行 | code002-2 |
++| [小米 13 Pro（nuwa）](/zh/devices/nuwa) | SM8550 | 源内核可编译，平台静态库和预链接待完成 | wh1stl3 |
++| [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | 已到 XNU S1 到 S6，根设备查找 panic | IssacL04 |
++| [一加平板 2 Pro（erhai）](/zh/devices/erhai) | SM8750 | XNU 入口 bring-up，根和用户态未配置 | wally001012-cyber |
++| [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，内核在 CI 构建 | peiyuesheng666 |
++| [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，haydn4 从 guacamole 导入 | xiaomi-haydn-dev |
++| [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
++| [一加 6T（fajita）](/zh/devices/fajita) | SDM845 | XNU 已到根挂载，无存储驱动 | johnpanos |
++| [Microsoft Surface Duo 2（zeta）](/zh/devices/zeta) | SM8350 | UEFI、菜单和负载工作，内核已构建，未启动 | none24smu |
++| [一加 Ace 5 Pro（hummer）](/zh/devices/hummer) | SM8750 | UEFI 层工作，XNU 在 CI 试水 | 2426120557 |
++| [小米 15（dada）](/zh/devices/dada) | SM8750 | UEFI 固件工作，UniXNU 和 XNU 未运行 | 7Night-kqx |
+ | [Redmi Note 14 Pro+ 5G（amethyst）](/zh/devices/amethyst) | SM7635 | 板级文件面向 iPhone10,3，未记录真机运行 | andr0d1v |
+ | [Redmi K70（vermeer）](/zh/devices/vermeer) | SM8550 | 源码构建基线和从 sheng 派生的设备仓库 | mansar1337、yyx2025 |
+-| [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/droidvm) | crosvm-gunyah | iPadOS 17 主屏幕，CPU 呈现，Metal widget 和图标，virtio-net 工作 | Droid-VM |
+-| [QEMU virt](/zh/devices/qemu) | QEMU virt | iPadOS 17 主屏幕和 Settings，CPU 渲染 | xVanTuring |
+-| [Redmi 9A（dandelion）](/zh/devices/dandelion) | MT6765 | 早期 bring-up，UEFI 移植进行中 | licg89 |
+-| [Galaxy Z Fold3（q2q）](/zh/devices/q2q) | SM8350 | 仅源码内核构建工具 | agcarbajo |
+-| [小米 15（dada）](/zh/devices/dada) | SM8750 | UEFI 固件工作，UniXNU 和 XNU 未运行 | 7Night-kqx |
++| [努比亚红魔 8 Pro / 8 Pro+（nx729j）](/zh/devices/nx729j) | SM8550 | 板级文件从 sheng 移植，运行时未记录 | 2713385115 |
+ | [小米平板 6（pipa）](/zh/devices/pipa) | SM8250 | 已读取板级和 userdata 数值，未在平板运行 | xVanTuring |
+-| [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，haydn4 从 guacamole 导入 | xiaomi-haydn-dev |
+-| [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
+ | [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
+-| [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | 已到 XNU S1 到 S6，根设备查找 panic | IssacL04 |
+-| [一加平板 2 Pro（erhai）](/zh/devices/erhai) | SM8750 | XNU 入口 bring-up，根和用户态未配置 | wally001012-cyber |
+-| [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，内核在 CI 构建 | peiyuesheng666 |
+-| [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
+-| [Redmi K30 5G（picasso）](/zh/devices/picasso) | SM7250 | 早期骨架，固件未构建 | YinCQL |
+-| [一加 Ace 5（giulia）](/zh/devices/giulia) | SM8650 | 已到 Hello/Setup 和 GUI 进度条，触控和安装待完成 | jasper2863、tycykp |
++| [Redmi Note 10 Pro（sweet）](/zh/devices/sweet) | SM7150 | 平台和加载器 bring-up，无可启动镜像 | dipa-studio |
+ | [一加 5（cheeseburger）](/zh/devices/cheeseburger) | MSM8998 | 已观察到 XNU 入口色条，MMU 和根未验证 | DinnerABC |
+-| [Microsoft Surface Duo 2（zeta）](/zh/devices/zeta) | SM8350 | UEFI、菜单和负载工作，内核已构建，未启动 | none24smu |
+ | [Redmi K20 Pro / Mi 9T Pro（raphael）](/zh/devices/raphael) | SM8150 | 新仓库，内核构建未通过 | penYo22 |
+-| [一加 6T（fajita）](/zh/devices/fajita) | SDM845 | XNU 已到根挂载，无存储驱动 | johnpanos |
+-| [小米 13 Pro（nuwa）](/zh/devices/nuwa) | SM8550 | 源内核可编译，平台静态库和预链接待完成 | wh1stl3 |
+-| [努比亚红魔 8 Pro / 8 Pro+（nx729j）](/zh/devices/nx729j) | SM8550 | 板级文件从 sheng 移植，运行时未记录 | 2713385115 |
+-| [联想小新 Pad 2022（tb128fu）](/zh/devices/tb128fu) | SM6225 | 已到 iPadOS 17 主屏幕，触控可用；Metal 帧由 GPU 呈现；Adreno 610 已运行 | xVanTuring |
++| [Galaxy Z Fold3（q2q）](/zh/devices/q2q) | SM8350 | 仅源码内核构建工具 | agcarbajo |
++| [Redmi K30 5G（picasso）](/zh/devices/picasso) | SM7250 | 早期骨架，固件未构建 | YinCQL |
++| [Redmi 9A（dandelion）](/zh/devices/dandelion) | MT6765 | 早期 bring-up，UEFI 移植进行中 | licg89 |
++| [小米 6（sagit）](/zh/devices/sagit) | MSM8998 | 设备仓库，状态未记录 | dmnakzkahziamnk-a11y |
+ 
+ ## 设备页面记录什么
+ 
+-- 
+2.43.0
+

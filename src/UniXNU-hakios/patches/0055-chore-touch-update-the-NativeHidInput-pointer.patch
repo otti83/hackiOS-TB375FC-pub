@@ -1,0 +1,20 @@
+From b409de2f46f484299a17f9e931d8e0ea097a41d6 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 23:44:39 +0800
+Subject: [PATCH 055/319] chore(touch): update the NativeHidInput pointer
+
+Picks up the edge-start contact marking.
+---
+ drivers/NativeHidInput | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeHidInput b/drivers/NativeHidInput
+index 7cb95f1..d16d219 160000
+--- a/drivers/NativeHidInput
++++ b/drivers/NativeHidInput
+@@ -1 +1 @@
+-Subproject commit 7cb95f1fcc6ab437435b39792a80c98835242e68
++Subproject commit d16d21922fd422740e25ee5c481ffc51de9cfd41
+-- 
+2.43.0
+

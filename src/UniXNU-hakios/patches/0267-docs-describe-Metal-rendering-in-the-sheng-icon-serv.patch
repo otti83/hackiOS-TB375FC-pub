@@ -1,0 +1,40 @@
+From 7a4a3da979c5693668885bd0bb583dac929bc01e Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Wed, 4 Nov 2026 20:53:06 +0800
+Subject: [PATCH 267/319] docs: describe Metal rendering in the sheng icon
+ service
+
+---
+ docs/guide/skip-setup.md    | 2 ++
+ docs/zh/guide/skip-setup.md | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index 159cede..cb3f09d 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -89,6 +89,8 @@ Setup depends on services that do not run on this platform. The board disables t
+ sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
+ ```
+ 
++On sheng running iPadOS 27.0.1 build 24A446, the icon services agent’s launchd job sets `FORCE_SOFTWARE_RENDERER=0` and `CI_ENABLE_METAL_GPU=0`. IconRendering can use Metal while CoreImage uses its software path. A 240-second diagnostic export identified the agent’s Adreno 740 device, eight completed buffers containing 149 draws, and zero agent faults or exits.
++
+ For a sheng icon service comparison, `sheng-lite=2` extends the usual `sheng-lite=1` job list with `com.apple.iconservices.iconservicesagent`. The board writes the policy before launchd starts. On the tested iPadOS 27 boot, all app icon artwork was missing from the visible Home Screen and Dock. Settings still opened.
+ 
+ `com.apple.CommCenter` is the cellular service. The list is board specific. Keep the services the userland needs and remove the ones that block the first boot.
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index 516b775..fff9a00 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -89,6 +89,8 @@ Setup 依赖的服务在这个平台上不运行。板级文件用启动参数
+ sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
+ ```
+ 
++在 sheng 的 iPadOS 27.0.1（24A446）上，图标服务的 launchd 任务设置了 `FORCE_SOFTWARE_RENDERER=0` 和 `CI_ENABLE_METAL_GPU=0`。IconRendering 可以使用 Metal，CoreImage 保留软件渲染。第 240 秒导出的真机日志记录了该服务取得的 Adreno 740 设备，前 8 个完成的命令缓冲区共有 149 次绘制，服务的故障和退出记录均为 0。
++
+ 在 sheng 上对比图标服务时，`sheng-lite=2` 会在 `sheng-lite=1` 的作业名单中额外停用 `com.apple.iconservices.iconservicesagent`。板级代码在 launchd 启动前写入策略。在 iPadOS 27 真机测试中，当前主屏页面和 Dock 上的应用图标图案全部缺失，「设置」仍可打开。
+ 
+ `com.apple.CommCenter` 是蜂窝服务。列表是板级配置。保留用户态需要的服务，移除阻塞首次启动的服务。
+-- 
+2.43.0
+

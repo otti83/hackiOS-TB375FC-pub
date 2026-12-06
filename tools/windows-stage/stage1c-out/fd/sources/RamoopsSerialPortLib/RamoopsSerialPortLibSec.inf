@@ -1,0 +1,21 @@
+## @file
+#  TB375FC (HakiOS stage 1c): SEC instance of the ramoops SerialPortLib; writes the boot
+#  banner with a boot counter once per FD start.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = RamoopsSerialPortLibSec
+  FILE_GUID                      = 9A41E6C2-3B7D-4F15-8C20-6E5D1A7B3F94
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = SerialPortLib
+
+[Sources]
+  RamoopsSerialPortLibSec.c     # #includes RamoopsSerialPortLib.c (not listed: it must not be compiled twice)
+  Tb375fcRamoops.h
+
+[Packages]
+  MdePkg/MdePkg.dec

@@ -1,0 +1,28 @@
+From e2b12f5f536b931e26c61346f4f42982ab3e2a6e Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 19:15:44 +0800
+Subject: [PATCH 002/319] docs(readme): add Telegram and X badges
+
+---
+ README.md | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/README.md b/README.md
+index 0f10b6b..9f7a35e 100644
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,11 @@
+   </picture>
+ </p>
+ 
++<p align="center">
++  <a href="https://t.me/unixnu"><img alt="Telegram" src="https://img.shields.io/badge/Telegram-@unixnu-26A5E4?logo=telegram&logoColor=white"></a>
++  <a href="https://x.com/unixnu"><img alt="X" src="https://img.shields.io/badge/X-@unixnu-000000?logo=x&logoColor=white"></a>
++</p>
++
+ # UniXNU
+ 
+ An independent project to run Darwin/XNU userland on non-Apple ARM64 hardware through UEFI.
+-- 
+2.43.0
+

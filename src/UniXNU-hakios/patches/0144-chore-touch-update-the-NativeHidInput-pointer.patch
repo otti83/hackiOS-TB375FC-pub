@@ -1,0 +1,20 @@
+From c90149976944c754a814fd24e8fe9bd40ee451db Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 02:36:57 +0800
+Subject: [PATCH 144/319] chore(touch): update the NativeHidInput pointer
+
+Brings in multi-finger collection dispatch, finger validity and lifts by identifier.
+---
+ drivers/NativeHidInput | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeHidInput b/drivers/NativeHidInput
+index 28f9b46..ba03e5d 160000
+--- a/drivers/NativeHidInput
++++ b/drivers/NativeHidInput
+@@ -1 +1 @@
+-Subproject commit 28f9b463b48e862f2def91d29c11b9143785715e
++Subproject commit ba03e5d147452b2166aab7435d219fa10877672b
+-- 
+2.43.0
+

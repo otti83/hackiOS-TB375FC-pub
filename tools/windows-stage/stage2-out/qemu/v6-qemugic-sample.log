@@ -1,0 +1,20 @@
+== FD cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94
+== payload 66bb909c78eb9a203b31bbcf40ca8da68cdbddd720a7df26ed10ee23793d08ab
+qemu-system-aarch64: -gdb tcp:127.0.0.1:1271: Failed to find an available port: Address already in use
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+ConnectionRefusedError: [Errno 111] Connection refused
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ConnectionRefusedError: [Errno 111] Connection refused
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ConnectionRefusedError: [Errno 111] Connection refused
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ConnectionRefusedError: [Errno 111] Connection refused
+== qemu -d guest_errors,unimp lines: 0
+== ring: XNU lines
+grep: /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/qemu/v6-qemugic-sample/ring.txt: No such file or directory
+grep: /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/qemu/v6-qemugic-sample/ring.txt: No such file or directory

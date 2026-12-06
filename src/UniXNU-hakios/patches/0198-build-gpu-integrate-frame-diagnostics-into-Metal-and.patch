@@ -1,0 +1,328 @@
+From 95c6788390124e22302a24d794efdfa7235815de Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Mon, 2 Nov 2026 13:08:54 +0800
+Subject: [PATCH 198/319] build(gpu): integrate frame diagnostics into Metal
+ and Turnip builds
+
+---
+ components.toml                             |   6 +-
+ drivers/Adreno740                           |   2 +-
+ drivers/AdrenoMetal                         |   2 +-
+ drivers/GopFramebuffer                      |   2 +-
+ patches/mesa/turnip-frame-diagnostics.patch | 187 ++++++++++++++++++++
+ scripts/build-adreno-metal-bridge.py        |   3 +-
+ scripts/build-adreno-metal-plugin.py        |  14 ++
+ scripts/data/adreno-compiler-inputs.json    |   3 +-
+ 8 files changed, 211 insertions(+), 8 deletions(-)
+ create mode 100644 patches/mesa/turnip-frame-diagnostics.patch
+
+diff --git a/components.toml b/components.toml
+index f9efc64..3f4860b 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "0afbfdc0f3a659cd30b203d460b101c7815cbb16"
++revision = "4db2aa75415775667a8d1c03058053102183f7de"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "7a759a44f86389c3c4787882c7710a4d10f1e93c"
++revision = "7f45685fc3e2a62aa66c58306c655b627ba3eddc"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -211,7 +211,7 @@ kind = "driver"
+ function = "UEFI GOP framebuffer and MobileFramebuffer integration"
+ scope = "display"
+ repository = "https://github.com/UniXNU/GopFramebuffer.git"
+-revision = "19ef3a75ad2c53da85b8d923553d922716fce377"
++revision = "31601c62563d00761d918125cb462bdb3b523099"
+ path = "drivers/GopFramebuffer"
+ hardware = ["UEFI GOP framebuffer"]
+ os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index 0afbfdc..4db2aa7 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit 0afbfdc0f3a659cd30b203d460b101c7815cbb16
++Subproject commit 4db2aa75415775667a8d1c03058053102183f7de
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 7a759a4..7f45685 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 7a759a44f86389c3c4787882c7710a4d10f1e93c
++Subproject commit 7f45685fc3e2a62aa66c58306c655b627ba3eddc
+diff --git a/drivers/GopFramebuffer b/drivers/GopFramebuffer
+index 19ef3a7..31601c6 160000
+--- a/drivers/GopFramebuffer
++++ b/drivers/GopFramebuffer
+@@ -1 +1 @@
+-Subproject commit 19ef3a75ad2c53da85b8d923553d922716fce377
++Subproject commit 31601c62563d00761d918125cb462bdb3b523099
+diff --git a/patches/mesa/turnip-frame-diagnostics.patch b/patches/mesa/turnip-frame-diagnostics.patch
+new file mode 100644
+index 0000000..7eb48c4
+--- /dev/null
++++ b/patches/mesa/turnip-frame-diagnostics.patch
+@@ -0,0 +1,187 @@
++diff --git a/src/freedreno/vulkan/tu_frame_diagnostic.h b/src/freedreno/vulkan/tu_frame_diagnostic.h
++--- /dev/null
+++++ b/src/freedreno/vulkan/tu_frame_diagnostic.h
++@@ -0,0 +1,15 @@
+++/* SPDX-License-Identifier: MIT */
+++#pragma once
+++#include <stdint.h>
+++#include <stdlib.h>
+++#ifdef __APPLE__
+++extern "C" bool tu_darwin_frame_diagnostic(uint32_t,const void *,uint32_t);
+++static inline void tu_frame_event(uint32_t event,uint64_t a=0,uint64_t b=0,uint64_t c=0,uint64_t d=0,uint64_t e=0,uint64_t f=0,uint64_t g=0,uint64_t h=0,uint64_t i=0,uint64_t j=0,uint64_t k=0,uint64_t l=0) {
+++   static const bool on=getenv("SHENG_GPU_TRACE")!=nullptr;
+++   if(!on)return;
+++   struct {uint64_t seq,us;uint32_t event,pid;uint64_t v[12];} rec={0,0,event,0,{a,b,c,d,e,f,g,h,i,j,k,l}};
+++   (void)tu_darwin_frame_diagnostic(0x7102,&rec,sizeof(rec));
+++}
+++#else
+++static inline void tu_frame_event(uint32_t,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0,uint64_t=0) {}
+++#endif
++diff --git a/src/freedreno/vulkan/tu_knl_darwin.cc b/src/freedreno/vulkan/tu_knl_darwin.cc
++--- a/src/freedreno/vulkan/tu_knl_darwin.cc
+++++ b/src/freedreno/vulkan/tu_knl_darwin.cc
++@@ -1,3 +1,4 @@
+++#include "tu_frame_diagnostic.h"
++ /*
++  * Native Darwin kernel backend for Turnip: talks to the NativeAdreno IOKit user client (NativeAdrenoABI.h, version 1).
++  * Modelled on tu_knl_kgsl.cc (no libdrm) and tu_knl_drm_msm.cc (the client chooses GPU addresses).
++@@ -276,6 +277,23 @@
++    note.count = count;
++    memcpy(note.words, words, count * sizeof(uint32_t));
++    return dw_call(NativeAdrenoMethodNote, &note, sizeof(note), NULL, 0) == KERN_SUCCESS;
+++}
+++
+++extern "C" __attribute__((visibility("default"))) const char *tu_darwin_frame_build_id(void);
+++extern "C" __attribute__((visibility("default"))) const char *tu_darwin_frame_build_id(void) {
+++#ifdef TU_BUILD_ID_OVERRIDE
+++   return TU_BUILD_ID_OVERRIDE;
+++#else
+++   return "unknown";
+++#endif
+++}
+++
+++extern "C" __attribute__((visibility("default"))) bool
+++tu_darwin_frame_diagnostic(uint32_t method,const void *data,uint32_t bytes)
+++{
+++   if(!dw.open || !data || (method!=0x7102 && method!=0x7103) ||
+++      (method==0x7102 && bytes!=120) || (method==0x7103 && bytes!=1144))return false;
+++   return dw_call(method,data,bytes,NULL,0)==KERN_SUCCESS;
++ }
++ 
++ static void
++@@ -1458,6 +1476,7 @@
++    for (uint32_t i = 0; i < wait_count; i++) {
++       struct vk_darwin_sync *s = container_of(waits[i].sync, struct vk_darwin_sync, vk);
++       /* tu_queue_submit() holds submit_mutex here (tu_queue.cc), which the wait releases while it sleeps. */
+++      tu_frame_event(43,(uintptr_t)submit,0,(uintptr_t)s,s->state,s->fence,waits[i].wait_value);
++       while (s->state == DARWIN_SYNC_UNSIGNALED)
++          pthread_cond_wait(&dev->timeline_cond, &dev->submit_mutex);
++    }
++@@ -1479,6 +1498,7 @@
++          darwin_note_fence(chunk_fence);
++          pthread_mutex_unlock(&dw.lock);
++          fence = chunk_fence;
+++         tu_frame_event(38,(uintptr_t)submit,chunk_fence,at,count,rec.busy,rec.space_wait_us,wait_count,signal_count);
++       }
++       p_atomic_set(&queue->fence, fence);
++       rec.buffers = MIN2(total, 255u);
++@@ -1496,6 +1516,7 @@
++ 
++    for (uint32_t i = 0; i < signal_count; i++) {
++       struct vk_darwin_sync *s = container_of(signals[i].sync, struct vk_darwin_sync, vk);
+++      tu_frame_event(43,(uintptr_t)submit,1,(uintptr_t)s,s->state,fence,signals[i].signal_value);
++       s->fence = fence;
++       s->state = fence ? DARWIN_SYNC_FENCE : DARWIN_SYNC_SIGNALED;
++    }
++diff --git a/src/freedreno/vulkan/tu_queue.cc b/src/freedreno/vulkan/tu_queue.cc
++--- a/src/freedreno/vulkan/tu_queue.cc
+++++ b/src/freedreno/vulkan/tu_queue.cc
++@@ -1,3 +1,4 @@
+++#include "tu_frame_diagnostic.h"
++ /*
++  * Copyright © 2016 Red Hat.
++  * Copyright © 2016 Bas Nieuwenhuizen
++@@ -476,6 +477,7 @@
++ 
++    for (uint32_t i = 0; i < cmdbuf_count; i++) {
++       struct tu_cmd_buffer *cmd_buffer = cmd_buffers[i];
+++      tu_frame_event(42,(uintptr_t)submit,(uintptr_t)cmd_buffer,i,cmdbuf_count);
++       struct tu_cs *cs = &cmd_buffer->cs;
++ 
++       if (perf_pass_index != ~0) {
++diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
++--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
+++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
++@@ -1,3 +1,4 @@
+++#include "tu_frame_diagnostic.h"
++ /*
++  * Copyright © 2016 Red Hat.
++  * Copyright © 2016 Bas Nieuwenhuizen
++@@ -2901,7 +2902,7 @@
++ 
++       if (!iview->view.is_mutable)
++          tu_desc_set_swap<CHIP>(dst, WZYX);
++-      tu_note_gmem_side(3, iview->image->layout[0].tile_mode == TILE6_LINEAR, false,
+++      tu_note_gmem_side(cmd, iview, 3, iview->image->layout[0].tile_mode == TILE6_LINEAR, false,
++                         iview->view.is_mutable ? iview->view.color_swap : WZYX);
++ 
++       /* If FDM offset is used, the last row and column extend beyond the
++@@ -4203,6 +4204,11 @@
++    const uint32_t seq = p_atomic_inc_return(&tu_pass_seq);
++    rec.seq = seq;
++    tu_pass_ring[seq % 512] = rec;
+++   tu_frame_event(36,(uintptr_t)cmd,seq,rec.mode,rec.width,rec.height,rec.colors,rec.samples,rec.flags,rec.format,rec.swap,rec.draws,rec.ns);
+++   for(uint32_t a=0;a<cmd->state.pass->attachment_count;++a)if(cmd->state.attachments[a]) {
+++      const auto *iv=cmd->state.attachments[a];const auto *att=&cmd->state.pass->attachments[a];
+++      tu_frame_event(44,(uintptr_t)cmd,seq,a,(uintptr_t)iv,(uintptr_t)iv->image,iv->vk.format,iv->view.color_swap,iv->view.is_mutable,iv->image->layout[0].tile_mode,att->load,att->store,att->samples);
+++   }
++    return seq;
++ }
++ 
++@@ -4581,6 +4587,7 @@
++ tu_cmd_buffer_begin(struct tu_cmd_buffer *cmd_buffer,
++                     const VkCommandBufferBeginInfo *pBeginInfo)
++ {
+++   tu_frame_event(50,(uintptr_t)cmd_buffer);
++    vk_command_buffer_begin(&cmd_buffer->vk, pBeginInfo);
++ 
++    memset(&cmd_buffer->state, 0, sizeof(cmd_buffer->state));
++diff --git a/src/freedreno/vulkan/tu_clear_blit.cc b/src/freedreno/vulkan/tu_clear_blit.cc
++--- a/src/freedreno/vulkan/tu_clear_blit.cc
+++++ b/src/freedreno/vulkan/tu_clear_blit.cc
++@@ -1,3 +1,4 @@
+++#include "tu_frame_diagnostic.h"
++ /*
++  * Copyright 2019-2020 Valve Corporation
++  * SPDX-License-Identifier: MIT
++@@ -213,8 +214,9 @@
++ static uint64_t tu_gmem_side_counts[4][4];
++ 
++ void
++-tu_note_gmem_side(unsigned site, bool linear, bool mutableen, unsigned swap)
++-{
+++tu_note_gmem_side(struct tu_cmd_buffer *cmd, const struct tu_image_view *iview, unsigned site, bool linear, bool mutableen, unsigned swap)
+++{
+++   tu_frame_event(37,(uintptr_t)cmd,site,(uintptr_t)iview,(uintptr_t)iview->image,iview->vk.format,linear,mutableen,swap,iview->view.color_swap,iview->view.is_mutable);
++    p_atomic_inc(&tu_gmem_side_counts[site][0]);
++    if (swap != WZYX)
++       p_atomic_inc(&tu_gmem_side_counts[site][1]);
++@@ -1643,7 +1645,7 @@
++                   const struct tu_image_view *iview,
++                   uint32_t layer)
++ {
++-   tu_note_gmem_side(1, iview->image->layout[0].tile_mode == TILE6_LINEAR, false, WZYX);
+++   tu_note_gmem_side(cmd, iview, 1, iview->image->layout[0].tile_mode == TILE6_LINEAR, false, WZYX);
++    r3d_src_load<CHIP>(cmd, cs, iview, layer, VK_FILTER_NEAREST, true);
++ }
++ 
++@@ -1681,7 +1683,7 @@
++ 
++    if (!iview->view.is_mutable)
++       tu_desc_set_swap<CHIP>(desc, WZYX);
++-   tu_note_gmem_side(0, iview->image->layout[0].tile_mode == TILE6_LINEAR, false,
+++   tu_note_gmem_side(cmd, iview, 0, iview->image->layout[0].tile_mode == TILE6_LINEAR, false,
++                      iview->view.is_mutable ? iview->view.color_swap : WZYX);
++ 
++    /* If FDM offset is used, the last row and column extend beyond the
++@@ -5968,7 +5970,7 @@
++       src_height += tiling->tile0.height;
++    }
++ 
++-   tu_note_gmem_side(2, dst_iview->image->layout[0].tile_mode == TILE6_LINEAR, src_iview->view.is_mutable, fmt.swap);
+++   tu_note_gmem_side(cmd, dst_iview, 2, dst_iview->image->layout[0].tile_mode == TILE6_LINEAR, src_iview->view.is_mutable, fmt.swap);
++ 
++    uint64_t va = gmem_offset;
++    if (CHIP < A8XX) {
++diff --git a/src/freedreno/vulkan/tu_clear_blit.h b/src/freedreno/vulkan/tu_clear_blit.h
++--- a/src/freedreno/vulkan/tu_clear_blit.h
+++++ b/src/freedreno/vulkan/tu_clear_blit.h
++@@ -107,7 +107,7 @@
++  * 2 a 2D store's source, 3 an input attachment read from tile memory.
++  */
++ void
++-tu_note_gmem_side(unsigned site, bool linear, bool mutableen, unsigned swap);
+++tu_note_gmem_side(struct tu_cmd_buffer *cmd, const struct tu_image_view *iview, unsigned site, bool linear, bool mutableen, unsigned swap);
++ 
++ void
++ tu_cmd_fill_buffer_addr(VkCommandBuffer commandBuffer,
+diff --git a/scripts/build-adreno-metal-bridge.py b/scripts/build-adreno-metal-bridge.py
+index 066e023..496250a 100644
+--- a/scripts/build-adreno-metal-bridge.py
++++ b/scripts/build-adreno-metal-bridge.py
+@@ -67,7 +67,8 @@ PATCHES = [ROOT / 'drivers/AdrenoMetal/bridge/patches' / name for name in [
+     # keep nothing. The stage ring also marks the steps inside a batch's submission (SubmitStep: placed, gathered, vkQueueSubmit, changes).
+     '0024-diagnostics-switch-and-submit-steps.patch',
+     # Preserve specialized link names and source definitions; share large indexed constants and expose Vulkan allocation sizes.
+-    '0025-specialized-links-shared-constants-and-allocation-size.patch']]
++    '0025-specialized-links-shared-constants-and-allocation-size.patch',
++    '0026-frame-diagnostic-links.patch']]
+ 
+ 
+ def git_tree(*steps):
+diff --git a/scripts/build-adreno-metal-plugin.py b/scripts/build-adreno-metal-plugin.py
+index efa16b4..a593449 100644
+--- a/scripts/build-adreno-metal-plugin.py
++++ b/scripts/build-adreno-metal-plugin.py
+@@ -6,6 +6,7 @@ Output (ignored, never committed): build/adreno-metal-plugin/NativeAdrenoMetal.b
+ trust.json with its CDHash. The bundle is staged into the Data seed by add-gpu-plugin-data.py and trusted through an extra
+ owner trust module (make-owner-trust-bundle.py); neither changes the original trust modules, AMFI or any Apple signature."""
+ import argparse
++import hashlib
+ import json
+ import plistlib
+ import re
+@@ -29,8 +30,21 @@ bundle.mkdir(parents=True)
+ sdk = subprocess.check_output(['xcrun', '--sdk', 'iphoneos', '--show-sdk-path'], text=True).strip()
+ base = ['xcrun', 'clang', '-target', 'arm64e-apple-ios27.0' if IOS27 else 'arm64-apple-ios17.0', '-isysroot', sdk, '-O2', '-g', '-Wall', '-Wextra', '-Werror',
+         '-fstack-protector-strong']
++source_hash = hashlib.sha256()
++for path in sorted((ROOT / 'drivers/AdrenoMetal').rglob('*')):
++    if path.is_file() and '.git' not in path.parts and path.suffix in ('.h','.mm','.cpp','.rs','.patch'):
++        source_hash.update(str(path.relative_to(ROOT / 'drivers/AdrenoMetal')).encode())
++        source_hash.update(path.read_bytes())
++metal_build_id = source_hash.hexdigest()
++base += ['-DNATIVE_METAL_BUILD_ID="' + metal_build_id + '"']
++(bundle / 'gpu-build.json').write_text(json.dumps({'metal_source_sha256': metal_build_id, 'target': args.target}, indent=2)+'\n')
+ VULKAN_INCLUDE = ROOT / '.cache/mesa-work/include'
+ TURNIP = ROOT / ('build/mesa-tu-ios27' if IOS27 else 'build/mesa-tu-ios') / 'src/freedreno/vulkan/libvulkan_freedreno.dylib'
++turnip_profile = TURNIP.parents[3] / 'builtin-build-profile.json'
++if turnip_profile.is_file():
++    manifest = json.loads((bundle / 'gpu-build.json').read_text())
++    manifest['turnip'] = json.loads(turnip_profile.read_text())
++    (bundle / 'gpu-build.json').write_text(json.dumps(manifest, indent=2)+'\n')
+ if not TURNIP.is_file():
+     raise SystemExit('Build Turnip first: python3 scripts/build-turnip-darwin.py --target ' + ('ios27' if IOS27 else 'ios'))
+ subprocess.run(['python3', ROOT / 'scripts/gen-turnip-smoke-shaders.py'], check=True)
+diff --git a/scripts/data/adreno-compiler-inputs.json b/scripts/data/adreno-compiler-inputs.json
+index 687bab3..5e43891 100644
+--- a/scripts/data/adreno-compiler-inputs.json
++++ b/scripts/data/adreno-compiler-inputs.json
+@@ -56,7 +56,8 @@
+     "patches/mesa/turnip-host-import-images.patch",
+     "patches/mesa/turnip-render-mode-for-attachment-memory.patch",
+     "patches/mesa/turnip-gmem-mutable-swap.patch",
+-    "patches/mesa/turnip-current-queue-priorities.patch"
++    "patches/mesa/turnip-current-queue-priorities.patch",
++    "patches/mesa/turnip-frame-diagnostics.patch"
+   ],
+   "integer_fma_reference": {
+     "repository": "https://github.com/ucb-bar/berkeley-softfloat-3",
+-- 
+2.43.0
+

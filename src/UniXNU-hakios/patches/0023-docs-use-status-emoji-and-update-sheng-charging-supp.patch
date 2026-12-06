@@ -1,0 +1,149 @@
+From ea1f60f15b3c46e470e032a8a47f7054d1e52836 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:35:00 +0800
+Subject: [PATCH 023/319] docs: use status emoji and update sheng charging
+ support
+
+---
+ docs/.vitepress/theme/custom.css | 17 -----------------
+ docs/devices/index.md            |  2 +-
+ docs/devices/sheng.md            | 28 +++++++++++++++-------------
+ docs/zh/devices/index.md         |  2 +-
+ docs/zh/devices/sheng.md         | 28 +++++++++++++++-------------
+ 5 files changed, 32 insertions(+), 45 deletions(-)
+
+diff --git a/docs/.vitepress/theme/custom.css b/docs/.vitepress/theme/custom.css
+index 50aa09e..93aecd1 100644
+--- a/docs/.vitepress/theme/custom.css
++++ b/docs/.vitepress/theme/custom.css
+@@ -54,23 +54,6 @@
+   background: var(--vp-local-search-result-bg);
+ }
+ 
+-.status-ok {
+-  color: #2e7d32;
+-  font-weight: 600;
+-}
+-
+-.status-no {
+-  color: #c62828;
+-  font-weight: 600;
+-}
+-
+-.dark .status-ok {
+-  color: #81c784;
+-}
+-
+-.dark .status-no {
+-  color: #ef9a9a;
+-}
+ 
+ .vp-doc table {
+   display: table;
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 15d5c53..eef129a 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -4,7 +4,7 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ | Device | SoC | Support | Device repository | Firmware |
+ | --- | --- | --- | --- | --- |
+-| Xiaomi Pad 6S Pro (sheng) | SM8550 | Touch | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| Xiaomi Pad 6S Pro (sheng) | SM8550 | Touch, Charging | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 842bb44..2acb75a 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -261,19 +261,21 @@ The boot chain reaches XNU. This table records user-facing device support from t
+ 
+ | Feature | State | Notes |
+ | --- | --- | --- |
+-| Touch | <span class="status-ok">Working</span> | Novatek NT36532E |
+-| Display | <span class="status-no">Not working</span> | |
+-| Wi-Fi | <span class="status-no">Not working</span> | |
+-| Bluetooth | <span class="status-no">Not working</span> | |
+-| Camera | <span class="status-no">Not working</span> | |
+-| GPU | <span class="status-no">Not working</span> | |
+-| USB | <span class="status-no">Not working</span> | |
+-| Audio | <span class="status-no">Not working</span> | |
+-| Sensors | <span class="status-no">Not working</span> | |
+-| Battery and charging | <span class="status-no">Not working</span> | |
+-| Suspend and resume | <span class="status-no">Not working</span> | |
+-
+-Working means the feature is usable from the OS. Not working means no OS driver is present.
++| Touch | ✅ | Novatek NT36532E |
++| Display | ❌ | |
++| Wi-Fi | ❌ | |
++| Bluetooth | ❌ | |
++| Camera | ❌ | |
++| GPU | ❌ | |
++| USB | ❌ | |
++| Audio | ❌ | |
++| Sensors | ❌ | |
++| Charging | ✅ | |
++| Battery driver | ❌ | |
++| MiPPS | ❌ | |
++| Suspend and resume | ❌ | |
++
++✅ available, ❌ not available.
+ 
+ ## Observed state
+ 
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index a73b5fe..45746ca 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -4,7 +4,7 @@
+ 
+ | 设备 | SoC | 支持功能 | 设备仓库 | 固件 |
+ | --- | --- | --- | --- | --- |
+-| 小米平板 6S Pro（sheng） | SM8550 | 触控 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| 小米平板 6S Pro（sheng） | SM8550 | 触控、充电 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index cd461aa..a123949 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -261,19 +261,21 @@ fastboot boot out/sheng/boot/boot.img
+ 
+ | 功能 | 状态 | 说明 |
+ | --- | --- | --- |
+-| 触控 | <span class="status-ok">可用</span> | Novatek NT36532E |
+-| 显示 | <span class="status-no">不可用</span> | |
+-| Wi-Fi | <span class="status-no">不可用</span> | |
+-| 蓝牙 | <span class="status-no">不可用</span> | |
+-| 相机 | <span class="status-no">不可用</span> | |
+-| GPU | <span class="status-no">不可用</span> | |
+-| USB | <span class="status-no">不可用</span> | |
+-| 音频 | <span class="status-no">不可用</span> | |
+-| 传感器 | <span class="status-no">不可用</span> | |
+-| 电池与充电 | <span class="status-no">不可用</span> | |
+-| 休眠与唤醒 | <span class="status-no">不可用</span> | |
+-
+-可用表示操作系统中可以使用。不可用表示尚无操作系统驱动。
++| 触控 | ✅ | Novatek NT36532E |
++| 显示 | ❌ | |
++| Wi-Fi | ❌ | |
++| 蓝牙 | ❌ | |
++| 相机 | ❌ | |
++| GPU | ❌ | |
++| USB | ❌ | |
++| 音频 | ❌ | |
++| 传感器 | ❌ | |
++| 充电 | ✅ | |
++| 电池驱动 | ❌ | |
++| MiPPS | ❌ | |
++| 休眠与唤醒 | ❌ | |
++
++✅ 可用，❌ 不可用。
+ 
+ ## 观察状态
+ 
+-- 
+2.43.0
+

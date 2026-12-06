@@ -1,0 +1,84 @@
+From 94e547e4992177464f2d93801d01098c5ebc271b Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 20:33:18 +0800
+Subject: [PATCH 082/319] docs: require the unixnu topic and post-port notes
+
+---
+ CONTRIBUTING.md                    |  6 ++++++
+ docs/contributing/repository.md    | 11 ++++++++---
+ docs/zh/contributing/repository.md | 11 ++++++++---
+ 3 files changed, 22 insertions(+), 6 deletions(-)
+
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 89910fc..4d46f3e 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -12,6 +12,10 @@ Read the [documentation](https://unixnu.com) before changing the build driver, t
+ 
+ A change that applies to one board belongs in the device repository. A change that applies to the stack belongs in this repository.
+ 
++## Repository topics
++
++Every repository in the UniXNU organization carries the `unixnu` topic. Add the topic before a repository is linked from the documentation or used as a module.
++
+ ## Development
+ 
+ ```sh
+@@ -65,6 +69,8 @@ Late patches use the `zzy-` and `zzz-` prefixes.
+ 
+ ## Documentation
+ 
++After a device port, contribute the device page and the porting notes to this repository.
++
+ The documentation source is in `docs/`. The site is bilingual:
+ 
+ | Locale | Path |
+diff --git a/docs/contributing/repository.md b/docs/contributing/repository.md
+index 168bac6..512e628 100644
+--- a/docs/contributing/repository.md
++++ b/docs/contributing/repository.md
+@@ -62,10 +62,15 @@ The build scripts locate the tree from their own path. A script in `scripts/` ca
+ 
+ ## Add a module
+ 
++Every repository in the organization carries the `unixnu` topic.
++
+ 1. Create a public repository under the UniXNU organization.
+-2. Add it as a submodule under `drivers/` or `kits/`.
+-3. Reference it from the board file or the kernel script.
+-4. Document the module in the matching section.
++2. Add the `unixnu` topic in the repository settings.
++3. Add it as a submodule under `drivers/` or `kits/`.
++4. Reference it from the board file or the kernel script.
++5. Document the module in the matching section.
++
++After a device port, contribute the device page and the porting notes to this repository.
+ 
+ ## Commit scope
+ 
+diff --git a/docs/zh/contributing/repository.md b/docs/zh/contributing/repository.md
+index d9e658f..d0af6d9 100644
+--- a/docs/zh/contributing/repository.md
++++ b/docs/zh/contributing/repository.md
+@@ -62,10 +62,15 @@ tree/
+ 
+ ## 新增模块
+ 
++组织中的每个仓库都带有 `unixnu` topic。
++
+ 1. 在 UniXNU 组织下创建公开仓库。
+-2. 把它作为子模块加入 `drivers/` 或 `kits/`。
+-3. 从板级文件或内核脚本引用。
+-4. 在对应文档章节记录。
++2. 在仓库设置中添加 `unixnu` topic。
++3. 把它作为子模块加入 `drivers/` 或 `kits/`。
++4. 从板级文件或内核脚本引用。
++5. 在对应文档章节记录。
++
++设备适配完成后，把设备页面和移植记录贡献到本仓库。
+ 
+ ## 提交范围
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,59 @@
+From d1559e69a1c181e68ecfe70a721bc0a436caf2e7 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 03:02:04 +0800
+Subject: [PATCH 099/319] docs: keep private blobs out of the repository
+
+---
+ CONTRIBUTING.md | 4 ++++
+ README.md       | 4 ++++
+ README.zh-CN.md | 4 ++++
+ 3 files changed, 12 insertions(+)
+
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 4d46f3e..bffa20c 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -16,6 +16,10 @@ A change that applies to one board belongs in the device repository. A change th
+ 
+ Every repository in the UniXNU organization carries the `unixnu` topic. Add the topic before a repository is linked from the documentation or used as a module.
+ 
++## Private blobs
++
++Do not commit Apple IPSW files, kernelcaches, disk images, trust caches, Data seeds, vendor firmware or other proprietary binaries. Keep them in a local cache or external storage. The macOS runner deletes these inputs after the artifacts are uploaded.
++
+ ## Development
+ 
+ ```sh
+diff --git a/README.md b/README.md
+index dc456bc..e4124e2 100644
+--- a/README.md
++++ b/README.md
+@@ -52,6 +52,10 @@ Device repositories use the same layout as this repository. Their modules overri
+ 
+ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the repository scope, the development workflow, the commit format and the documentation rules.
+ 
++## Private blobs
++
++Do not add Apple IPSW files, kernelcaches, disk images, trust caches, Data seeds or vendor firmware to this repository. Keep them in a local cache or external storage.
++
+ ## License
+ 
+ BSD-2-Clause-Patent. See [LICENSE](LICENSE).
+diff --git a/README.zh-CN.md b/README.zh-CN.md
+index aef4524..3d27440 100644
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -52,6 +52,10 @@
+ 
+ 阅读 [CONTRIBUTING.md](CONTRIBUTING.md)（英文），或查看[文档站的贡献页面](https://unixnu.com/zh/contributing/documentation)。
+ 
++## 私有 blob
++
++不要把 Apple IPSW、kernelcache、磁盘镜像、trust cache、Data 种子或厂商固件提交到本仓库。把它们放在本地缓存或外部存储。
++
+ ## 许可证
+ 
+ BSD-2-Clause-Patent。见 [LICENSE](LICENSE)。
+-- 
+2.43.0
+

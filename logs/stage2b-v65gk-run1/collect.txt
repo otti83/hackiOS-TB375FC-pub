@@ -1,0 +1,14 @@
+saving to /data/local/tmp/ps10-20261203-043021-5770
+expdb full: 134217728 B
+run id: 9340b2f2067b; bootreason: reboot; expdb head nonzero hex digits: 0
+records of run 9340b2f2067b from: pmsg (pstore) (1411 lines)
+last markers:
+[HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
+[HAKIOS-XNU] K11 PE_init_iokit
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] K13 bsd_init
+[HAKIOS-XNU] panic; frames 0xfffffff0074cf934 0xfffffff007af46e8 0xfffffff0074c3564 0xfffffff007aca5e4 0xfffffff007ac9ac8 0xfffffff0074d1604
+[HAKIOS-XNU] panic: cpu_common.c:82 Assertion failed: cpu <= ml_get_max_cpu_number()
+[HAKIOS-XNU] STOP: kernel panic (message in the right column); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop armed (hold +
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (kernel panic (message in the right column)); TOPRGU backstop armed
+END: the kernel reached the PSCI SYSTEM_RESET call (written just before the SMC); no return logged

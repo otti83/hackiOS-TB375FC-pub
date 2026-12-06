@@ -1,0 +1,230 @@
+
+lk.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000000000 <_binary_lk_bin_start>:
+10b60: f85f03a1     	ldur	x1, [x29, #-0x10]
+10b64: aa1403e0     	mov	x0, x20
+10b68: 2a1c03e2     	mov	w2, w28
+10b6c: 9401183a     	bl	0x56c54 <_binary_lk_bin_start+0x56c54>
+10b70: 350000e0     	cbnz	w0, 0x10b8c <_binary_lk_bin_start+0x10b8c>
+10b74: f85f03a8     	ldur	x8, [x29, #-0x10]
+10b78: f0000520     	adrp	x0, 0xb7000 <_binary_lk_bin_start+0xb7000>
+10b7c: 911ea800     	add	x0, x0, #0x7aa
+10b80: b9400508     	ldr	w8, [x8, #0x4]
+10b84: 5ac00901     	rev	w1, w8
+10b88: 940152c2     	bl	0x65690 <_binary_lk_bin_start+0x65690>
+10b8c: f85d03a0     	ldur	x0, [x29, #-0x30]
+10b90: 2a1503fb     	mov	w27, w21
+10b94: eb19001f     	cmp	x0, x25
+10b98: 54000040     	b.eq	0x10ba0 <_binary_lk_bin_start+0x10ba0>
+10b9c: 94015091     	bl	0x64de0 <_binary_lk_bin_start+0x64de0>
+10ba0: f85e03a0     	ldur	x0, [x29, #-0x20]
+10ba4: b4000040     	cbz	x0, 0x10bac <_binary_lk_bin_start+0x10bac>
+10ba8: 9401508e     	bl	0x64de0 <_binary_lk_bin_start+0x64de0>
+10bac: f85f03a0     	ldur	x0, [x29, #-0x10]
+10bb0: 97fffacf     	bl	0xf6ec <_binary_lk_bin_start+0xf6ec>
+10bb4: 90000560     	adrp	x0, 0xbc000 <_binary_lk_bin_start+0xbc000>
+10bb8: 91343c00     	add	x0, x0, #0xd0f
+10bbc: aa1f03e1     	mov	x1, xzr
+10bc0: 94001766     	bl	0x16958 <_binary_lk_bin_start+0x16958>
+10bc4: b50001a0     	cbnz	x0, 0x10bf8 <_binary_lk_bin_start+0x10bf8>
+10bc8: d00005e0     	adrp	x0, 0xce000 <_binary_lk_bin_start+0xce000>
+10bcc: 913e4c00     	add	x0, x0, #0xf93
+10bd0: f00005a1     	adrp	x1, 0xc7000 <_binary_lk_bin_start+0xc7000>
+10bd4: 91051821     	add	x1, x1, #0x146
+10bd8: 52807742     	mov	w2, #0x3ba              // =954
+10bdc: 940152ad     	bl	0x65690 <_binary_lk_bin_start+0x65690>
+10be0: b00005e0     	adrp	x0, 0xcd000 <_binary_lk_bin_start+0xcd000>
+10be4: 91250000     	add	x0, x0, #0x940
+10be8: d00004e2     	adrp	x2, 0xae000 <_binary_lk_bin_start+0xae000>
+10bec: 91265c42     	add	x2, x2, #0x997
+10bf0: 52807761     	mov	w1, #0x3bb              // =955
+10bf4: 94014ef9     	bl	0x647d8 <_binary_lk_bin_start+0x647d8>
+10bf8: a9405004     	ldp	x4, x20, [x0]
+10bfc: d2ffffe8     	mov	x8, #-0x1000000000000   // =-281474976710656
+10c00: 8b080080     	add	x0, x4, x8
+10c04: eb13009f     	cmp	x4, x19
+10c08: f81e83a0     	stur	x0, [x29, #-0x18]
+10c0c: 54001381     	b.ne	0x10e7c <_binary_lk_bin_start+0x10e7c>
+10c10: 940147b4     	bl	0x62ae0 <_binary_lk_bin_start+0x62ae0>
+10c14: b50001a0     	cbnz	x0, 0x10c48 <_binary_lk_bin_start+0x10c48>
+10c18: d0000780     	adrp	x0, 0x102000 <_binary_lk_bin_start+0x102000>
+10c1c: 90000541     	adrp	x1, 0xb8000 <_binary_lk_bin_start+0xb8000>
+10c20: 9139c821     	add	x1, x1, #0xe72
+10c24: d10063a3     	sub	x3, x29, #0x18
+10c28: aa1403e2     	mov	x2, x20
+10c2c: 52800184     	mov	w4, #0xc                // =12
+10c30: f9441400     	ldr	x0, [x0, #0x828]
+10c34: aa1303e5     	mov	x5, x19
+10c38: 52800026     	mov	w6, #0x1                // =1
+10c3c: 2a1f03e7     	mov	w7, wzr
+10c40: 94014960     	bl	0x631c0 <_binary_lk_bin_start+0x631c0>
+10c44: 350013c0     	cbnz	w0, 0x10ebc <_binary_lk_bin_start+0x10ebc>
+10c48: 900005c0     	adrp	x0, 0xc8000 <_binary_lk_bin_start+0xc8000>
+10c4c: 91198c00     	add	x0, x0, #0x663
+10c50: f00005a1     	adrp	x1, 0xc7000 <_binary_lk_bin_start+0xc7000>
+10c54: 91051821     	add	x1, x1, #0x146
+10c58: 52807b22     	mov	w2, #0x3d9              // =985
+10c5c: 9401528d     	bl	0x65690 <_binary_lk_bin_start+0x65690>
+10c60: f85e83a1     	ldur	x1, [x29, #-0x18]
+10c64: aa1703e0     	mov	x0, x23
+10c68: 2a1803e2     	mov	w2, w24
+10c6c: 2a1403e3     	mov	w3, w20
+10c70: 97fff936     	bl	0xf148 <_binary_lk_bin_start+0xf148>
+10c74: 350011e0     	cbnz	w0, 0x10eb0 <_binary_lk_bin_start+0x10eb0>
+10c78: 940266e7     	bl	0xaa814 <_binary_lk_bin_start+0xaa814>
+10c7c: 340000a0     	cbz	w0, 0x10c90 <_binary_lk_bin_start+0x10c90>
+10c80: 2a0003e1     	mov	w1, w0
+10c84: d0000560     	adrp	x0, 0xbe000 <_binary_lk_bin_start+0xbe000>
+10c88: 91080400     	add	x0, x0, #0x201
+10c8c: 94015281     	bl	0x65690 <_binary_lk_bin_start+0x65690>
+10c90: 97fffe95     	bl	0x106e4 <_binary_lk_bin_start+0x106e4>
+10c94: 2a0003e2     	mov	w2, w0
+10c98: 900005c1     	adrp	x1, 0xc8000 <_binary_lk_bin_start+0xc8000>
+10c9c: 911a1821     	add	x1, x1, #0x686
+10ca0: 910033e0     	add	x0, sp, #0xc
+10ca4: 9401576b     	bl	0x66a50 <_binary_lk_bin_start+0x66a50>
+10ca8: 910033e0     	add	x0, sp, #0xc
+10cac: 94001262     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10cb0: 9400011d     	bl	0x11124 <_binary_lk_bin_start+0x11124>
+10cb4: 94000155     	bl	0x11208 <_binary_lk_bin_start+0x11208>
+10cb8: 94000209     	bl	0x114dc <_binary_lk_bin_start+0x114dc>
+10cbc: 94000252     	bl	0x11604 <_binary_lk_bin_start+0x11604>
+10cc0: 97fff5fe     	bl	0xe4b8 <_binary_lk_bin_start+0xe4b8>
+10cc4: 97fff6cf     	bl	0xe800 <_binary_lk_bin_start+0xe800>
+10cc8: 94000306     	bl	0x118e0 <_binary_lk_bin_start+0x118e0>
+10ccc: 9400031f     	bl	0x11948 <_binary_lk_bin_start+0x11948>
+10cd0: 94000338     	bl	0x119b0 <_binary_lk_bin_start+0x119b0>
+10cd4: 94000351     	bl	0x11a18 <_binary_lk_bin_start+0x11a18>
+10cd8: 9400036a     	bl	0x11a80 <_binary_lk_bin_start+0x11a80>
+10cdc: 97fff53f     	bl	0xe1d8 <_binary_lk_bin_start+0xe1d8>
+10ce0: 12001c08     	and	w8, w0, #0xff
+10ce4: 7100051f     	cmp	w8, #0x1
+10ce8: 54000980     	b.eq	0x10e18 <_binary_lk_bin_start+0x10e18>
+10cec: 9400037f     	bl	0x11ae8 <_binary_lk_bin_start+0x11ae8>
+10cf0: f00007b7     	adrp	x23, 0x107000 <_binary_lk_bin_end+0x45a0>
+10cf4: 52800598     	mov	w24, #0x2c              // =44
+10cf8: d503201f     	nop
+10cfc: 10699379     	adr	x25, 0xe3f68 <_binary_lk_bin_start+0xe3f68>
+10d00: d503201f     	nop
+10d04: 10699134     	adr	x20, 0xe3f28 <_binary_lk_bin_start+0xe3f28>
+10d08: b98f22e8     	ldrsw	x8, [x23, #0xf20]
+10d0c: 900004e2     	adrp	x2, 0xac000 <_binary_lk_bin_start+0xac000>
+10d10: 91051842     	add	x2, x2, #0x146
+10d14: aa1403e0     	mov	x0, x20
+10d18: 52800801     	mov	w1, #0x40               // =64
+10d1c: 9b186508     	madd	x8, x8, x24, x25
+10d20: 91001103     	add	x3, x8, #0x4
+10d24: 9401578e     	bl	0x66b5c <_binary_lk_bin_start+0x66b5c>
+10d28: aa1403e0     	mov	x0, x20
+10d2c: 94001242     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10d30: f00007a8     	adrp	x8, 0x107000 <_binary_lk_bin_end+0x45a0>
+10d34: 52800189     	mov	w9, #0xc                // =12
+10d38: d503201f     	nop
+10d3c: 1069ab8a     	adr	x10, 0xe42ac <_binary_lk_bin_start+0xe42ac>
+10d40: d0000602     	adrp	x2, 0xd2000 <_binary_lk_bin_start+0xd2000>
+10d44: 912ab442     	add	x2, x2, #0xaad
+10d48: b98f2508     	ldrsw	x8, [x8, #0xf24]
+10d4c: aa1403e0     	mov	x0, x20
+10d50: 52800801     	mov	w1, #0x40               // =64
+10d54: 9b092908     	madd	x8, x8, x9, x10
+10d58: 91001103     	add	x3, x8, #0x4
+10d5c: 94015780     	bl	0x66b5c <_binary_lk_bin_start+0x66b5c>
+10d60: aa1403e0     	mov	x0, x20
+10d64: 94001234     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10d68: b98f22e8     	ldrsw	x8, [x23, #0xf20]
+10d6c: d0000522     	adrp	x2, 0xb6000 <_binary_lk_bin_start+0xb6000>
+10d70: 91155c42     	add	x2, x2, #0x557
+10d74: aa1403e0     	mov	x0, x20
+10d78: 52800801     	mov	w1, #0x40               // =64
+10d7c: 9b186508     	madd	x8, x8, x24, x25
+10d80: b9401903     	ldr	w3, [x8, #0x18]
+10d84: 94015776     	bl	0x66b5c <_binary_lk_bin_start+0x66b5c>
+10d88: aa1403e0     	mov	x0, x20
+10d8c: 9400122a     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10d90: b98f22e8     	ldrsw	x8, [x23, #0xf20]
+10d94: f00005c2     	adrp	x2, 0xcb000 <_binary_lk_bin_start+0xcb000>
+10d98: 91092c42     	add	x2, x2, #0x24b
+10d9c: aa1403e0     	mov	x0, x20
+10da0: 52800801     	mov	w1, #0x40               // =64
+10da4: 9b186508     	madd	x8, x8, x24, x25
+10da8: 91007103     	add	x3, x8, #0x1c
+10dac: 9401576c     	bl	0x66b5c <_binary_lk_bin_start+0x66b5c>
+10db0: aa1403e0     	mov	x0, x20
+10db4: 94001220     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10db8: b98f22e8     	ldrsw	x8, [x23, #0xf20]
+10dbc: b0000582     	adrp	x2, 0xc1000 <_binary_lk_bin_start+0xc1000>
+10dc0: 913e9c42     	add	x2, x2, #0xfa7
+10dc4: aa1403e0     	mov	x0, x20
+10dc8: 52800801     	mov	w1, #0x40               // =64
+10dcc: 9b186508     	madd	x8, x8, x24, x25
+10dd0: 91008503     	add	x3, x8, #0x21
+10dd4: 94015762     	bl	0x66b5c <_binary_lk_bin_start+0x66b5c>
+10dd8: aa1403e0     	mov	x0, x20
+10ddc: 94001216     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10de0: b98f22e8     	ldrsw	x8, [x23, #0xf20]
+10de4: f0000502     	adrp	x2, 0xb3000 <_binary_lk_bin_start+0xb3000>
+10de8: 912db442     	add	x2, x2, #0xb6d
+10dec: 900005a3     	adrp	x3, 0xc4000 <_binary_lk_bin_start+0xc4000>
+10df0: 91246063     	add	x3, x3, #0x918
+10df4: aa1403e0     	mov	x0, x20
+10df8: 9b186508     	madd	x8, x8, x24, x25
+10dfc: 52800801     	mov	w1, #0x40               // =64
+10e00: 29421504     	ldp	w4, w5, [x8, #0x10]
+10e04: b9401906     	ldr	w6, [x8, #0x18]
+10e08: 94015755     	bl	0x66b5c <_binary_lk_bin_start+0x66b5c>
+10e0c: aa1403e0     	mov	x0, x20
+10e10: 94001209     	bl	0x15634 <_binary_lk_bin_start+0x15634>
+10e14: 940003cd     	bl	0x11d48 <_binary_lk_bin_start+0x11d48>
+10e18: 97fffa29     	bl	0xf6bc <_binary_lk_bin_start+0xf6bc>
+10e1c: f85f03a0     	ldur	x0, [x29, #-0x10]
+10e20: 9401a7bc     	bl	0x7ad10 <_binary_lk_bin_start+0x7ad10>
+10e24: d00005e0     	adrp	x0, 0xce000 <_binary_lk_bin_start+0xce000>
+10e28: 913f1000     	add	x0, x0, #0xfc4
+10e2c: aa1f03e1     	mov	x1, xzr
+10e30: 940016ca     	bl	0x16958 <_binary_lk_bin_start+0x16958>
+10e34: b50004e0     	cbnz	x0, 0x10ed0 <_binary_lk_bin_start+0x10ed0>
+10e38: 90000600     	adrp	x0, 0xd0000 <_binary_lk_bin_start+0xd0000>
+10e3c: 91073800     	add	x0, x0, #0x1ce
+10e40: f00005a1     	adrp	x1, 0xc7000 <_binary_lk_bin_start+0xc7000>
+10e44: 91051821     	add	x1, x1, #0x146
+10e48: 52808302     	mov	w2, #0x418              // =1048
+10e4c: 94015211     	bl	0x65690 <_binary_lk_bin_start+0x65690>
+10e50: b00005e0     	adrp	x0, 0xcd000 <_binary_lk_bin_start+0xcd000>
+10e54: 91250000     	add	x0, x0, #0x940
+10e58: d00004e2     	adrp	x2, 0xae000 <_binary_lk_bin_start+0xae000>
+10e5c: 91265c42     	add	x2, x2, #0x997
+10e60: 52808321     	mov	w1, #0x419              // =1049
+10e64: 94014e5d     	bl	0x647d8 <_binary_lk_bin_start+0x647d8>
+10e68: 2a0003e1     	mov	w1, w0
+10e6c: f85f03a2     	ldur	x2, [x29, #-0x10]
+10e70: d00004e0     	adrp	x0, 0xae000 <_binary_lk_bin_start+0xae000>
+10e74: 912ba800     	add	x0, x0, #0xaea
+10e78: 94014e3b     	bl	0x64764 <_binary_lk_bin_start+0x64764>
+10e7c: d0000600     	adrp	x0, 0xd2000 <_binary_lk_bin_start+0xd2000>
+10e80: 9129d000     	add	x0, x0, #0xa74
+10e84: f00005a1     	adrp	x1, 0xc7000 <_binary_lk_bin_start+0xc7000>
+10e88: 91051821     	add	x1, x1, #0x146
+10e8c: 52807842     	mov	w2, #0x3c2              // =962
+10e90: aa1303e3     	mov	x3, x19
+10e94: 940151ff     	bl	0x65690 <_binary_lk_bin_start+0x65690>
+10e98: b00005e0     	adrp	x0, 0xcd000 <_binary_lk_bin_start+0xcd000>
+10e9c: 91250000     	add	x0, x0, #0x940
+10ea0: d00004e2     	adrp	x2, 0xae000 <_binary_lk_bin_start+0xae000>
+10ea4: 91265c42     	add	x2, x2, #0x997
+10ea8: 52807861     	mov	w1, #0x3c3              // =963
+10eac: 94014e4b     	bl	0x647d8 <_binary_lk_bin_start+0x647d8>
+10eb0: b0000500     	adrp	x0, 0xb1000 <_binary_lk_bin_start+0xb1000>
+10eb4: 91125000     	add	x0, x0, #0x494
+10eb8: 94014e2b     	bl	0x64764 <_binary_lk_bin_start+0x64764>
+10ebc: 2a0003e1     	mov	w1, w0
+10ec0: f85e83a2     	ldur	x2, [x29, #-0x18]
+10ec4: d00004e0     	adrp	x0, 0xae000 <_binary_lk_bin_start+0xae000>
+10ec8: 912c0400     	add	x0, x0, #0xb01
+10ecc: 94014e26     	bl	0x64764 <_binary_lk_bin_start+0x64764>
+10ed0: f9400000     	ldr	x0, [x0]
+10ed4: 940017d6     	bl	0x16e2c <_binary_lk_bin_start+0x16e2c>
+10ed8: aa1303e0     	mov	x0, x19
+10edc: 940017d4     	bl	0x16e2c <_binary_lk_bin_start+0x16e2c>

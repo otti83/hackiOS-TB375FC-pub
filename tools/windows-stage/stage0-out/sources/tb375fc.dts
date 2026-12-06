@@ -1,0 +1,43 @@
+/dts-v1/;
+
+/*
+ * TB375FC firmware device tree (published as the EFI DTB configuration table and
+ * appended to the boot image). Values: live FDT from /sys/firmware/fdt on the unit.
+ *
+ * Stage 0 (HakiOS) changes against liimagination tb375fc-ipados27-progress 9ec6f2b:
+ *  - framebuffer geometry 1840x2944/stride 7360 -> 2944x1840/stride 11776 (landscape scanout,
+ *    matches tb375fc.dsc PcdFrameBufferWidth/Height and our own fbdiag pitch 11776).
+ *    reg is left at the LK-reported window (atag,videolfb-fb_base_l 0xfc16f000,
+ *    vramSize 0x3e90000). The GOP itself (SimpleFbDxe) does NOT use this node; it draws to
+ *    the "Display Reserved" region of MemoryMapLib.c (stage 0b: 0xFC16F000, frame 0, same as this node).
+ *  - /chosen linux,initrd-start/end removed: this image has no ramdisk, and the values were
+ *    the Android ramdisk of the author's unit (ours ends at 0x68a7955b). UniXNURamDiskDxe takes
+ *    the initrd from the LK device tree pointer (entry HOB), not from this tree.
+ */
+
+/include/ "mt6897.dtsi"
+
+/ {
+	model = "Lenovo Xiaoxin Pad Pro 12.7 (2025) TB375FC";
+	compatible = "lenovo,tb375fc", "mediatek,MT6897";
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x00 0x40000000 0x02 0x00>;
+	};
+
+	chosen {
+	};
+
+	/* Framebuffer handed over by LK (atag,videolfb-fb_base_l + atag,videolfb-vramSize). */
+	framebuffer@fc16f000 {
+		compatible = "simple-framebuffer";
+		reg = <0x00 0xfc16f000 0x00 0x3e90000>;
+		width = <2944>;
+		height = <1840>;
+		stride = <11776>;
+		format = "a8r8g8b8";
+	};
+};

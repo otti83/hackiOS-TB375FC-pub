@@ -1,0 +1,1925 @@
+From d203e289d6cde4f1a72396fd2eacc8f39aae32c4 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Tue, 3 Nov 2026 10:29:12 +0800
+Subject: [PATCH 238/319] docs: remove device-specific wording from driver and
+ porting guides
+
+---
+ docs/drivers/adreno-metal.md             |  2 +-
+ docs/drivers/adreno740.md                |  4 ++--
+ docs/drivers/apple-key-store-state.md    |  2 +-
+ docs/drivers/arm-smmu4k.md               |  2 +-
+ docs/drivers/gop-framebuffer.md          |  2 +-
+ docs/drivers/qcom-geni-spi.md            |  4 ++--
+ docs/drivers/ram-block.md                |  4 ++--
+ docs/drivers/sheng-hid-input.md          |  6 +++---
+ docs/drivers/sheng-novatek-touch.md      |  2 +-
+ docs/drivers/sheng-preflight.md          |  6 +++---
+ docs/drivers/sheng-ufs.md                | 10 +++++-----
+ docs/drivers/sm8550-platform.md          |  2 +-
+ docs/drivers/software-aes.md             |  2 +-
+ docs/drivers/virtio-mmio-block.md        |  2 +-
+ docs/drivers/xnu-prelink.md              |  4 ++--
+ docs/guide/build-kernel.md               |  2 +-
+ docs/guide/debugging.md                  |  4 ++--
+ docs/guide/mobilegestalt.md              |  2 +-
+ docs/guide/requirements.md               |  4 ++--
+ docs/guide/skip-setup.md                 |  2 +-
+ docs/guide/userdata.md                   |  2 +-
+ docs/porting/device-repository.md        | 14 +++++++-------
+ docs/porting/display.md                  | 23 +++++++++++------------
+ docs/porting/drivers.md                  |  2 +-
+ docs/porting/gpu-diagnostics.md          |  6 +++---
+ docs/porting/gpu.md                      | 12 ++++++------
+ docs/porting/input.md                    | 12 ++++++------
+ docs/porting/log-capture.md              |  4 ++--
+ docs/porting/network.md                  | 16 ++++++++--------
+ docs/porting/packaging.md                |  6 +++---
+ docs/porting/platform.md                 |  8 ++++----
+ docs/porting/power.md                    |  6 +++---
+ docs/porting/soc-support.md              |  2 +-
+ docs/porting/uefi-firmware.md            |  2 +-
+ docs/porting/ufs.md                      | 16 ++++++++--------
+ docs/reference/components.md             |  3 +--
+ docs/reference/configuration.md          |  2 +-
+ docs/zh/drivers/adreno-metal.md          |  2 +-
+ docs/zh/drivers/adreno740.md             |  4 ++--
+ docs/zh/drivers/apple-key-store-state.md |  2 +-
+ docs/zh/drivers/arm-smmu4k.md            |  2 +-
+ docs/zh/drivers/gop-framebuffer.md       |  2 +-
+ docs/zh/drivers/qcom-geni-spi.md         |  4 ++--
+ docs/zh/drivers/ram-block.md             |  4 ++--
+ docs/zh/drivers/sheng-hid-input.md       |  6 +++---
+ docs/zh/drivers/sheng-novatek-touch.md   |  2 +-
+ docs/zh/drivers/sheng-preflight.md       |  6 +++---
+ docs/zh/drivers/sheng-ufs.md             | 10 +++++-----
+ docs/zh/drivers/sm8550-platform.md       |  2 +-
+ docs/zh/drivers/software-aes.md          |  2 +-
+ docs/zh/drivers/virtio-mmio-block.md     |  2 +-
+ docs/zh/drivers/xnu-prelink.md           |  4 ++--
+ docs/zh/guide/build-kernel.md            |  2 +-
+ docs/zh/guide/debugging.md               |  4 ++--
+ docs/zh/guide/mobilegestalt.md           |  2 +-
+ docs/zh/guide/requirements.md            |  4 ++--
+ docs/zh/guide/skip-setup.md              |  2 +-
+ docs/zh/guide/userdata.md                |  2 +-
+ docs/zh/porting/device-repository.md     | 13 ++++++-------
+ docs/zh/porting/display.md               | 22 +++++++++++-----------
+ docs/zh/porting/drivers.md               |  2 +-
+ docs/zh/porting/gpu-diagnostics.md       |  6 +++---
+ docs/zh/porting/gpu.md                   | 12 ++++++------
+ docs/zh/porting/input.md                 | 10 +++++-----
+ docs/zh/porting/log-capture.md           |  4 ++--
+ docs/zh/porting/network.md               | 16 ++++++++--------
+ docs/zh/porting/packaging.md             |  6 +++---
+ docs/zh/porting/platform.md              |  8 ++++----
+ docs/zh/porting/power.md                 |  6 +++---
+ docs/zh/porting/soc-support.md           |  2 +-
+ docs/zh/porting/uefi-firmware.md         |  2 +-
+ docs/zh/porting/ufs.md                   | 14 +++++++-------
+ docs/zh/reference/components.md          |  3 +--
+ docs/zh/reference/configuration.md       |  2 +-
+ 74 files changed, 199 insertions(+), 203 deletions(-)
+
+diff --git a/docs/drivers/adreno-metal.md b/docs/drivers/adreno-metal.md
+index c264185..733140f 100644
+--- a/docs/drivers/adreno-metal.md
++++ b/docs/drivers/adreno-metal.md
+@@ -29,7 +29,7 @@ Logical Metal queues share one Vulkan queue and kernel queue per process. The fr
+ 
+ ## Build and checks
+ 
+-From the resolved sheng iPadOS 27 tree:
++From the resolved iOS 27 target tree:
+ 
+ ```sh
+ python3 scripts/build-turnip-darwin.py --target ios27
+diff --git a/docs/drivers/adreno740.md b/docs/drivers/adreno740.md
+index 057eca4..b4028dd 100644
+--- a/docs/drivers/adreno740.md
++++ b/docs/drivers/adreno740.md
+@@ -19,11 +19,11 @@ The task's GPU role selects its foreground or background request. Ring 0 takes p
+ 
+ Each ring tracks its queued context and page table. The CP records the executed table after `CP_SMMU_TABLE_UPDATE`, and preemption restores that snapshot. Context switching saves GMEM, runs the performance-counter SRAM postamble and holds the GMU keepalive vote until the incoming WPTR is restored. Read pointers come from each ring's own shadow. Active jobs retain their ring identity when the fence-history table wraps.
+ 
+-sheng defaults to `sheng-gpu-preempt=2`. Mode 1 sends only low/background requests to ring 1; mode 0 uses one ring. CPU-only page-table switching also uses ring 0. The switch watchdog is 1 s. A failed switch disables further preemption and recovery replays pending work on ring 0; diagnostics retain the failure.
++The reference enables mode 2 with `sheng-gpu-preempt=2`. Mode 1 sends only low/background requests to ring 1; mode 0 uses one ring. CPU-only page-table switching also uses ring 0. The switch watchdog is 1 s. A failed switch disables further preemption and recovery replays pending work on ring 0; diagnostics retain the failure.
+ 
+ ## Build and verification
+ 
+-From the resolved sheng iPadOS 27 tree, with `UNIXNU_XNU_ARCH=arm64e` and `UNIXNU_IOS_VERSION=27.0`:
++From the resolved iOS 27 target tree, with `UNIXNU_XNU_ARCH=arm64e` and `UNIXNU_IOS_VERSION=27.0`:
+ 
+ ```sh
+ python3 scripts/build-arm-driver.py Adreno740
+diff --git a/docs/drivers/apple-key-store-state.md b/docs/drivers/apple-key-store-state.md
+index d57d98d..11947f1 100644
+--- a/docs/drivers/apple-key-store-state.md
++++ b/docs/drivers/apple-key-store-state.md
+@@ -13,7 +13,7 @@ The component handles AppleKeyStore selectors and the state callbacks used by th
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/arm-smmu4k.md b/docs/drivers/arm-smmu4k.md
+index ccc4cde..45bf04f 100644
+--- a/docs/drivers/arm-smmu4k.md
++++ b/docs/drivers/arm-smmu4k.md
+@@ -16,4 +16,4 @@ Live updates map or unmap a batch of pages in one transaction: one page publicat
+ 
+ ## Build
+ 
+-The consuming driver's recipe compiles the kit sources. sheng includes `ArmSmmu4K*.c` in its GPU archive. Supply MMIO, context/stream ownership and allocation callbacks as described in [platform adaptation](/porting/platform).
++The consuming driver's recipe compiles the kit sources. The GPU archive recipe includes `ArmSmmu4K*.c`. Supply MMIO, context/stream ownership and allocation callbacks as described in [platform adaptation](/porting/platform).
+diff --git a/docs/drivers/gop-framebuffer.md b/docs/drivers/gop-framebuffer.md
+index 588891d..0bd1e7e 100644
+--- a/docs/drivers/gop-framebuffer.md
++++ b/docs/drivers/gop-framebuffer.md
+@@ -15,7 +15,7 @@ Direct display fixes each swap's target at its first successful GPU fence query.
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/qcom-geni-spi.md b/docs/drivers/qcom-geni-spi.md
+index ad967ba..6bfea8c 100644
+--- a/docs/drivers/qcom-geni-spi.md
++++ b/docs/drivers/qcom-geni-spi.md
+@@ -6,14 +6,14 @@ Qualcomm GENI serial-engine SPI controller operations.
+ 
+ [Source repository](https://github.com/UniXNU/QcomGeniSpi).
+ 
+-Callers provide register access and platform callbacks. The sheng touch stack uses this component with ShengNovatekTouch. Match controller resources and callback requirements when reusing it.
++Callers provide register access and platform callbacks. The reference touch stack uses this component with ShengNovatekTouch. Match controller resources and callback requirements when reusing it.
+ 
+ ## Integration
+ 
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/ram-block.md b/docs/drivers/ram-block.md
+index e714ab6..a11f14f 100644
+--- a/docs/drivers/ram-block.md
++++ b/docs/drivers/ram-block.md
+@@ -6,14 +6,14 @@ Sparse RAM-backed block storage with optional persistent backing callbacks.
+ 
+ [Source repository](https://github.com/UniXNU/RamBlock).
+ 
+-RamBlock publishes the Data image as a block device. Its persistence interface uses native_ufs_store callbacks; sheng supplies the storage and reset policy.
++RamBlock publishes the Data image as a block device. Its persistence interface uses native_ufs_store callbacks; the board supplies the storage and reset policy.
+ 
+ ## Integration
+ 
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/sheng-hid-input.md b/docs/drivers/sheng-hid-input.md
+index e78e9a6..cd84a63 100644
+--- a/docs/drivers/sheng-hid-input.md
++++ b/docs/drivers/sheng-hid-input.md
+@@ -2,18 +2,18 @@
+ 
+ Start with the [adaptation procedure](/porting/input) for board inputs, source changes, build integration and verification order.
+ 
+-sheng touch and button integration with IOHIDFamily.
++Touch and button integration with IOHIDFamily.
+ 
+ [Source repository](https://github.com/UniXNU/ShengHidInput).
+ 
+-The implementation uses sheng touch state and the IOHIDFamily 2031.120.4 ABI. Its archive builder reads a qualified prelinked candidate and its ABI records. Board touch policy and the selected OS ABI are required inputs.
++The implementation uses the board touch state and the IOHIDFamily 2031.120.4 ABI. Its archive builder reads a qualified prelinked candidate and its ABI records. Board touch policy and the selected OS ABI are required inputs.
+ 
+ ## Integration
+ 
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/sheng-novatek-touch.md b/docs/drivers/sheng-novatek-touch.md
+index a3abce2..84e2205 100644
+--- a/docs/drivers/sheng-novatek-touch.md
++++ b/docs/drivers/sheng-novatek-touch.md
+@@ -142,4 +142,4 @@ The writer increments the sequence before and after the update, so the reader de
+ 
+ - [XNU drivers](/drivers/xnu-drivers)
+ - [Device tree matching](/drivers/device-tree-matching)
+-- [sheng device page](/devices/sheng)
++- [Reference device record](/devices/sheng)
+diff --git a/docs/drivers/sheng-preflight.md b/docs/drivers/sheng-preflight.md
+index 04be6e6..88ee8b6 100644
+--- a/docs/drivers/sheng-preflight.md
++++ b/docs/drivers/sheng-preflight.md
+@@ -2,15 +2,15 @@
+ 
+ Start with the [adaptation procedure](/porting/platform) for board inputs, source changes, build integration and verification order.
+ 
+-UEFI preflight checks for sheng. Validates the firmware volume, memory map and boot inputs before a build.
++Board-specific UEFI preflight checks. Validates the firmware volume, memory map and boot inputs before a build.
+ 
+ | Repository | Maintainer | Scope |
+ | --- | --- | --- |
+-| [ShengPreflight](https://github.com/UniXNU/ShengPreflight) | [UniXNU](https://github.com/UniXNU) | UEFI preflight checks for sheng. Validates the firmware volume, memory map and boot inputs before a build. |
++| [ShengPreflight](https://github.com/UniXNU/ShengPreflight) | [UniXNU](https://github.com/UniXNU) | Board-specific UEFI preflight checks. Validates the firmware volume, memory map and boot inputs before a build. |
+ 
+ ## State
+ 
+-sheng only.
++Checks target the reference board's firmware volume and memory layout.
+ 
+ ## Build
+ 
+diff --git a/docs/drivers/sheng-ufs.md b/docs/drivers/sheng-ufs.md
+index ff42e2b..87976cf 100644
+--- a/docs/drivers/sheng-ufs.md
++++ b/docs/drivers/sheng-ufs.md
+@@ -2,7 +2,7 @@
+ 
+ Start with the [adaptation procedure](/porting/ufs) for board inputs, source changes, build integration and verification order.
+ 
+-ShengUfs provides the sheng UFS storage path for SM8550. It owns the host
++ShengUfs provides the SM8550 UFS storage path. It owns the host
+ controller, SMMU mappings, command queues, and root reads. Its board integration
+ includes clock resources and the persistent Data and log regions. On request it
+ also gives the display bank (`sheng-dpu-scanout`) and the WiFi endpoint
+@@ -12,20 +12,20 @@ also gives the display bank (`sheng-dpu-scanout`) and the WiFi endpoint
+ | --- | --- |
+ | Repository | [UniXNU/ShengUfs](https://github.com/UniXNU/ShengUfs) |
+ | Hardware | SM8550 UFS host, PHY, clocks and SMMU resources |
+-| Board dependencies | sheng power policy and storage layout |
+-| Verified device | sheng native UFS root |
++| Board dependencies | Board power policy and storage layout |
++| Verified device | [Reference native UFS root](/devices/sheng#storage) |
+ | Runtime class | `NativeUfs` |
+ 
+ The component catalog supplies its kernel archive recipe. The selected device
+ profile enables `CONFIG_XNU_NATIVE_UFS` and supplies the board inputs.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ ## Porting and records
+ 
+-The sheng device repository supplies ShengUfs as a submodule. Follow the
++The device repository supplies ShengUfs as a submodule. Follow the
+ [UFS porting guide](/porting/ufs) and maintain controller, clock, PHY, SMMU,
+ DMA, partition and completion details in the [storage record](/devices/sheng#storage).
+ 
+diff --git a/docs/drivers/sm8550-platform.md b/docs/drivers/sm8550-platform.md
+index 1634ee5..784d8ab 100644
+--- a/docs/drivers/sm8550-platform.md
++++ b/docs/drivers/sm8550-platform.md
+@@ -41,7 +41,7 @@ The kit is verified through the drivers that use it: [Adreno 740](/drivers/adren
+ ## Integration
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/software-aes.md b/docs/drivers/software-aes.md
+index 16b7201..0b2b2c7 100644
+--- a/docs/drivers/software-aes.md
++++ b/docs/drivers/software-aes.md
+@@ -13,7 +13,7 @@ SoftwareAES uses the selected XNU and IOCryptoAcceleratorFamily interfaces.
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/virtio-mmio-block.md b/docs/drivers/virtio-mmio-block.md
+index e140ee5..03d432f 100644
+--- a/docs/drivers/virtio-mmio-block.md
++++ b/docs/drivers/virtio-mmio-block.md
+@@ -13,7 +13,7 @@ The component requires a compatible MMIO device, interrupt routing, and the sele
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/drivers/xnu-prelink.md b/docs/drivers/xnu-prelink.md
+index 5e73804..a74c102 100644
+--- a/docs/drivers/xnu-prelink.md
++++ b/docs/drivers/xnu-prelink.md
+@@ -19,7 +19,7 @@ matching code signature before reusing a map.
+ comparison. It transfers unambiguous names from unique code matches and resolves
+ those names in the actual native kernel. The map records the reference hash.
+ 
+-The sheng iPadOS 27 build runs `build-fileset-release-reference.py --tree . --lto`
++The iOS 27 reference build runs `build-fileset-release-reference.py --tree . --lto`
+ before prelinking. Keep LTO enabled for this comparison: the non-LTO reference
+ loses matches needed by original kexts, including corecrypto's startup call to
+ `kprintf`. With `--allow-missing`, such a call reaches `unixnu_fileset_unmapped`
+@@ -71,7 +71,7 @@ the original kexts and records `native-only` beside the output.
+ The catalog records implementation scope, hardware and OS requirements, board dependencies, revision, build stage, outputs, and runtime identifiers. The selected profile orders build commands by dependency.
+ 
+ ```sh
+-./unixnu build prelink -D ../UniXNU-sheng
++./unixnu build prelink -D /path/to/device
+ ```
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/guide/build-kernel.md b/docs/guide/build-kernel.md
+index 1e698d0..4f5f50d 100644
+--- a/docs/guide/build-kernel.md
++++ b/docs/guide/build-kernel.md
+@@ -96,7 +96,7 @@ Each `CONFIG_XNU_<NAME>` line becomes `XNU_<NAME>` in the kernel build environme
+ 
+ ```toml
+ [kernel]
+-defconfig = "sheng_defconfig"
++defconfig = "myboard_defconfig"
+ archives = [
+   "build-software-aes-bindings.py",
+   "build-libpthread-kernel.py",
+diff --git a/docs/guide/debugging.md b/docs/guide/debugging.md
+index b1fe360..fcee057 100644
+--- a/docs/guide/debugging.md
++++ b/docs/guide/debugging.md
+@@ -388,6 +388,6 @@ jq . out/<device>/<os_profile>/<config>/boot/boot.json
+ - [Boot arguments](/xnu/boot-arguments)
+ - [Troubleshooting](/reference/troubleshooting)
+ - [QEMU testing](/reference/qemu)
+-- [sheng device page](/devices/sheng)
++- [Reference device record](/devices/sheng)
+ 
+-The sheng panic renderer keeps its first-panic claim in the current kernel’s zeroed BSS. A warm reboot can retain framebuffer pixels; those pixels do not determine whether the new boot may display and export its panic. The final byte of the 2,048-byte panic text buffer is reserved for the claim.
++The panic renderer keeps its first-panic claim in the current kernel’s zeroed BSS. A warm reboot can retain framebuffer pixels; those pixels do not determine whether the new boot may display and export its panic. The final byte of the 2,048-byte panic text buffer is reserved for the claim.
+diff --git a/docs/guide/mobilegestalt.md b/docs/guide/mobilegestalt.md
+index 44780e9..dad56cb 100644
+--- a/docs/guide/mobilegestalt.md
++++ b/docs/guide/mobilegestalt.md
+@@ -41,7 +41,7 @@ Use a device without a Home button:
+ - `/buttons` without a `menu` entry
+ - `home-button-type = 2`
+ 
+-SpringBoard reads the value through `BSPlatform homeButtonType`. With value 2 the lock screen uses the swipe-up gesture. On sheng, a swipe up from the lock screen reaches the passcode view and the passcode view names the device as an iPad.
++SpringBoard reads the value through `BSPlatform homeButtonType`. With value 2 the lock screen uses the swipe-up gesture.
+ 
+ ## iPadOS and iOS
+ 
+diff --git a/docs/guide/requirements.md b/docs/guide/requirements.md
+index 50f5c3a..c757354 100644
+--- a/docs/guide/requirements.md
++++ b/docs/guide/requirements.md
+@@ -99,7 +99,7 @@ An OS profile targets either an iOS or an iPadOS restore image. The image family
+ | arm64 | iOS, iPhone X (iPhone10,3, iPhone10,6) | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
+ | arm64 | iPadOS, iPad Pro 12.9-inch 2nd generation (iPad7,1) | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
+ | arm64e | iOS, iPhone 16 Pro (iPhone17,1) | 27.0.1 | 24A446 | [iPhone17,1_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/59ffd938-75b6-41e5-af04-f4295ee8aeb3/iPhone17,1_27.0.1_24A446_Restore.ipsw) |
+-| arm64e | iPadOS, iPad Pro M5 (iPad17,1 to iPad17,4), sheng default | 27.0.1 | 24A446 | [iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw) |
++| arm64e | iPadOS, iPad Pro M5 (iPad17,1 to iPad17,4) | 27.0.1 | 24A446 | [iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw) |
+ 
+ iOS 16 and iPadOS 17 are both arm64 images and share the arm64 patch series (`profiles/arch/arm64`); a fix to one applies to the other. The links come from [ipsw.me](https://ipsw.me) and point to Apple's servers.
+ 
+@@ -123,4 +123,4 @@ The device needs:
+ - [Device repository](/porting/device-repository) describes the board file.
+ - [Devices](/devices/) lists device repositories and their specific inputs.
+ 
+-For the sheng target, review the [ABI, SDK, firmware, and image input inventory](/porting/migration#build-inputs) before starting the full build.
++Review the [ABI, SDK, firmware, and image input inventory](/porting/migration#build-inputs) before starting the full build.
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index fbfddd5..7b6dce1 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -118,7 +118,7 @@ The edited seed is cached by the hash of the original and of `skip_setup_args`.
+ 3. Run `./unixnu bootimg`, then boot the newly packed image.
+ 4. The log reaches SpringBoard instead of the Setup pages.
+ 
+-The reference implementation is `scripts/seed-data-skip-setup.py` in this repository. The sheng port recorded the first hardware boot with these changes.
++The reference implementation is `scripts/seed-data-skip-setup.py` in this repository.
+ 
+ ## Next steps
+ 
+diff --git a/docs/guide/userdata.md b/docs/guide/userdata.md
+index cf1646c..6a4bd31 100644
+--- a/docs/guide/userdata.md
++++ b/docs/guide/userdata.md
+@@ -65,7 +65,7 @@ The writable Data volume comes from the Data ramdisk seed in the payload. The se
+ ./unixnu build payload --data-ramdisk data.img
+ ```
+ 
+-For sheng's persistent-store layout, the macOS growth tool can resize a seed:
++On macOS, resize a seed to fit the selected persistent-store layout:
+ 
+ ```sh
+ python3 scripts/seed-data-grow.py --gib 8 /path/to/data.dbr /path/to/data-grow.dbr
+diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
+index f6e2154..980a659 100644
+--- a/docs/porting/device-repository.md
++++ b/docs/porting/device-repository.md
+@@ -133,17 +133,17 @@ commands, a checked porting record, CI, common-guide links and the `unixnu` topi
+ schema_version = 2
+ 
+ [board]
+-name = "sheng"
++name = "myboard"
+ soc = "SM8550"
+ soc_source = "sm8550"
+ os_profile = "ipados-17.7.11-21H461"
+-kit = "sheng"
++kit = "myboard"
+ 
+ [components]
+ include = ["ArmDTPlatform", "ArmCpu", "Adreno740", "AdrenoMetal", "ShengUfs", "ShengHidInput", "ShengNovatekTouch", "GopFramebuffer"]
+ 
+ [device_tree]
+-source = "device:dts/sheng.dts"
++source = "device:dts/myboard.dts"
+ include_dirs = ["soc:dts"]
+ ```
+ 
+@@ -263,7 +263,7 @@ extra_args = []
+ 
+ ```toml
+ [kernel]
+-defconfig = "sheng_defconfig"
++defconfig = "myboard_defconfig"
+ config_fragments = ["arch:configs/common.config", "soc:configs/sm8550.config"]
+ patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches/xnu/series", "device:patches/xnu/series"]
+ ```
+@@ -390,7 +390,7 @@ CONFIG_XNU_OWNER_CACHE_VOLUME_UUID="00000000-0000-0000-0000-000000000000"
+ 
+ Values can be `y`, `n`, a number or a quoted string. Each `CONFIG_XNU_<NAME>` becomes `XNU_<NAME>` in the kernel build. `{tree}` in a string becomes the build tree path.
+ 
+-`CONFIG_XNU_OWNER_CACHE_VOLUME_UUID` names the SystemOS cryptex volume that the owner chain mounts as the cache carrier: the APFS volume UUID inside the image the signed SystemOS policy covers. Without it the kernel uses the sheng image's volume.
++`CONFIG_XNU_OWNER_CACHE_VOLUME_UUID` names the SystemOS cryptex volume that the owner chain mounts as the cache carrier: the APFS volume UUID inside the image the signed SystemOS policy covers. Without it the kernel uses the built-in volume UUID.
+ 
+ The file name is selected by `[kernel] defconfig`.
+ 
+@@ -501,5 +501,5 @@ board configuration and catalog dependencies. Device CI checks findings or
+ evidence updates for changed code paths. See the [record guide](/porting/records)
+ for fields, status levels and publication.
+ 
+-Board driver submodules belong to the device repository. sheng pins ShengUfs,
+-ShengHidInput, ShengNovatekTouch and ShengPreflight there.
++Board driver submodules belong to the device repository. Pin each selected
++component there and record its board inputs and build recipe.
+diff --git a/docs/porting/display.md b/docs/porting/display.md
+index 0ac7efc..f22f172 100644
+--- a/docs/porting/display.md
++++ b/docs/porting/display.md
+@@ -10,7 +10,7 @@ initialization, archive recipes and the OS ABI, then run this page's hardware ch
+ ## Sources and interfaces {#source-map}
+ 
+ These links identify reviewed source revisions. Match interfaces to the selected
+-SoC, component and OS versions. Files in `UniXNU-sheng` provide board integration
++SoC, component and OS versions. The linked device sources provide board integration
+ examples.
+ 
+ | Implementation | Source | What to read and implement |
+@@ -36,23 +36,22 @@ Read [GopFramebuffer](/drivers/gop-framebuffer) and its `NativeLegacyDisplay.cpp
+ `NativeGOPPresenter.cpp` and `NativeGOPWire.h`. It consumes `PE_current_console`
+ and integrates with the selected MobileFramebuffer and IOSurface ABI.
+ 
+-In the [sheng package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package),
++In the [reference board package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package),
+ inspect `LegacyDisplayProbe.cpp` and `DisplayTimingProbe.cpp`. The device's
+ `scripts/build-gop-legacy-display.py` qualifies ABI methods against a prelinked
+ candidate before producing the late display archive. Supply the matching
+ candidate and audit inputs listed in [build inputs](/porting/migration#build-inputs).
+ 
+ 1. Select GopFramebuffer and the display archive recipe, preserving its dependencies.
+-2. Enable the recipe's kernel configuration and initialization caller. sheng uses
++2. Enable the recipe's kernel configuration and initialization caller. The reference uses
+    `CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y` and its `offline-legacy-*` arguments.
+ 3. Check pixel layout, row stride, allocation size and cache handling in CPU
+    presentation. Confirm that a known frame reaches the display.
+ 4. Check swap completion and IOSurface lifetime before enabling
+    [GPU presentation](/porting/gpu).
+-5. Adapt timing reads to the target display controller. sheng's `sheng-dpu=1`
++5. Adapt timing reads to the target display controller. The reference probe, `sheng-dpu=1`,
+    samples the SM8550 DPU and dual-DSI counters through `DisplayTimingProbe.cpp`.
+-   Set refresh policy from the observed panel mode. `sheng-vsync=120` is sheng's
+-   requested timing value.
++   Set refresh policy from the observed panel mode. The reference requests 120 Hz with `sheng-vsync=120`.
+ 
+ For the `NativeGOPWire.h` path, query mode/geometry first and validate each
+ present buffer's size and stride. In GPU handoff, track the pending frame by
+@@ -74,14 +73,14 @@ wait chains before treating a stationary logo as a framebuffer transfer failure.
+ ### Read the display pipes {#dpu-pipes}
+ 
+ Before changing what the display fetches, read how firmware left it.
+-`DisplayTimingProbe.cpp` does this on sheng:
++The reference `DisplayTimingProbe.cpp` exposes these stages:
+ 
+ | Argument | Reads |
+ | --- | --- |
+ | `sheng-dpu=2` | VIG 0 and 1 source, size, format and fetch settings; CTL 0 state; the tear check of both interfaces; the display streams in the apps SMMU |
+ | `sheng-dpu=3` | Also rewrites each pipe's current address and times the CTL flush latch |
+ 
+-On sheng both VIG pipes fetch one 32-bit physical address, the right pipe from
++In this reference, both VIG pipes fetch one 32-bit physical address, the right pipe from
+ its own source x, and a flush latches within 5.4 ms without a start because the
+ panel refreshes by itself. The display context bank starts with translation off.
+ 
+@@ -113,7 +112,7 @@ behind the OS-facing brightness service.
+ ## 4. Adapt and enable brightness
+ 
+ 1. Update the board's engine mappings, clock votes and interrupt routing.
+-   sheng's GENI path adopts firmware-loaded engine code and timing; verify that
++   The reference GENI path adopts firmware-loaded engine code and timing; verify that
+    handoff or implement the target's initialization sequence.
+ 2. Implement the target controller's level encoding, write and readback. Match
+    the number of controllers and update order to the panel's wiring.
+@@ -123,13 +122,13 @@ behind the OS-facing brightness service.
+    requests on the work loop and inspect failures before enabling fades.
+ 4. Match `IODisplayParameters` brightness limits and `backlight-control` to the
+    selected OS ABI. The service accepts brightness and `FadePeriod` properties.
+-5. Build the service and its registration wrapper. sheng's display recipe does
++5. Build the service and its registration wrapper. The reference display recipe does
+    both; `sheng-backlight=1` enables its probe.
+ 
+ From the resolved target tree, locate these integration points:
+ 
+ ```sh
+-rg -n 'kSeA|kSeB|kSpi|kMaxLevel|backlight-control|FadePeriod' kits/sheng/AppleARMBacklight.cpp
++rg -n 'kSeA|kSeB|kSpi|kMaxLevel|backlight-control|FadePeriod' kits/*/AppleARMBacklight.cpp
+ rg -n 'backlight|GeniI2c' scripts/build-gop-legacy-display.py
+ ```
+ 
+@@ -138,7 +137,7 @@ boot image through [Building](/building).
+ 
+ **Expected result:** minimum, middle and maximum settings produce corresponding
+ readback and visible levels; fades complete; timeout counters remain stable.
+-On sheng, `native_backlight_stats` records publication, requests, readback,
++The reference `native_backlight_stats` records publication, requests, readback,
+ interrupts and failures. Verify UI brightness changes as a separate step from
+ raw controller writes.
+ 
+diff --git a/docs/porting/drivers.md b/docs/porting/drivers.md
+index a3cf916..f3599c7 100644
+--- a/docs/porting/drivers.md
++++ b/docs/porting/drivers.md
+@@ -20,7 +20,7 @@ map below. For each selected implementation, write down:
+ Use the target DTS, firmware and driver sources for hardware values. Record their
+ file and revision beside the configuration. Keep SoC operations in shared support,
+ board wiring/policy in the device repository and OS ABI bindings in the selected
+-OS integration. The sheng sources linked in these guides are implementation examples.
++OS integration. The device sources linked in these guides are implementation examples.
+ 
+ From the main checkout, resolve the target:
+ 
+diff --git a/docs/porting/gpu-diagnostics.md b/docs/porting/gpu-diagnostics.md
+index 720d400..595eebe 100644
+--- a/docs/porting/gpu-diagnostics.md
++++ b/docs/porting/gpu-diagnostics.md
+@@ -1,6 +1,6 @@
+ # GPU frame diagnostics
+ 
+-The sheng latency capture records only the evidence for seven frame-latency questions: foreground allocation, background reservation, submission delay, release and completion, concurrent services and faults, GPU pass cost, and upstream display gaps. Enable it with:
++The reference latency capture records only the evidence for seven frame-latency questions: foreground allocation, background reservation, submission delay, release and completion, concurrent services and faults, GPU pass cost, and upstream display gaps. Enable it with:
+ 
+ ```text
+ sheng-log=1 sheng-gpu-trace=1 sheng-gpu-perf=1 sheng-diag-export=240
+@@ -38,10 +38,10 @@ The exporter writes `gpu.trace.bin`, `kernel.latency.bin`, `kernel.rings.txt` (s
+ 
+ ## Read and decode
+ 
+-Run from UniXNU-sheng or the resolved sheng build tree:
++Run from the reference device repository or its resolved build tree:
+ 
+ ```sh
+-fastboot boot /path/to/sheng-linux-log.img
++fastboot boot /path/to/linux-log.img
+ python3 scripts/read-sheng-log.py --wait 60 --out /path/to/logs
+ ```
+ 
+diff --git a/docs/porting/gpu.md b/docs/porting/gpu.md
+index 3c633c5..2bce8d6 100644
+--- a/docs/porting/gpu.md
++++ b/docs/porting/gpu.md
+@@ -10,7 +10,7 @@ initialization, archive recipes and the OS ABI, then run this page's hardware ch
+ ## Sources and interfaces {#source-map}
+ 
+ These links identify reviewed source revisions. Match interfaces to the selected
+-SoC, component and OS versions. Files in `UniXNU-sheng` provide board integration
++SoC, component and OS versions. The linked device sources provide board integration
+ examples.
+ 
+ | Implementation | Source | What to read and implement |
+@@ -34,12 +34,12 @@ RAM reservations and scanout layout. Check them against the selected firmware.
+ ## 2. Adapt power and firmware inputs
+ 
+ Read the [SM8550 platform sources](https://github.com/UniXNU/UniXNU-sm8550-common/tree/main/kits)
+-and the [sheng package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package).
++and the [reference board package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package).
+ `Sm8550Platform` supplies shared GMU operations and command-database handling.
+ `ShengGmuVotes.c` and `ShengGmuVotesSource.h` supply the board's OPP and bandwidth
+ policy. Port those inputs to the target's rails and command database.
+ 
+-The sheng recipe `scripts/build-adreno740-kits.py` embeds these local inputs:
++The reference recipe `scripts/build-adreno740-kits.py` embeds these local inputs:
+ 
+ | Firmware | Purpose |
+ | --- | --- |
+@@ -65,7 +65,7 @@ Confirm GMU startup and HFI response before submitting commands.
+ 5. Verify client teardown, mapping lifetime and fence failures.
+ 
+ Use `AdrenoFirmware` for firmware/HFI operations and `AdrenoPM4` for supported
+-packet encoding. The sheng recipe links these kits, ArmSmmu4K and board votes
++packet encoding. The reference recipe links these kits, ArmSmmu4K and board votes
+ into `libAdreno740.a`, then builds the accelerator through
+ `build-adreno740-accelerator.py`. Preserve that order when creating the target recipe.
+ 
+@@ -99,7 +99,7 @@ to distinguish allocation, mapping and execution failures.
+ 
+ ### Scheduling and memory reuse {#scheduling}
+ 
+-sheng defaults to `sheng-gpu-preempt=2`. High, normal-high and real-time requests use ring 0; normal, low, background and unspecified requests use ring 1. The task's GPU role selects its foreground or background request. Queues preserve FIFO across priority changes; preemption saves GMEM and restores each ring's executed page table. See [Adreno740 scheduling](/drivers/adreno740#scheduling).
++The reference enables mode 2 with `sheng-gpu-preempt=2`. High, normal-high and real-time requests use ring 0; normal, low, background and unspecified requests use ring 1. The task's GPU role selects its foreground or background request. Queues preserve FIFO across priority changes; preemption saves GMEM and restores each ring's executed page table. See [Adreno740 scheduling](/drivers/adreno740#scheduling).
+ 
+ Runtime scheduling and completion threads use interactive QoS on iOS as well as macOS. The encoding thread adopts the render thread's scheduling policy and priority when that reference has a fixed policy.
+ 
+@@ -147,7 +147,7 @@ python3 scripts/build-adreno-metal-plugin.py --target ios27
+ ADRENO_PLUGIN_DIR=build/adreno-metal-plugin27 python3 scripts/make-gpu-addon.py --publish build/gpuaddon.bin
+ ```
+ 
+-Pass the addon and its matching owner trust bundle to the payload with `--gpu-addon` and `--owner-trust-cache`, and enable the board's addon loader (`sheng-gpu-addon=1` on sheng). Keep the existing Data seed so its persistent data and caches retain their identity. See [packaging](/porting/packaging). The runtime plugin name is `NativeAdrenoMetal`.
++Pass the addon and its matching owner trust bundle to the payload with `--gpu-addon` and `--owner-trust-cache`, and enable the board's addon loader (`sheng-gpu-addon=1` in the reference). Keep the existing Data seed so its persistent data and caches retain their identity. See [packaging](/porting/packaging). The runtime plugin name is `NativeAdrenoMetal`.
+ 
+ Check the selected OS profile's sandbox, user-client and trust-cache integration.
+ The Metal bridge never returns a nil encoder: a pass it cannot encode gets an
+diff --git a/docs/porting/input.md b/docs/porting/input.md
+index f681454..d2ba3ee 100644
+--- a/docs/porting/input.md
++++ b/docs/porting/input.md
+@@ -10,7 +10,7 @@ initialization, archive recipes and the OS ABI, then run this page's hardware ch
+ ## Sources and interfaces {#source-map}
+ 
+ These links identify reviewed source revisions. Match interfaces to the selected
+-SoC, component and OS versions. Files in `UniXNU-sheng` provide board integration
++SoC, component and OS versions. The linked device sources provide board integration
+ examples.
+ 
+ | Implementation | Source | What to read and implement |
+@@ -53,7 +53,7 @@ The Novatek processing core uses a 40 × 60 matrix. Verify geometry and bounds
+ when adapting its firmware or processing core. Firmware extraction is owned by
+ the device's `scripts/gen-touch-firmware.py` and proprietary-file inventory.
+ 
+-sheng's `sheng-touch=1`, `2`, `3` and `4` select resource inspection, clocks/pins,
++The reference probe arguments `sheng-touch=1`, `2`, `3` and `4` select resource inspection, clocks/pins,
+ controller identification, then firmware/scanning. Use those stages only after
+ adapting the hardware values consumed by that stage.
+ 
+@@ -64,13 +64,13 @@ preserve snapshot consistency when replacing the producer.
+ ## 3. Publish HID reports
+ 
+ Qualify IOHIDFamily methods and object layouts against the selected kernelcache.
+-The sheng archive recipe uses a prelinked candidate and ABI records; see
++The reference archive recipe uses a prelinked candidate and ABI records; see
+ [build inputs](/porting/migration#build-inputs). Adapt the report descriptor,
+ logical coordinate ranges and contact limits to the sensor.
+ 
+ Select the sensor, transport and HID components in the complete component list.
+-The sheng display recipe links the sensor and bus objects; its HID recipe binds
+-the OS interface. `sheng-touch-hid=1` enables sheng's touch publication path.
++The reference display recipe links the sensor and bus objects; its HID recipe binds
++the OS interface. `sheng-touch-hid=1` enables its touch publication path.
+ From the assembled target tree, inspect their integration:
+ 
+ ```sh
+@@ -89,7 +89,7 @@ interrupt sampling and HID button events.
+ Map the target's GPIO or PMIC inputs, polarity, ownership, interrupt routing and
+ acknowledgement. Access only the PMIC peripherals owned by the selected execution
+ environment. Adapt `BootResetCore.h` helpers where the SPMI controller differs.
+-Connect press/release state to the HID consumer report. sheng uses report 2 bits
++Connect press/release state to the HID consumer report. The reference uses report 2 bits
+ for Power, Volume Increment and Volume Decrement and enables this with
+ `sheng-buttons=1`.
+ 
+diff --git a/docs/porting/log-capture.md b/docs/porting/log-capture.md
+index abe2b4a..d3b7fc1 100644
+--- a/docs/porting/log-capture.md
++++ b/docs/porting/log-capture.md
+@@ -157,7 +157,7 @@ must use the same block units and byte ranges.
+    reason and reset interface. Record the bootloader and recovery commands used
+    by the manual cycle.
+ 
+-The [sheng implementation](https://github.com/UniXNU/UniXNU-sheng) supplies a
++The [reference implementation](https://github.com/UniXNU/UniXNU-sheng) supplies a
+ Linux reader, a reserved `userdata` region and a fastboot return path. Its source
+ layout is a reference for `package/BootLog.c`, `BootReset.c`,
+ `BootResetCore.h`, `package/linux-log/` and `scripts/read-sheng-log.py`. Its PMIC
+@@ -167,7 +167,7 @@ that board record.
+ **Result:** one reader environment, one matching decoder, an identified storage
+ range and a tested route back to bootloader or recovery.
+ 
+-For the sheng iPadOS 27 native source path, enable sheng-log=1 boot-ui-trace=1
++For the reference iOS 27 native source path, enable `sheng-log=1 boot-ui-trace=1`
+ when diagnosing a user-space stall. The source storage archive includes
+ BootProcessWorker.c, which captures process stacks separately from the log
+ writer so a user-page fault cannot stop log persistence. Add
+diff --git a/docs/porting/network.md b/docs/porting/network.md
+index 95ad0c0..4cc4af5 100644
+--- a/docs/porting/network.md
++++ b/docs/porting/network.md
+@@ -10,7 +10,7 @@ initialization, archive recipes and the OS ABI, then run this page's hardware ch
+ ## Sources and interfaces {#source-map}
+ 
+ These links identify reviewed source revisions. Match interfaces to the selected
+-SoC, component and OS versions. Files in `UniXNU-sheng` provide board integration
++SoC, component and OS versions. The linked device sources provide board integration
+ examples.
+ 
+ | Implementation | Source | What to read and implement |
+@@ -24,7 +24,7 @@ examples.
+ 
+ 
+ Read the [board sources](https://github.com/UniXNU/UniXNU-sheng/tree/main/package).
+-sheng uses WCN7850 on SM8550 PCIe0. The component also contains QCC2072 and
++The reference connects WCN7850 to SM8550 PCIe0. The component also contains QCC2072 and
+ QCN9274 definitions. Match the endpoint's hardware revision and firmware support
+ in the driver before selecting a device definition.
+ 
+@@ -32,7 +32,7 @@ in the driver before selecting a device definition.
+ 
+ Record controller/PHY windows, lane count, reset sequence, WLAN enable, PERST,
+ reference clock, regulators, interconnect votes, SMMU streams and MSI routing.
+-On sheng these are C++ constants and tables in the board package.
++The reference stores these as C++ constants and tables in the board package.
+ 
+ 1. Inspect powered and clocked register state.
+ 2. Apply the board's rails, clocks, PHY configuration and reset sequence.
+@@ -44,7 +44,7 @@ On sheng these are C++ constants and tables in the board package.
+ 6. Attach MSI and confirm delivery before relying on interrupt-driven progress.
+ 
+ **Expected result:** the correct endpoint, readable BAR, usable DMA and delivered
+-interrupts. sheng's probe stages are selected by `sheng-wifi`; stage 1 inspects
++interrupts. The reference probe uses `sheng-wifi` to select stages; stage 1 inspects
+ handoff state, stage 2 starts the link and stage 4 inspects the endpoint.
+ The current endpoint path enters the reusable stack at stage 5 or higher; that
+ stack performs its MHI and firmware startup. Read the stage's
+@@ -56,7 +56,7 @@ Implement `lx_platform` from `nw_abi.h`: time, sleep, polling, logging, allocati
+ DMA allocation/mapping/synchronization and `fw_get`. Implement `nw_board`: mapped
+ BAR, PCI identity, config-space access and MSI target.
+ 
+-The sheng implementation uses `native_ufs_extra_*` for its DMA arena and
++The reference implementation uses `native_ufs_extra_*` for its DMA arena and
+ `native_ufs_part_*` for firmware access. A port with another storage or DMA
+ implementation must supply equivalent board services. Record firmware filenames,
+ board data and calibration provenance in `proprietary-files.txt`.
+@@ -84,7 +84,7 @@ Adapt `WifiNet.cpp` to the selected XNU and wireless-framework ABI. Connect
+ Provide the device MAC identity, channel/regulatory data and request layouts
+ required by the selected userland.
+ 
+-Select Ath12kWifi in the complete component list. sheng builds its objects through
++Select Ath12kWifi in the complete component list. The reference builds its objects through
+ `build-ath12k-wifi.py`, called by `build-gop-legacy-display.py`, which also links
+ `WifiProbe.cpp` and `WifiNet.cpp`. Inspect the assembled target tree:
+ 
+@@ -99,9 +99,9 @@ Rebuild the kernel, payload and boot image using [Building](/building).
+ receive and transmit each succeed. Record access-point settings, firmware,
+ reconnect behavior and sustained traffic separately in the network record.
+ 
+-## WCN7850 on sheng {#sheng}
++## WCN7850 reference {#sheng}
+ 
+-sheng joins WPA2-Personal networks, gets an address by DHCP and loads web pages.
++The reference joins WPA2-Personal networks, gets an address by DHCP and loads web pages.
+ `sheng-wifi=5` starts Wi-Fi; `sheng-wifi-aj=0` leaves the join to Settings.
+ 
+ | Area | Finding |
+diff --git a/docs/porting/packaging.md b/docs/porting/packaging.md
+index f060347..380307a 100644
+--- a/docs/porting/packaging.md
++++ b/docs/porting/packaging.md
+@@ -55,7 +55,7 @@ The platform seed (`--unique-chip-id HEX` or `UNIXNU_UNIQUE_CHIP_ID`) and the fi
+ ## On GitHub
+ 
+ The device repository carries `.github/workflows/package.yml`. It runs
+-`scripts/package.sh` on a macOS runner, with the UniXNU and uefi-sheng
++`scripts/package.sh` on a macOS runner, with the UniXNU and device UEFI
+ checkouts beside the device repository, and offers `boot.img`, `payload.img`,
+ `kernel.macho` and `package.manifest.json` as the run's artifacts.
+ 
+@@ -125,7 +125,7 @@ Booting the artifacts is a separate step with its own record.
+ 
+ [Build and boot](/building), [Device repository](/porting/device-repository)
+ 
+-## Runtime inputs for sheng iPadOS 27
++## Runtime inputs for iOS 27
+ 
+ The payload's `runtime` table enables preparation before kernel compilation.
+ Apple static/System/App trust modules come from the selected IPSW unchanged. Turnip,
+@@ -144,7 +144,7 @@ For a **first installation**, `scripts/package.sh --os 27 --init-data` creates a
+ APFS seed from the IPSW's initial `private/var`, uses the board's `data_gib` and
+ Setup preferences, and binds the new UUID into the kernel configuration. This
+ writes host build files only; it does not erase or flash a device. Keep the seed
+-at `out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr` for every later
++at `out/<device>/<os_profile>/<config>/runtime/data.dbr` for every later
+ build of that installation. Its content identity, not just its UUID, identifies
+ the persistent Data store. Regenerating it cannot preserve an older installation.
+ 
+diff --git a/docs/porting/platform.md b/docs/porting/platform.md
+index 4feeed3..cd2e7e6 100644
+--- a/docs/porting/platform.md
++++ b/docs/porting/platform.md
+@@ -10,7 +10,7 @@ initialization, archive recipes and the OS ABI, then run this page's hardware ch
+ ## Sources and interfaces {#source-map}
+ 
+ These links identify reviewed source revisions. Match interfaces to the selected
+-SoC, component and OS versions. Files in `UniXNU-sheng` provide board integration
++SoC, component and OS versions. The linked device sources provide board integration
+ examples.
+ 
+ | Implementation | Source | What to read and implement |
+@@ -49,9 +49,9 @@ before enabling additional cores.
+ On a SoC with two core types, tag every CPU node in the board DTS with
+ `unixnu,cluster-type = "E"` or `"P"`. The ADT then carries each CPU's
+ `cluster-type`, and a scheduler patch runs XNU's Edge scheduler with one E and
+-one P cluster. The sheng reference:
++one P cluster. The SM8550 reference:
+ 
+-| Input | sheng value |
++| Input | Reference value |
+ | --- | --- |
+ | E cluster | cpu0 to cpu2 (Cortex-A510) |
+ | P cluster | cpu3 to cpu7 (Cortex-A715, A710 and X3) |
+@@ -88,7 +88,7 @@ Continue with [UFS adaptation](/porting/ufs) for the storage controller.
+ | [AppleKeyStoreState](/drivers/apple-key-store-state) | Qualify selectors and state callbacks against the OS; connect initialization and event callers | Required state queries and notifications complete |
+ | [XnuPrelink](/drivers/xnu-prelink) | Select matching XNU, original kernelcache, archive bindings and patch order | Prelink resolves the selected drivers and produces the kernel |
+ | [DarwinBoot](/drivers/darwin-boot) | Include the loader in firmware or payload; provide Mach-O, ADT and selected sidecars | Loader validates the inputs and reports kernel handoff |
+-| [ShengPreflight](/drivers/sheng-preflight) | Read its sheng checks, then write checks for the target's firmware and memory layout | Target-specific firmware inputs pass their checks |
++| [ShengPreflight](/drivers/sheng-preflight) | Read its board checks, then write checks for the target's firmware and memory layout | Target-specific firmware inputs pass their checks |
+ 
+ Use [prelink](/concepts/prelink), [integrity policy](/concepts/security),
+ [payload](/concepts/payload) and [userdata](/guide/userdata) for the required
+diff --git a/docs/porting/power.md b/docs/porting/power.md
+index e3141d7..0106993 100644
+--- a/docs/porting/power.md
++++ b/docs/porting/power.md
+@@ -29,7 +29,7 @@ Choose the transport before selecting the reference code.
+ | [ShengAdsp.h](https://github.com/UniXNU/UniXNU-sheng/blob/516a780473a2ac59c8b438e132bb60204dda9e22/package/ShengAdsp.h#L15) | `ShengAdspClient`, channel registration and queued sends |
+ | [LegacyDisplayProbe.cpp](https://github.com/UniXNU/UniXNU-sheng/blob/516a780473a2ac59c8b438e132bb60204dda9e22/package/LegacyDisplayProbe.cpp#L493) | Initialization order for DSP and its consumers |
+ 
+-The sheng files illustrate a Qualcomm GLINK integration. For that interface:
++The linked files illustrate a Qualcomm GLINK integration. For that interface:
+ 
+ 1. Adapt firmware authentication, reserved memory and power votes to the target.
+    Establish the mailbox and ready/crash notification paths before opening a channel.
+@@ -125,9 +125,9 @@ A capture route adds a codec and a SoundWire link to the stream steps above.
+ 6. **Publish the input.** Expose an input stream only after a direct capture of a
+    known sound succeeds.
+ 
+-The sheng route, from [AudioProbe.cpp](https://github.com/UniXNU/UniXNU-sheng/blob/main/package/AudioProbe.cpp):
++The reference route, from [AudioProbe.cpp](https://github.com/UniXNU/UniXNU-sheng/blob/main/package/AudioProbe.cpp):
+ 
+-| Stage | sheng value |
++| Stage | Reference value |
+ | --- | --- |
+ | Codec | WCD938x, reset gpio108, supply ldob15, SoundWire device 1 on the TX master (0x6d30000) |
+ | Analog | AMIC3, micbias 3, ADC2 |
+diff --git a/docs/porting/soc-support.md b/docs/porting/soc-support.md
+index a075a74..b7c8a4f 100644
+--- a/docs/porting/soc-support.md
++++ b/docs/porting/soc-support.md
+@@ -145,7 +145,7 @@ operations and XNU patch series. Read those files and its root `AGENTS.md` befor
+ selecting it. Pin the repository in the device's feed and include its DTSI.
+ 
+ Adreno740 and AdrenoMetal cover A740/SM8550 interfaces. Each board supplies
+-firmware, power, reserved-memory and display inputs. The [sheng record](/devices/sheng)
++firmware, power, reserved-memory and display inputs. The [reference device record](/devices/sheng)
+ contains its GPU hardware results; its device profile also selects its UFS,
+ touch and HID implementations. Check those components' board dependencies when
+ reusing them. Use the [migration guide](/porting/migration) for an existing port.
+diff --git a/docs/porting/uefi-firmware.md b/docs/porting/uefi-firmware.md
+index 95fd0af..a6dec09 100644
+--- a/docs/porting/uefi-firmware.md
++++ b/docs/porting/uefi-firmware.md
+@@ -39,7 +39,7 @@ HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+ FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+ ```
+ 
+-Add `PartitionDxe` when the payload uses a partition table. The FAT driver also needs the platform's Unicode collation service. sheng's `Include/DXE.inc` contains these dependencies.
++Add `PartitionDxe` when the payload uses a partition table. The FAT driver also needs the platform's Unicode collation service. The reference firmware's `Include/DXE.inc` contains these dependencies.
+ 
+ `UniXNURamDiskDxe` is shared by devices using Mu-Silicium's FDT handoff. Its source is in UniXNU's `package/UniXNUPkg/Driver/UniXNURamDiskDxe/`. Board memory reservations and memory expansion remain in the firmware platform.
+ 
+diff --git a/docs/porting/ufs.md b/docs/porting/ufs.md
+index 457c804..d425d30 100644
+--- a/docs/porting/ufs.md
++++ b/docs/porting/ufs.md
+@@ -5,7 +5,7 @@ Start with the storage section of the device's `porting.toml` and the
+ [ShengUfs](/drivers/sheng-ufs), with runtime class `NativeUfs`.
+ 
+ ShengUfs combines SM8550 controller access, firmware adoption, SMMU handling,
+-GPT/window parsing and sheng persistence policy. Its hardware constants and
++GPT/window parsing and board persistence policy. Its hardware constants and
+ board policy require review for each target.
+ 
+ Use [driver build integration](/porting/drivers#build-integration) to connect
+@@ -14,7 +14,7 @@ initialization, archive recipes and the OS ABI, then run this page's hardware ch
+ ## Sources and interfaces {#source-map}
+ 
+ These links identify reviewed source revisions. Match interfaces to the selected
+-SoC, component and OS versions. Files in `UniXNU-sheng` provide board integration
++SoC, component and OS versions. The linked device sources provide board integration
+ examples.
+ 
+ | Implementation | Source | What to read and implement |
+@@ -52,7 +52,7 @@ policy in the device repository. Describe register widths, parent address cells,
+ `ranges`, interrupt providers and IOMMU references using the
+ [device-tree bindings](/porting/device-tree).
+ 
+-For sheng, the SoC DTSI exports host `0x01d84000/0x3000` and PHY
++The SM8550 reference DTSI exports host `0x01d84000/0x3000` and PHY
+ `0x01d80000/0x2000`. GCC at `0x00100000` and apps-SMMU handling for stream
+ `0x60` are implemented in ShengUfs. The current driver reads those resources
+ through its C++ constants and operations. Converting a resource to a DTS property
+@@ -86,16 +86,16 @@ clock and power sequence implemented and recorded.
+ - The driver that takes over the apps SMMU also owns any stage 1 window another
+   device needs. ShengUfs sets one up for the display bank (`sheng-dpu-scanout`)
+   and one for the WiFi endpoint (`sheng-wifi=2` or more); both are off by default.
+-  Audio streams stay in pass-through: a translating context for them resets sheng.
++  Audio streams stay in pass-through: a translating context resets the reference board.
+ 
+-The [sheng storage record](/devices/sheng#storage) supplies board values,
++The [reference storage record](/devices/sheng#storage) supplies board values,
+ implementation references and current limits.
+ 
+ ## Configuration
+ 
+ Select the matching storage component in the complete `[components] include`
+ array. Add its recipe at the required position in `[kernel] archives`. Arrays
+-replace inherited arrays. The sheng selection includes:
++replace inherited arrays. A reference selection includes:
+ 
+ ```toml
+ # Entries within the complete device selections:
+@@ -111,8 +111,8 @@ lba_bytes = 4096
+ root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
+ ```
+ 
+-These values describe sheng. Obtain another board's geometry from its GPT and
+-its root UUID from the selected volume. Preserve other required `payload.adt`
++Obtain the target geometry from its GPT and the root UUID from the selected volume.
++The values above are examples. Preserve other required `payload.adt`
+ fields. Enable `CONFIG_XNU_NATIVE_UFS=y` in the selected defconfig and include
+ `native-ufs-root=1` in the complete kernel argument array for this runtime.
+ 
+diff --git a/docs/reference/components.md b/docs/reference/components.md
+index d191ef6..05e9e82 100644
+--- a/docs/reference/components.md
++++ b/docs/reference/components.md
+@@ -40,8 +40,7 @@ Continue with [Building](/building) after the dependencies and source revisions
+ | `runtime_identifiers` | Source filenames, classes, bundle/plugin IDs, symbols, protocols |
+ 
+ Implementation scope and hardware verification are separate fields. Adreno740
+-implements the A740 GPU interface used by SM8550. sheng is its recorded device
+-verification target. AdrenoMetal provides the Metal frontend through metal2vulkan
++implements the A740 GPU interface used by SM8550. AdrenoMetal provides the Metal frontend through metal2vulkan
+ and Turnip, with dependencies on the kernel interface and OS ABI.
+ 
+ ## Selection
+diff --git a/docs/reference/configuration.md b/docs/reference/configuration.md
+index d9a0402..ab289ef 100644
+--- a/docs/reference/configuration.md
++++ b/docs/reference/configuration.md
+@@ -46,7 +46,7 @@ Supported path keys are `device`, `out`, `uefi`, `edk2`, `kernelcache`, `kernel`
+ | `components` | `include` | Canonical component IDs; dependencies are resolved in build order |
+ | `kernel` | `config_fragments` | Ordered profile-relative configuration files |
+ | `kernel` | `patch_series` | Ordered profile-relative series files |
+-| `device_tree` | `source` | DTS entry point, such as `device:dts/sheng.dts` |
++| `device_tree` | `source` | DTS entry point, such as `device:dts/myboard.dts` |
+ | `device_tree` | `include_dirs` | DTS include paths, such as `soc:dts` |
+ 
+ Layers apply as ARM64, SoC, OS, device. Tables merge by key; arrays replace.
+diff --git a/docs/zh/drivers/adreno-metal.md b/docs/zh/drivers/adreno-metal.md
+index fc07839..beba429 100644
+--- a/docs/zh/drivers/adreno-metal.md
++++ b/docs/zh/drivers/adreno-metal.md
+@@ -29,7 +29,7 @@ AdrenoMetal 通过 `MTLAddDevice` 发布 Metal 设备。metal2vulkan 将 AIR 翻
+ 
+ ## 构建和检查
+ 
+-在解析后的 sheng iPadOS 27 构建树中执行：
++在解析后的 iOS 27 目标构建树中执行：
+ 
+ ```sh
+ python3 scripts/build-turnip-darwin.py --target ios27
+diff --git a/docs/zh/drivers/adreno740.md b/docs/zh/drivers/adreno740.md
+index 8ebfc4e..5da2f5c 100644
+--- a/docs/zh/drivers/adreno740.md
++++ b/docs/zh/drivers/adreno740.md
+@@ -19,11 +19,11 @@ Metal → AdrenoMetal → metal2vulkan → Turnip → Darwin KMD → Adreno740 
+ 
+ 每个环独立记录已排队的上下文和页表。CP 在 `CP_SMMU_TABLE_UPDATE` 后记录实际执行的页表，抢占恢复该快照。切环保存 GMEM，执行性能计数器 SRAM postamble，并保持 GMU keepalive，直到目标环 WPTR 恢复。读指针使用各环自己的 shadow。fence 历史表绕回后，未完成任务仍保留正确的环归属。
+ 
+-sheng 默认使用 `sheng-gpu-preempt=2`。模式 1 仅将 low/background 请求送往 ring 1，模式 0 使用单环。由 CPU 切换页表时也仅使用 ring 0。切环超时为 1 秒。切换失败后停止抢占，恢复流程在 ring 0 重放待执行任务，诊断记录保留失败信息。
++参考实现用 `sheng-gpu-preempt=2` 启用模式 2。模式 1 仅将 low/background 请求送往 ring 1，模式 0 使用单环。由 CPU 切换页表时也仅使用 ring 0。切环超时为 1 秒。切换失败后停止抢占，恢复流程在 ring 0 重放待执行任务，诊断记录保留失败信息。
+ 
+ ## 构建和验证
+ 
+-在解析后的 sheng iPadOS 27 构建树中设置 `UNIXNU_XNU_ARCH=arm64e`、`UNIXNU_IOS_VERSION=27.0` 后执行：
++在解析后的 iOS 27 目标构建树中设置 `UNIXNU_XNU_ARCH=arm64e`、`UNIXNU_IOS_VERSION=27.0` 后执行：
+ 
+ ```sh
+ python3 scripts/build-arm-driver.py Adreno740
+diff --git a/docs/zh/drivers/apple-key-store-state.md b/docs/zh/drivers/apple-key-store-state.md
+index 064a8a4..160865d 100644
+--- a/docs/zh/drivers/apple-key-store-state.md
++++ b/docs/zh/drivers/apple-key-store-state.md
+@@ -13,7 +13,7 @@
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/arm-smmu4k.md b/docs/zh/drivers/arm-smmu4k.md
+index 2186ed1..a4a1875 100644
+--- a/docs/zh/drivers/arm-smmu4k.md
++++ b/docs/zh/drivers/arm-smmu4k.md
+@@ -16,4 +16,4 @@ live 更新在一个事务内映射或解除一批页：每批只发布一次页
+ 
+ ## 构建
+ 
+-消费该 kit 的驱动配方编译其源码。sheng 将 `ArmSmmu4K*.c` 加入 GPU 归档。按[平台适配](/zh/porting/platform)提供 MMIO、context/stream 所有权和分配回调。
++消费该 kit 的驱动配方编译其源码。GPU 归档配方包含 `ArmSmmu4K*.c`。按[平台适配](/zh/porting/platform)提供 MMIO、context/stream 所有权和分配回调。
+diff --git a/docs/zh/drivers/gop-framebuffer.md b/docs/zh/drivers/gop-framebuffer.md
+index 84d2462..2842dc3 100644
+--- a/docs/zh/drivers/gop-framebuffer.md
++++ b/docs/zh/drivers/gop-framebuffer.md
+@@ -15,7 +15,7 @@
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/qcom-geni-spi.md b/docs/zh/drivers/qcom-geni-spi.md
+index b5e7a11..694ceb6 100644
+--- a/docs/zh/drivers/qcom-geni-spi.md
++++ b/docs/zh/drivers/qcom-geni-spi.md
+@@ -6,14 +6,14 @@
+ 
+ [源码仓库](https://github.com/UniXNU/QcomGeniSpi).
+ 
+-调用者提供寄存器访问和平台回调。sheng 触控栈将其与 ShengNovatekTouch 组合使用，复用时核对控制器资源和回调要求。
++调用者提供寄存器访问和平台回调。参考触控栈将其与 ShengNovatekTouch 组合使用，复用时核对控制器资源和回调要求。
+ 
+ ## 集成
+ 
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/ram-block.md b/docs/zh/drivers/ram-block.md
+index e064f43..d49f7c4 100644
+--- a/docs/zh/drivers/ram-block.md
++++ b/docs/zh/drivers/ram-block.md
+@@ -6,14 +6,14 @@
+ 
+ [源码仓库](https://github.com/UniXNU/RamBlock).
+ 
+-RamBlock 将 Data 镜像发布为块设备。持久存储接口使用 native_ufs_store 回调，sheng 提供存储与重置策略。
++RamBlock 将 Data 镜像发布为块设备。持久存储接口使用 native_ufs_store 回调，板级提供存储与重置策略。
+ 
+ ## 集成
+ 
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/sheng-hid-input.md b/docs/zh/drivers/sheng-hid-input.md
+index b26633e..08e48b9 100644
+--- a/docs/zh/drivers/sheng-hid-input.md
++++ b/docs/zh/drivers/sheng-hid-input.md
+@@ -2,18 +2,18 @@
+ 
+ 先按[适配流程](/zh/porting/input)准备板级输入、修改源码、接入构建并逐步验证。
+ 
+-sheng 触控、按键与 IOHIDFamily 的集成。
++触控、按键与 IOHIDFamily 的集成。
+ 
+ [源码仓库](https://github.com/UniXNU/ShengHidInput).
+ 
+-实现使用 sheng 触控状态和 IOHIDFamily 2031.120.4 ABI。archive 构建器读取已确认的预链接 candidate 和 ABI 记录，需要板级触控策略与所选 OS ABI。
++实现使用板级触控状态和 IOHIDFamily 2031.120.4 ABI。archive 构建器读取已确认的预链接 candidate 和 ABI 记录，需要板级触控策略与所选 OS ABI。
+ 
+ ## 集成
+ 
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/sheng-novatek-touch.md b/docs/zh/drivers/sheng-novatek-touch.md
+index 2815a4f..2401b44 100644
+--- a/docs/zh/drivers/sheng-novatek-touch.md
++++ b/docs/zh/drivers/sheng-novatek-touch.md
+@@ -142,4 +142,4 @@ volatile int native_touch_ids[NVT_SLOTS];
+ 
+ - [XNU 驱动](/zh/drivers/xnu-drivers)
+ - [设备树匹配](/zh/drivers/device-tree-matching)
+-- [sheng 设备页](/zh/devices/sheng)
++- [参考设备记录](/zh/devices/sheng)
+diff --git a/docs/zh/drivers/sheng-preflight.md b/docs/zh/drivers/sheng-preflight.md
+index 13da180..14fe58b 100644
+--- a/docs/zh/drivers/sheng-preflight.md
++++ b/docs/zh/drivers/sheng-preflight.md
+@@ -2,15 +2,15 @@
+ 
+ 先按[适配流程](/zh/porting/platform)准备板级输入、修改源码、接入构建并逐步验证。
+ 
+-sheng 的 UEFI 预检。构建前校验固件卷、内存图和启动输入。
++板级 UEFI 预检。构建前校验固件卷、内存图和启动输入。
+ 
+ | 仓库 | 维护者 | 范围 |
+ | --- | --- | --- |
+-| [ShengPreflight](https://github.com/UniXNU/ShengPreflight) | [UniXNU](https://github.com/UniXNU) | sheng 的 UEFI 预检。构建前校验固件卷、内存图和启动输入。 |
++| [ShengPreflight](https://github.com/UniXNU/ShengPreflight) | [UniXNU](https://github.com/UniXNU) | 板级 UEFI 预检。构建前校验固件卷、内存图和启动输入。 |
+ 
+ ## 状态
+ 
+-仅用于 sheng。
++检查项对应参考板型的固件卷和内存布局。
+ 
+ ## 构建
+ 
+diff --git a/docs/zh/drivers/sheng-ufs.md b/docs/zh/drivers/sheng-ufs.md
+index 5045fb1..ae55de1 100644
+--- a/docs/zh/drivers/sheng-ufs.md
++++ b/docs/zh/drivers/sheng-ufs.md
+@@ -2,26 +2,26 @@
+ 
+ 先按[适配流程](/zh/porting/ufs)准备板级输入、修改源码、接入构建并逐步验证。
+ 
+-ShengUfs 为 SM8550 上的 sheng 提供 UFS 存储路径，管理主机控制器、SMMU 映射、
++ShengUfs 提供 SM8550 UFS 存储路径，管理主机控制器、SMMU 映射、
+ 命令队列和根卷读取。板级集成包含时钟资源、持久 Data 区域和日志区域。
+ 
+ | 字段 | 值 |
+ | --- | --- |
+ | 仓库 | [UniXNU/ShengUfs](https://github.com/UniXNU/ShengUfs) |
+ | 硬件 | SM8550 UFS 主机、PHY、时钟和 SMMU 资源 |
+-| 板级依赖 | sheng 电源策略和存储布局 |
+-| 已验证设备 | sheng 原生 UFS 根卷 |
++| 板级依赖 | 板级电源策略和存储布局 |
++| 已验证设备 | [参考原生 UFS 根卷](/zh/devices/sheng#storage) |
+ | 运行时类 | `NativeUfs` |
+ 
+ 组件目录提供内核 archive 构建命令。设备配置启用 `CONFIG_XNU_NATIVE_UFS` 并提供板级输入。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ ## 移植与记录
+ 
+-ShengUfs 由 sheng 设备仓库作为子模块提供。阅读 [UFS 移植指南](/zh/porting/ufs)，
++ShengUfs 由设备仓库作为子模块提供。阅读 [UFS 移植指南](/zh/porting/ufs)，
+ 按[设备存储记录](/zh/devices/sheng#storage)维护控制器、时钟、PHY、SMMU、DMA、
+ 分区和完成条件。
+ 
+diff --git a/docs/zh/drivers/sm8550-platform.md b/docs/zh/drivers/sm8550-platform.md
+index df552c4..348c4e9 100644
+--- a/docs/zh/drivers/sm8550-platform.md
++++ b/docs/zh/drivers/sm8550-platform.md
+@@ -41,7 +41,7 @@ include = ["Sm8550Platform", "Adreno740", "AdrenoMetal", "AdrenoFirmware", "ArmS
+ ## 集成
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/software-aes.md b/docs/zh/drivers/software-aes.md
+index 102a4bb..b50f44d 100644
+--- a/docs/zh/drivers/software-aes.md
++++ b/docs/zh/drivers/software-aes.md
+@@ -13,7 +13,7 @@ SoftwareAES 使用所选 XNU 和 IOCryptoAcceleratorFamily 接口。
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/virtio-mmio-block.md b/docs/zh/drivers/virtio-mmio-block.md
+index 4fbe209..a7c86ee 100644
+--- a/docs/zh/drivers/virtio-mmio-block.md
++++ b/docs/zh/drivers/virtio-mmio-block.md
+@@ -13,7 +13,7 @@
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build kernel -D ../UniXNU-sheng
++./unixnu build kernel -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/drivers/xnu-prelink.md b/docs/zh/drivers/xnu-prelink.md
+index 874ffc2..473c3dd 100644
+--- a/docs/zh/drivers/xnu-prelink.md
++++ b/docs/zh/drivers/xnu-prelink.md
+@@ -5,7 +5,7 @@
+ `--fileset-reference FILE` 可以提供带符号的对照内核。唯一的代码匹配可提供符号名，
+ 最终地址仍从实际编译的原生内核获取。映射记录中会保存对照文件的哈希。
+ 
+-sheng 的 iPadOS 27 构建在预链接前运行
++iOS 27 参考构建在预链接前运行
+ `build-fileset-release-reference.py --tree . --lto`。该对照内核需要启用
+ LTO；非 LTO 对照会丢失原生 kext 所需的匹配，包括 corecrypto 启动时对
+ `kprintf` 的调用。启用 `--allow-missing` 时，打包可以成功，但该调用会在
+@@ -62,7 +62,7 @@ XnuPrelink 将构建的 XNU 内核绑定到所选原始 kext，并写出预链
+ 组件目录记录实现范围、硬件与 OS 要求、板级依赖、源码版本、构建阶段、输出和运行时标识符。所选配置按依赖顺序运行构建命令。
+ 
+ ```sh
+-./unixnu build prelink -D ../UniXNU-sheng
++./unixnu build prelink -D /path/to/device
+ ```
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/guide/build-kernel.md b/docs/zh/guide/build-kernel.md
+index 28be8c7..da8bb28 100644
+--- a/docs/zh/guide/build-kernel.md
++++ b/docs/zh/guide/build-kernel.md
+@@ -93,7 +93,7 @@ DEPLOYMENT_TARGET_FLAGS="-miphoneos-version-min=17.0 -DXNU_TARGET_OS_IOS"
+ 
+ ```toml
+ [kernel]
+-defconfig = "sheng_defconfig"
++defconfig = "myboard_defconfig"
+ archives = [
+   "build-software-aes-bindings.py",
+   "build-libpthread-kernel.py",
+diff --git a/docs/zh/guide/debugging.md b/docs/zh/guide/debugging.md
+index 4acacc7..40193b0 100644
+--- a/docs/zh/guide/debugging.md
++++ b/docs/zh/guide/debugging.md
+@@ -387,6 +387,6 @@ jq . out/<device>/<os_profile>/<config>/boot/boot.json
+ - [启动参数](/zh/xnu/boot-arguments)
+ - [故障排查](/zh/reference/troubleshooting)
+ - [QEMU 测试](/zh/reference/qemu)
+-- [sheng 设备页](/zh/devices/sheng)
++- [参考设备记录](/zh/devices/sheng)
+ 
+-sheng 的 panic 显示器在本轮内核清零的 BSS 中记录首次 panic。热重启可以保留显存内容，旧画面不影响新一轮显示和导出 panic。2,048 字节 panic 文本缓冲区的最后一个字节用于记录该状态。
++panic 显示器在本轮内核清零的 BSS 中记录首次 panic。热重启可以保留显存内容，旧画面不影响新一轮显示和导出 panic。2,048 字节 panic 文本缓冲区的最后一个字节用于记录该状态。
+diff --git a/docs/zh/guide/mobilegestalt.md b/docs/zh/guide/mobilegestalt.md
+index 86475ce..8a4c149 100644
+--- a/docs/zh/guide/mobilegestalt.md
++++ b/docs/zh/guide/mobilegestalt.md
+@@ -41,7 +41,7 @@ MobileGestalt 从 Apple 设备树（ADT）读取设备信息。负载在构建
+ - `/buttons` 不包含 `menu`
+ - `home-button-type = 2`
+ 
+-SpringBoard 通过 `BSPlatform homeButtonType` 读取该值。值为 2 时，锁屏使用上滑手势。sheng 上从锁屏上滑可以到达密码界面，密码界面把设备识别为 iPad。
++SpringBoard 通过 `BSPlatform homeButtonType` 读取该值。值为 2 时，锁屏使用上滑手势。
+ 
+ ## iPadOS 与 iOS
+ 
+diff --git a/docs/zh/guide/requirements.md b/docs/zh/guide/requirements.md
+index ebb5d3d..e68bc19 100644
+--- a/docs/zh/guide/requirements.md
++++ b/docs/zh/guide/requirements.md
+@@ -99,7 +99,7 @@ OS 配置的目标可以是 iOS 或 iPadOS 恢复镜像，镜像类别须与设
+ | arm64 | iOS，iPhone X（iPhone10,3、iPhone10,6） | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
+ | arm64 | iPadOS，iPad Pro 12.9 英寸第二代（iPad7,1） | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
+ | arm64e | iOS，iPhone 16 Pro（iPhone17,1） | 27.0.1 | 24A446 | [iPhone17,1_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/59ffd938-75b6-41e5-af04-f4295ee8aeb3/iPhone17,1_27.0.1_24A446_Restore.ipsw) |
+-| arm64e | iPadOS，iPad Pro M5（iPad17,1 至 iPad17,4），sheng 默认 | 27.0.1 | 24A446 | [iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw) |
++| arm64e | iPadOS，iPad Pro M5（iPad17,1 至 iPad17,4） | 27.0.1 | 24A446 | [iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw) |
+ 
+ iOS 16 与 iPadOS 17 都是 arm64 镜像，共用 arm64 补丁系列（`profiles/arch/arm64`），对其中一个的修复同样适用于另一个。链接来自 [ipsw.me](https://ipsw.me)，指向 Apple 服务器。
+ 
+@@ -123,4 +123,4 @@ iOS 16 与 iPadOS 17 都是 arm64 镜像，共用 arm64 补丁系列（`profiles
+ - [设备仓库](/zh/porting/device-repository)介绍板级文件。
+ - [设备](/zh/devices/)列出设备仓库和各自的输入。
+ 
+-开始 sheng 完整构建前，核对 [ABI、SDK、固件和镜像输入清单](/zh/porting/migration#build-inputs)。
++完整构建前，核对 [ABI、SDK、固件和镜像输入清单](/zh/porting/migration#build-inputs)。
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index dc07608..69f5aa9 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -118,7 +118,7 @@ out/<device>/<os_profile>/<config>/payload/payload.json
+ 3. 运行 `./unixnu bootimg`，再启动新生成的镜像。
+ 4. 日志到达 SpringBoard，不再停留在 Setup 页面。
+ 
+-参考实现是本仓库的 `scripts/seed-data-skip-setup.py`。sheng 移植记录了使用这些改动的首次硬件启动。
++参考实现是本仓库的 `scripts/seed-data-skip-setup.py`。
+ 
+ ## 下一步
+ 
+diff --git a/docs/zh/guide/userdata.md b/docs/zh/guide/userdata.md
+index 7bb9e7e..9067ccc 100644
+--- a/docs/zh/guide/userdata.md
++++ b/docs/zh/guide/userdata.md
+@@ -65,7 +65,7 @@ ADT 生成器写入 `/chosen/root-matching`，包含 `IOProviderClass = IOMedia`
+ ./unixnu build payload --data-ramdisk data.img
+ ```
+ 
+-sheng 的持久存储布局可使用 macOS 工具调整 seed 大小：
++在 macOS 上按目标持久存储布局调整 seed 大小：
+ 
+ ```sh
+ python3 scripts/seed-data-grow.py --gib 8 /path/to/data.dbr /path/to/data-grow.dbr
+diff --git a/docs/zh/porting/device-repository.md b/docs/zh/porting/device-repository.md
+index 6f34219..c024548 100644
+--- a/docs/zh/porting/device-repository.md
++++ b/docs/zh/porting/device-repository.md
+@@ -116,17 +116,17 @@ python3 scripts/porting-record.py check --device "$DEVICE_DIR"
+ schema_version = 2
+ 
+ [board]
+-name = "sheng"
++name = "myboard"
+ soc = "SM8550"
+ soc_source = "sm8550"
+ os_profile = "ipados-17.7.11-21H461"
+-kit = "sheng"
++kit = "myboard"
+ 
+ [components]
+ include = ["ArmDTPlatform", "ArmCpu", "Adreno740", "AdrenoMetal", "ShengUfs", "ShengHidInput", "ShengNovatekTouch", "GopFramebuffer"]
+ 
+ [device_tree]
+-source = "device:dts/sheng.dts"
++source = "device:dts/myboard.dts"
+ include_dirs = ["soc:dts"]
+ ```
+ 
+@@ -147,7 +147,7 @@ include_dirs = ["soc:dts"]
+ 
+ ```toml
+ [kernel]
+-defconfig = "sheng_defconfig"
++defconfig = "myboard_defconfig"
+ config_fragments = ["arch:configs/common.config", "soc:configs/sm8550.config"]
+ patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches/xnu/series", "device:patches/xnu/series"]
+ ```
+@@ -379,7 +379,7 @@ CONFIG_XNU_OWNER_CACHE_VOLUME_UUID="00000000-0000-0000-0000-000000000000"
+ 
+ 取值可以是 `y`、`n`、数字或带引号字符串。每个 `CONFIG_XNU_<NAME>` 变成内核构建的 `XNU_<NAME>`，字符串中的 `{tree}` 替换为构建树路径。
+ 
+-`CONFIG_XNU_OWNER_CACHE_VOLUME_UUID` 指定 owner 链作为缓存载体挂载的 SystemOS cryptex 卷，即签名 SystemOS 策略所覆盖镜像中的 APFS 卷 UUID。不设置时，内核使用 sheng 镜像的卷。
++`CONFIG_XNU_OWNER_CACHE_VOLUME_UUID` 指定 owner 链作为缓存载体挂载的 SystemOS cryptex 卷，即签名 SystemOS 策略所覆盖镜像中的 APFS 卷 UUID。不设置时，内核使用内置的卷 UUID。
+ 
+ ## feeds.toml
+ 
+@@ -477,5 +477,4 @@ entry = "<entry id>"
+ 完成条件，记录字段与 `board.toml` 及组件依赖匹配。设备 CI 检查代码路径对应部分
+ 的经验或证据更新。字段、状态和发布流程见[记录指南](/zh/porting/records)。
+ 
+-板级驱动子模块归属设备仓库。sheng 在设备仓库固定 ShengUfs、ShengHidInput、
+-ShengNovatekTouch 和 ShengPreflight。
++板级驱动子模块归属设备仓库。在其中固定所选组件版本，记录板级输入与构建配方。
+diff --git a/docs/zh/porting/display.md b/docs/zh/porting/display.md
+index 704b8c5..4309ddf 100644
+--- a/docs/zh/porting/display.md
++++ b/docs/zh/porting/display.md
+@@ -9,7 +9,7 @@
+ ## 源码与接口 {#source-map}
+ 
+ 以下链接固定到已核对的源码版本。使用所选 SoC、组件和 OS 版本核对接口；
+-`UniXNU-sheng` 中的文件提供板级集成示例。
++链接的设备源码提供板级集成示例。
+ 
+ | 实现部分 | 源码 | 阅读与实现内容 |
+ | --- | --- | --- |
+@@ -31,18 +31,18 @@
+ `NativeGOPPresenter.cpp` 和 `NativeGOPWire.h`。它从 `PE_current_console` 获取帧缓冲，
+ 并接入选定的 MobileFramebuffer 和 IOSurface ABI。
+ 
+-在 [sheng package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package) 中检查
++在 [参考板级 package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package) 中检查
+ `LegacyDisplayProbe.cpp` 与 `DisplayTimingProbe.cpp`。
+ 设备脚本 `scripts/build-gop-legacy-display.py` 使用预链接候选内核验证 ABI 方法，再生成后期显示归档。
+ 按[构建输入](/zh/porting/migration#build-inputs)提供匹配的候选内核和审计文件。
+ 
+ 1. 选择 GopFramebuffer 和显示归档配方，保留所需依赖。
+-2. 启用配方需要的内核配置和初始化调用。sheng 使用 `CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y`
++2. 启用配方需要的内核配置和初始化调用。参考实现使用 `CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y`
+    及相应的 `offline-legacy-*` 参数。
+ 3. 在 CPU 呈现路径中确认像素布局、行跨度、分配大小和缓存处理，检查已知画面能否显示。
+ 4. 确认交换完成通知与 IOSurface 生命周期后再启用 [GPU 呈现](/zh/porting/gpu)。
+-5. 按目标控制器适配时序读取。sheng 的 `sheng-dpu=1` 通过 `DisplayTimingProbe.cpp`
+-   采样 SM8550 DPU 和双 DSI 计数器。根据实际面板模式设置刷新策略；`sheng-vsync=120` 是 sheng 的请求值。
++5. 按目标控制器适配时序读取。参考探针 `sheng-dpu=1` 通过 `DisplayTimingProbe.cpp`
++   采样 SM8550 DPU 和双 DSI 计数器。根据实际面板模式设置刷新策略；参考实现用 `sheng-vsync=120` 请求 120 Hz。
+ 
+ 对 `NativeGOPWire.h` 路径，先通过 mode 请求读取格式和几何参数，再检查每个呈现缓冲的大小与行跨度。
+ GPU 交接使用 `NGPSwap.sequence` 跟踪待处理帧，复制完成后用相同序列提交 `NGPComplete`。
+@@ -57,14 +57,14 @@ GPU 交接使用 `NGPSwap.sequence` 跟踪待处理帧，复制完成后用相
+ 
+ ### 读取显示管线 {#dpu-pipes}
+ 
+-修改显示控制器的取图来源前，先读取固件留下的状态。sheng 上由 `DisplayTimingProbe.cpp` 完成：
++修改显示控制器的取图来源前，先读取固件留下的状态。参考实现的 `DisplayTimingProbe.cpp` 提供以下阶段：
+ 
+ | 参数 | 读取内容 |
+ | --- | --- |
+ | `sheng-dpu=2` | VIG 0 和 1 的源地址、尺寸、格式和取图设置；CTL 0 状态；两个接口的 tear check；apps SMMU 中的显示流 |
+ | `sheng-dpu=3` | 另外重写每条管线的当前地址，并测量 CTL flush 的锁存时间 |
+ 
+-sheng 上两条 VIG 管线取同一个 32 位物理地址，右侧管线用自己的源 x 坐标；面板自行
++参考实现中两条 VIG 管线取同一个 32 位物理地址，右侧管线用自己的源 x 坐标；面板自行
+ 刷新，flush 不需要 start，5.4 ms 内锁存。显示 context bank 起始时关闭地址转换。
+ 
+ 直接扫描输出（`sheng-dpu-scanout=2`）为实验功能，默认关闭：它给显示 bank 一个
+@@ -88,7 +88,7 @@ surface、latch 时间和翻转等待 GPU 的时间。帧缓冲必须是 8 位 B
+ 
+ ## 4. 适配并启用亮度
+ 
+-1. 更新板级引擎映射、时钟投票和中断路由。sheng 的 GENI 路径采用固件加载的引擎代码与时序；
++1. 更新板级引擎映射、时钟投票和中断路由。参考 GENI 路径采用固件加载的引擎代码与时序；
+    核对该交接状态，或实现目标所需初始化。
+ 2. 实现目标控制器的亮度编码、写入和回读，按面板连接匹配控制器数量和更新顺序。
+ 3. 使用 GENI 示例时，先调用 `geni_i2c_prepare`，再启动读写，把中断状态交给 `geni_i2c_event`，
+@@ -96,19 +96,19 @@ surface、latch 时间和翻转等待 GPU 的时间。帧缓冲必须是 8 位 B
+    服务请求在工作循环上处理，确认失败处理后再启用渐变调光。
+ 4. 根据选定 OS ABI 配置 `IODisplayParameters` 亮度范围和 `backlight-control`。
+    服务接受 brightness 与 `FadePeriod` 属性。
+-5. 构建服务和注册封装。sheng 的显示配方包含两者，`sheng-backlight=1` 启用 probe。
++5. 构建服务和注册封装。参考显示配方包含两者，`sheng-backlight=1` 启用 probe。
+ 
+ 在解析后的构建树定位集成点：
+ 
+ ```sh
+-rg -n 'kSeA|kSeB|kSpi|kMaxLevel|backlight-control|FadePeriod' kits/sheng/AppleARMBacklight.cpp
++rg -n 'kSeA|kSeB|kSpi|kMaxLevel|backlight-control|FadePeriod' kits/*/AppleARMBacklight.cpp
+ rg -n 'backlight|GeniI2c' scripts/build-gop-legacy-display.py
+ ```
+ 
+ 新设备使用对应 kit 路径，按[构建指南](/zh/building)重建内核、payload 和启动镜像。
+ 
+ **预期结果：** 最低、中间和最高设置有对应回读与可见亮度，渐变调光完成，超时计数稳定。
+-sheng 的 `native_backlight_stats` 记录发布、请求、回读、中断和失败。
++参考实现的 `native_backlight_stats` 记录发布、请求、回读、中断和失败。
+ 控制器写入与系统 UI 亮度调整分别验证。
+ 
+ ## 下一步
+diff --git a/docs/zh/porting/drivers.md b/docs/zh/porting/drivers.md
+index 470803a..c97cd3d 100644
+--- a/docs/zh/porting/drivers.md
++++ b/docs/zh/porting/drivers.md
+@@ -17,7 +17,7 @@
+ 
+ 硬件值采用目标 DTS、固件和驱动源码，在配置旁记录来源文件及版本。
+ SoC 操作放入共享支持，板级连接和策略放入设备仓库，OS ABI 绑定放入对应 OS 集成。
+-指南链接的 sheng 源码作为实现示例。
++指南链接的设备源码作为实现示例。
+ 
+ 从主仓库解析目标：
+ 
+diff --git a/docs/zh/porting/gpu-diagnostics.md b/docs/zh/porting/gpu-diagnostics.md
+index 3b9f3bf..77615fa 100644
+--- a/docs/zh/porting/gpu-diagnostics.md
++++ b/docs/zh/porting/gpu-diagnostics.md
+@@ -1,6 +1,6 @@
+ # GPU 帧诊断
+ 
+-sheng 延迟采集只记录七个帧延迟问题所需的证据：前台分配、后台预留、提交前延迟、释放与完成处理、后台并发与异常、GPU pass 耗时、显示更新空档。启动参数：
++参考延迟采集只记录七个帧延迟问题所需的证据：前台分配、后台预留、提交前延迟、释放与完成处理、后台并发与异常、GPU pass 耗时、显示更新空档。启动参数：
+ 
+ ```text
+ sheng-log=1 sheng-gpu-trace=1 sheng-gpu-perf=1 sheng-diag-export=240
+@@ -38,10 +38,10 @@ LAT1 为异常、unnest、退出原因和进程身份保留 32,768 个槽位，
+ 
+ ## 读取与解码
+ 
+-在 UniXNU-sheng 或 sheng 构建树中运行：
++在参考设备仓库或其目标构建树中运行：
+ 
+ ```sh
+-fastboot boot /path/to/sheng-linux-log.img
++fastboot boot /path/to/linux-log.img
+ python3 scripts/read-sheng-log.py --wait 60 --out /path/to/logs
+ ```
+ 
+diff --git a/docs/zh/porting/gpu.md b/docs/zh/porting/gpu.md
+index 97a6ec0..c761fb5 100644
+--- a/docs/zh/porting/gpu.md
++++ b/docs/zh/porting/gpu.md
+@@ -9,7 +9,7 @@
+ ## 源码与接口 {#source-map}
+ 
+ 以下链接固定到已核对的源码版本。使用所选 SoC、组件和 OS 版本核对接口；
+-`UniXNU-sheng` 中的文件提供板级集成示例。
++链接的设备源码提供板级集成示例。
+ 
+ | 实现部分 | 源码 | 阅读与实现内容 |
+ | --- | --- | --- |
+@@ -29,12 +29,12 @@ Adreno740 实现 A740 内核接口。AdrenoMetal 使用该接口、Turnip、meta
+ ## 2. 适配电源和固件输入
+ 
+ 阅读 [SM8550 平台源码](https://github.com/UniXNU/UniXNU-sm8550-common/tree/main/kits)
+-和 [sheng package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package)。
++和 [参考板级 package](https://github.com/UniXNU/UniXNU-sheng/tree/main/package)。
+ `Sm8550Platform` 提供共享 GMU 操作和 command database 处理，
+ `ShengGmuVotes.c` 与 `ShengGmuVotesSource.h` 提供板级 OPP 和带宽策略。
+ 根据目标电源和 command database 适配这些输入。
+ 
+-sheng 的 `scripts/build-adreno740-kits.py` 嵌入以下本地输入：
++参考配方 `scripts/build-adreno740-kits.py` 嵌入以下本地输入：
+ 
+ | 固件 | 用途 |
+ | --- | --- |
+@@ -57,7 +57,7 @@ sheng 的 `scripts/build-adreno740-kits.py` 嵌入以下本地输入：
+ 5. 验证客户端退出、映射生命周期和 fence 失败处理。
+ 
+ 使用 AdrenoFirmware 的固件/HFI 操作和 AdrenoPM4 支持的命令包编码。
+-sheng 配方把这些 kit、ArmSmmu4K 和板级投票链接到 `libAdreno740.a`，再通过
++参考配方把这些 kit、ArmSmmu4K 和板级投票链接到 `libAdreno740.a`，再通过
+ `build-adreno740-accelerator.py` 构建 accelerator。创建目标配方时保留该顺序。
+ 
+ **预期结果：** 命令完成、fence 推进、已知图像正确。GPU 结果与桌面呈现结果分别记录。
+@@ -87,7 +87,7 @@ CPU 读取结果前完成缓存同步；fence 超时时先停止队列并确认
+ 
+ ### 调度与内存复用 {#scheduling}
+ 
+-sheng 默认使用 `sheng-gpu-preempt=2`。高、普通偏高、实时请求进入 ring 0；普通、低、后台和未指定请求进入 ring 1。任务的 GPU role 决定使用前台还是后台请求。队列在优先级变化时保持 FIFO；抢占保存 GMEM 并恢复各环实际执行过的页表。详见 [Adreno740 调度](/zh/drivers/adreno740#调度)。
++参考实现用 `sheng-gpu-preempt=2` 启用模式 2。高、普通偏高、实时请求进入 ring 0；普通、低、后台和未指定请求进入 ring 1。任务的 GPU role 决定使用前台还是后台请求。队列在优先级变化时保持 FIFO；抢占保存 GMEM 并恢复各环实际执行过的页表。详见 [Adreno740 调度](/zh/drivers/adreno740#调度)。
+ 
+ 运行时调度与完成线程在 iOS、macOS 上都使用交互 QoS。渲染线程采用固定调度策略时，编码线程继承它的策略与优先级。
+ 
+@@ -135,7 +135,7 @@ python3 scripts/build-adreno-metal-plugin.py --target ios27
+ ADRENO_PLUGIN_DIR=build/adreno-metal-plugin27 python3 scripts/make-gpu-addon.py --publish build/gpuaddon.bin
+ ```
+ 
+-通过 `--gpu-addon` 与 `--owner-trust-cache` 将 addon 和配套 owner trust bundle 交给 payload，并开启板级 addon 加载器（sheng 使用 `sheng-gpu-addon=1`）。保留已有 Data seed，让持久数据与缓存沿用原有身份。详见[打包流程](/zh/porting/packaging)。运行时插件名为 `NativeAdrenoMetal`。
++通过 `--gpu-addon` 与 `--owner-trust-cache` 将 addon 和配套 owner trust bundle 交给 payload，并开启板级 addon 加载器（参考实现使用 `sheng-gpu-addon=1`）。保留已有 Data seed，让持久数据与缓存沿用原有身份。详见[打包流程](/zh/porting/packaging)。运行时插件名为 `NativeAdrenoMetal`。
+ 
+ 核对所选 OS profile 的 sandbox、user-client 和 trust-cache 集成。
+ Metal 桥接层从不返回 nil encoder：无法编码的 pass 会得到一个命令缓冲区被拒绝的
+diff --git a/docs/zh/porting/input.md b/docs/zh/porting/input.md
+index 2ae4bdc..e0d035b 100644
+--- a/docs/zh/porting/input.md
++++ b/docs/zh/porting/input.md
+@@ -9,7 +9,7 @@
+ ## 源码与接口 {#source-map}
+ 
+ 以下链接固定到已核对的源码版本。使用所选 SoC、组件和 OS 版本核对接口；
+-`UniXNU-sheng` 中的文件提供板级集成示例。
++链接的设备源码提供板级集成示例。
+ 
+ | 实现部分 | 源码 | 阅读与实现内容 |
+ | --- | --- | --- |
+@@ -45,7 +45,7 @@
+ Novatek 处理核心使用 40 × 60 矩阵。修改固件或处理核心时核对几何尺寸和边界。
+ 固件提取由设备的 `scripts/gen-touch-firmware.py` 与私有文件清单管理。
+ 
+-sheng 的 `sheng-touch=1`、`2`、`3`、`4` 分别选择资源检查、时钟/引脚、控制器识别和固件/扫描。
++参考探针参数 `sheng-touch=1`、`2`、`3`、`4` 分别选择资源检查、时钟/引脚、控制器识别和固件/扫描。
+ 先适配该阶段使用的硬件参数，再启用相应阶段。
+ 
+ **预期结果：** 得到显示坐标系中的一致接触帧，包含抬起事件。
+@@ -54,10 +54,10 @@ HID 层通过序列计数器读取 `native_touch_*`；替换生产方时保留
+ ## 3. 发布 HID 报告
+ 
+ 使用选定 kernelcache 确认 IOHIDFamily 方法和对象布局。
+-sheng 归档配方使用预链接候选内核与 ABI 记录，见[构建输入](/zh/porting/migration#build-inputs)。
++参考归档配方使用预链接候选内核与 ABI 记录，见[构建输入](/zh/porting/migration#build-inputs)。
+ 按传感器适配报告描述符、逻辑坐标范围和接触数量上限。
+ 
+-在完整组件列表选择传感器、传输和 HID 组件。sheng 显示配方链接传感器与总线对象，
++在完整组件列表选择传感器、传输和 HID 组件。参考显示配方链接传感器与总线对象，
+ HID 配方绑定 OS 接口；`sheng-touch-hid=1` 启用触控发布路径。在目标构建树检查：
+ 
+ ```sh
+@@ -73,7 +73,7 @@ rg -n 'native_touch_|ReportDescriptor' drivers/ShengHidInput/NativeHidInput.cpp
+ 
+ 映射目标 GPIO 或 PMIC 输入、极性、所有权、中断路由和应答操作。
+ 仅访问当前执行环境拥有的 PMIC 外设。SPMI 控制器变化时适配 `BootResetCore.h` 辅助接口。
+-将按下/释放状态接入 HID consumer 报告。sheng 使用 report 2 的 Power、Volume Increment
++将按下/释放状态接入 HID consumer 报告。参考实现使用 report 2 的 Power、Volume Increment
+ 和 Volume Decrement 位，参数 `sheng-buttons=1` 启用该路径。
+ 
+ **预期结果：** 每次按下和释放产生正确报告，包括长按和同时按键，中断活动保持有界。
+diff --git a/docs/zh/porting/log-capture.md b/docs/zh/porting/log-capture.md
+index c0f5c02..0415444 100644
+--- a/docs/zh/porting/log-capture.md
++++ b/docs/zh/porting/log-capture.md
+@@ -125,11 +125,11 @@
+ 4. 根据写入器文件头和快照格式适配主机解码器。自动发现无法确定唯一串口或 ADB 设备时，显式指定目标。
+ 5. 为选定的读取器实现返回路径。使用板型的重启原因和复位接口，记录手动测试使用的 bootloader 与 recovery 命令。
+ 
+-[sheng 实现](https://github.com/UniXNU/UniXNU-sheng)提供 Linux 读取器、`userdata` 预留区域和返回 fastboot 的路径。可参考其中的 `package/BootLog.c`、`BootReset.c`、`BootResetCore.h`、`package/linux-log/` 和 `scripts/read-sheng-log.py`。其中的 PMIC 地址、watchdog 调用、存储预留和 Linux 镜像输入属于该板型的适配记录。
++[参考实现](https://github.com/UniXNU/UniXNU-sheng)提供 Linux 读取器、`userdata` 预留区域和返回 fastboot 的路径。可参考其中的 `package/BootLog.c`、`BootReset.c`、`BootResetCore.h`、`package/linux-log/` 和 `scripts/read-sheng-log.py`。其中的 PMIC 地址、watchdog 调用、存储预留和 Linux 镜像输入属于该板型的适配记录。
+ 
+ **结果：** 一个读取器环境、一致的解码器格式、明确的存储范围，以及已经验证的 bootloader 或 recovery 返回路径。
+ 
+-sheng 的 iPadOS 27 原生源码路径使用 sheng-log=1 boot-ui-trace=1 抓取用户态停滞时的进程栈。
++参考 iOS 27 原生源码路径使用 `sheng-log=1 boot-ui-trace=1` 抓取用户态停滞时的进程栈。
+ 源码存储归档包含 BootProcessWorker.c，由独立线程采样，避免读取用户页时的缺页等待阻塞持久化日志。
+ 加入 boot-ui-focus3=chronod 可在 backboardd、SpringBoard 之外保留 chronod 的栈。
+ arm64e 采样器先去除返回地址的 PAC，再检查和编码地址；栈区域为空本身不能证明进程停止运行。
+diff --git a/docs/zh/porting/network.md b/docs/zh/porting/network.md
+index d5dcbb3..c9c11f5 100644
+--- a/docs/zh/porting/network.md
++++ b/docs/zh/porting/network.md
+@@ -9,7 +9,7 @@
+ ## 源码与接口 {#source-map}
+ 
+ 以下链接固定到已核对的源码版本。使用所选 SoC、组件和 OS 版本核对接口；
+-`UniXNU-sheng` 中的文件提供板级集成示例。
++链接的设备源码提供板级集成示例。
+ 
+ | 实现部分 | 源码 | 阅读与实现内容 |
+ | --- | --- | --- |
+@@ -22,13 +22,13 @@
+ 
+ 
+ 阅读[板级源码](https://github.com/UniXNU/UniXNU-sheng/tree/main/package)。
+-sheng 的 WCN7850 位于 SM8550 PCIe0。组件还包含 QCC2072 和 QCN9274 定义。
++参考实现将 WCN7850 接到 SM8550 PCIe0。组件还包含 QCC2072 和 QCN9274 定义。
+ 选择定义前，核对驱动中的端点硬件版本和固件支持。
+ 
+ ## 2. 启动 PCIe 端点
+ 
+ 记录控制器与 PHY 地址窗口、通道数、复位顺序、WLAN enable、PERST、参考时钟、稳压器、
+-互连投票、SMMU stream 和 MSI 路由。sheng 使用板级 package 中的 C++ 常量和表。
++互连投票、SMMU stream 和 MSI 路由。参考实现在板级 package 中使用 C++ 常量和表。
+ 
+ 1. 检查已供电、已启用时钟的寄存器状态。
+ 2. 执行目标板的电源、时钟、PHY 配置和复位顺序。
+@@ -37,7 +37,7 @@ sheng 的 WCN7850 位于 SM8550 PCIe0。组件还包含 QCC2072 和 QCN9274 定
+ 5. 建立端点 DMA 范围，确认分配缓冲区在选定缓存策略下可达。
+ 6. 接入 MSI 并确认中断到达，再依赖中断推进驱动。
+ 
+-**预期结果：** 端点正确、BAR 可读、DMA 可用且中断到达。sheng 用 `sheng-wifi` 选择阶段：
++**预期结果：** 端点正确、BAR 可读、DMA 可用且中断到达。参考探针用 `sheng-wifi` 选择阶段：
+ 1 检查交接状态，2 启动链路，4 检查端点。当前端点路径在阶段 5 及以上进入可复用协议栈，由协议栈执行 MHI 和固件启动。
+ 在新设备启用前阅读对应阶段源码。
+ 
+@@ -46,7 +46,7 @@ sheng 的 WCN7850 位于 SM8550 PCIe0。组件还包含 QCC2072 和 QCN9274 定
+ 按 `nw_abi.h` 实现 `lx_platform` 的时间、休眠、轮询、日志、内存分配、DMA 分配/映射/同步
+ 和 `fw_get`；实现 `nw_board` 的 BAR、PCI 身份、配置空间访问和 MSI 目标。
+ 
+-sheng 使用 `native_ufs_extra_*` 提供 DMA 内存区，使用 `native_ufs_part_*` 读取固件。
++参考实现使用 `native_ufs_extra_*` 提供 DMA 内存区，使用 `native_ufs_part_*` 读取固件。
+ 采用其他存储或 DMA 实现的移植，需要提供等效板级服务。
+ 在 `proprietary-files.txt` 中记录固件文件名、board data 和校准数据来源。
+ 
+@@ -67,7 +67,7 @@ sheng 使用 `native_ufs_extra_*` 提供 DMA 内存区，使用 `native_ufs_part
+ 按选定 XNU 和无线框架 ABI 适配 `WifiNet.cpp`，将 `nw_wifi_scan`、`nw_wifi_connect`、
+ `nw_wifi_tx` 以及接收和链路事件接入 OS。提供该 userland 所需的 MAC 身份、信道/监管数据和请求布局。
+ 
+-在完整组件列表中选择 Ath12kWifi。sheng 由 `build-gop-legacy-display.py` 调用
++在完整组件列表中选择 Ath12kWifi。参考实现由 `build-gop-legacy-display.py` 调用
+ `build-ath12k-wifi.py` 构建组件，并链接 `WifiProbe.cpp` 与 `WifiNet.cpp`。
+ 在组装后的构建树检查：
+ 
+@@ -81,9 +81,9 @@ rg -n 'nativewifi|wifi_module_objs|WifiNet|WifiProbe' scripts/build-gop-legacy-d
+ **预期结果：** 扫描、认证、关联、地址配置、接收和发送分别成功。
+ 在网络记录中写明接入点配置、固件、重连行为和持续传输结果。
+ 
+-## sheng 上的 WCN7850 {#sheng}
++## WCN7850 参考实现 {#sheng}
+ 
+-sheng 能加入 WPA2-Personal 网络，通过 DHCP 获得地址并加载网页。
++参考实现能加入 WPA2-Personal 网络，通过 DHCP 获得地址并加载网页。
+ `sheng-wifi=5` 启动 Wi-Fi；`sheng-wifi-aj=0` 让设置应用负责加入网络。
+ 
+ | 方面 | 结论 |
+diff --git a/docs/zh/porting/packaging.md b/docs/zh/porting/packaging.md
+index 845a59d..1487845 100644
+--- a/docs/zh/porting/packaging.md
++++ b/docs/zh/porting/packaging.md
+@@ -42,7 +42,7 @@ scripts/package.sh [--os 17|27|PROFILE] [--no-deps] [--check] [unixnu 选项]
+ ## 在 GitHub 上
+ 
+ 设备仓库带有 `.github/workflows/package.yml`。它在 macOS runner 上运行
+-`scripts/package.sh`，UniXNU 和 uefi-sheng 检出在设备仓库旁边，并把
++`scripts/package.sh`，UniXNU 和设备 UEFI 检出在设备仓库旁边，并把
+ `boot.img`、`payload.img`、`kernel.macho` 和 `package.manifest.json` 作为
+ 运行的产物。
+ 
+@@ -107,7 +107,7 @@ remove = [ ... ]
+ 
+ [构建与启动](/zh/building)、[设备仓库](/zh/porting/device-repository)
+ 
+-## sheng iPadOS 27 运行输入
++## iOS 27 运行输入
+ 
+ `payload.runtime` 在编译内核前准备运行输入。Apple 静态、System 和 App 信任模块从所选
+ IPSW 原样提取；Turnip、AdrenoMetal 和设备音频 HAL 从源码编译，其 CDHash 写入
+@@ -122,7 +122,7 @@ GPU 和音频更新放在 addon 中，不修改 seed。构建会检查 APFS 卷
+ **首次安装**可用 `scripts/package.sh --os 27 --init-data`，从 IPSW 的初始
+ `private/var` 生成 APFS seed，采用设备配置的 `data_gib` 和 Setup 偏好，并把新
+ UUID 写入内核配置。该命令只写本机构建文件，不擦除或刷写设备。此后应一直保留
+-`out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr`。
++`out/<device>/<os_profile>/<config>/runtime/data.dbr`。
+ 持久化 Data 绑定的是 seed 的内容身份，仅保留 UUID 或从同一 IPSW 重做都不能替代原文件。
+ 
+ Actions 会恢复安装对应的 seed 缓存，也支持原 seed 的下载 URL 加必填 SHA-256。
+diff --git a/docs/zh/porting/platform.md b/docs/zh/porting/platform.md
+index 7d32a45..ef52600 100644
+--- a/docs/zh/porting/platform.md
++++ b/docs/zh/porting/platform.md
+@@ -10,7 +10,7 @@
+ ## 源码与接口 {#source-map}
+ 
+ 以下链接固定到已核对的源码版本。使用所选 SoC、组件和 OS 版本核对接口；
+-`UniXNU-sheng` 中的文件提供板级集成示例。
++链接的设备源码提供板级集成示例。
+ 
+ | 实现部分 | 源码 | 阅读与实现内容 |
+ | --- | --- | --- |
+@@ -42,9 +42,9 @@ dtc -I dtb -O dts /tmp/board-hardware.dtb
+ 
+ SoC 有两类核心时，在板级 DTS 中给每个 CPU 节点加 `unixnu,cluster-type = "E"`
+ 或 `"P"`。ADT 随后带上每个 CPU 的 `cluster-type`，调度器补丁让 XNU 的 Edge
+-调度器按一个 E 簇和一个 P 簇运行。sheng 参考：
++调度器按一个 E 簇和一个 P 簇运行。SM8550 参考：
+ 
+-| 输入 | sheng 取值 |
++| 输入 | 参考取值 |
+ | --- | --- |
+ | E 簇 | cpu0 至 cpu2（Cortex-A510） |
+ | P 簇 | cpu3 至 cpu7（Cortex-A715、A710 和 X3） |
+@@ -77,7 +77,7 @@ GPU、UFS、SPI 和 PCIe 可使用不同 stream 与分配策略。追踪消费
+ | [AppleKeyStoreState](/zh/drivers/apple-key-store-state) | 根据 OS 确认 selector 和状态回调，接入初始化与事件调用方 | 所需状态查询与通知完成 |
+ | [XnuPrelink](/zh/drivers/xnu-prelink) | 选择匹配的 XNU、原始 kernelcache、归档绑定和补丁顺序 | 预链接解析选定驱动并生成内核 |
+ | [DarwinBoot](/zh/drivers/darwin-boot) | 将加载器加入固件或 payload，提供 Mach-O、ADT 和所需 sidecar | 加载器验证输入并报告内核交接 |
+-| [ShengPreflight](/zh/drivers/sheng-preflight) | 阅读 sheng 检查，再为目标固件和内存布局编写检查 | 目标固件输入通过对应检查 |
++| [ShengPreflight](/zh/drivers/sheng-preflight) | 阅读其板级检查，再为目标固件和内存布局编写检查 | 目标固件输入通过对应检查 |
+ 
+ 所需产物见[预链接](/zh/concepts/prelink)、[完整性策略](/zh/concepts/security)、
+ [payload](/zh/concepts/payload)和 [userdata](/zh/guide/userdata)。
+diff --git a/docs/zh/porting/power.md b/docs/zh/porting/power.md
+index a79e984..b404543 100644
+--- a/docs/zh/porting/power.md
++++ b/docs/zh/porting/power.md
+@@ -26,7 +26,7 @@
+ | [ShengAdsp.h](https://github.com/UniXNU/UniXNU-sheng/blob/516a780473a2ac59c8b438e132bb60204dda9e22/package/ShengAdsp.h#L15) | `ShengAdspClient`、通道注册和发送队列 |
+ | [LegacyDisplayProbe.cpp](https://github.com/UniXNU/UniXNU-sheng/blob/516a780473a2ac59c8b438e132bb60204dda9e22/package/LegacyDisplayProbe.cpp#L493) | DSP 与消费者的初始化顺序 |
+ 
+-sheng 文件提供 Qualcomm GLINK 集成参考。使用该接口时：
++链接的文件提供 Qualcomm GLINK 集成参考。使用该接口时：
+ 
+ 1. 按目标硬件适配固件认证、预留内存和电源投票。打开通道前，先建立邮箱和 ready/crash 通知路径。
+ 2. 实现 `ShengAdspClient` 的通道状态和接收回调。回调运行于 DSP 线程，应将收到的字节复制到
+@@ -99,9 +99,9 @@ Linux 提供协议和流生命周期参考。使用选定 XNU 的接口实现其
+    字节；周期不满是正常的。
+ 6. **发布输入。** 直接采集已知声音成功后，再发布输入流。
+ 
+-sheng 的路由，见 [AudioProbe.cpp](https://github.com/UniXNU/UniXNU-sheng/blob/main/package/AudioProbe.cpp)：
++参考路由见 [AudioProbe.cpp](https://github.com/UniXNU/UniXNU-sheng/blob/main/package/AudioProbe.cpp)：
+ 
+-| 阶段 | sheng 取值 |
++| 阶段 | 参考取值 |
+ | --- | --- |
+ | Codec | WCD938x，复位 gpio108，供电 ldob15，TX master（0x6d30000）上的 SoundWire 设备 1 |
+ | 模拟 | AMIC3、micbias 3、ADC2 |
+diff --git a/docs/zh/porting/soc-support.md b/docs/zh/porting/soc-support.md
+index dd589ce..61f47a7 100644
+--- a/docs/zh/porting/soc-support.md
++++ b/docs/zh/porting/soc-support.md
+@@ -130,6 +130,6 @@ include_dirs = ["soc:dts"]
+ 选择前阅读这些文件和根目录 `AGENTS.md`，在设备 feed 中固定仓库版本，并包含其 DTSI。
+ 
+ Adreno740 和 AdrenoMetal 覆盖 A740/SM8550 接口。每块板型提供自己的固件、电源、
+-保留内存和显示输入。[sheng 记录](/zh/devices/sheng)包含该设备的 GPU 实机结果；
++保留内存和显示输入。[参考设备记录](/zh/devices/sheng)包含该设备的 GPU 实机结果；
+ 其设备配置还选择了相应 UFS、触控和 HID 实现。复用时检查这些组件的板级依赖。
+ 已有移植按[迁移指南](/zh/porting/migration)操作。
+diff --git a/docs/zh/porting/uefi-firmware.md b/docs/zh/porting/uefi-firmware.md
+index edd1fc0..e8ab6e6 100644
+--- a/docs/zh/porting/uefi-firmware.md
++++ b/docs/zh/porting/uefi-firmware.md
+@@ -39,7 +39,7 @@ HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+ FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+ ```
+ 
+-负载使用分区表时还需加入 `PartitionDxe`。FAT 驱动需要平台提供 Unicode collation 服务。sheng 的 `Include/DXE.inc` 包含这些依赖。
++负载使用分区表时还需加入 `PartitionDxe`。FAT 驱动需要平台提供 Unicode collation 服务。参考固件的 `Include/DXE.inc` 包含这些依赖。
+ 
+ `UniXNURamDiskDxe` 供使用 Mu-Silicium FDT 交接的设备共用，源码位于 UniXNU 的 `package/UniXNUPkg/Driver/UniXNURamDiskDxe/`。板级内存保留区和内存补充由固件平台维护。
+ 
+diff --git a/docs/zh/porting/ufs.md b/docs/zh/porting/ufs.md
+index d33b10b..13fa933 100644
+--- a/docs/zh/porting/ufs.md
++++ b/docs/zh/porting/ufs.md
+@@ -3,7 +3,7 @@
+ 先阅读设备 `porting.toml` 的存储部分和[组件目录](/zh/reference/components)。
+ 官方实现为 [ShengUfs](/zh/drivers/sheng-ufs)，运行时类名为 `NativeUfs`。
+ 
+-ShengUfs 包含 SM8550 控制器访问、固件状态接管、SMMU、GPT/窗口解析和 sheng
++ShengUfs 包含 SM8550 控制器访问、固件状态接管、SMMU、GPT/窗口解析和板级
+ 持久存储策略。每个目标需要检查其硬件常量和板级策略。
+ 
+ 实现后按[驱动接入步骤](/zh/porting/drivers#build-integration)连接初始化调用、归档配方和 OS ABI，
+@@ -12,7 +12,7 @@ ShengUfs 包含 SM8550 控制器访问、固件状态接管、SMMU、GPT/窗口
+ ## 源码与接口 {#source-map}
+ 
+ 以下链接固定到已核对的源码版本。使用所选 SoC、组件和 OS 版本核对接口；
+-`UniXNU-sheng` 中的文件提供板级集成示例。
++链接的设备源码提供板级集成示例。
+ 
+ | 实现部分 | 源码 | 阅读与实现内容 |
+ | --- | --- | --- |
+@@ -47,7 +47,7 @@ ShengUfs 包含 SM8550 控制器访问、固件状态接管、SMMU、GPT/窗口
+ 板级连接和策略放在设备仓库。按[设备树绑定](/zh/porting/device-tree)描述寄存器宽度、
+ 父节点 address cells、`ranges`、中断 provider 和 IOMMU 引用。
+ 
+-sheng 的 SoC DTSI 导出控制器 `0x01d84000/0x3000` 和 PHY `0x01d80000/0x2000`。
++SM8550 参考 DTSI 导出控制器 `0x01d84000/0x3000` 和 PHY `0x01d80000/0x2000`。
+ GCC `0x00100000` 和 stream `0x60` 的 apps-SMMU 操作位于 ShengUfs。当前驱动通过
+ C++ 常量和操作访问这些资源。资源改为 DTS 属性时，还需要修改读取方并检查生成的 ADT 值。
+ 
+@@ -76,14 +76,14 @@ PHY、复位、时钟和电源序列。
+ - 根卷读取、持久 Data 写入和复位处理分别定义完成条件。每次写入验证记录分配范围和恢复方法。
+ - 接管 apps SMMU 的驱动也负责其他设备需要的 stage 1 窗口。ShengUfs 为显示 bank
+   （`sheng-dpu-scanout`）和 WiFi 端点（`sheng-wifi=2` 或更大）各建立一个，默认都关闭。
+-  音频流保持直通：给它们使用转换 context 会让 sheng 复位。
++  音频流保持直通：给它们使用转换 context 会让参考板型复位。
+ 
+-[sheng 存储记录](/zh/devices/sheng#storage)提供板级参数、实现引用和当前范围。
++[参考存储记录](/zh/devices/sheng#storage)提供板级参数、实现引用和当前范围。
+ 
+ ## 配置
+ 
+ 在完整 `[components] include` 数组中选择匹配的存储组件，在 `[kernel] archives`
+-的适当位置加入构建项。数组会替换继承值。sheng 使用以下配置：
++的适当位置加入构建项。数组会替换继承值。参考配置如下：
+ 
+ ```toml
+ # 完整设备选择中的条目：
+@@ -99,7 +99,7 @@ lba_bytes = 4096
+ root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
+ ```
+ 
+-这些值描述 sheng。其他设备的分区参数取自该设备 GPT，根卷 UUID 取自所选卷。
++示例数值用于说明格式。目标分区参数取自本机 GPT，根卷 UUID 取自所选卷。
+ 保留其他必需的 `payload.adt` 字段。所选 defconfig 启用 `CONFIG_XNU_NATIVE_UFS=y`，
+ 该运行时的完整内核参数数组加入 `native-ufs-root=1`。
+ 
+diff --git a/docs/zh/reference/components.md b/docs/zh/reference/components.md
+index 841842e..2519e4a 100644
+--- a/docs/zh/reference/components.md
++++ b/docs/zh/reference/components.md
+@@ -38,8 +38,7 @@ UniXNU 根目录的 `components.toml` 记录维护中的组件。配置通过 `[
+ | `outputs` | 目标树中的输出路径 |
+ | `runtime_identifiers` | 源文件名、类名、bundle/plugin ID、符号和协议 |
+ 
+-实现范围和硬件验证分别记录。Adreno740 实现 SM8550 使用的 A740 GPU 接口，sheng
+-是已有硬件验证记录的设备。AdrenoMetal 通过 metal2vulkan 和 Turnip 提供 Metal
++实现范围和硬件验证分别记录。Adreno740 实现 SM8550 使用的 A740 GPU 接口。AdrenoMetal 通过 metal2vulkan 和 Turnip 提供 Metal
+ 前端，依赖内核接口和 OS ABI。
+ 
+ ## 选择
+diff --git a/docs/zh/reference/configuration.md b/docs/zh/reference/configuration.md
+index d084b2a..3e478a7 100644
+--- a/docs/zh/reference/configuration.md
++++ b/docs/zh/reference/configuration.md
+@@ -45,7 +45,7 @@ kernel_args = ["-v", "serial=3", "debug=0x14e"]
+ | `components` | `include` | 规范组件 ID，依赖按构建顺序解析 |
+ | `kernel` | `config_fragments` | 有序的配置片段 |
+ | `kernel` | `patch_series` | 有序的 series 文件 |
+-| `device_tree` | `source` | DTS 入口，例如 `device:dts/sheng.dts` |
++| `device_tree` | `source` | DTS 入口，例如 `device:dts/myboard.dts` |
+ | `device_tree` | `include_dirs` | DTS 包含路径，例如 `soc:dts` |
+ 
+ 配置层按 ARM64、SoC、OS、设备顺序应用。表按键合并，数组替换。
+-- 
+2.43.0
+

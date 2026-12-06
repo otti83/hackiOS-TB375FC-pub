@@ -1,0 +1,117 @@
+From 376eb9a568cd6c471aef6ff975ccb1653c8bcd02 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 19:46:45 +0800
+Subject: [PATCH 007/319] docs(examples): add an example device repository
+
+A generic board.toml, defconfig, feeds.toml and local.toml.example that
+the driver accepts as it is. Board specific files live in the device
+repositories.
+---
+ examples/device/board.toml                | 48 +++++++++++++++++++++++
+ examples/device/configs/example_defconfig |  8 ++++
+ examples/device/feeds.toml                | 10 +++++
+ examples/device/local.toml.example        |  5 +++
+ 4 files changed, 71 insertions(+)
+ create mode 100644 examples/device/board.toml
+ create mode 100644 examples/device/configs/example_defconfig
+ create mode 100644 examples/device/feeds.toml
+ create mode 100644 examples/device/local.toml.example
+
+diff --git a/examples/device/board.toml b/examples/device/board.toml
+new file mode 100644
+index 0000000..70ca77f
+--- /dev/null
++++ b/examples/device/board.toml
+@@ -0,0 +1,48 @@
++# Example device repository for the unixnu build driver. Copy this directory, rename it and fill in
++# your board. Try it as it is with:  ./unixnu defconfig example_defconfig -D examples/device && ./unixnu status
++
++[board]
++name = "example"                   # output goes to out/example/
++soc = "SOC"
++description = "Example board"
++kit = "example"                    # the package/ of the device repository appears as kits/example
++
++[kernel]
++defconfig = "example_defconfig"
++
++[kernel.prelink]
++tool = "kits/NativePrelink/emit_prelink.py"
++kernel = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf"
++# kernelcache_sha256 = "..."       # optional: refuse any other original kernelcache
++slide = "-0x1000000"
++roots = [
++  # "com.apple.driver.AppleARMPlatform",   # bundle identifiers kept in the prelinked kernel
++]
++
++[firmware]
++config = "example"                 # Resources/Configs/example.toml in the Mu-Silicium checkout (--uefi)
++dsc = "Platforms/Vendor/examplePkg/example.dsc"
++fd = "Build/examplePkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
++# preflight = ["scripts/check-example.py"]     # scripts of the build tree run before the firmware build
++# patches = ["Resources/MuPatches/Example.patch"]   # applied to edk2 for the build, then reverted
++packages = [                       # {uefi}, {edk2} and {tree} are replaced
++  "{uefi}",
++  "{tree}/package",
++  "{tree}/drivers/DarwinBoot",
++  "{edk2}",
++]
++
++[firmware.defines]
++DEVICE_MODEL = "example"
++
++# Image parameters (base, offsets, page size, header version) come from the Mu-Silicium device
++# config; [bootimg.image] overrides them, and each [[bootimg.dtb_node]] adds a node to the device tree.
++# [bootimg.image]
++# pagesize = 4096
++#
++# [[bootimg.dtb_node]]
++# path = "/reserved-memory/example_region"
++# props = [
++#   { name = "label", type = "s", value = "example" },
++#   { name = "reg", type = "x", value = ["0x0", "0x80000000", "0x0", "0x100000"] },
++# ]
+diff --git a/examples/device/configs/example_defconfig b/examples/device/configs/example_defconfig
+new file mode 100644
+index 0000000..d44f1a7
+--- /dev/null
++++ b/examples/device/configs/example_defconfig
+@@ -0,0 +1,8 @@
++# Kernel configuration: CONFIG_XNU_<NAME> becomes XNU_<NAME> for the kernel build script.
++# y and n are 1 and 0, a quoted string or a number is passed through, {tree} is the build tree.
++CONFIG_XNU_SOURCE_CORECRYPTO14=y
++CONFIG_XNU_SOURCE_PTHREAD=y
++CONFIG_XNU_ARM_DT_PLATFORM=y
++CONFIG_XNU_ARMCPU=y
++CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
++# CONFIG_XNU_NATIVE_UFS is not set
+diff --git a/examples/device/feeds.toml b/examples/device/feeds.toml
+new file mode 100644
+index 0000000..6ddca0d
+--- /dev/null
++++ b/examples/device/feeds.toml
+@@ -0,0 +1,10 @@
++# Sources of this device repository, in addition to the feeds.toml of UniXNU. A git source with a
++# path is fetched with a shallow, blobless, sparse checkout of that directory only.
++#
++# source
++# name = "SomeDriver"
++# kind = "driver"                  # driver, kit, patch, package or refer
++# git = "https://github.com/ORG/REPO"
++# ref = "main"
++# path = "drivers/SomeDriver"
++# commit = "..."                   # optional pin; "unixnu fetch" records the result in unixnu.lock
+diff --git a/examples/device/local.toml.example b/examples/device/local.toml.example
+new file mode 100644
+index 0000000..3480f6c
+--- /dev/null
++++ b/examples/device/local.toml.example
+@@ -0,0 +1,5 @@
++# Copy to local.toml (ignored by Git) to point whole categories at local directories. Each
++# subdirectory is one module. The command line (--local, --local-drivers, ...) takes precedence.
++[local]
++drivers = "~/Code/dev/drivers"
++kits = "~/Code/dev/kits"
+-- 
+2.43.0
+

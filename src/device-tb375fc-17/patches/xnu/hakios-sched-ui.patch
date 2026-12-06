@@ -1,0 +1,136 @@
+# HakiOS v90: (1) the stall dump names each thread's last processor, its type (1 E, 2 P) and scheduler bucket, and lists the last 8 interrupted pcs of each core;
+# (2) boot-arg hsch / hsched: bit 1 = E does not steal P threads, bit 2 = no migration P->E (Edge scheduler edge). Default 0 = unchanged.
+--- a/osfmk/kern/sched_clutch.c
++++ b/osfmk/kern/sched_clutch.c
+@@ -36,6 +36,7 @@
+ #include <kern/machine.h>
+ #include <kern/misc_protos.h>
+ #include <kern/processor.h>
++#include <pexpert/pexpert.h>
+ #include <kern/queue.h>
+ #include <kern/sched.h>
+ #include <kern/sched_prim.h>
+@@ -4868,6 +4869,15 @@
+ static void
+ sched_edge_cpu_init_completed(void)
+ {
++	/*
++	 * HakiOS v90: boot-arg hsch (alias hsched), a bit mask for the P->E edge of the Edge scheduler: 1 = the E cluster does not steal runnable threads
++	 * of the P cluster, 2 = threads that prefer P are not migrated to E (P-preferring UI threads wait for a P core instead of running on an A510).
++	 * 0 (default) = the unmodified edge.
++	 */
++	unsigned hsch = 0;
++	(void)PE_parse_boot_argn("hsched", &hsch, sizeof hsch);
++	(void)PE_parse_boot_argn("hsch", &hsch, sizeof hsch);
++	printf("K-sched: hsch=%u (1 no steal by E, 2 no migration P->E)\n", hsch);
+ 	spl_t s = splsched();
+ 	for (int src_cluster_id = 0; src_cluster_id < sched_edge_max_clusters; src_cluster_id++) {
+ 		processor_set_t src_pset = pset_array[src_cluster_id];
+@@ -4888,7 +4898,7 @@
+ 				/* P->E edge config */
+ 				bitmap_set(src_pset->foreign_psets, dst_cluster_id);
+ 				bitmap_clear(src_pset->native_psets, dst_cluster_id);
+-				sched_edge_config_set(src_cluster_id, dst_cluster_id, (sched_clutch_edge){.sce_migration_weight = 64, .sce_migration_allowed = 1, .sce_steal_allowed = 1});
++				sched_edge_config_set(src_cluster_id, dst_cluster_id, (sched_clutch_edge){.sce_migration_weight = 64, .sce_migration_allowed = (hsch & 2) ? 0 : 1, .sce_steal_allowed = (hsch & 1) ? 0 : 1});
+ 			} else {
+ 				/* E->P edge config */
+ 				bitmap_set(src_pset->foreign_psets, dst_cluster_id);
+--- a/osfmk/kern/task.c
++++ b/osfmk/kern/task.c
+@@ -10429,6 +10429,8 @@
+ 	unsigned state, hint, pending, pri;
+ 	uint64_t obj;   /* ev - 2 of an uninterruptible wait with a kernel pointer in the event (a vm_object waiter), else 0 */
+ 	int pid, nthreads, kind;   /* kind 0 thread, 1 task header, 2 task lock busy, 3 too many threads */
++	int cpu;   /* v90: the processor the thread ran on last (-1 none) */
++	unsigned ptype, bucket;   /* v90: its processor set type (1 E, 2 P), the scheduler bucket */
+ };
+ static struct hk_freeze_rec hk_freeze_recs[HK_FREEZE_MAX];
+ 
+@@ -10514,6 +10516,9 @@
+ 			r->hint = (unsigned)thread->block_hint;
+ 			r->pending = (unsigned)thread->pending_block_hint;
+ 			r->pri = (unsigned)thread->sched_pri;
++			r->cpu = thread->last_processor != PROCESSOR_NULL ? (int)thread->last_processor->cpu_id : -1;   /* v90 */
++			r->ptype = (thread->last_processor != PROCESSOR_NULL && thread->last_processor->processor_set != PROCESSOR_SET_NULL) ? (unsigned)thread->last_processor->processor_set->pset_type : 0;
++			r->bucket = (unsigned)thread->th_sched_bucket;
+ 			r->pc = r->lr = r->sp = 0;
+ 			r->obj = 0;
+ 			if ((thread->state & TH_UNINT) && (r->ev & 7) == 2 && r->ev > (uint64_t)VM_MIN_KERNEL_AND_KEXT_ADDRESS) {
+@@ -10542,8 +10547,8 @@
+ 		} else if (r->kind == 3) {
+ 			printf("K-freeze: %s: more than 80 threads, the rest is not listed\n", r->name);
+ 		} else {
+-			printf("K-freeze: %s tid %llu st %#x ev %#llx hint %u/%u pri %u pc %#llx lr %#llx sp %#llx\n", r->name, (unsigned long long)r->tid,
+-			    r->state, (unsigned long long)r->ev, r->hint, r->pending, r->pri, (unsigned long long)r->pc, (unsigned long long)r->lr,
++			printf("K-freeze: %s tid %llu st %#x ev %#llx hint %u/%u pri %u cpu %d type %u bkt %u pc %#llx lr %#llx sp %#llx\n", r->name, (unsigned long long)r->tid,
++			    r->state, (unsigned long long)r->ev, r->hint, r->pending, r->pri, r->cpu, r->ptype, r->bucket, (unsigned long long)r->pc, (unsigned long long)r->lr,
+ 			    (unsigned long long)r->sp);
+ 		}
+ 	}
+@@ -10572,5 +10577,21 @@
+ 	if (overflow) {
+ 		printf("K-freeze: the record buffer (%d) is full, the rest is not listed\n", HK_FREEZE_MAX);
+ 	}
++	{   /* v90: the last interrupted pcs of every core (age in us: pc, newest first): where the running threads were */
++		extern int hakios_irq_ring_get(unsigned cpu, unsigned idx, uint64_t *age_us, uint64_t *pc);
++		unsigned cpu, k;
++
++		for (cpu = 0; cpu < 8; cpu++) {
++			char line[240];
++			size_t len = 0;
++			uint64_t age, pcv;
++
++			line[0] = 0;
++			for (k = 0; k < 8 && hakios_irq_ring_get(cpu, k, &age, &pcv) && len < sizeof line - 40; k++) {
++				len += (size_t)snprintf(line + len, sizeof line - len, " %llu:%llx", (unsigned long long)age, (unsigned long long)pcv);
++			}
++			printf("K-freeze: cpu %u irq pcs (age us:pc)%s\n", cpu, line);
++		}
++	}
+ 	printf("K-freeze: dump done\n");
+ }
+--- a/pexpert/arm/pe_init.c
++++ b/pexpert/arm/pe_init.c
+@@ -1531,9 +1531,42 @@
+ 
+ static void hk_irq_sample(uint64_t pc);   /* v35b, in the pulse block */
+ 
++/* v90: the last 16 interrupted pcs of each core (time, pc; an EL0 pc is below the kernel range), for the stall dump in task.c */
++static uint64_t hk_ring_t[8][16], hk_ring_pc[8][16];
++static uint32_t hk_ring_n[8];
++
++int hakios_irq_ring_get(unsigned cpu, unsigned idx, uint64_t *age_us, uint64_t *pc);
++
++int
++hakios_irq_ring_get(unsigned cpu, unsigned idx, uint64_t *age_us, uint64_t *pc)
++{
++	uint32_t n, at;
++	uint64_t hz = hk_hz();
++
++	if (cpu >= 8 || idx >= 16 || hz == 0) {
++		return 0;
++	}
++	n = __atomic_load_n(&hk_ring_n[cpu], __ATOMIC_ACQUIRE);
++	if (idx >= n) {
++		return 0;
++	}
++	at = (n - 1 - idx) & 15;
++	*age_us = (hk_now() - hk_ring_t[cpu][at]) * 1000000ULL / hz;
++	*pc = hk_ring_pc[cpu][at];
++	return 1;
++}
++
+ void
+ hakios_bp_irq(uint64_t pc)
+ {
++	uint32_t rc = hk_core();
++
++	if (rc < 8) {
++		uint32_t rn = hk_ring_n[rc];
++		hk_ring_t[rc][rn & 15] = hk_now();
++		hk_ring_pc[rc][rn & 15] = pc;
++		__atomic_store_n(&hk_ring_n[rc], rn + 1, __ATOMIC_RELEASE);
++	}
+ 	__atomic_fetch_add(&hk_irqs, 1, __ATOMIC_RELAXED);   /* v35: every core */
+ 	hk_irq_pc = pc;
+ 	if (hk_irqs_arg == 1 && hk_t0 != 0 && hk_diag_started) {   /* v35b; v35f: only after the diagnostics start */

@@ -1,0 +1,29 @@
+From 8c32baf0f0b4830410a6fb049c1e77bc38660101 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 10:26:57 +0800
+Subject: [PATCH 172/319] fix(release): archive scripts get the device checkout
+ in UNIXNU_DEVICE
+
+A board script located its repository by a fixed sibling directory name and
+failed when the checkout carries another name (the packaging action checks
+out the device repository as device/).
+---
+ scripts/unixnu/kernel.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/unixnu/kernel.py b/scripts/unixnu/kernel.py
+index 49aea5a..f9a45e5 100644
+--- a/scripts/unixnu/kernel.py
++++ b/scripts/unixnu/kernel.py
+@@ -142,7 +142,7 @@ def build_archives(ctx, env):
+     """Build ordered component recipes and auxiliary archives from compile records."""
+     if not ctx.need_config().get('XNU_BUILD_ARCHIVES'):
+         return
+-    env = dict(env, PATH=toolchain_path(env.get('PATH')))
++    env = dict(env, PATH=toolchain_path(env.get('PATH')), UNIXNU_DEVICE=str(ctx.device))
+     for index, (kind, entry) in enumerate(archive_plan(ctx), 1):
+         if kind == 'component':
+             spec = entry
+-- 
+2.43.0
+

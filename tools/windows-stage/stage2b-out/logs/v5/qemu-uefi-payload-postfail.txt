@@ -1,0 +1,26 @@
+== uefi-payload-postfail: 66140 bytes + stock GKI Image + UEFI FD, entered at 0x40000000 with x0 = 0x47c80000 (as LK)
+== UEPL at blob offset 0x2261000 (pa 0x42261000), FAT at pa 0x42262000, blob 42500736 bytes
+== LZMA stream of 6447731 bytes; -badlzma: one byte of it changed, its CRC-32 recomputed
+== 597cb1290902eae74699d34c4ea399adfac841f277b20190b6592aaa2581d237  /tmp/tmp.jES6dGW0oX/blob
+== abfe3c0068e99cff81359e060ab7309f70018122ffaa4fec00ca466eb2f71a16  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v5/payload.img
+== d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/SILICIUM_UEFI-2b-alpha.fd
+== case postfail: --expect reset --reset-at 0x0000000040000440 --nonce 0123456789abcdef --reason the copy is damaged --replay /tmp/tmp.jES6dGW0oX/pmsg-b.bin
+   ==== boot 1: expect reset
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the reset path (pc 0x40000440, x0 0x480ef000)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (46 bytes)
+   PASS boot 1: the nonce record holds 0x0123456789abcdef, 3 copies that check
+   PASS boot 1: the console says the copy failed and the loader resets instead of starting Android
+   PASS boot 1: the console gives the reason "the copy is damaged"
+   PASS replay: the flagged pmsg snapshot is back in place
+   ==== boot 2 (replayed snapshot): expect android
+   PASS boot 2 (replayed snapshot): the loader was entered at 0x40000000
+   PASS boot 2 (replayed snapshot): the loader took the android path (pc 0x4a000000, x0 0x47c80000)
+   PASS boot 2 (replayed snapshot): no request is left in the live bytes
+   PASS boot 2 (replayed snapshot): the loader wrote only "-" into pmsg (46 bytes)
+   PASS boot 2 (replayed snapshot): the nonce record is unchanged
+   PASS boot 2 (replayed snapshot): the console says "starting Android"
+   PASS boot 2 (replayed snapshot): the console gives the reason "nonce already taken"
+   == ALL PASSED
+== RESULT: uefi-payload: all 1 cases passed (logs in /home/<user>/hakios/qemu-uefi-payload-postfail)

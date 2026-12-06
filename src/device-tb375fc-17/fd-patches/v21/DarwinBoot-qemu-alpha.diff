@@ -1,0 +1,65 @@
+--- /root/stage2b/work-qemu-v10db/tree/drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c	2026-11-30 10:57:59.260452590 +0900
++++ tree/drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c	2026-12-01 01:02:47.115964919 +0900
+@@ -44,7 +44,8 @@
+ //
+ // HakiOS v10 (TB375FC): the MT6897 TOPRGU watchdog at 0x1C00A000 (the FD maps it as "WatchDog Timer", device memory).
+ // The loader/fbdiag sequence that reset this board: LENGTH (+4) = 31 s (0xF808), RESTART (+8) = 0x1971, MODE (+0) =
+-// key | 0x80 | EN (0x22000081, IRQ off: a direct reset), then dsb. Nothing in DarwinBoot kicks it afterwards: the
++// key | 0x7D (HakiOS v21: was 0x22000081, which hung this board instead of resetting it; 0x2200007D is the preloader's own
++// value, the one our kernel's K1 has used since v11 and that reset the board cleanly on the device, v11b), then dsb. Nothing in DarwinBoot kicks it afterwards: the
+ // kernel's K1 re-arms it at its first instructions. A hang from here to K1 (the v5/v6/v8b failures) resets the board.
+ //
+ #define HAKIOS_TOPRGU  0x1C00A000UL
+@@ -59,7 +60,7 @@
+ 
+   Wdt[1] = 0xF808;
+   Wdt[2] = 0x1971;
+-  Wdt[0] = 0x22000081;
++  Wdt[0] = 0x2200007D;
+   __asm__ volatile ("dsb sy" ::: "memory");
+   DEBUG ((DEBUG_ERROR, "[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (%a)\n", Where));
+ }
+@@ -469,6 +470,35 @@
+ #include "DiagFont.h"
+ STATIC CONST UINT64 mDiagFont[] = GLYPH_FONT;
+ 
++//
++// HakiOS v21: the XNU window and the firmware memory map at the moment the window is taken, into the log (ramoops ring).
++//
++STATIC
++VOID
++HakiosLogMap (EFI_PHYSICAL_ADDRESS Address, UINT64 WindowSize)
++{
++  EFI_MEMORY_DESCRIPTOR *Map = NULL;
++  EFI_MEMORY_DESCRIPTOR *Descriptor;
++  UINTN                 Capacity = 0, Size, Key, Stride, Offset;
++  UINT64                Free = 0;
++
++  DEBUG ((DEBUG_ERROR, "[HAKIOS-UEFI] DarwinBoot: XNU window 0x%lx..0x%lx (0x%lx bytes)\n", Address, Address + WindowSize, WindowSize));
++  if (EFI_ERROR (GetMap (&Map, &Capacity, &Size, &Key, &Stride))) {
++    DEBUG ((DEBUG_ERROR, "[HAKIOS-UEFI] DarwinBoot: memory map unavailable\n"));
++    if (Map != NULL) { FreePool (Map); }
++    return;
++  }
++  for (Offset = 0; Offset + Stride <= Size; Offset += Stride) {
++    Descriptor = (EFI_MEMORY_DESCRIPTOR *)((UINT8 *)Map + Offset);
++    if (Descriptor->Type == EfiConventionalMemory) { Free += EFI_PAGES_TO_SIZE (Descriptor->NumberOfPages); }
++    if (Descriptor->NumberOfPages < 256) { continue; }   // runs of 1 MiB and more
++    DEBUG ((DEBUG_ERROR, "[HAKIOS-UEFI] map %2u 0x%09lx..0x%09lx\n", Descriptor->Type, Descriptor->PhysicalStart,
++            Descriptor->PhysicalStart + EFI_PAGES_TO_SIZE (Descriptor->NumberOfPages)));
++  }
++  DEBUG ((DEBUG_ERROR, "[HAKIOS-UEFI] map: free (type 7) after the window 0x%lx bytes\n", Free));
++  FreePool (Map);
++}
++
+ STATIC
+ VOID
+ DiagDraw (CONST CHAR16 *Text, UINTN Row)
+@@ -745,6 +775,7 @@
+   if (EFI_ERROR (Status)) { goto Fail; }
+   Status = AllocateWindow (&Kernel, WindowSize, &Address);
+   if (EFI_ERROR (Status)) { goto Fail; }
++  HakiosLogMap (Address, WindowSize);
+   ArgsAddress = ALIGN_VALUE (Address + Kernel.End - Kernel.Base, SIZE_16KB);
+   TreeAddress = ArgsAddress + EFI_PAGE_SIZE;
+   RamdiskAddress = ALIGN_VALUE (TreeAddress + TreeSize, EFI_PAGE_SIZE);

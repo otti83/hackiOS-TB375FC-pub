@@ -1,0 +1,167 @@
+# HakiOS v91 (log only): the hitch timeline sampler (hakios_hitch_attach / _sample / _name) for Tb375fcTouchDiag's hht=N trace; v91w: per-core newest irq pc.
+--- a/osfmk/kern/task.c	2026-12-03 21:52:53.180294174 +0900
++++ b/osfmk/kern/task.c	2026-12-03 21:52:53.188357470 +0900
+@@ -10595,3 +10595,163 @@
+ 	}
+ 	printf("K-freeze: dump done\n");
+ }
++
++/*
++ * HakiOS v91 (log only): the hitch timeline. hakios_hitch_attach() finds SpringBoard (its first thread is the main thread) and backboardd
++ * and keeps a reference to each; hakios_hitch_sample() reads, without locks, the main thread's state and what every core runs right now
++ * (a racy snapshot for diagnostics: thread and task structures stay mapped). hakios_hitch_name() names a task seen on a core, only if it
++ * is still in the task list. Nothing is changed.
++ */
++struct hk_hitch_s {
++	char sb;          /* SpringBoard main: 'P'/'E' on a P/E core, 'r' runnable (not on a core), 'w' waiting, 'u' uninterruptible wait, '?' */
++	char hint;        /* its block hint ('a' + hint) while it waits, else '.' */
++	char cpu[8];      /* per core: '.' idle, 'S' SpringBoard main, 's' other SpringBoard thread, 'B' backboardd, 'k' kernel, 'o' other task */
++	uint64_t sb_cpu_mach, sb_runnable_mach;   /* the main thread's on-core time and its runnable time (running included), mach units */
++	void *other[8];   /* the task on an 'o' core */
++	uint64_t sb_tid;
++	uint64_t kpc[8];  /* v91w: the core's newest interrupted pc if under 2 ms old, else 0 (where a running 'k' / 'B' thread was) */
++	uint64_t slide;   /* vm_kernel_slide */
++};
++extern int hakios_irq_ring_get(unsigned cpu, unsigned idx, uint64_t *age_us, uint64_t *pc);
++int hakios_hitch_attach(void);
++void hakios_hitch_sample(struct hk_hitch_s *s);
++void hakios_hitch_name(void *want, char *buf, size_t size);
++
++static task_t hk_ht_sb = TASK_NULL, hk_ht_bbd = TASK_NULL;
++static thread_t hk_ht_main = THREAD_NULL;
++
++int
++hakios_hitch_attach(void)
++{
++	task_t task;
++	unsigned spins = 0;
++
++	if (hk_ht_sb != TASK_NULL && hk_ht_bbd != TASK_NULL) {
++		return 3;
++	}
++	while (!lck_mtx_try_lock(&tasks_threads_lock)) {
++		if (++spins > 3000000) {
++			return -1;
++		}
++	}
++	queue_iterate(&tasks, task, task_t, tasks) {
++		char name[32];
++
++		task_best_name(task, name, sizeof name);
++		if (hk_ht_sb == TASK_NULL && strcmp(name, "SpringBoard") == 0) {
++			if (task_lock_try(task)) {
++				if (!queue_empty(&task->threads)) {
++					thread_t th = (thread_t)queue_first(&task->threads);
++
++					thread_reference(th);
++					task_reference(task);
++					hk_ht_main = th;
++					hk_ht_sb = task;
++				}
++				task_unlock(task);
++			}
++		} else if (hk_ht_bbd == TASK_NULL && strcmp(name, "backboardd") == 0) {
++			task_reference(task);
++			hk_ht_bbd = task;
++		}
++	}
++	lck_mtx_unlock(&tasks_threads_lock);
++	return (hk_ht_sb != TASK_NULL ? 1 : 0) | (hk_ht_bbd != TASK_NULL ? 2 : 0);
++}
++
++void
++hakios_hitch_sample(struct hk_hitch_s *s)
++{
++	thread_t m = hk_ht_main;
++	unsigned i;
++	int run_cpu = -1;
++
++	for (i = 0; i < 8; i++) {
++		processor_t p = processor_array[i];
++		thread_t th;
++		task_t t;
++
++		s->other[i] = NULL;
++		s->kpc[i] = 0;
++		{
++			uint64_t age = 0, pcv = 0;
++
++			if (hakios_irq_ring_get(i, 0, &age, &pcv) && age < 2000) {
++				s->kpc[i] = pcv;
++			}
++		}
++		if (p == PROCESSOR_NULL) {
++			s->cpu[i] = '-';
++			continue;
++		}
++		th = p->active_thread;
++		if (th == THREAD_NULL || th == p->idle_thread) {
++			s->cpu[i] = '.';
++			continue;
++		}
++		if (m != THREAD_NULL && th == m) {
++			s->cpu[i] = 'S';
++			run_cpu = (int)i;
++			continue;
++		}
++		t = get_threadtask(th);
++		if (t == kernel_task) {
++			s->cpu[i] = 'k';
++		} else if (t != TASK_NULL && t == hk_ht_sb) {
++			s->cpu[i] = 's';
++		} else if (t != TASK_NULL && t == hk_ht_bbd) {
++			s->cpu[i] = 'B';
++		} else {
++			s->cpu[i] = 'o';
++			s->other[i] = (void *)t;
++		}
++	}
++	s->hint = '.';
++	s->slide = (uint64_t)vm_kernel_slide;
++	if (m == THREAD_NULL) {
++		s->sb = '?';
++		s->sb_cpu_mach = s->sb_runnable_mach = 0;
++		s->sb_tid = 0;
++		return;
++	}
++	if (run_cpu >= 0) {
++		s->sb = run_cpu >= 4 ? 'P' : 'E';
++	} else {
++		unsigned st = (unsigned)m->state;
++
++		if (st & TH_RUN) {
++			s->sb = 'r';
++		} else if (st & TH_WAIT) {
++			unsigned h = (unsigned)m->block_hint;
++
++			s->sb = (st & TH_UNINT) ? 'u' : 'w';
++			s->hint = h < 26 ? (char)('a' + h) : '#';
++		} else {
++			s->sb = '?';
++		}
++	}
++	s->sb_cpu_mach = recount_thread_time_mach(m);
++	s->sb_runnable_mach = timer_grab(&m->runnable_timer);
++	s->sb_tid = m->thread_id;
++}
++
++void
++hakios_hitch_name(void *want, char *buf, size_t size)
++{
++	task_t task;
++	unsigned spins = 0;
++
++	strlcpy(buf, "?", size);
++	while (!lck_mtx_try_lock(&tasks_threads_lock)) {
++		if (++spins > 3000000) {
++			return;
++		}
++	}
++	queue_iterate(&tasks, task, task_t, tasks) {
++		if ((void *)task == want) {
++			task_best_name(task, buf, size);
++			break;
++		}
++	}
++	lck_mtx_unlock(&tasks_threads_lock);
++}

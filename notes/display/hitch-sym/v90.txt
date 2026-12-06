@@ -1,0 +1,589 @@
+##### /mnt/c/Users/<user>/Desktop/HakiOS/logs/stage2b-v90o-run1/run-records.txt slide 0x24dc000
+3850 K-freeze: dump (stall: no frame for 45 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+3851 K-freeze: task SpringBoard pid 27 threads 25
+3852 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 cpu 5 type 2 bkt 0 pc 0x1cdc5cc48 lr 0x18a3e9f58
+      pc libsystem_kernel.dylib`_mk_timer_arm+0x8
+      lr CoreFoundation`___CFArmNextTimerInMode+0x1e4
+3877 K-freeze: task backboardd pid 56 threads 29
+3881 K-freeze: backboardd tid 862 st 0x4 ev 0 hint 0/0 pri 55 cpu 4 type 2 bkt 0 pc 0x18bec19ac lr 0x191a92cc0
+      pc CoreGraphics`___CGColorSpaceCreateITUR_2020_sRGBGamma_block_invoke+0xfc
+      lr libdispatch.dylib`__dispatch_client_callout+0x10
+3907 cpu 0
+         804 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         875 us  1dfb56000  libxpc.dylib`_xpc_dictionary_set_value+0x1c
+         897 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1076 us  1825cef84  libobjc.A.dylib`+[NSObject isSubclassOfClass:]+0x0
+        1229 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1309 us  199613b9c  libsystem_malloc.dylib`__xzm_xzone_malloc_tiny+0x68
+        1383 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1920 us  fffffff0073af550  K:_zone_id_require+0x60
+3908 cpu 1
+          17 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         120 us  fffffff005a1c9bc  K:?
+         229 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         557 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         680 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         767 us  1dfa45cc0  libsystem_platform.dylib`__platform_memset+0xd0
+         806 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1005 us  1825c8774  libobjc.A.dylib`_lookupMethodInClassAndLoadCache+0x24
+3909 cpu 2
+        1143 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1331 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        1368 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1566 us  115dc1474  nonDSC
+        1584 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1951 us  18a353a58  CoreFoundation`___CFStringChangeSizeMultiple+0x85c
+        2270 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        2468 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3911 cpu 3
+          29 us  18ff66e8c  vImage(+0x30be8c, outside __TEXT)
+          90 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         379 us  1073b4274  nonDSC
+         987 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1055 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1467 us  fffffff0074c1328  K:_copy_validate+0xa4
+        1480 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1699 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+3913 cpu 4
+          89 us  1825c60f4  libobjc.A.dylib`_objc_release_x20+0x14
+         147 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         252 us  1893099d8  Foundation`_readARCWeakAt+0x14
+         441 us  10552a1d8  nonDSC
+         496 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         652 us  189d8b440  Foundation`_objc_msgSend$_observeValueForKeyPath:ofObject:changeKind:oldValue:newValue:indexes:context:+0x0
+        1153 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1215 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+3915 cpu 5
+          59 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         348 us  fffffff007451be0  K:_vm_pressure_response+0xb4
+        1373 us  fffffff00743a9d4  K:_vm_map_store_find_space+0x144
+        2061 us  1dfb06ecc  libsystem_pthread.dylib`_pthread_mutex_lock$VARIANT$armv81+0x10
+        2623 us  18b953504  QuartzCore`__ZN2CA6Render6TimingD0Ev+0x30
+        2663 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3437 us  196c5a7a0  ChronoServices`___28-[CHSWidgetMetrics isEqual:]_block_invoke+0x0
+        9444 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3916 cpu 6
+         131 us  fffffff0077ddc68  K:_madvise+0xf0
+         164 us  fffffff0074ca8b4  K:_lck_spin_lock_grp+0x4
+        1884 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1978 us  18a3597f4  CoreFoundation`_CFEqual+0x588
+        2111 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2161 us  191c799c0  BaseBoard`_objc_msgSend$_isMutable+0x0
+        2205 us  1dfa47418  libsystem_platform.dylib`__platform_memmove+0x228
+        2498 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3917 cpu 7
+        2296 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        3720 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        4621 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        5861 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6945 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7047 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        9216 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       11494 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3918 K-freeze: dump done
+4103 K-freeze: dump (stall: no frame for 49 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+4104 K-freeze: task SpringBoard pid 27 threads 25
+4130 K-freeze: task backboardd pid 56 threads 30
+4146 K-freeze: backboardd tid 920 st 0x4 ev 0 hint 0/0 pri 37 cpu 5 type 2 bkt 2 pc 0x1cdc63648 lr 0x1dfb05478
+      pc libsystem_kernel.dylib`___psynch_cvbroad+0x8
+      lr libsystem_pthread.dylib`_pthread_cond_broadcast$VARIANT$armv81+0x2c4
+4161 cpu 0
+         744 us  105099d00  nonDSC
+         795 us  18a3703ec  CoreFoundation`-[__NSArrayM objectAtIndex:]+0xa0
+        1918 us  18a354ad8  CoreFoundation`___CFStringDeallocate+0x28
+        1975 us  1825c6c7c  libobjc.A.dylib`_objc_msgSend+0x7c
+        2256 us  fffffff007798964  K:_proc_get_pthread_tsd_offset+0x0
+        2279 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        4767 us  fffffff00730edc0  K:_ipc_current_user_policy+0x6c
+        4819 us  183abe6d0  libswiftCore.dylib`__ZN5swift25ConcurrentReadableHashMapIN12_GLOBAL__N_121ConformanceCacheEntryENS_9LazyMutexEE4findINS1_19ConformanceCacheKeyEEENSt3__14pairIPS2_jEERKT_NS4_12IndexStorageEmS9_+0x80
+4162 cpu 1
+         863 us  1cdc621a4  libsystem_kernel.dylib`___psynch_cvwait+0x8
+         924 us  fffffff0073b2034  K:_zfree+0x0
+        1036 us  1cc2b1da0  PowerlogLiteOperators`-[PLBatteryAgent logEventBackwardBatteryWithRawData:]+0x900
+        1590 us  18a350104  CoreFoundation`___CFStringHash+0x80
+        1659 us  100fb48cc  nonDSC
+        2017 us  10750d9b4  nonDSC
+        4590 us  10507d5d8  nonDSC
+        4841 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+4163 cpu 2
+         242 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         268 us  fffffff007550c80  K:_vnode_put+0x18
+         776 us  1b5d1e4dc  SafariCore(+0x11b4dc, outside __TEXT)
+         873 us  105770ce0  nonDSC
+         903 us  fffffff00734c090  K:_hw_lck_ticket_destroy+0x0
+         973 us  105757a70  nonDSC
+        1028 us  fffffff0073af540  K:_zone_id_require+0x50
+        1165 us  fffffff007350704  K:_hw_lock_lock_contended+0xc4
+4164 cpu 3
+           9 us  fffffff00748edb8  K:_memcmp+0xc
+         228 us  18a367c80  CoreFoundation`_CFStringFindWithOptionsAndLocale+0xe0
+        1095 us  10750de70  nonDSC
+        1196 us  18a37e3bc  CoreFoundation`___CFBinaryPlistGetOffsetForValueFromDictionary3+0x304
+        1634 us  183a7b690  libswiftCore.dylib`_swift_release+0x0
+        1822 us  10750de34  nonDSC
+        2093 us  18a355ab8  CoreFoundation`___CFStringCreateImmutableFunnel3+0xb7c
+        2250 us  196d5e648  CalendarFoundation(+0x86648, outside __TEXT)
+4165 cpu 4
+        2109 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        6626 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        7390 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7472 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7601 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7729 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7760 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7859 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4166 cpu 5
+          92 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         129 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         283 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         426 us  fffffff0059f4bd0  K:?
+         550 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         690 us  10750de34  nonDSC
+        1431 us  fffffff0074b2f14  K:_arm_force_fast_fault_with_flush_range+0x7e8
+        1647 us  1825c6058  libobjc.A.dylib`_objc_release_x19+0x14
+4167 cpu 6
+         120 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         143 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         187 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         257 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         403 us  fffffff0074ca8b0  K:_lck_spin_lock_grp+0x0
+         488 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         540 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         703 us  1dfa45148  libsystem_platform.dylib`__platform_memcmp+0x38
+4168 cpu 7
+         104 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         552 us  1825c6c90  libobjc.A.dylib`_objc_msgSend+0x90
+         790 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         992 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1493 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1578 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3008 us  10750d940  nonDSC
+        3066 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4169 K-freeze: dump done
+4354 K-freeze: dump (stall: no frame for 45 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+4355 K-freeze: task SpringBoard pid 27 threads 25
+4356 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 cpu 6 type 2 bkt 0 pc 0x18c4de304 lr 0x18c4de0c0
+      pc UIKitCore`-[_UITintColorVisitor _prepareToVisitView:changedSubview:previousWindow:previousSuperview:]+0x37c
+      lr UIKitCore`-[_UITintColorVisitor _prepareToVisitView:changedSubview:previousWindow:previousSuperview:]+0x138
+4377 K-freeze: SpringBoard tid 3126 st 0x4 ev 0 hint 0/0 pri 47 cpu 5 type 2 bkt 1 pc 0x1cdc61910 lr 0x1dfafe3b4
+      pc libsystem_kernel.dylib`___bsdthread_ctl+0x8
+      lr libsystem_pthread.dylib`__pthread_set_properties_self+0x74
+4378 K-freeze: SpringBoard tid 3127 st 0x4 ev 0 hint 0/0 pri 20 cpu 1 type 1 bkt 4 pc 0x1996134f0 lr 0x18a35631c
+      pc libsystem_malloc.dylib`__nanov2_free+0x94
+      lr CoreFoundation`-[__NSDictionaryM dealloc]+0xac
+4381 K-freeze: task backboardd pid 56 threads 31
+4386 K-freeze: backboardd tid 897 st 0x4 ev 0 hint 0/0 pri 93 cpu 4 type 2 bkt 0 pc 0x1cdc5cb58 lr 0x1cdc60224
+      pc libsystem_kernel.dylib`_mach_msg2_trap+0x8
+      lr libsystem_kernel.dylib`_mach_msg2_internal+0x4c
+4413 cpu 0
+         520 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         884 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1324 us  183abda0c  libswiftCore.dylib`__ZL52swift_conformsToProtocolMaybeInstantiateSuperclassesPKN5swift14TargetMetadataINS_9InProcessEEEPKNS_24TargetProtocolDescriptorIS1_EEb+0x8c4
+        1410 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2045 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2213 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3634 us  1dfa47698  libsystem_platform.dylib`__platform_strlen+0x58
+        5381 us  fffffff007ad59c8  K:__ZN12_GLOBAL__N_18spi_fifoEPKhPhjPj+0x94
+4414 cpu 1
+          28 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+          82 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         583 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         767 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         949 us  fffffff00797ddf0  K:_os_ref_retain_internal+0x0
+        1177 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2281 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3943 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4415 cpu 2
+         166 us  189309a54  Foundation`-[NSConcreteMapTable assign:key:value:isNew:]+0x4c
+         754 us  1dfafbcc4  libsystem_pthread.dylib`_start_wqthread+0x0
+         849 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1075 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3513 us  18a159b44  CoreServices`__ZNSt3__112__hash_tableIP13objc_selectorNS_4hashIS2_EENS_8equal_toIS2_EENS_9allocatorIS2_EEE4findIS2_EENS_15__hash_iteratorIPNS_11__hash_nodeIS2_PvEEEERKT_+0x80
+        3979 us  18a355dfc  CoreFoundation`___CFSearchStringROM+0x60
+        5039 us  fffffff00734ca8c  K:_hw_lck_ticket_contended+0x6c
+        5139 us  1aac3537c  CoreServicesStore`__ZNK8CSStore25Store7getUnitEPKNS_5TableEj+0x78
+4416 cpu 3
+         250 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         282 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         341 us  fffffff00730beb0  K:_ipc_mqueue_init+0x0
+         388 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         941 us  18a35bb40  CoreFoundation`_CF_IS_OBJC+0x20
+        1699 us  fffffff0056901b0  K:?
+        3681 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        5108 us  18a35473c  CoreFoundation`__CFRuntimeCreateInstance+0xd0
+4417 cpu 4
+        1008 us  fffffff0074b71ac  K:_pmap_update_cache_attributes_locked+0x4d0
+       10194 us  fffffff00746b550  K:_vm_page_grab_options+0xd8
+       11009 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+       11083 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       12023 us  fffffff0077c1530  K:_kqworkloop_update_threads_qos+0x0
+       12672 us  18a3552cc  CoreFoundation`___CFStringCreateImmutableFunnel3+0x390
+       13684 us  1825c6c30  libobjc.A.dylib`_objc_msgSend+0x30
+       23697 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4418 cpu 5
+         830 us  18dcfc4e0  UIKitCore`_objc_msgSend$_allowsSkippingLayout+0x0
+        1742 us  18dd1fe00  UIKitCore`_objc_msgSend$_enrolledBindablePointersAsCopy:+0x0
+        4399 us  1825ce428  libobjc.A.dylib`__ZN11objc_object16rootAutorelease2Ev+0x4
+        6004 us  18a35023c  CoreFoundation`___CFStringHash+0x1b8
+        6020 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6043 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6407 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6967 us  199613c30  libsystem_malloc.dylib`__xzm_xzone_malloc_tiny+0xfc
+4419 cpu 6
+        4523 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        5982 us  18c4de304  UIKitCore`-[_UITintColorVisitor _prepareToVisitView:changedSubview:previousWindow:previousSuperview:]+0x37c
+        7063 us  1dfa4be4c  libsystem_platform.dylib`_os_unfair_lock_unlock$VARIANT$armv81+0x14
+       11297 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       11630 us  1996136a8  libsystem_malloc.dylib`__nanov2_free+0x24c
+       14104 us  18a34ff84  CoreFoundation`-[__NSDictionaryM objectForKey:]+0x2c
+       14192 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       14421 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4420 cpu 7
+         753 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         762 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         818 us  1b3bf9cb4  HangTracer`_checkForHangWithUserMovedAwayAndRecentAssertions+0xf4
+        2198 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6514 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6578 us  19961169c  libsystem_malloc.dylib`_xzm_good_size+0x60
+        7699 us  191a854e0  libdispatch.dylib`_firehose_client_push_notify_async$VARIANT$armv81+0x4c
+        7801 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4421 K-freeze: dump done
+##### /mnt/c/Users/<user>/Desktop/HakiOS/logs/stage2b-v90b-run1/run-records.txt slide 0x12b54000
+3702 K-freeze: dump (backboardd: no GPU submit for 30076 ms, HID +6 in 5 s), vm_kernel_slide 0
+3703 K-freeze: task SpringBoard pid 27 threads 25
+3704 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 cpu 5 type 2 bkt 0 pc 0x1a22b5f60 lr 0x1a2bdde94
+      pc BaseBoard`-[BSDateFormatterCache formatDateAsLongYMDHMSZPosixLocaleWithDate:]+0x0
+      lr SpringBoardFoundation`-[SBFAuthenticationAssertion succinctDescriptionBuilder]+0xc8
+3711 K-freeze: SpringBoard tid 1887 st 0x4 ev 0 hint 0/0 pri 20 cpu 0 type 1 bkt 4 pc 0x1de2d4b58 lr 0x1de2d8224
+      pc libsystem_kernel.dylib`_mach_msg2_trap+0x8
+      lr libsystem_kernel.dylib`_mach_msg2_internal+0x4c
+3726 K-freeze: SpringBoard tid 3024 st 0x4 ev 0 hint 0/0 pri 20 cpu 4 type 2 bkt 4 pc 0x1de2d48e8 lr 0x1f0176580
+      pc libsystem_kernel.dylib`___workq_kernreturn+0x8
+      lr libsystem_pthread.dylib`__pthread_wqthread+0x168
+3728 K-freeze: SpringBoard tid 3029 st 0x1 ev 0xfffffff561147a80 hint 15/0 pri 31 cpu -1 type 0 bkt 3 pc 0 lr 0 sp 0
+3729 K-freeze: task backboardd pid 56 threads 30
+3759 K-freeze: backboardd tid 3013 st 0x1 ev 0xfffffff560f96c00 hint 15/0 pri 31 cpu -1 type 0 bkt 3 pc 0 lr 0 sp 0
+3760 cpu 0
+          21 us  19a4179e0  Foundation`_objc_msgSend$replacementObjectForKeyedArchiver:+0x0
+          91 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         126 us  1b32558ec  libsystem_trace.dylib`__os_log_find+0x50
+         194 us  1a9c96220  libsystem_malloc.dylib`_malloc_default_zone+0x0
+         274 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         300 us  19a9d8bf8  CoreFoundation`___NSDictionaryM_new+0x0
+         353 us  1abc671b4  MediaPlayer(+0x4731b4, outside __TEXT)
+         425 us  1bbf7de04  dyld`__ZNK15DyldSharedCache13forEachRegionEU13block_pointerFvPKvyyjjyRbE+0xd4
+3761 cpu 1
+         233 us  fffffff0056fa930  K:?
+        1469 us  fffffff0074d63b8  K:_kernel_preempt_check+0x30
+        1672 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        1896 us  19a9cba38  CoreFoundation`___CFStringChangeSizeMultiple+0x83c
+        2088 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        2576 us  1f00bf424  libsystem_platform.dylib`__platform_memmove+0x234
+        2724 us  fffffff007319f44  K:_convert_port_name_to_voucher+0xb0
+        2875 us  192c3eec4  libobjc.A.dylib`_objc_msgSendSuper2+0x84
+3762 cpu 2
+         361 us  1999876d8  Foundation`-[NSObject(NSArchiverCallBack) classForArchiver]+0x0
+        1242 us  1de2d9910  libsystem_kernel.dylib`___bsdthread_ctl+0x8
+        1342 us  1f01cab78  libxpc.dylib`__xpc_connection_mach_event+0x744
+        1462 us  1a9c8babc  libsystem_malloc.dylib`__xzm_xzone_malloc+0x1c
+        1902 us  1de2d48c0  libsystem_kernel.dylib`_kevent_id+0x8
+        3138 us  fffffff0073a1e40  K:_thread_update_servicer_iotier_override+0x0
+        3605 us  19a9cc0f0  CoreFoundation`__CFRelease+0x11c
+        4298 us  fffffff00734cfe0  K:_hw_spin_compute_timeout+0xc
+3763 cpu 3
+         387 us  1a9c8baa4  libsystem_malloc.dylib`__xzm_xzone_malloc+0x4
+        2917 us  fffffff0073491c0  K:_lck_rw_lock_exclusive+0xd0
+        2955 us  1a9c8e76c  libsystem_malloc.dylib`_xzm_malloc_inline+0xdc
+        3240 us  fffffff0073493c4  K:_lck_rw_lock_shared+0x4
+        3441 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        3494 us  fffffff00734b6d4  K:_add_held_rwlock_slow+0x68
+        3587 us  fffffff0074d6438  K:_memcmp_zero_ptr_aligned+0x58
+        3616 us  fffffff0073be1f0  K:_zone_meta_find_and_clear_bit+0x7c
+3764 cpu 4
+        5640 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        5776 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6084 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6110 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6191 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6397 us  fffffff0073b0cf4  K:_zfree_ext+0xe0
+        6513 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6710 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3765 cpu 5
+         129 us  192c3ec90  libobjc.A.dylib`_objc_msgSend+0x90
+         203 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1431 us  fffffff0074bebb8  K:_mach_syscall+0x8c
+        1568 us  1b92825e0  Accounts`_objc_msgSend$defaultCenter+0x0
+        1693 us  fffffff007306b64  K:_ipc_kmsg_copyin_from_user+0x0
+        1792 us  fffffff00734a868  K:_lck_rw_done+0x10
+        2046 us  1999d3074  Foundation`-[NSXPCEncoder set_connection:]+0x8
+        2487 us  fffffff007ab4df4  K:__ZN12_GLOBAL__N_19hostAwaitERKNS_7UfsSlotEjyPjPKvj+0x130
+3766 cpu 6
+         233 us  fffffff00734ca8c  K:_hw_lck_ticket_contended+0x6c
+         265 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         299 us  fffffff007ab4d68  K:__ZN12_GLOBAL__N_19hostAwaitERKNS_7UfsSlotEjyPjPKvj+0xa4
+         316 us  fffffff0074d53f8  K:_ml_get_timebase+0x1c
+         854 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1096 us  192c3ec90  libobjc.A.dylib`_objc_msgSend+0x90
+        1157 us  19a9f8cd4  CoreFoundation`___CFStringAppendFormatCore+0x1468
+        1415 us  1f54ae8e4  WirelessProximity`-[WPClient state]+0x0
+3767 cpu 7
+        2079 us  100883248  nonDSC
+        2274 us  fffffff007833ae0  K:_ubc_cs_blob_get+0x4c
+        2744 us  1a7c4f054  IMFoundation`func_1950fb054+0x0 (unnamed)
+        2854 us  19aa438b4  CoreFoundation`-[NSObject(NSKindOfAdditions) isNSCFConstantString__]+0x0
+        3320 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        3341 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        3990 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        4084 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3768 K-freeze: dump done
+3917 K-freeze: dump (stall: no frame for 50 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+3918 K-freeze: task SpringBoard pid 27 threads 27
+3919 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 cpu 7 type 2 bkt 0 pc 0x1de2d49cc lr 0x1de2d8e80
+      pc libsystem_kernel.dylib`__kernelrpc_mach_vm_deallocate_trap+0x8
+      lr libsystem_kernel.dylib`_mach_vm_deallocate+0x54
+3946 K-freeze: task backboardd pid 56 threads 29
+3954 K-freeze: backboardd tid 861 st 0x4 ev 0 hint 0/0 pri 54 cpu 6 type 2 bkt 0 pc 0x1de2d4b58 lr 0x1de2d8224
+      pc libsystem_kernel.dylib`_mach_msg2_trap+0x8
+      lr libsystem_kernel.dylib`_mach_msg2_internal+0x4c
+3978 K-freeze: backboardd tid 3137 st 0x1 ev 0xfffffff560f38a80 hint 15/0 pri 31 cpu -1 type 0 bkt 3 pc 0 lr 0 sp 0
+3979 cpu 0
+         551 us  fffffff007ad59d8  K:__ZN12_GLOBAL__N_18spi_fifoEPKhPhjPj+0xa4
+         667 us  fffffff0074d53fc  K:_ml_get_timebase+0x20
+         928 us  fffffff0074d53fc  K:_ml_get_timebase+0x20
+        1288 us  fffffff0074d53fc  K:_ml_get_timebase+0x20
+        1441 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1544 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1601 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2587 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3980 cpu 1
+          14 us  fffffff00733edb4  K:_kalloc_ext+0x0
+          38 us  fffffff005a081e4  K:?
+          48 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+          94 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         138 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         178 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         227 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         274 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3981 cpu 2
+          73 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         135 us  192c42f54  libobjc.A.dylib`_objc_opt_isKindOfClass+0x0
+         753 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1236 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        1498 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3471 us  192c463c0  libobjc.A.dylib`__ZN19AutoreleasePoolPage3addEP11objc_object+0x100
+        3507 us  1b3256980  libsystem_trace.dylib`__os_log+0xa4
+        4964 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3982 cpu 3
+          24 us  fffffff0073076c0  K:_ipc_kmsg_copyin_from_user+0xb5c
+         199 us  fffffff0077beb34  K:_kqworkloop_get_or_create+0x7c
+         300 us  fffffff00746d8b8  K:_vm_page_free_list+0x608
+         559 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         630 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         692 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         745 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         811 us  fffffff007396b7c  K:_thread_get_mach_voucher+0x38
+3983 cpu 4
+         153 us  fffffff0074b1f98  K:_pmap_clear_refmod_options+0x0
+         442 us  1a9ca30f8  libsystem_malloc.dylib`_nanov2_malloc$VARIANT$armv81+0xf8
+        5263 us  fffffff0074d6400  K:_memcmp_zero_ptr_aligned+0x20
+        5926 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6102 us  fffffff007403c88  K:_vm_fault_pmap_enter_with_object_lock+0x0
+        6236 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6463 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6501 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3984 cpu 5
+        3210 us  fffffff007a61540  K:_hakios_prz_write+0xa8
+        6257 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6513 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6527 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        6597 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6637 us  fffffff00779f698  K:_workq_park_and_unlock+0x828
+        7842 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        8267 us  fffffff0074d2ec0  K:_machine_idle+0x100
+3986 cpu 6
+          24 us  192c3d068  libobjc.A.dylib`_objc_retain_x0+0x10
+         153 us  1a9c8b4f0  libsystem_malloc.dylib`__nanov2_free+0x94
+         184 us  1b9beee00  FrontBoard`___123-[FBSceneWorkspace _enqueueObserverCalloutsForScene:eventName:preferInternal:sceneObserverBlock:sceneManagerObserverBlock:]_block_invoke_2+0x29c
+         328 us  fffffff00733edb4  K:_kalloc_ext+0x0
+         415 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         451 us  fffffff007466ad0  K:_vm_page_lookup+0x310
+         492 us  1a20f2df0  libdispatch.dylib`_dispatch_source_merge_data$VARIANT$armv81+0x10
+         516 us  fffffff0074b3bdc  K:_arm_clear_fast_fault+0x5a8
+3988 cpu 7
+          54 us  10486fdb4  nonDSC
+          69 us  104676558  nonDSC
+          95 us  1a20e922c  libdispatch.dylib`__dispatch_queue_wakeup$VARIANT$armv81+0x24c
+         122 us  1a20e66f0  libdispatch.dylib`__dispatch_lane_serial_drain$VARIANT$armv81+0xa0
+         157 us  1a73da768  CalendarFoundation(+0x8a768, outside __TEXT)
+         369 us  1a9c8bff4  libsystem_malloc.dylib`__xzm_free+0x140
+         393 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         455 us  fffffff0074d5d98  K:__bcopyout+0x3c
+3989 K-freeze: dump done
+4151 K-freeze: dump (stall: no frame for 49 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+4152 K-freeze: task SpringBoard pid 27 threads 24
+4177 K-freeze: task backboardd pid 56 threads 30
+4193 K-freeze: backboardd tid 902 st 0x4 ev 0 hint 0/0 pri 37 cpu 4 type 2 bkt 2 pc 0x104858b8c lr 0x1046b06a8
+      pc nonDSC
+      lr nonDSC
+4206 K-freeze: backboardd tid 3137 st 0x1 ev 0xfffffff560f38a80 hint 15/0 pri 31 cpu -1 type 0 bkt 3 pc 0 lr 0 sp 0
+4208 cpu 0
+         515 us  19a9cce70  CoreFoundation`___CFBasicHashAddValue+0x294
+        2523 us  1bbf7df34  dyld`_strncmp+0xc4
+        4530 us  fffffff00757a6d8  K:_vnode_getattr+0x284
+        6540 us  1a9c8bca0  libsystem_malloc.dylib`__xzm_xzone_malloc_tiny+0x16c
+        8023 us  19a9c9054  CoreFoundation`_isEqualToString+0x2c
+       10552 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       11136 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       12064 us  19a9c8140  CoreFoundation`___CFStringHash+0xbc
+4209 cpu 1
+        1034 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2036 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2348 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+        2363 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3242 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        4194 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        4847 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        8377 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4210 cpu 2
+         389 us  192c3ec94  libobjc.A.dylib`_objc_msgSend+0x94
+        2046 us  1c3dea060  BiomeLibrary`_objc_msgSend$syncPolicyForInFocus+0x0
+        2396 us  19a9d0d80  CoreFoundation`____CFBasicHashFindBucket_Linear+0x84
+        4407 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        4510 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        8798 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        9416 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       13797 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4211 cpu 3
+        1164 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1202 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2204 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       10317 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       11290 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       12158 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       12326 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       13676 us  fffffff00743baa4  K:_vm_map_store_lookup_entry_rb+0x10
+4212 cpu 4
+        1051 us  fffffff0074d5c30  K:__bcopyin+0x1c
+        3592 us  106005e90  nonDSC
+        5651 us  104858b8c  nonDSC
+        6854 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7836 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7892 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7922 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7968 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4213 cpu 5
+         484 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         601 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         718 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         788 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         835 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         952 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1080 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1261 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4214 cpu 6
+        5997 us  fffffff00738c0f4  K:_hk_dump_tasks+0x2e0
+        6095 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6118 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6235 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6352 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6483 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        8238 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        8860 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4215 cpu 7
+         233 us  10661e940  nonDSC
+         286 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1846 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        2579 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3493 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3541 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3552 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3812 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4216 K-freeze: dump done
+4407 K-freeze: dump (stall: no frame for 45 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+4408 K-freeze: task SpringBoard pid 27 threads 24
+4409 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 cpu 5 type 2 bkt 0 pc 0x1de2d5120 lr 0x1999dfdb8
+      pc libsystem_kernel.dylib`_close+0x8
+      lr Foundation`__NSReadBytesFromFileWithExtendedAttributes+0x3fc
+4432 K-freeze: SpringBoard tid 3128 st 0x4 ev 0 hint 0/0 pri 20 cpu 3 type 1 bkt 4 pc 0x1de2d49cc lr 0x1de2d8e80
+      pc libsystem_kernel.dylib`__kernelrpc_mach_vm_deallocate_trap+0x8
+      lr libsystem_kernel.dylib`_mach_vm_deallocate+0x54
+4433 K-freeze: task backboardd pid 56 threads 31
+4438 K-freeze: backboardd tid 861 st 0x4 ev 0 hint 0/0 pri 93 cpu 7 type 2 bkt 0 pc 0x1de2d4b58 lr 0x1de2d8224
+      pc libsystem_kernel.dylib`_mach_msg2_trap+0x8
+      lr libsystem_kernel.dylib`_mach_msg2_internal+0x4c
+4449 K-freeze: backboardd tid 902 st 0x4 ev 0 hint 0/0 pri 37 cpu 1 type 1 bkt 2 pc 0x104718e94 lr 0x10471884c
+      pc nonDSC
+      lr nonDSC
+4465 cpu 0
+          47 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         179 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         239 us  19a9f95e0  CoreFoundation`___CFStringAppendFormatCore+0x1d74
+         390 us  fffffff0077c2fc0  K:_kevent_modern_callback+0x64
+         421 us  19a9f0b34  CoreFoundation`-[__NSSetM addObject:]+0x1d0
+         481 us  192c3ec00  libobjc.A.dylib`_objc_msgSend+0x0
+         527 us  fffffff007af6084  K:_workq_setup_thread+0x1e8
+         565 us  19cb5007c  UIKitCore`-[UIView _updateSafeAreaInsets]+0x0
+4466 cpu 1
+         234 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         356 us  fffffff0073a6f98  K:_turnstile_update_inheritor+0x1c
+         375 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         506 us  fffffff0073b0c5c  K:_zfree_ext+0x48
+         643 us  fffffff0074667c4  K:_vm_page_lookup+0x4
+         763 us  19bf882d8  QuartzCore`__ZN2CA8AttrList18splice_shared_nodeEPNS0_4NodeE+0x0
+        1126 us  19a9c7d2c  CoreFoundation`__CFNonObjCRetain+0x0
+        1561 us  fffffff00758a344  K:_throttle_lowpri_io+0xc
+4467 cpu 2
+         265 us  19a9d1628  CoreFoundation`_CFEqual+0x3bc
+         480 us  199981684  Foundation`-[NSConcreteMapTable objectForKey:]+0x6c
+         631 us  1a9c8bcf0  libsystem_malloc.dylib`__xzm_xzone_malloc_tiny+0x1bc
+         767 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         779 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+         890 us  fffffff0077c3000  K:_kevent_cleanup+0x10
+        1381 us  1a9c895f8  libsystem_malloc.dylib`_nanov2_good_size+0x0
+        1881 us  fffffff0074b2f18  K:_arm_force_fast_fault_with_flush_range+0x7ec
+4468 cpu 3
+         341 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         369 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         747 us  2186ad268  RunningBoard`+[RBProcessMonitor _clientStateForServerState:process:]+0x38
+         820 us  19a40a460  Foundation`_objc_msgSend$description+0x0
+        1351 us  1a9ca3580  libsystem_malloc.dylib`_nanov2_calloc$VARIANT$armv81+0x124
+        1975 us  fffffff005a03ca8  K:?
+        3151 us  1a9e97058  libc++.1.dylib`__ZNSt3__112__next_primeEm+0x0
+       10960 us  fffffff00743bae8  K:_vm_map_store_lookup_entry_rb+0x54
+4469 cpu 4
+        5666 us  104718e94  nonDSC
+        5878 us  1047e3dd8  nonDSC
+        6137 us  1a9cbf7fc  libswiftos.dylib`_$s2os6LoggerVMa+0x0
+        6827 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        6960 us  19e67bf0c  SwiftUI`func_18bb27ee8+0x24 (unnamed)
+        9892 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       10009 us  1f01f15b0  libxpc.dylib`____xpc_activity_dispatch_block_invoke.116.cold.5+0x1d0
+       10067 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4470 cpu 5
+          92 us  19cd40990  UIKitCore`__UIPanGestureRecognizerCommonInit+0xa0
+         590 us  fffffff0073488ec  K:_lck_rw_assert+0x0
+         623 us  1a20f7840  libdispatch.dylib`__dispatch_event_loop_leave_deferred$VARIANT$armv81+0xdc
+         806 us  fffffff0074d2ec0  K:_machine_idle+0x100
+         951 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1098 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        1210 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        3982 us  192c3ec30  libobjc.A.dylib`_objc_msgSend+0x30
+4471 cpu 6
+        2736 us  19a9cdb4c  CoreFoundation`__CFRetain+0x50
+        5467 us  fffffff0074d2ec0  K:_machine_idle+0x100
+        7381 us  10469c100  nonDSC
+        8391 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       10105 us  fffffff00734a858  K:_lck_rw_done+0x0
+       11055 us  fffffff0074b71ac  K:_pmap_update_cache_attributes_locked+0x4d0
+       11640 us  1a9ca40e4  libsystem_malloc.dylib`_nanov2_find_block_and_allocate$VARIANT$armv81+0x188
+       12391 us  1a22f19cc  BaseBoard`_objc_msgSend$_isMutable+0xc
+4472 cpu 7
+         384 us  fffffff0074b71ac  K:_pmap_update_cache_attributes_locked+0x4d0
+        7320 us  fffffff0074b04f4  K:_pmap_enter_pte+0xb0
+        9480 us  fffffff00746b4bc  K:_vm_page_grab_options+0x44
+       10391 us  fffffff0074d2774  K:_ml_set_interrupts_enabled_with_debug+0x50
+       10414 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       11547 us  192c3ec30  libobjc.A.dylib`_objc_msgSend+0x30
+       11570 us  fffffff0074d2ec0  K:_machine_idle+0x100
+       12112 us  fffffff0074d2ec0  K:_machine_idle+0x100
+4473 K-freeze: dump done

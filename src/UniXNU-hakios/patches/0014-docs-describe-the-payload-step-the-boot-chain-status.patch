@@ -1,0 +1,145 @@
+From bcc3289abebe46d0e5403d3108943b162116586d Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 20:39:48 +0800
+Subject: [PATCH 014/319] docs: describe the payload step, the boot chain
+ status and host support
+
+State which stages are observed on hardware, the current limits, that
+the userdata payload packaging is under development, and that only the
+kernel step and --skip-setup are known to need macOS.
+---
+ README.md        |  7 +++---
+ docs/building.md | 60 +++++++++++++++++++++++++++++++++++++-----------
+ 2 files changed, 49 insertions(+), 18 deletions(-)
+
+diff --git a/README.md b/README.md
+index a483270..8d2a05b 100644
+--- a/README.md
++++ b/README.md
+@@ -15,10 +15,9 @@
+ 
+ An independent project to run Darwin/XNU userland on non-Apple ARM64 hardware through UEFI.
+ 
+-Work in progress, released in a hurry. There is no documented build yet: the scripts are not generic,
+-and you will have to work out how to build it yourself. The development host is macOS.
+-
+-Building: [docs/building.md](docs/building.md).
++Work in progress. The `unixnu` driver builds the kernel, the UniXNU package, the device firmware and the
++boot image (developed on macOS, other hosts untested), see [docs/building.md](docs/building.md). The boot payload (kernel, device tree and
++config) is built by the same driver. Packaging of the userdata payload is under development.
+ 
+ Device adaptations are separate projects:
+ 
+diff --git a/docs/building.md b/docs/building.md
+index 15f8392..9724bdf 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -4,12 +4,15 @@ This describes the `unixnu` build driver. The project was released in a hurry: t
+ only the boot image step has been checked end to end, and the kernel, package and firmware steps
+ call scripts that still carry assumptions from the old single repository. Expect to read logs.
+ 
+-The development host is macOS. Boot images are only ever started with `fastboot boot`. Nothing here
+-flashes a device.
++The driver is developed and tested on macOS. Whether another host works is not known: the kernel step builds
++with Xcode (`xcodebuild`, the iphoneos SDK) and `--skip-setup` uses `hdiutil`, so those two need macOS. The firmware,
++payload and boot image steps use Python, git, LLVM, EDK II, mtools and dtc, and have only been run on macOS.
++Boot images are only ever started with `fastboot boot`. Nothing here flashes a device.
+ 
+ ## Requirements
+ 
+-- macOS, Python 3.11 or newer (standard library only, nothing to install with pip)
++- macOS (see above), Python 3.11 or newer (standard library only, nothing to install with pip)
++- Xcode for the kernel step, `hdiutil` for `--skip-setup`, `mtools` for the payload
+ - `git`, `make`, `cmake`, `ninja`, `unifdef`
+ - LLVM and lld from Homebrew (`clang`, `llvm-objcopy`, `llvm-nm`, `ld.lld`). The keg-only
+   `/opt/homebrew/opt/llvm/bin` is found without being on `PATH`.
+@@ -23,6 +26,9 @@ You also provide inputs that are never part of a repository:
+ | A Mu-Silicium checkout for the device (for sheng: uefi-sheng) | firmware, bootimg | `--uefi DIR` or `UNIXNU_UEFI` |
+ | The original decompressed kernelcache of the target OS | kernel (prelink) | `--kernelcache FILE` or `UNIXNU_KERNELCACHE` |
+ | A compiled device tree | bootimg | `--dtb FILE` or `UNIXNU_DTB` |
++| A trust cache bundle (optional) | payload | `--trust-cache FILE` |
++| A Data ramdisk seed (optional) | payload | `--data-ramdisk FILE` |
++| The platform seed of the device (not stored in any repository) | payload | `--unique-chip-id HEX` or `UNIXNU_UNIQUE_CHIP_ID` |
+ | Vendor firmware inputs of the board | firmware | board preflight scripts |
+ | An edk2 tree (Mu_Basecore) | package, firmware | fetched by default, or `--edk2 DIR` / `UNIXNU_EDK2` |
+ 
+@@ -76,7 +82,7 @@ the subcommand.
+ | `defconfig [NAME]` | Lists `configs/*_defconfig` of the device repository, or selects one into `out/<board>/.config`. |
+ | `fetch [NAME...] [--update]` | Fetches git sources and records the commits in `unixnu.lock`. `--update` ignores the lock. |
+ | `tree` | Assembles `out/<board>/tree`, the layout the build scripts expect. |
+-| `build [kernel] [package] [firmware] [prelink]` | Builds the steps (default: kernel, package, firmware). `prelink` repeats only the prelink. |
++| `build [kernel] [package] [firmware] [payload] [prelink]` | Builds the steps (default: all four). `prelink` repeats only the prelink. |
+ | `bootimg` | Packs BootShim, the firmware volume and the device tree into an Android boot image. |
+ | `status` | Shows the device, the configuration, and where every module comes from. |
+ | `clean` | Removes the build output of the board and keeps fetched sources. |
+@@ -100,11 +106,21 @@ AvailabilityVersions are fetched on demand.
+ board, applies the board's patches to edk2 for the build only (they are always reverted), and runs `build` with
+ the board's DSC and defines. `FD_BASE`, `FD_SIZE` and `FD_BLOCKS` come from the Mu-Silicium device config.
+ 
++**payload** builds the ramdisk of the boot image: a FAT volume with the CrabApple config, the prelinked kernel
++(`--kernel FILE`, default the kernel step output; optionally with the panic screen patched into a copy), the
++device tree sidecar generated by the board script, and the optional trust cache and Data seed. The kernel command
++line comes from `board.toml` plus any `--kernel-arg NAME=VALUE`. The result is `out/<board>/payload/payload.img`
++with a `payload.json` report. The volume is written with mtools without mounting. The device tree contains a
++random seed, so the payload differs between runs. The loader (DarwinBoot) is part of the firmware volume, and the
++IPSW is not read by this step: its inputs are the kernel, which comes from the original kernelcache, and the
++files you provide. `--skip-setup` marks Setup as done in a copy of the Data seed given with `--data-ramdisk`, so the Hello pages are skipped.
++The userdata payload (the Data seed itself) is not built here; its packaging is under development.
++
+ **bootimg** compiles the BootShim, appends the firmware volume, compresses it with gzip, appends the device
+ tree (after adding the board's `dtb_node` entries), and runs `mkbootimg.py` with the parameters of the
+ Mu-Silicium device config. It unpacks the result and compares every part with its input, so a mismatch fails
+-the build. The output is deterministic. A ramdisk (the payload image) is optional with `--ramdisk FILE`; the
+-payload step is not part of the driver yet.
++the build. The output is deterministic. The ramdisk is the output of the payload step when it exists, or `--ramdisk FILE`,
++or empty with `--ramdisk none`.
+ 
+ ## Local development
+ 
+@@ -136,6 +152,8 @@ a build that uses them is not reproducible.
+ | `[firmware]` | `config` (name of `Resources/Configs/<name>.toml`), `dsc`, `fd` (path of the result, `{target}` is replaced), `packages` (`{uefi}`, `{edk2}`, `{tree}` are replaced), `preflight`, `patches` |
+ | `[firmware.defines]` | extra `-D` definitions |
+ | `[bootimg.image]` | overrides of the image parameters (`base`, `kernel_offset`, `tags_offset`, `pagesize`, `header_version`) |
++| `[payload]` | `volume`, `size_mib`, `loader` (`firmware`), `title`, `dram_size`, `panic_screen`, `trust_cache_sha256` (accepted bundles), `kernel_args` |
++| `[payload.adt]` | `tool`, `chip_id`, `owned_memory_size`, `root_match_volume_uuid`, `cpu_regs`, `psci_method`, `packed_data_ramdisk`, `ipad_identity`, `unique_chip_id = "required"` |
+ | `[[bootimg.dtb_node]]` | `path` and `props` (`name`, `type`, `value`) added to the device tree |
+ 
+ `examples/device` is a complete sample. It is marked `example = true`, and `build` and `bootimg` refuse to run
+@@ -164,12 +182,26 @@ Fetching uses `git fetch --depth 1 --filter=blob:none` and a cone sparse checkou
+ repository and ref. UniXNU repositories do not use submodules; the `submodules` key exists only for upstream
+ trees such as edk2. `unixnu.lock` in the device repository records the commit of every fetched source.
+ 
+-## Known limits
++## Status
++
++Observed on the Xiaomi Pad 6S Pro with `fastboot boot` of an image built by the driver (firmware compiled from
++source, payload with a prelinked kernel, trust cache and Data seed supplied as inputs):
+ 
+-- Only the boot image step has been verified end to end: with the same inputs it reproduced a previously built
+-  image byte for byte. It has no ramdisk and has not been started on hardware.
+-- The kernel, package and firmware steps pass the work to the existing scripts through the build tree. They
+-  were wired up but not run from scratch here. The xnu patch series applies to a pristine tag.
+-- Many scripts in `scripts/` still use the old layout (`build/`, `.cache/`, `refer/`) and are meant to be
+-  generalized later.
+-- The payload (ramdisk) packaging is not part of the driver yet.
++| Stage | State |
++| --- | --- |
++| Stock ABL loads the boot image, BootShim starts the UEFI firmware | works |
++| UEFI (Silicium) and CrabApple | works; Silicium stalls at random and a retry of the same image starts it |
++| CrabApple finds and loads the payload volume (ramdisk) | works |
++| XNU and userland | reached with images from the earlier workflow; not yet recorded for driver-built images |
++
++## Limits
++
++- The kernel step needs prebuilt static libraries (corecrypto, ArmCpu, NativeUfs, NativeAES, NativeAdreno and
++  others) that separate scripts produce. Running them from the driver is planned. Meanwhile pass an existing
++  prelinked kernel with `--kernel`.
++- The firmware step needs the vendor binaries of the board (`Binaries/<board>`), and the board preflight script
++  still expects the old layout, so use `--skip-preflight`.
++- The firmware volume differs between two builds from the same sources. The boot image is deterministic for the
++  same firmware volume, device tree and ramdisk.
++- Many scripts in `scripts/` still use the old layout (`build/`, `.cache/`, `refer/`) and are being generalized.
++- The userdata payload (the Data seed) is an input. Its packaging is under development.
+-- 
+2.43.0
+

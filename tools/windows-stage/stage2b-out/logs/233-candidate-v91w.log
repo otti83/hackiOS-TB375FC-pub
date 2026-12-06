@@ -1,0 +1,16 @@
+== repo: mt6897-uefi 99f1bc4846b6097ed5c68e83a26a23b72726ca18
+?? loader/avbfooter.py
+== stock: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05
+== FD: ebc1608f8d8304287f8323ea4a64307110902b299452cd0318302bdbe9ab189f
+== payload: 684dbc4edde015842e480c8fd81f624f537bf26fc4e1ea5dbb643d6f981c5760
+build.sh: tb375fc: 66124 bytes in build/loader/mtkloader.bin
+== loader: a9f7e4cd926cbc5363c43d48089b806648492db8778cf1737c2c96f79a779c67 (v4: a9f7e4cd...)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-v91w.img: header v4, 31895552 bytes (program 66124, Image 35154432, payload 630128, UEFI payload 17336768 at 0x2261000 -> 0x66f00000, inflated 53389760, kernel gz 31890976)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-full-v91w.bin: 67108864 bytes: image 31895552, vbmeta 1664 at 0x1e6b000 (stock: image 16433152, vbmeta at 0xfac000), footer v1.0
+== verify: == ALL PASSED
+INFO  display variant: -alpha (per-pixel alpha switched off in SEC)
+== inflated kernel field: 53389760 bytes (limit: the proven 54,231,360; v4 42,518,224) -> OK
+4bd46d1fe2f98f2c266feccc86f6069217e6052cce761fe18c6827f86a0d41bc  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-full-v91w.bin
+f24a36345076cb65f443e27014557068032a60f17fd76d2efbb6d2c069d23e06  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-v91w.img
+a9f7e4cd926cbc5363c43d48089b806648492db8778cf1737c2c96f79a779c67  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/mtkloader-payload-v91w.bin
+?? loader/avbfooter.py

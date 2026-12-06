@@ -1,0 +1,40 @@
+From 603a7b79f699af885d2aa6854d9fce0e09fd674b Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 20:50:44 +0800
+Subject: [PATCH 260/319] docs: keep baseband catalog and submodule revisions
+ aligned
+
+---
+ docs/porting/baseband.md    | 2 ++
+ docs/zh/porting/baseband.md | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/docs/porting/baseband.md b/docs/porting/baseband.md
+index 70d2418..59fc372 100644
+--- a/docs/porting/baseband.md
++++ b/docs/porting/baseband.md
+@@ -65,6 +65,8 @@ Challenge, authentication and download preparation retain the owning client's ch
+ 
+ Add `QcomBaseband` to the device's existing component selection. Its normal archive command is `component:QcomBaseband`. For the Coachz IPA adapter, use `build-qcom-baseband.py --coachz` in the kernel archive recipe.
+ 
++When updating QcomBaseband, pin the same commit in `components.toml` and the main repository's `drivers/QcomBaseband` submodule.
++
+ From the resolved target tree after building XNU:
+ 
+ ```sh
+diff --git a/docs/zh/porting/baseband.md b/docs/zh/porting/baseband.md
+index b6d24cf..c98ca87 100644
+--- a/docs/zh/porting/baseband.md
++++ b/docs/zh/porting/baseband.md
+@@ -65,6 +65,8 @@ Coachz 使用原厂 FSG 后显示 IMEI、ICCID 和 modem 固件。有效 SIM 已
+ 
+ 将 `QcomBaseband` 加入设备已有的组件选择。普通归档命令为 `component:QcomBaseband`；Coachz 的 IPA 接线使用内核归档命令 `build-qcom-baseband.py --coachz`。
+ 
++更新 QcomBaseband 时，将 `components.toml` 与主仓库的 `drivers/QcomBaseband` submodule 固定到同一个提交。
++
+ XNU 构建完成后，在目标构建树运行：
+ 
+ ```sh
+-- 
+2.43.0
+

@@ -1,0 +1,45 @@
+From 2ced2d7340c4abb0df7bad81a7ac0fa79b6d6ec4 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 06:48:13 +0800
+Subject: [PATCH 160/319] fix(release): pass the board's firmware device tree
+ to the pack step and the firmware path to preflight scripts
+
+- cmd_release: [bootimg] dtb, relative to the build tree, is the device tree of the boot image.
+- firmware.build: preflight scripts get UNIXNU_UEFI, the firmware checkout of the run.
+---
+ scripts/unixnu/cli.py      | 5 ++++-
+ scripts/unixnu/firmware.py | 2 +-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/unixnu/cli.py b/scripts/unixnu/cli.py
+index e46f961..25773cf 100644
+--- a/scripts/unixnu/cli.py
++++ b/scripts/unixnu/cli.py
+@@ -297,7 +297,10 @@ def cmd_release(ctx):
+     args.steps = list(STEPS)
+     cmd_build(ctx)
+     log('step pack')
+-    args.fd = args.dtb = args.ramdisk = args.output = None
++    args.fd = args.ramdisk = args.output = None
++    # The boot image's device tree is built by a firmware preflight script; [bootimg] dtb names it relative to the build tree.
++    dtb = ctx.board.get('bootimg', {}).get('dtb')
++    args.dtb = str(ctx.tree / dtb) if dtb else None
+     cmd_bootimg(ctx)
+     log('step verify')
+     files = pipeline.outputs(ctx)
+diff --git a/scripts/unixnu/firmware.py b/scripts/unixnu/firmware.py
+index 5388f78..d30f8b4 100644
+--- a/scripts/unixnu/firmware.py
++++ b/scripts/unixnu/firmware.py
+@@ -30,7 +30,7 @@ def build(ctx, modules, uefi, edk2, target='DEBUG'):
+         log('firmware: initializing submodules of the Mu-Silicium checkout')
+         run(['git', '-C', uefi, 'submodule', 'update', '--init', '--depth', '1', '--', *fw['submodules']])
+     for script in [] if ctx.args.skip_preflight else fw.get('preflight', []):
+-        run(['python3', ctx.tree / script], cwd=ctx.tree, log_file=ctx.logs / 'firmware-preflight.log')
++        run(['python3', ctx.tree / script], cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(uefi)), log_file=ctx.logs / 'firmware-preflight.log')
+     defines = {'FD_BASE': hex(base), 'FD_SIZE': hex(size), 'FD_BLOCKS': str(size // 0x1000)}
+     defines.update({key: str(value) for key, value in fw.get('defines', {}).items()})
+     fields = {'uefi': str(uefi), 'edk2': str(edk2), 'tree': str(ctx.tree)}
+-- 
+2.43.0
+

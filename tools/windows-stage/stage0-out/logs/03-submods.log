@@ -1,0 +1,56 @@
+Submodule 'Mu_Basecore' (https://github.com/microsoft/mu_basecore.git) registered for path 'Mu_Basecore'
+Cloning into '/root/stage0/src/Mu-Silicium/Mu_Basecore'...
+Submodule path 'Mu_Basecore': checked out '7e2a44a7129856365a8d71eff83de38877b47e66'
+7e2a44a7129856365a8d71eff83de38877b47e66 Fri Sep 4 07:22:00 2026 -0700 [CHERRY-PICK] EmbeddedPkg: PrePiHobLib: Don't Duplicate Stack Hob Mem Alloc
+Submodule 'Common/Mu' (https://github.com/microsoft/mu_plus.git) registered for path 'Common/Mu'
+Cloning into '/root/stage0/src/Mu-Silicium/Common/Mu'...
+Submodule path 'Common/Mu': checked out 'd491bf02de6974425e247e4b7d33a99b6d66d225'
+Previous HEAD position was d491bf02 Rust Dependency: Update spin requirement from 0.10.0 to 0.12.3 (#936)
+HEAD is now at b39b6499 UefiTestingPkg: SmmPagingAudit: Support 5-level paging
+b39b64999b34e436a4cd04da7de7db5362b158fe Wed Nov 4 22:27:37 2026 -0800 UefiTestingPkg: SmmPagingAudit: Support 5-level paging
+--- mu_basecore .gitmodules
+[submodule "UnitTestFrameworkPkg/Library/CmockaLib/cmocka"]
+	path = UnitTestFrameworkPkg/Library/CmockaLib/cmocka
+	url = https://github.com/tianocore/edk2-cmocka.git
+[submodule "MdeModulePkg/Universal/RegularExpressionDxe/oniguruma"]
+	path = MdeModulePkg/Universal/RegularExpressionDxe/oniguruma
+	url = https://github.com/kkos/oniguruma
+[submodule "MdeModulePkg/Library/BrotliCustomDecompressLib/brotli"]
+	path = MdeModulePkg/Library/BrotliCustomDecompressLib/brotli
+	url = https://github.com/google/brotli
+[submodule "BaseTools/Source/C/BrotliCompress/brotli"]
+	path = BaseTools/Source/C/BrotliCompress/brotli
+	url = https://github.com/google/brotli
+	ignore = untracked
+[submodule "UnitTestFrameworkPkg/Library/GoogleTestLib/googletest"]
+	path = UnitTestFrameworkPkg/Library/GoogleTestLib/googletest
+	url = https://github.com/google/googletest.git
+[submodule "UnitTestFrameworkPkg/Library/SubhookLib/subhook"]
+	path = UnitTestFrameworkPkg/Library/SubhookLib/subhook
+	url = https://github.com/tianocore/edk2-subhook.git
+[submodule "MdePkg/Library/BaseFdtLib/libfdt"]
+	path = MdePkg/Library/BaseFdtLib/libfdt
+	url = https://github.com/devicetree-org/pylibfdt.git
+[submodule "MdePkg/Library/MipiSysTLib/mipisyst"]
+	path = MdePkg/Library/MipiSysTLib/mipisyst
+	url = https://github.com/MIPI-Alliance/public-mipi-sys-t.git
+[submodule "SecurityPkg/DeviceSecurity/SpdmLib/libspdm"]
+	path = SecurityPkg/DeviceSecurity/SpdmLib/libspdm
+	url = https://github.com/DMTF/libspdm.git
+--- mu_basecore submodule pins
+-e230f474b87134e8c6c85b630084c612057f253e BaseTools/Source/C/BrotliCompress/brotli
+-e230f474b87134e8c6c85b630084c612057f253e MdeModulePkg/Library/BrotliCustomDecompressLib/brotli
+-4ef89209a239c1aea328cf13c05a2807e5c146d1 MdeModulePkg/Universal/RegularExpressionDxe/oniguruma
+-cfff805481bdea27f900c32698171286542b8d3c MdePkg/Library/BaseFdtLib/libfdt
+-370b5944c046bab043dd8b133727b2135af7747a MdePkg/Library/MipiSysTLib/mipisyst
+-98ef964e1e9a0c39c7efb67143d3a13a819432e0 SecurityPkg/DeviceSecurity/SpdmLib/libspdm
+-1cc9cde3448cdd2e000886a26acf1caac2db7cf1 UnitTestFrameworkPkg/Library/CmockaLib/cmocka
+-86add13493e5c881d7e4ba77fb91c1f57752b3a4 UnitTestFrameworkPkg/Library/GoogleTestLib/googletest
+-83d4e1ebef3588fae48b69a7352cc21801cb70bc UnitTestFrameworkPkg/Library/SubhookLib/subhook
+--- mu_plus .gitmodules
+none
+--- DarwinBoot submodule
+Submodule 'drivers/DarwinBoot' (https://github.com/UniXNU/DarwinBoot.git) registered for path 'drivers/DarwinBoot'
+Cloning into '/root/stage0/src/UniXNU/drivers/DarwinBoot'...
+Submodule path 'drivers/DarwinBoot': checked out '3c75734014cdab0acd9541e88057b7606ee7ae08'
+3c75734014cdab0acd9541e88057b7606ee7ae08 Sun Nov 1 05:23:14 2026 +0800 feat(boot): accept arm64e MH_EXECUTE kernels and a separate root policy sidecar

@@ -1,0 +1,34 @@
+From 12ecfd194f1e213d6b8a5cca996c33ef773c5b3f Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 08:13:47 +0800
+Subject: [PATCH 108/319] fix(payload): pass the text fixups after the ipad
+ identity flag
+
+The text fixup loop landed inside the ipad_identity condition, between
+the if and its body, which leaves payload.py unparsable. Move it after
+the --ipad-identity append.
+---
+ scripts/unixnu/payload.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/unixnu/payload.py b/scripts/unixnu/payload.py
+index 9078bf0..6cd6e29 100644
+--- a/scripts/unixnu/payload.py
++++ b/scripts/unixnu/payload.py
+@@ -146,12 +146,12 @@ def build(ctx, kernel=None):
+     if addon:
+         command.append('--gpu-addon')
+     if adt.get('ipad_identity'):
++        command.append('--ipad-identity')
+     # Fixups of signed text (patches/xnu/native-text-fixup.patch) travel in /chosen/text-fixups, outside the 1000-byte command line.
+     for fixup in spec.get('text_fixups', []):
+         if not re.fullmatch(r'[A-Za-z0-9_.\-]{1,63},[0-9a-fA-F]{1,16},(?:[0-9a-fA-F]{2}){1,16},(?:[0-9a-fA-F]{2}){1,16}', fixup) or len(fixup) >= 160:
+             raise Error(f'malformed text fixup in board.toml [payload] text_fixups: {fixup}')
+         command += ['--text-fixup', fixup]
+-        command.append('--ipad-identity')
+     run(command, cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-adt.log')
+     initrd = 'initrd = "Payloads/scratch-data.img"\n' if data else ''
+     loader = '' if spec.get('loader', 'firmware') == 'firmware' else 'driver\npath = "Payloads/DarwinBoot.efi"\n'
+-- 
+2.43.0
+

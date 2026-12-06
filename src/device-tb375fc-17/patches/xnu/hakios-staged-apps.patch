@@ -1,0 +1,371 @@
+# HakiOS v92f (reviewer rounds 1-5): owner-staged-apps (alias hsa=1), ported from UniXNU-sheng zzzz-sheng-ipados27-bringup.patch: OS staged_system_apps as a read-only union over /Applications before the Data mount, and the LaunchServices database dropped at every boot.
+--- a/bsd/kern/kern_exec.c	2026-12-03 22:51:58.847284611 +0900
++++ b/bsd/kern/kern_exec.c	2026-12-03 22:51:58.848122908 +0900
+@@ -7981,6 +7981,350 @@
+ 	vnode_put(vp);
+ }
+ 
++/* HakiOS v92 (port of UniXNU-sheng owner-staged-apps, zzzz-sheng-ipados27-bringup.patch): the deletable system apps (Weather, Calendar,
++ * Notes, Clock, Maps, ...) ship in the OS volume's /private/var/staged_system_apps; a restore copies that directory into Data and the first
++ * boot's data migration (SystemAppMigrator) installs them. The owner Data seed marks the migration done, so the apps were never installed:
++ * their WidgetKit extensions did not exist and every default home screen widget stayed white. With boot-arg owner-staged-apps=1 (alias
++ * hsa=1) the sealed directory itself is shown as a read-only union view over /Applications, mounted while /private/var still resolves to
++ * the OS volume (the Data mount covers it next). The apps register as built-in system apps; their code is in the OS static trust cache.
++ * LaunchServices registers them only when it rebuilds its database, so the database files are dropped at every boot before lsd starts
++ * (a cache; lsd writes it back lazily, and these runs end without a clean shutdown). Never panics: failures only record a status. */
++volatile int hakios_staged_union_stage = 0;
++volatile int hakios_staged_union_status = -1;
++volatile int hakios_ls_drop_status = -1;
++volatile int hakios_ls_drop_errors = 0;
++static int
++hakios_staged_apps_on(void)
++{
++	uint32_t enabled = 0;
++	if (PE_parse_boot_argn("owner-staged-apps", &enabled, sizeof(enabled)) && enabled == 1) {
++		return 1;
++	}
++	enabled = 0;
++	return PE_parse_boot_argn("hsa", &enabled, sizeof(enabled)) && enabled == 1;
++}
++static void
++hakios_staged_union(proc_t p, user_addr_t scratch)
++{
++	if (!hakios_staged_apps_on()) {
++		return;
++	}
++	static const char source[] = "/private/var/staged_system_apps", point[] = "/Applications";
++	native_gpu_addon_mount(p, scratch, 0x800, source, sizeof(source), point, sizeof(point), "/Applications/Preferences.app/Info.plist",
++	    "/Applications/Weather.app/Info.plist", &hakios_staged_union_stage, &hakios_staged_union_status);
++	if (hakios_staged_union_stage == 3) {
++		/* mounted, but the sealed /Applications is not visible through it: take it down again (stage -3, status = unmount's error) */
++		struct unmount_args request = {.path = scratch + 0x800 + 0x20, .flags = 0};
++		int32_t result = 0;
++		hakios_staged_union_status = unmount(p, &request, &result);
++		hakios_staged_union_stage = -3;
++	}
++}
++static int
++hakios_ls_names(const char *path, const char *prefix, char (*names)[64], unsigned max, unsigned *found)
++{
++	/* The entries of directory path whose names start with prefix ("" for all but . and ..), at most max of them. */
++	vfs_context_t ctx = vfs_context_current();
++	vnode_t vp = NULLVP;
++	*found = 0;
++	int error = vnode_lookup(path, 0, &vp, ctx);
++	if (error) {
++		return error;
++	}
++	char *buffer = kalloc_data(4096, Z_WAITOK);
++	uio_t uio = buffer ? uio_create(1, 0, UIO_SYSSPACE, UIO_READ) : NULL;
++	if (!uio) {
++		error = ENOMEM;
++	}
++	int eof = 0;
++	const size_t prefix_length = strlen(prefix);
++	while (uio && !eof && *found < max) {
++		uio_reset(uio, uio_offset(uio), UIO_SYSSPACE, UIO_READ);
++		uio_addiov(uio, CAST_USER_ADDR_T(buffer), 4096);
++		int entries = 0;
++		const off_t before = uio_offset(uio);
++		if ((error = VNOP_READDIR(vp, uio, 0, &eof, &entries, ctx))) {
++			break;
++		}
++		const size_t used = 4096 - (size_t)uio_resid(uio);
++		if (!used) {
++			if (!eof) {
++				error = EINVAL;   /* nothing read, not at the end */
++			}
++			break;
++		}
++		if (!eof && uio_offset(uio) == before) {
++			error = EINVAL;   /* no progress */
++			break;
++		}
++		const size_t head = sizeof(struct dirent) - sizeof(((struct dirent *)0)->d_name);
++		size_t at = 0;
++		for (; at + head <= used && *found < max;) {
++			const struct dirent *entry = (const struct dirent *)(buffer + at);
++			if (entry->d_reclen < head || at + entry->d_reclen > used || head + (size_t)entry->d_namlen + 1 > entry->d_reclen) {
++				error = EINVAL;
++				break;
++			}
++			int bad = 0;
++			for (unsigned c = 0; c < entry->d_namlen; ++c) {
++				bad |= entry->d_name[c] == '/' || entry->d_name[c] == 0;
++			}
++			if (bad) {
++				error = EINVAL;
++				break;
++			}
++			const int dot = entry->d_name[0] == '.' && (entry->d_namlen == 1 || (entry->d_namlen == 2 && entry->d_name[1] == '.'));
++			if (!dot && entry->d_namlen < 64 && entry->d_namlen >= prefix_length && !memcmp(entry->d_name, prefix, prefix_length)) {
++				memcpy(names[*found], entry->d_name, entry->d_namlen);
++				names[(*found)++][entry->d_namlen] = 0;
++			}
++			at += entry->d_reclen;
++		}
++		if (!error && *found < max && at != used) {
++			error = EINVAL;   /* a fragment shorter than a record header is left */
++		}
++		if (error) {
++			break;
++		}
++	}
++	if (uio) {
++		uio_free(uio);
++	}
++	if (buffer) {
++		kfree_data(buffer, 4096);
++	}
++	vnode_put(vp);
++	return error;
++}
++static uint64_t
++hk_bp_int(const uint8_t *b, size_t n)
++{
++	uint64_t v = 0;
++	for (size_t i = 0; i < n; ++i) {
++		v = (v << 8) | b[i];
++	}
++	return v;
++}
++/* the offset of object idx (from the offset table), which must lie inside the object area [8, tbl) */
++static int
++hk_bp_obj(const uint8_t *buf, size_t len, size_t offsz, size_t tbl, uint64_t nobj, uint64_t idx, size_t *off)
++{
++	if (idx >= nobj) {
++		return 0;
++	}
++	const size_t at = tbl + (size_t)idx * offsz;
++	if (at + offsz > len - 32) {
++		return 0;
++	}
++	const uint64_t o = hk_bp_int(buf + at, offsz);
++	if (o < 8 || o >= tbl) {
++		return 0;
++	}
++	*off = (size_t)o;
++	return 1;
++}
++/* the count of a string or container object and where its content starts (low nibble, or 0xF and an int object) */
++static int
++hk_bp_len(const uint8_t *buf, size_t tbl, size_t off, uint64_t *count, size_t *start)
++{
++	const uint8_t low = buf[off] & 0xf;
++	const size_t s = off + 1;
++	if (low != 0xf) {
++		*count = low;
++		*start = s;
++		return 1;
++	}
++	if (s >= tbl || (buf[s] & 0xf0) != 0x10) {
++		return 0;
++	}
++	const size_t w = (size_t)1 << (buf[s] & 0xf);
++	if (w > 8 || s + 1 + w > tbl) {
++		return 0;
++	}
++	*count = hk_bp_int(buf + s + 1, w);
++	*start = s + 1 + w;
++	return 1;
++}
++static int
++hk_bp_ascii_is(const uint8_t *buf, size_t tbl, size_t off, const char *want)
++{
++	uint64_t n = 0;
++	size_t s = 0;
++	if ((buf[off] & 0xf0) != 0x50 || !hk_bp_len(buf, tbl, off, &n, &s)) {
++		return 0;
++	}
++	const size_t wl = strlen(want);
++	return n == wl && s + wl <= tbl && !memcmp(buf + s, want, wl);
++}
++/* 1 if buf (a whole bplist00 file) has a root dictionary whose key `key` maps to the ASCII string `value` exactly */
++static int
++hakios_bplist_key_is(const uint8_t *buf, size_t len, const char *key, const char *value)
++{
++	if (len < 40 || memcmp(buf, "bplist00", 8)) {
++		return 0;
++	}
++	const uint8_t *tr = buf + len - 32;
++	const size_t offsz = tr[6], refsz = tr[7];
++	const uint64_t nobj = hk_bp_int(tr + 8, 8), top = hk_bp_int(tr + 16, 8), tbl = hk_bp_int(tr + 24, 8);
++	if (!offsz || offsz > 8 || !refsz || refsz > 8 || !nobj || nobj > 4096 || tbl < 8 || tbl >= len - 32 ||
++	    tbl + nobj * offsz > len - 32) {
++		return 0;
++	}
++	size_t root = 0;
++	if (!hk_bp_obj(buf, len, offsz, (size_t)tbl, nobj, top, &root) || (buf[root] & 0xf0) != 0xd0) {
++		return 0;
++	}
++	uint64_t n = 0;
++	size_t s = 0;
++	if (!hk_bp_len(buf, (size_t)tbl, root, &n, &s) || n > 256 || s + 2 * n * refsz > tbl) {
++		return 0;
++	}
++	unsigned seen = 0;
++	int match = 0;
++	for (uint64_t i = 0; i < n; ++i) {
++		size_t ko = 0, vo = 0;
++		if (!hk_bp_obj(buf, len, offsz, (size_t)tbl, nobj, hk_bp_int(buf + s + i * refsz, refsz), &ko)) {
++			return 0;
++		}
++		if ((buf[ko] & 0xf0) != 0x50) {
++			return 0;   /* a key that is not an ASCII string (UTF-16 or other): this file is not judged, the container is left alone */
++		}
++		if (!hk_bp_ascii_is(buf, (size_t)tbl, ko, key)) {
++			continue;
++		}
++		if (!hk_bp_obj(buf, len, offsz, (size_t)tbl, nobj, hk_bp_int(buf + s + (n + i) * refsz, refsz), &vo)) {
++			return 0;
++		}
++		seen++;
++		match = hk_bp_ascii_is(buf, (size_t)tbl, vo, value);
++	}
++	return seen == 1 && match;
++}
++static int
++hakios_ls_is_lsd(const char *container, char *path, vfs_context_t ctx)
++{
++	/* 1 only if container/.com.apple.mobile_container_manager.metadata.plist is a regular file (not reached through a link), a complete
++	 * binary plist under 16 KiB, whose root dictionary's MCMMetadataIdentifier is exactly "com.apple.lsd" (lsd's own data container) */
++	enum { HK_MD_MAX = 16384 };
++	snprintf(path, 256, "%s/.com.apple.mobile_container_manager.metadata.plist", container);
++	vnode_t vp = NULLVP;
++	if (vnode_lookup(path, VNODE_LOOKUP_NOFOLLOW, &vp, ctx)) {
++		return 0;
++	}
++	int found = 0;
++	if (vnode_vtype(vp) == VREG && !VNOP_OPEN(vp, FREAD, ctx)) {
++		uint8_t *buffer = kalloc_data(HK_MD_MAX, Z_WAITOK);
++		int resid = 0;
++		if (buffer && !vn_rdwr(UIO_READ, vp, (caddr_t)buffer, HK_MD_MAX, 0, UIO_SYSSPACE, IO_NOAUTH, vfs_context_ucred(ctx), &resid,
++		    vfs_context_proc(ctx)) && resid > 0) {
++			found = hakios_bplist_key_is(buffer, (size_t)(HK_MD_MAX - resid), "MCMMetadataIdentifier", "com.apple.lsd");
++		}
++		if (buffer) {
++			kfree_data(buffer, HK_MD_MAX);
++		}
++		VNOP_CLOSE(vp, FREAD, ctx);
++	}
++	vnode_put(vp);
++	return found;
++}
++static void
++hakios_ls_drop(proc_t p, user_addr_t scratch)
++{
++	/* LaunchServices' database lives in Library/Caches of lsd's data container (a UUID made with the Data store): searched for, and its
++	 * com.apple.LaunchServices-* files removed. Status: removed * 1000 + data containers looked at. */
++	if (!hakios_staged_apps_on() || hakios_staged_union_stage != 5) {
++		return;
++	}
++	static const char *const parents[] = {"/private/var/mobile/Containers/Data/InternalDaemon"};
++	static const char prefix[] = "com.apple.LaunchServices-";
++	char (*containers)[64] = kalloc_data(128 * 64, Z_WAITOK);
++	char (*files)[64] = kalloc_data(8 * 64, Z_WAITOK);
++	char *path = kalloc_data(256, Z_WAITOK);
++	vfs_context_t ctx = vfs_context_current();
++	int removed = 0, looked = 0;
++	if (!containers || !files || !path) {
++		hakios_ls_drop_status = -ENOMEM;
++		goto done;
++	}
++	for (size_t k = 0; k < sizeof(parents) / sizeof(parents[0]); ++k) {
++		unsigned count = 0;
++		if (hakios_ls_names(parents[k], "", containers, 128, &count)) {
++			continue;
++		}
++		for (unsigned i = 0; i < count; ++i) {
++			/* every component a real directory, reached without following a link */
++			static const char *const parts[] = {"", "/Library", "/Library/Caches"};
++			int real = 1;
++			for (size_t q = 0; q < 3 && real; ++q) {
++				vnode_t dv = NULLVP;
++				snprintf(path, 256, "%s/%s%s", parents[k], containers[i], parts[q]);
++				if (vnode_lookup(path, VNODE_LOOKUP_NOFOLLOW, &dv, ctx)) {
++					real = 0;
++				} else {
++					real = vnode_vtype(dv) == VDIR;
++					vnode_put(dv);
++				}
++			}
++			if (!real) {
++				continue;
++			}
++			snprintf(path, 256, "%s/%s", parents[k], containers[i]);
++			char *container = kalloc_data(256, Z_WAITOK);
++			int lsd = 0;
++			if (container) {
++				strlcpy(container, path, 256);
++				lsd = hakios_ls_is_lsd(container, path, ctx);
++				kfree_data(container, 256);
++			}
++			if (!lsd) {
++				continue;
++			}
++			snprintf(path, 256, "%s/%s/Library/Caches", parents[k], containers[i]);
++			unsigned n = 0;
++			if (hakios_ls_names(path, prefix, files, 8, &n)) {
++				hakios_ls_drop_errors++;
++				continue;
++			}
++			looked++;
++			for (unsigned j = 0; j < n; ++j) {
++				const size_t fl = strlen(files[j]);
++				if (fl < 8 || strcmp(files[j] + fl - 8, ".csstore")) {
++					continue;
++				}
++				snprintf(path, 256, "%s/%s/Library/Caches/%s", parents[k], containers[i], files[j]);
++				vnode_t fv = NULLVP;
++				if (vnode_lookup(path, VNODE_LOOKUP_NOFOLLOW, &fv, ctx)) {
++					hakios_ls_drop_errors++;
++					continue;
++				}
++				const int regular = vnode_vtype(fv) == VREG;
++				vnode_put(fv);
++				if (!regular) {
++					continue;
++				}
++				struct unlink_args request = {.path = scratch + 0xc00};
++				int32_t result = 0;
++				if (!copyout(path, request.path, strlen(path) + 1) && !unlink(p, &request, &result)) {
++					removed++;
++				} else {
++					hakios_ls_drop_errors++;
++				}
++			}
++		}
++	}
++	hakios_ls_drop_status = removed * 1000 + looked;
++done:
++	if (containers) {
++		kfree_data(containers, 128 * 64);
++	}
++	if (files) {
++		kfree_data(files, 8 * 64);
++	}
++	if (path) {
++		kfree_data(path, 256);
++	}
++}
++
+ static int
+ native_owner_data_prepare(proc_t p, user_addr_t scratch)
+ {
+@@ -8024,6 +8368,8 @@
+ 	    (error = copyout("/private/var", request.path, 13)) ||
+ 	    (error = copyout(device_path, spec, strlen(device_path) + 1)) ||
+ 	    (error = copyout(payload, request.data, sizeof(payload)))) goto done;
++	/* HakiOS v92: still the OS volume's /private/var */
++	hakios_staged_union(p, scratch);
+ 	native_owner_data_stage = 2;
+ 	error = mount(p, &request, &result);
+ 	if (error) goto done;
+@@ -8041,6 +8387,7 @@
+ 	if (!error) native_owner_data_stage = 4;
+ 	if (!error) native_gpu_addon_prepare(p, scratch);
+ 	if (!error) native_staged_apps_prepare(p, scratch, data_mount);
++	if (!error) hakios_ls_drop(p, scratch);   /* HakiOS v92 */
+ done:
+ 	if (data_root) vnode_put(data_root);
+ 	native_owner_data_status = error;

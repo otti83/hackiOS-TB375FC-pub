@@ -1,0 +1,9 @@
+﻿13:34:26 flag written, triggering panic
+13:34:47 usb: []
+13:34:51 usb: [USB\VID_0E8D&PID_2000\5&C99FFEC&0&1]
+13:34:55 usb: []
+13:34:58 usb: [USB\VID_0E8D&PID_2000\5&C99FFEC&0&1]
+13:35:02 usb: []
+13:35:31 ANDROID UP after 57 s
+13:35:32 saved console-ramoops-0
+13:35:32 bootreason: HW_reboot

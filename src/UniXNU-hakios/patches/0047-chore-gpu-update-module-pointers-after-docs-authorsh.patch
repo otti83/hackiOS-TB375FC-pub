@@ -1,0 +1,180 @@
+From ef1af4bb4b3a95b59ca070786bf06019797dedaf Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 18:31:37 +0800
+Subject: [PATCH 047/319] chore(gpu): update module pointers after docs
+ authorship
+
+---
+ drivers/ArmCpu               | 2 +-
+ drivers/ArmDTPlatform        | 2 +-
+ drivers/ArmVirtPlatform      | 2 +-
+ drivers/DarwinBoot           | 2 +-
+ drivers/NativeAES            | 2 +-
+ drivers/NativeAdreno         | 2 +-
+ drivers/NativeGeniSpi        | 2 +-
+ drivers/NativeHidInput       | 2 +-
+ drivers/NativeKeyStoreEvents | 2 +-
+ drivers/NativeMetal          | 2 +-
+ drivers/NativeMobileDisplay  | 2 +-
+ drivers/NativeRamBlock       | 2 +-
+ drivers/NativeUfs            | 2 +-
+ drivers/NativeVirtioBlock    | 2 +-
+ drivers/NativeVirtioConsole  | 2 +-
+ kits/AdrenoFirmware          | 2 +-
+ kits/AdrenoPM4               | 2 +-
+ kits/AirNir                  | 2 +-
+ kits/ArmSmmu4K               | 2 +-
+ kits/NativePrelink           | 2 +-
+ kits/VerifiedRoot            | 2 +-
+ 21 files changed, 21 insertions(+), 21 deletions(-)
+
+diff --git a/drivers/ArmCpu b/drivers/ArmCpu
+index f04e1fa..1951cc8 160000
+--- a/drivers/ArmCpu
++++ b/drivers/ArmCpu
+@@ -1 +1 @@
+-Subproject commit f04e1fa8e92561058e0777b2c12de550422f6e5a
++Subproject commit 1951cc8444b340d7d8879e9418220cf29eb711d7
+diff --git a/drivers/ArmDTPlatform b/drivers/ArmDTPlatform
+index 3af7d5d..0d54470 160000
+--- a/drivers/ArmDTPlatform
++++ b/drivers/ArmDTPlatform
+@@ -1 +1 @@
+-Subproject commit 3af7d5de23ee6acce50cba56597ffc2522572d08
++Subproject commit 0d544705c2e89725caabc0542bb96bc8febd8c70
+diff --git a/drivers/ArmVirtPlatform b/drivers/ArmVirtPlatform
+index 8c64e43..532de8c 160000
+--- a/drivers/ArmVirtPlatform
++++ b/drivers/ArmVirtPlatform
+@@ -1 +1 @@
+-Subproject commit 8c64e4359a5107fa6f6a91a0877265e63cb6059a
++Subproject commit 532de8c017e394e69a0b48dc0ffc4ac0d0701177
+diff --git a/drivers/DarwinBoot b/drivers/DarwinBoot
+index e7abebd..12bc9e2 160000
+--- a/drivers/DarwinBoot
++++ b/drivers/DarwinBoot
+@@ -1 +1 @@
+-Subproject commit e7abebde10c64a1d958400e432fb7e0f11061bca
++Subproject commit 12bc9e23fb5f9a7d2715a9e30c021a883db0a310
+diff --git a/drivers/NativeAES b/drivers/NativeAES
+index 8d29a50..a34964b 160000
+--- a/drivers/NativeAES
++++ b/drivers/NativeAES
+@@ -1 +1 @@
+-Subproject commit 8d29a509fed7bed7d8ff3dc4ddbe277558749ee7
++Subproject commit a34964b8c2fec2e83c8e4f68fb7d6fb7e4b2227b
+diff --git a/drivers/NativeAdreno b/drivers/NativeAdreno
+index 5e1eaeb..04aa607 160000
+--- a/drivers/NativeAdreno
++++ b/drivers/NativeAdreno
+@@ -1 +1 @@
+-Subproject commit 5e1eaeb72945d9e2e7747ff709d00ee7c6feb946
++Subproject commit 04aa607911c914028fcc9d657b97c004128a93a4
+diff --git a/drivers/NativeGeniSpi b/drivers/NativeGeniSpi
+index 741da17..b5399b5 160000
+--- a/drivers/NativeGeniSpi
++++ b/drivers/NativeGeniSpi
+@@ -1 +1 @@
+-Subproject commit 741da17b8fab1b64fdcc85f99875b10868758b33
++Subproject commit b5399b5646c4d7415deec6d887fd51715a97a024
+diff --git a/drivers/NativeHidInput b/drivers/NativeHidInput
+index ba8a60a..7cb95f1 160000
+--- a/drivers/NativeHidInput
++++ b/drivers/NativeHidInput
+@@ -1 +1 @@
+-Subproject commit ba8a60a8b6f5569254ff82589957b6468c3373ef
++Subproject commit 7cb95f1fcc6ab437435b39792a80c98835242e68
+diff --git a/drivers/NativeKeyStoreEvents b/drivers/NativeKeyStoreEvents
+index 8bfced6..e59bac4 160000
+--- a/drivers/NativeKeyStoreEvents
++++ b/drivers/NativeKeyStoreEvents
+@@ -1 +1 @@
+-Subproject commit 8bfced677c07594829ba419b43689bb7be66a2ca
++Subproject commit e59bac4ad1ac8825919ae94da8440a64d8ab90b3
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index e02b196..00de7a5 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit e02b196e5f9a52954864485f58ef2befbcb02bc5
++Subproject commit 00de7a59add4f02a9db54fcc606a6ac8d35704e4
+diff --git a/drivers/NativeMobileDisplay b/drivers/NativeMobileDisplay
+index 5068a2a..4f20939 160000
+--- a/drivers/NativeMobileDisplay
++++ b/drivers/NativeMobileDisplay
+@@ -1 +1 @@
+-Subproject commit 5068a2a6bbec947ecdfde1aad561438338887278
++Subproject commit 4f209399957a10bd90817ba1bef13f285aa56fa0
+diff --git a/drivers/NativeRamBlock b/drivers/NativeRamBlock
+index 270d02e..ae25c0a 160000
+--- a/drivers/NativeRamBlock
++++ b/drivers/NativeRamBlock
+@@ -1 +1 @@
+-Subproject commit 270d02e81160e25960a825f5922eff8941b92a44
++Subproject commit ae25c0ab180ebfdb6b730eabc55b089f83b8c7ab
+diff --git a/drivers/NativeUfs b/drivers/NativeUfs
+index 9b83fc0..6015ffd 160000
+--- a/drivers/NativeUfs
++++ b/drivers/NativeUfs
+@@ -1 +1 @@
+-Subproject commit 9b83fc0b3e93c730b4c2d6270cf996620270d813
++Subproject commit 6015ffdf315697761f09d957673f184831968d94
+diff --git a/drivers/NativeVirtioBlock b/drivers/NativeVirtioBlock
+index eded51f..98909eb 160000
+--- a/drivers/NativeVirtioBlock
++++ b/drivers/NativeVirtioBlock
+@@ -1 +1 @@
+-Subproject commit eded51f0154368e1233b950473b0d1d86080c852
++Subproject commit 98909eb9198a4360d7a43be831887cb8b74d814d
+diff --git a/drivers/NativeVirtioConsole b/drivers/NativeVirtioConsole
+index 9932190..066f9bd 160000
+--- a/drivers/NativeVirtioConsole
++++ b/drivers/NativeVirtioConsole
+@@ -1 +1 @@
+-Subproject commit 99321909a8d90d5c9b8cca46b9f1a345eb9b5a6f
++Subproject commit 066f9bded311233ed56824e13a5628077619efda
+diff --git a/kits/AdrenoFirmware b/kits/AdrenoFirmware
+index 8bf4d6e..40fdb8e 160000
+--- a/kits/AdrenoFirmware
++++ b/kits/AdrenoFirmware
+@@ -1 +1 @@
+-Subproject commit 8bf4d6e32e6a1625a19b33cd1e89c2e413f07d5e
++Subproject commit 40fdb8ea87606612ac6f1e80bbb49955d0ce4051
+diff --git a/kits/AdrenoPM4 b/kits/AdrenoPM4
+index 32d3c33..445f8fe 160000
+--- a/kits/AdrenoPM4
++++ b/kits/AdrenoPM4
+@@ -1 +1 @@
+-Subproject commit 32d3c3334e5f8e8b718f1ee77a82f5372ef93a37
++Subproject commit 445f8fe6d115738352b9d78dc70af6d61aa7f62f
+diff --git a/kits/AirNir b/kits/AirNir
+index 18adf2b..032a867 160000
+--- a/kits/AirNir
++++ b/kits/AirNir
+@@ -1 +1 @@
+-Subproject commit 18adf2b58c75fc773826abd5811cc2ee91af2a10
++Subproject commit 032a867b5dc3121164bbd706e4e81e3b9fcd2b8f
+diff --git a/kits/ArmSmmu4K b/kits/ArmSmmu4K
+index e3d5c4b..29f386a 160000
+--- a/kits/ArmSmmu4K
++++ b/kits/ArmSmmu4K
+@@ -1 +1 @@
+-Subproject commit e3d5c4b5599e25a0de7ec2d030b611fc56b6c033
++Subproject commit 29f386aea7a8a01798921178ee6055aa756ac049
+diff --git a/kits/NativePrelink b/kits/NativePrelink
+index c136a28..3380d30 160000
+--- a/kits/NativePrelink
++++ b/kits/NativePrelink
+@@ -1 +1 @@
+-Subproject commit c136a287ebc65fb18447ccc0ff08b7711db139b8
++Subproject commit 3380d3006068cdaab69454b37668e6b532ed2584
+diff --git a/kits/VerifiedRoot b/kits/VerifiedRoot
+index fca6a87..2854c61 160000
+--- a/kits/VerifiedRoot
++++ b/kits/VerifiedRoot
+@@ -1 +1 @@
+-Subproject commit fca6a87f88c619411b55b1b8622a54b8adb63e65
++Subproject commit 2854c61f6c4dfda870ac3d93e1f03d9181edb041
+-- 
+2.43.0
+

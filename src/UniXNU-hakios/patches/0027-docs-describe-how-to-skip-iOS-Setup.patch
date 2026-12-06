@@ -1,0 +1,346 @@
+From 1817619aa9d5f75f5598b28db10f4568d1deae3c Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:46:26 +0800
+Subject: [PATCH 027/319] docs: describe how to skip iOS Setup
+
+---
+ docs/.vitepress/config.mts  |   4 ++
+ docs/guide/boot.md          |   2 +-
+ docs/guide/skip-setup.md    | 113 ++++++++++++++++++++++++++++++++++++
+ docs/guide/userdata.md      |   2 +-
+ docs/zh/guide/boot.md       |   2 +-
+ docs/zh/guide/skip-setup.md | 113 ++++++++++++++++++++++++++++++++++++
+ docs/zh/guide/userdata.md   |   2 +-
+ 7 files changed, 234 insertions(+), 4 deletions(-)
+ create mode 100644 docs/guide/skip-setup.md
+ create mode 100644 docs/zh/guide/skip-setup.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index f1d0b11..31bcf59 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -52,6 +52,7 @@ export default defineConfig({
+             { text: 'Build the kernel', link: '/guide/build-kernel' },
+             { text: 'Boot the image', link: '/guide/boot' },
+             { text: 'Debugging and logs', link: '/guide/debugging' },
++            { text: 'Skip Setup', link: '/guide/skip-setup' },
+             { text: 'Userdata image', link: '/guide/userdata' },
+           ],
+         },
+@@ -66,6 +67,7 @@ export default defineConfig({
+             { text: 'Build the kernel', link: '/guide/build-kernel' },
+             { text: 'Boot the image', link: '/guide/boot' },
+             { text: 'Debugging and logs', link: '/guide/debugging' },
++            { text: 'Skip Setup', link: '/guide/skip-setup' },
+             { text: 'Userdata image', link: '/guide/userdata' },
+           ],
+         },
+@@ -204,6 +206,7 @@ export default defineConfig({
+                 { text: '构建内核', link: '/zh/guide/build-kernel' },
+                 { text: '启动镜像', link: '/zh/guide/boot' },
+                 { text: '调试与日志', link: '/zh/guide/debugging' },
++                { text: '跳过 Setup', link: '/zh/guide/skip-setup' },
+                 { text: 'userdata 镜像', link: '/zh/guide/userdata' },
+               ],
+             },
+@@ -218,6 +221,7 @@ export default defineConfig({
+                 { text: '构建内核', link: '/zh/guide/build-kernel' },
+                 { text: '启动镜像', link: '/zh/guide/boot' },
+                 { text: '调试与日志', link: '/zh/guide/debugging' },
++                { text: '跳过 Setup', link: '/zh/guide/skip-setup' },
+                 { text: 'userdata 镜像', link: '/zh/guide/userdata' },
+               ],
+             },
+diff --git a/docs/guide/boot.md b/docs/guide/boot.md
+index 1aa338c..1653224 100644
+--- a/docs/guide/boot.md
++++ b/docs/guide/boot.md
+@@ -69,7 +69,7 @@ fastboot boot out/<board>/boot/boot.img
+ 
+ The userdata image is large. Build it with `unixnu build userdata` and flash it from the device repository report.
+ 
+-The Data seed supplies the writable Data volume. The `--skip-setup` option marks Setup as done in a copy of the seed, so the Hello pages do not run.
++The Data seed supplies the writable Data volume. The `--skip-setup` option marks Setup as done in a copy of the seed, so the Hello pages do not run. The procedure and the preference changes are in [Skip Setup](/guide/skip-setup).
+ 
+ ## Logs
+ 
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+new file mode 100644
+index 0000000..2fb9855
+--- /dev/null
++++ b/docs/guide/skip-setup.md
+@@ -0,0 +1,113 @@
++# Skip Setup
++
++A fresh Data seed starts the Setup app on first boot. The payload can mark Setup as done before the image is written, so the device boots to SpringBoard.
++
++## Command
++
++```sh
++./unixnu build payload \
++  --data-ramdisk data.dbr \
++  --skip-setup \
++  --trust-cache trustcache.img \
++  --unique-chip-id <hex>
++```
++
++`--skip-setup` requires `--data-ramdisk`. The payload step reads `[payload] skip_setup_tool` from the board file and runs it on a copy of the seed.
++
++```toml
++[payload]
++skip_setup_tool = "scripts/seed-data-skip-setup.py"
++```
++
++The original seed stays unchanged. The payload uses the edited copy as `Payloads/scratch-data.img`.
++
++## What the tool changes
++
++`scripts/seed-data-skip-setup.py` expands the packed APFS Data seed, attaches it read-write, merges preferences into `/private/var/mobile/Library/Preferences`, and packs the result again.
++
++| Preference file | Values |
++| --- | --- |
++| `com.apple.purplebuddy` | `SetupDone = true`, `SetupFinishedAllSteps = true`, `SetupVersion = 11`, `daemonizeNeedsToRun = false` |
++| `com.apple.purplebuddy.notbackedup` | Every mini-buddy flag is `false`: diagnostics, HSA2, keychain sync, Mesa, payment, standard, silent ICDP |
++| `com.apple.managedconfiguration.notbackedup` | `LockdownActivationIndicatesCloudConfigurationAvailable = false` |
++| `com.apple.springboard` | `BKNoWatchdogs = true`, `FBLaunchWatchdogExceptions = { com.apple.purplebuddy: 100 }`, `MCForceShowCloudConfigurationUI = false` |
++| `com.apple.migration` | `LastSystemVersion = 21H461`, `DMUserDataDisposition = { SyntheticDidUpgrade = false, buildVersion = 21H461 }` |
++
++The tool also creates these directories under `/private/var/containers`:
++
++```
++Bundle
++Data/System
++Shared/SystemGroup
++Temp
++```
++
++The volume UUID stays the same. The APFS container magic is checked again after the edit.
++
++## Build version
++
++The script sets:
++
++```python
++BUILD, VERSION = '21H461', '17.7.11'
++```
++
++Update both values when the board targets a different iOS build. `LastSystemVersion` and `DMUserDataDisposition.buildVersion` must match the IPSW.
++
++## Device tree
++
++The ADT adds four `/chosen` properties with `--ipad-identity`:
++
++| Property | Value |
++| --- | --- |
++| `certificate-production-status` | `0` |
++| `effective-production-status-ap` | `0` |
++| `certificate-security-mode` | `1` |
++| `effective-security-mode-sep` | `1` |
++
++These describe a development-fused, undemoted board. `mobileactivationd` reads them through MobileGestalt and takes its native activation path without an activation record.
++
++## Jobs
++
++Setup depends on services that do not run on this platform. The board disables them with boot arguments:
++
++```
++sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
++```
++
++`com.apple.CommCenter` is the cellular service. The list is board specific. Keep the services the userland needs and remove the ones that block the first boot.
++
++## Output
++
++The payload directory contains:
++
++```
++out/<board>/payload/data-skip-setup-<hash>.dbr
++out/<board>/payload/payload.img
++out/<board>/payload/payload.json
++```
++
++`payload.json` records:
++
++| Field | Meaning |
++| --- | --- |
++| `data_ramdisk_sha256` | Hash of the edited seed |
++| `skip_setup` | `true` |
++| `payload_sha256` | Payload image hash |
++
++The edited seed is cached by the hash of the original. A different seed produces a new file.
++
++## Verify
++
++1. Build the payload with `--skip-setup`.
++2. Check `payload.json` has `"skip_setup": true`.
++3. Boot the image.
++4. The log reaches SpringBoard instead of the Setup pages.
++
++The reference implementation is `scripts/seed-data-skip-setup.py` in this repository. The sheng port recorded the first hardware boot with these changes in commit `5eba9f5` of `blu-sharky/sheng-ipados`.
++
++## Next steps
++
++- [Boot the image](/guide/boot)
++- [Userdata image](/guide/userdata)
++- [Payload](/concepts/payload)
+diff --git a/docs/guide/userdata.md b/docs/guide/userdata.md
+index 9ec6f5c..a62ded2 100644
+--- a/docs/guide/userdata.md
++++ b/docs/guide/userdata.md
+@@ -85,7 +85,7 @@ The writable Data volume comes from the Data ramdisk seed in the payload. The se
+ ./unixnu build payload --data-ramdisk data.img
+ ```
+ 
+-`--skip-setup` marks Setup as done in a copy of the seed. The payload report records the seed hash and the resulting image hash.
++`--skip-setup` marks Setup as done in a copy of the seed. The payload report records the seed hash and the resulting image hash. See [Skip Setup](/guide/skip-setup) for the preference changes.
+ 
+ ## Next steps
+ 
+diff --git a/docs/zh/guide/boot.md b/docs/zh/guide/boot.md
+index 5983b22..c3d7fa7 100644
+--- a/docs/zh/guide/boot.md
++++ b/docs/zh/guide/boot.md
+@@ -69,7 +69,7 @@ fastboot boot out/<board>/boot/boot.img
+ 
+ userdata 镜像较大。用 `unixnu build userdata` 构建，并按设备仓库报告中的命令刷写。
+ 
+-Data 种子提供可写 Data 卷。`--skip-setup` 在种子副本中把 Setup 标记为完成，跳过 Hello 页面。
++Data 种子提供可写 Data 卷。`--skip-setup` 在种子副本中把 Setup 标记为完成，跳过 Hello 页面。步骤和偏好改动见[跳过 Setup](/zh/guide/skip-setup)。
+ 
+ ## 日志
+ 
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+new file mode 100644
+index 0000000..4c1f3f2
+--- /dev/null
++++ b/docs/zh/guide/skip-setup.md
+@@ -0,0 +1,113 @@
++# Skip Setup
++
++全新的 Data 种子首次启动会进入 Setup。负载可以在写镜像前把 Setup 标记为完成，让设备直接进入 SpringBoard。
++
++## 命令
++
++```sh
++./unixnu build payload \
++  --data-ramdisk data.dbr \
++  --skip-setup \
++  --trust-cache trustcache.img \
++  --unique-chip-id <hex>
++```
++
++`--skip-setup` 需要 `--data-ramdisk`。负载步骤读取板级文件中的 `[payload] skip_setup_tool`，并在种子副本上运行。
++
++```toml
++[payload]
++skip_setup_tool = "scripts/seed-data-skip-setup.py"
++```
++
++原始种子保持不变。负载使用修改后的副本作为 `Payloads/scratch-data.img`。
++
++## 工具修改的内容
++
++`scripts/seed-data-skip-setup.py` 展开打包的 APFS Data 种子，以读写方式挂载，把偏好合入 `/private/var/mobile/Library/Preferences`，然后重新打包。
++
++| 偏好文件 | 值 |
++| --- | --- |
++| `com.apple.purplebuddy` | `SetupDone = true`、`SetupFinishedAllSteps = true`、`SetupVersion = 11`、`daemonizeNeedsToRun = false` |
++| `com.apple.purplebuddy.notbackedup` | 所有 mini-buddy 标志设为 `false`：diagnostics、HSA2、keychain sync、Mesa、payment、standard、silent ICDP |
++| `com.apple.managedconfiguration.notbackedup` | `LockdownActivationIndicatesCloudConfigurationAvailable = false` |
++| `com.apple.springboard` | `BKNoWatchdogs = true`、`FBLaunchWatchdogExceptions = { com.apple.purplebuddy: 100 }`、`MCForceShowCloudConfigurationUI = false` |
++| `com.apple.migration` | `LastSystemVersion = 21H461`、`DMUserDataDisposition = { SyntheticDidUpgrade = false, buildVersion = 21H461 }` |
++
++工具还会在 `/private/var/containers` 下创建目录：
++
++```
++Bundle
++Data/System
++Shared/SystemGroup
++Temp
++```
++
++卷 UUID 保持不变。修改后再次检查 APFS 容器 magic。
++
++## 构建版本
++
++脚本设置：
++
++```python
++BUILD, VERSION = '21H461', '17.7.11'
++```
++
++板级目标换成其他 iOS build 时，同时更新这两个值。`LastSystemVersion` 和 `DMUserDataDisposition.buildVersion` 必须与 IPSW 一致。
++
++## 设备树
++
++使用 `--ipad-identity` 时，ADT 会加入四个 `/chosen` 属性：
++
++| 属性 | 值 |
++| --- | --- |
++| `certificate-production-status` | `0` |
++| `effective-production-status-ap` | `0` |
++| `certificate-security-mode` | `1` |
++| `effective-security-mode-sep` | `1` |
++
++这些属性描述一个 dev-fused、未 demote 的板子。`mobileactivationd` 通过 MobileGestalt 读取它们，在没有激活记录时走原生激活路径。
++
++## 任务
++
++Setup 依赖的服务在这个平台上不运行。板级文件用启动参数停掉它们：
++
++```
++sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
++```
++
++`com.apple.CommCenter` 是蜂窝服务。列表是板级配置。保留用户态需要的服务，移除阻塞首次启动的服务。
++
++## 输出
++
++负载目录包含：
++
++```
++out/<board>/payload/data-skip-setup-<hash>.dbr
++out/<board>/payload/payload.img
++out/<board>/payload/payload.json
++```
++
++`payload.json` 记录：
++
++| 字段 | 含义 |
++| --- | --- |
++| `data_ramdisk_sha256` | 修改后种子的哈希 |
++| `skip_setup` | `true` |
++| `payload_sha256` | 负载镜像哈希 |
++
++修改后的种子按原始种子的哈希缓存。换一个种子会生成新文件。
++
++## 验证
++
++1. 用 `--skip-setup` 构建负载。
++2. 检查 `payload.json` 的 `"skip_setup": true`。
++3. 启动镜像。
++4. 日志到达 SpringBoard，不再停留在 Setup 页面。
++
++参考实现是本仓库的 `scripts/seed-data-skip-setup.py`。sheng 移植在 `blu-sharky/sheng-ipados` 的提交 `5eba9f5` 中记录了使用这些改动的首次硬件启动。
++
++## 下一步
++
++- [启动镜像](/zh/guide/boot)
++- [userdata 镜像](/zh/guide/userdata)
++- [启动负载](/zh/concepts/payload)
+diff --git a/docs/zh/guide/userdata.md b/docs/zh/guide/userdata.md
+index 2fe5f74..f6ea9b4 100644
+--- a/docs/zh/guide/userdata.md
++++ b/docs/zh/guide/userdata.md
+@@ -85,7 +85,7 @@ ADT 生成器写入 `/chosen/root-matching`，包含 `IOProviderClass = IOMedia`
+ ./unixnu build payload --data-ramdisk data.img
+ ```
+ 
+-`--skip-setup` 在种子副本中把 Setup 标记为完成。负载报告记录种子哈希和结果镜像哈希。
++`--skip-setup` 在种子副本中把 Setup 标记为完成。负载报告记录种子哈希和结果镜像哈希。偏好改动见[跳过 Setup](/zh/guide/skip-setup)。
+ 
+ ## 下一步
+ 
+-- 
+2.43.0
+

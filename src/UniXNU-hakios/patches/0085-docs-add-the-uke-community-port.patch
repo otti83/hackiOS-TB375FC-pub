@@ -1,0 +1,184 @@
+From 89801d6e9265ba9aa49e56de642565288d679f83 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 00:02:54 +0800
+Subject: [PATCH 085/319] docs: add the uke community port
+
+---
+ docs/.vitepress/config.mts |  2 ++
+ docs/devices/index.md      |  3 ++-
+ docs/devices/uke.md        | 49 ++++++++++++++++++++++++++++++++++++++
+ docs/zh/devices/index.md   |  3 ++-
+ docs/zh/devices/uke.md     | 49 ++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 104 insertions(+), 2 deletions(-)
+ create mode 100644 docs/devices/uke.md
+ create mode 100644 docs/zh/devices/uke.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 3aaa415..5f7ea40 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -129,6 +129,7 @@ export default withMermaid(defineConfig({
+             { text: 'Supported devices', link: '/devices/' },
+             { text: 'Xiaomi Pad 6S Pro (sheng)', link: '/devices/sheng' },
+             { text: 'Xiaomi 13 (fuxi)', link: '/devices/fuxi' },
++            { text: 'Xiaomi Pad 7 / POCO Pad X1 (uke)', link: '/devices/uke' },
+             { text: 'Unattended test cycle', link: '/devices/sheng-unattended-test' },
+           ],
+         },
+@@ -292,6 +293,7 @@ export default withMermaid(defineConfig({
+                 { text: '支持的设备', link: '/zh/devices/' },
+                 { text: '小米平板 6S Pro（sheng）', link: '/zh/devices/sheng' },
+                 { text: '小米 13（fuxi）', link: '/zh/devices/fuxi' },
++                { text: '小米平板 7 / POCO Pad X1（uke）', link: '/zh/devices/uke' },
+                 { text: '无人值守测试', link: '/zh/devices/sheng-unattended-test' },
+               ],
+             },
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index f7a74c2..e7f29ba 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -8,11 +8,12 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ ## Community ports
+ 
+-The port listed here is independent. Its maintainer owns the repository; the UniXNU organization does not maintain it.
++The ports listed here are independent. Their maintainers own the repositories; the UniXNU organization does not maintain them.
+ 
+ | Device | SoC | State | Repository | Maintainer |
+ | --- | --- | --- | --- | --- |
+ | [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | UniXNU device repository, work in progress | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
++| [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | XNU entry reached, root device pending | [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke), [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/uke.md b/docs/devices/uke.md
+new file mode 100644
+index 0000000..6034144
+--- /dev/null
++++ b/docs/devices/uke.md
+@@ -0,0 +1,49 @@
++# Xiaomi Pad 7 / POCO Pad X1 (uke)
++
++uke is the Xiaomi Pad 7 and POCO Pad X1 with the SM7675 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke) | [Allenwdk](https://github.com/Allenwdk) | Device repository, stages 1 to 5 reached |
++| [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) | Mu-Silicium UEFI port |
++
++## State
++
++The stock ABL reaches stages 1 to 5: UEFI firmware, UniXNU menu, payload, DarwinBoot and the XNU entry. The green bar means the kernel entry code ran. After the green bar XNU waits for the root device.
++
++The stage 6 full kernel compiles and prelinks with `uke-full_defconfig`. The UFS block class binds to the pinned original candidate. Storage and root runtime are untested.
++
++| Area | State |
++| --- | --- |
++| UEFI firmware | works |
++| UniXNU menu | works |
++| Payload and DarwinBoot | works |
++| XNU entry | works, green bar |
++| Root device | pending |
++| Touch | probe only, firmware object empty |
++| GPU | Adreno 732 values recorded, driver pending |
++| USB, audio, Wi-Fi, sensors | not part of the current pass |
++
++## Build
++
++Firmware and boot image on Linux:
++
++```sh
++cd /path/to/UniXNU
++./unixnu defconfig uke_defconfig -D ../UniXNU-uke
++./unixnu fetch -D ../UniXNU-uke
++./unixnu build firmware --skip-preflight -D ../UniXNU-uke --uefi ../uefi-uke -j 8
++./unixnu bootimg -D ../UniXNU-uke --uefi ../uefi-uke --dtb ../uke-port/data/vendor_boot.dtb --ramdisk none
++```
++
++Kernel in the repository's GitHub Actions:
++
++```sh
++gh workflow run build-uke-kernel
++```
++
++The userdata image needs macOS `hdiutil`. The current stage, artifacts and remaining work are in `docs/PROGRESS.md` in the device repository.
++
++## Maintenance
++
++The maintainer named in the table owns the repositories and their release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index c65770f..913f190 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -8,11 +8,12 @@
+ 
+ ## 社区移植
+ 
+-这里列出的移植独立维护。仓库归维护者所有，UniXNU 组织不维护它。
++这里列出的移植独立维护。仓库归各自维护者所有，UniXNU 组织不维护它们。
+ 
+ | 设备 | SoC | 状态 | 仓库 | 维护者 |
+ | --- | --- | --- | --- | --- |
+ | [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | UniXNU 设备仓库，进行中 | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
++| [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 已到 XNU 入口，等待根设备 | [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke)、[uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/uke.md b/docs/zh/devices/uke.md
+new file mode 100644
+index 0000000..63c111e
+--- /dev/null
++++ b/docs/zh/devices/uke.md
+@@ -0,0 +1,49 @@
++# 小米平板 7 / POCO Pad X1（uke）
++
++uke 是搭载 SM7675 的小米平板 7 和 POCO Pad X1。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke) | [Allenwdk](https://github.com/Allenwdk) | 设备仓库，已到阶段 1 到 5 |
++| [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) | Mu-Silicium UEFI 移植 |
++
++## 状态
++
++原厂 ABL 已到阶段 1 到 5：UEFI 固件、UniXNU 菜单、负载、DarwinBoot 和 XNU 入口。绿色条表示内核入口代码已执行。绿色条之后，XNU 等待根设备。
++
++阶段 6 的完整内核用 `uke-full_defconfig` 编译并预链接。UFS 块类绑定到固定的原始候选。存储和根运行时尚未验证。
++
++| 区域 | 状态 |
++| --- | --- |
++| UEFI 固件 | 工作 |
++| UniXNU 菜单 | 工作 |
++| 负载和 DarwinBoot | 工作 |
++| XNU 入口 | 工作，绿色条 |
++| 根设备 | 待完成 |
++| 触控 | 仅探针，固件对象为空 |
++| GPU | 已记录 Adreno 732 数值，驱动待完成 |
++| USB、音频、Wi-Fi、传感器 | 不在当前阶段 |
++
++## 构建
++
++Linux 上构建固件和启动镜像：
++
++```sh
++cd /path/to/UniXNU
++./unixnu defconfig uke_defconfig -D ../UniXNU-uke
++./unixnu fetch -D ../UniXNU-uke
++./unixnu build firmware --skip-preflight -D ../UniXNU-uke --uefi ../uefi-uke -j 8
++./unixnu bootimg -D ../UniXNU-uke --uefi ../uefi-uke --dtb ../uke-port/data/vendor_boot.dtb --ramdisk none
++```
++
++内核在仓库的 GitHub Actions 中构建：
++
++```sh
++gh workflow run build-uke-kernel
++```
++
++userdata 镜像需要 macOS `hdiutil`。当前阶段、产物和剩余工作见设备仓库的 `docs/PROGRESS.md`。
++
++## 维护
++
++表中的维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+-- 
+2.43.0
+

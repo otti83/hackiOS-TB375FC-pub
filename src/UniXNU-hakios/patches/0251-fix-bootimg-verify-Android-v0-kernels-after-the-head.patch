@@ -1,0 +1,29 @@
+From 33bcc1d8225fd095b5093433dd8def4d07df8463 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 00:49:33 +0800
+Subject: [PATCH 251/319] fix(bootimg): verify Android v0 kernels after the
+ header page
+
+Start verification at the first payload page so valid Android v0 images use the same kernel offset as the packer.
+
+Validation: the generated sheng boot image passes packed-image verification.
+---
+ scripts/unixnu/bootimg.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/unixnu/bootimg.py b/scripts/unixnu/bootimg.py
+index 7c76351..de568f8 100644
+--- a/scripts/unixnu/bootimg.py
++++ b/scripts/unixnu/bootimg.py
+@@ -147,7 +147,7 @@ def verify(path, combined, tree, ramdisk_path, image, compression='gzip'):
+             raise Error('boot image header does not match the requested parameters')
+         if kernel_address != image['base'] + image['kernel_offset'] or tags != image['base'] + image['tags_offset']:
+             raise Error('boot image load addresses do not match the requested offsets')
+-        start = 0
++        start = page
+         ramdisk_start = page * (1 + -(-kernel_size // page))
+     kernel = data[start:start + kernel_size]
+     if compression == 'gzip':
+-- 
+2.43.0
+

@@ -1,0 +1,33 @@
+PASS RootTransportLayout.h is an unchanged copy of ShengUfs
+PASS RootQueue.h is an unchanged copy of ShengUfs
+PASS TransferPoll.h is an unchanged copy of ShengUfs
+PASS CompletionWait.h is an unchanged copy of ShengUfs
+PASS RootCommands.h is an unchanged copy of ShengUfs
+PASS RootDiagnostics.h is an unchanged copy of ShengUfs
+PASS no call of the ShengUfs write/store path hostWrite4k
+PASS no call of the ShengUfs write/store path hostStoreOpen
+PASS no call of the ShengUfs write/store path hostLogOpen
+PASS no call of the ShengUfs write/store path hostSyncCache
+PASS no call of the ShengUfs write/store path hostRpmbScsi
+PASS no call of the ShengUfs write/store path hostSlotsUpgrade
+PASS own CDBs are TUR/READ CAPACITY only: [('tur', '0'), ('cap10', '0x25')]
+PASS no WRITE/UNMAP/FORMAT/SYNC opcode literal in the transport glue or block device
+PASS one QUERY write builder (SET FLAG)
+PASS SET FLAG used only for fDeviceInit: ['0x01']
+PASS DME_SET attributes within the documented list: []
+PASS block device refuses every non-read request
+PASS block device reports write protection
+PASS NativeUfs acts only with hakios-ufs=4
+PASS archive contains no hostWrite4k
+PASS archive contains no hostStoreOpen
+PASS archive contains no hostLogOpen
+PASS archive contains no hostRpmbScsi
+PASS IOBlockStorageDevice.o: no __mod_init_func (late registration)
+PASS IOBlockStorageDevice.o: __GLOBAL__sub_I_IOBlockStorageDevice.cpp is global
+PASS Mt6897UfsBlock.o: no __mod_init_func (late registration)
+PASS Mt6897UfsBlock.o: __GLOBAL__sub_I_Mt6897UfsBlock.cpp is global
+PASS kernel contains _mt6897_ufs_block_start
+PASS kernel contains _mt6897_ufs_read
+PASS kernel contains __ZN9NativeUfs10gMetaClassE
+PASS kernel contains _armcpu_spi_attach
+ALL PASSED

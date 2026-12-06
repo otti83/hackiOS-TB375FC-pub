@@ -1,0 +1,53 @@
+From a036055dedb8a3658bd6dca71663032ded8ee83d Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 19:30:37 +0800
+Subject: [PATCH 077/319] ci: include userdata in the macOS workflow default
+
+---
+ .github/workflows/macos.yml | 2 +-
+ docs/building.md            | 2 +-
+ docs/zh/building.md         | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/.github/workflows/macos.yml b/.github/workflows/macos.yml
+index 1fdf665..2d34918 100644
+--- a/.github/workflows/macos.yml
++++ b/.github/workflows/macos.yml
+@@ -22,7 +22,7 @@ on:
+           - kernel
+           - kernel userdata
+           - kernel userdata payload
+-        default: kernel
++        default: kernel userdata
+       ipsw_url:
+         description: IPSW URL (empty uses board.toml)
+         required: false
+diff --git a/docs/building.md b/docs/building.md
+index a3d6531..f4ff01d 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -40,7 +40,7 @@ The kernel, userdata and Data seed steps call Xcode, `hdiutil` and `diskutil`. A
+ | `device_repository` | Device repository as `owner/name` |
+ | `device_ref` | Ref of the device repository |
+ | `defconfig` | Defconfig name |
+-| `steps` | `kernel`, `kernel userdata` or `kernel userdata payload` |
++| `steps` | `kernel`, `kernel userdata` or `kernel userdata payload`. The default is `kernel userdata` |
+ | `ipsw_url` | Optional IPSW URL. An empty value uses `board.toml` |
+ | `trust_cache_url` | Optional trust cache bundle URL |
+ | `owner_trust_cache` | Treat the URL as an owner-signed bundle |
+diff --git a/docs/zh/building.md b/docs/zh/building.md
+index 3ec27d7..b48556d 100644
+--- a/docs/zh/building.md
++++ b/docs/zh/building.md
+@@ -40,7 +40,7 @@ git submodule update --init --recursive
+ | `device_repository` | 设备仓库，格式 `owner/name` |
+ | `device_ref` | 设备仓库的 ref |
+ | `defconfig` | defconfig 名称 |
+-| `steps` | `kernel`、`kernel userdata` 或 `kernel userdata payload` |
++| `steps` | `kernel`、`kernel userdata` 或 `kernel userdata payload`，默认 `kernel userdata` |
+ | `ipsw_url` | 可选 IPSW URL，空值使用 `board.toml` |
+ | `trust_cache_url` | 可选 trust cache 包 URL |
+ | `owner_trust_cache` | 把该 URL 当作 owner 签名的包 |
+-- 
+2.43.0
+

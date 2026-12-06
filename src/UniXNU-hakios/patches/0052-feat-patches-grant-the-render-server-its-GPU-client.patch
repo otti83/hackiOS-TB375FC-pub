@@ -1,0 +1,112 @@
+From 16d0b1eff861f9fe7527b01575e238eb3947395f Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 23:20:03 +0800
+Subject: [PATCH 052/319] feat(patches): grant the render server its GPU client
+
+zzw-native-adreno-sandbox-grant lets the native GPU driver name, through
+NativeSandboxGrantProcess on its accelerator service, the one process
+that opens its user client past the sandbox. native-quiet-managed-page-
+report silences the DEVELOPMENT report that fired for every GPU buffer
+and scanout mapping and flooded the message buffer.
+---
+ .../native-quiet-managed-page-report.patch    | 24 ++++++++
+ .../xnu/zzw-native-adreno-sandbox-grant.patch | 56 +++++++++++++++++++
+ 2 files changed, 80 insertions(+)
+ create mode 100644 patches/xnu/native-quiet-managed-page-report.patch
+ create mode 100644 patches/xnu/zzw-native-adreno-sandbox-grant.patch
+
+diff --git a/patches/xnu/native-quiet-managed-page-report.patch b/patches/xnu/native-quiet-managed-page-report.patch
+new file mode 100644
+index 0000000..a2ece03
+--- /dev/null
++++ b/patches/xnu/native-quiet-managed-page-report.patch
+@@ -0,0 +1,24 @@
++diff --git a/iokit/Kernel/IOMemoryDescriptor.cpp b/iokit/Kernel/IOMemoryDescriptor.cpp
++index 65955af..7cf41e4 100644
++--- a/iokit/Kernel/IOMemoryDescriptor.cpp
+++++ b/iokit/Kernel/IOMemoryDescriptor.cpp
++@@ -33,6 +33,10 @@
++ #include <IOKit/system.h>
++ #include <IOKit/IOLib.h>
++ #include <IOKit/IOMemoryDescriptor.h>
+++/* Native board kernels map driver-owned (managed) pages through physical descriptors on purpose: GPU buffer views and the
+++ * scanout hand-off. The DEVELOPMENT report below then ran once per segment of every such mapping, with a backtrace, hundreds of
+++ * times a second while the UI animates (int-148 msgbuf), and pushed every other message out of the 128 KiB buffer. */
+++#define NATIVE_QUIET_MANAGED_PAGE_REPORT 1
++ #include <IOKit/IOMapper.h>
++ #include <IOKit/IODMACommand.h>
++ #include <IOKit/IOKitKeysPrivate.h>
++@@ -5236,7 +5240,7 @@ IOMemoryDescriptor::populateDevicePager(
++ 			break;
++ 		}
++ 
++-#if DEBUG || DEVELOPMENT
+++#if (DEBUG || DEVELOPMENT) && !NATIVE_QUIET_MANAGED_PAGE_REPORT
++ 		if ((kIOMemoryTypeUPL != type)
++ 		    && pmap_has_managed_page((ppnum_t) atop_64(physAddr), (ppnum_t) atop_64(physAddr + segLen - 1))) {
++ 			OSReportWithBacktrace("IOMemoryDescriptor physical with managed page 0x%qx:0x%qx",
+diff --git a/patches/xnu/zzw-native-adreno-sandbox-grant.patch b/patches/xnu/zzw-native-adreno-sandbox-grant.patch
+new file mode 100644
+index 0000000..3b157a5
+--- /dev/null
++++ b/patches/xnu/zzw-native-adreno-sandbox-grant.patch
+@@ -0,0 +1,56 @@
++diff --git a/iokit/Kernel/IOUserClient.cpp b/iokit/Kernel/IOUserClient.cpp
++index e7d6592..5d99754 100644
++--- a/iokit/Kernel/IOUserClient.cpp
+++++ b/iokit/Kernel/IOUserClient.cpp
++@@ -4325,6 +4325,23 @@ is_io_service_set_authorization_id(
++ }
++ 
++ /* Routine io_service_open_ndr */
+++/*
+++ * The native GPU driver names, by the property NativeSandboxGrantProcess on its accelerator service, the one process (the render server) to which it
+++ * grants its own user client in place of the sandbox's verdict: the original profiles name no class of that driver. Nothing else is affected.
+++ */
+++extern "C" void proc_selfname(char * buf, int size);
+++static bool
+++native_sandbox_grant(IOService * service)
+++{
+++	OSString * process = OSDynamicCast(OSString, service->getProperty("NativeSandboxGrantProcess"));
+++	char name[17] = {};
+++	if (!process) {
+++		return false;
+++	}
+++	proc_selfname(name, sizeof(name));
+++	return 0 == strncmp(name, process->getCStringNoCopy(), sizeof(name) - 1);
+++}
+++
++ kern_return_t
++ is_io_service_open_extended(
++ 	io_object_t _service,
++@@ -4353,7 +4370,7 @@ is_io_service_open_extended(
++ 	}
++ 
++ #if CONFIG_MACF
++-	if (mac_iokit_check_open_service(kauth_cred_get(), service, connect_type) != 0) {
+++	if (!native_sandbox_grant(service) && mac_iokit_check_open_service(kauth_cred_get(), service, connect_type) != 0) {
++ 		return kIOReturnNotPermitted;
++ 	}
++ #endif
++@@ -4512,7 +4529,9 @@ is_io_service_open_extended(
++ 				res = kIOReturnNotPrivileged;
++ 			}
++ #if CONFIG_MACF
++-			else if (0 != mac_iokit_check_open(kauth_cred_get(), client, connect_type)) {
+++			/* The service's grant (native_sandbox_grant) stands in for the sandbox's verdict on the render server's open. */
+++			else if (!native_sandbox_grant(service)
+++			    && 0 != mac_iokit_check_open(kauth_cred_get(), client, connect_type)) {
++ 				IOLog("IOUC %s failed MACF in process %s\n",
++ 				    client->getMetaClass()->getClassName(), creatorNameCStr);
++ 				res = kIOReturnNotPermitted;
++@@ -4520,6 +4539,7 @@ is_io_service_open_extended(
++ #endif
++ 
++ 			if ((kIOReturnSuccess == res)
+++			    && !native_sandbox_grant(service)
++ 			    && gIOUCFilterCallbacks
++ 			    && gIOUCFilterCallbacks->io_filter_resolver) {
++ 				io_filter_policy_t filterPolicy;
+-- 
+2.43.0
+

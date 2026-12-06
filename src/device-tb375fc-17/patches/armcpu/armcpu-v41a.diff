@@ -1,0 +1,15 @@
+--- /root/stage2/try-v41/armcpu/ArmCpu.v40.cpp	2026-12-02 13:18:41.086168826 +0900
++++ /root/stage2/try-v41/armcpu/ArmCpu.a.cpp	2026-12-02 13:18:41.116168279 +0900
+@@ -175,9 +175,9 @@
+ 
+ static uint64_t counter (void)
+ {
+-  uint64_t value;
+-  __asm__ volatile ("isb; mrs %0, cntvct_el0" : "=r" (value));
+-  return value;
++  // HakiOS v41 (patch A): "isb; mrs" emitted only the ISB (';' is a comment for this assembler); the builtins emit ISB + MRS.
++  __builtin_arm_isb (0xf);
++  return __builtin_arm_rsr64 ("CNTVCT_EL0");
+ }
+ 
+ // Polls until the bits clear. The limit counts polls as well as time: the counter runs on while the host has this vCPU's thread

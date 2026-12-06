@@ -1,0 +1,57 @@
+From ee54dcdb076832d83be1e25309410d5c3441d917 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 23:27:59 +0800
+Subject: [PATCH 297/319] fix(xnu): report one file system number for the root
+ union
+
+BaseBoard's BSPathExistsOnSystemPartition compares statfs f_fsid for /System
+with the number for a daemon's executable. /System resolves in the SystemOS
+union layer and most daemons in the root volume below it, so SpringBoard
+refused their CFUserNotifications. A union over the root volume's root now
+reports the root volume's number through statfs64. Kernel mount identity is
+unchanged.
+---
+ .../xnu-12377/native-union-statfs-fsid.patch   | 18 ++++++++++++++++++
+ profiles/arch/arm64e/patches/xnu/series        |  1 +
+ 2 files changed, 19 insertions(+)
+ create mode 100644 patches/xnu-12377/native-union-statfs-fsid.patch
+
+diff --git a/patches/xnu-12377/native-union-statfs-fsid.patch b/patches/xnu-12377/native-union-statfs-fsid.patch
+new file mode 100644
+index 0000000..8d789fa
+--- /dev/null
++++ b/patches/xnu-12377/native-union-statfs-fsid.patch
+@@ -0,0 +1,18 @@
++--- a/bsd/vfs/vfs_syscalls.c
+++++ b/bsd/vfs/vfs_syscalls.c
++@@ -3571,7 +3571,15 @@
++ 	sfs->f_bavail = vsfs->f_bavail;
++ 	sfs->f_files = vsfs->f_files;
++ 	sfs->f_ffree = vsfs->f_ffree;
++ 	sfs->f_fsid = vsfs->f_fsid;
+++	/*
+++	 * The SystemOS volume is a union over the root volume, and an Apple device has their files on one system partition: BaseBoard's
+++	 * BSPathExistsOnSystemPartition compares this number for /System with the one for a daemon's executable. Report one number.
+++	 */
+++	if ((mp->mnt_flag & MNT_UNION) && mp->mnt_vnodecovered != NULLVP && (mp->mnt_vnodecovered->v_flag & VROOT) &&
+++	    (mp->mnt_vnodecovered->v_mount->mnt_flag & MNT_ROOTFS)) {
+++		sfs->f_fsid = mp->mnt_vnodecovered->v_mount->mnt_vfsstat.f_fsid;
+++	}
++ 	sfs->f_owner = vsfs->f_owner;
++ 	sfs->f_type = mp->mnt_vtable->vfc_typenum;
++ 	sfs->f_flags = mp->mnt_flag & MNT_VISFLAGMASK;
+diff --git a/profiles/arch/arm64e/patches/xnu/series b/profiles/arch/arm64e/patches/xnu/series
+index fbe7762..2acef5e 100644
+--- a/profiles/arch/arm64e/patches/xnu/series
++++ b/profiles/arch/arm64e/patches/xnu/series
+@@ -36,6 +36,7 @@
+ ../../../../../patches/xnu-12377/native-lookup-trace.patch
+ ../../../../../patches/xnu-12377/native-union-getattrlistbulk.patch
+ ../../../../../patches/xnu-12377/native-union-lower-directory.patch
++../../../../../patches/xnu-12377/native-union-statfs-fsid.patch
+ ../../../../../patches/xnu-12377/native-work-interval-trace.patch
+ ../../../../../patches/xnu-12377/offline-component-load-probes.patch
+ ../../../../../patches/xnu-12377/offline-legacy-start.patch
+-- 
+2.43.0
+

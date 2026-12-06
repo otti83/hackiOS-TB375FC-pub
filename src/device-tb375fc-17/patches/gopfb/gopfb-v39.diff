@@ -1,0 +1,129 @@
+--- /root/stage2/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp	2026-11-28 21:23:52.000000000 +0900
++++ /root/stage2/device-tb375fc-17/drivers/GopFramebuffer/NativeLegacyDisplay.cpp	2026-12-02 12:03:43.290638823 +0900
+@@ -24,6 +24,11 @@
+ extern "C" bool native_legacy_gop_mapping_observed(IOService *,IOMemoryMap *,uint32_t,uint32_t);
+ extern "C" void native_legacy_registration_observed(IOService *);
+ extern "C" void native_legacy_swap_stage(unsigned);
++// HakiOS v39 (make-gopfb-v39.py): diagnostic hooks of the board copy (package/LegacyDisplayProbe.cpp). Counting and time stamps only.
++extern "C" void native_legacy_swap_mark(unsigned stage,const void *request,unsigned path);
++extern "C" uint64_t native_legacy_disp_ticks(void);
++extern "C" void native_legacy_disp_trace(unsigned type,uint64_t t0);
++extern "C" void native_legacy_disp_validated(uint64_t t0,bool accepted,const void *request);
+ extern "C" void native_legacy_client_enter(task_t,uint32_t);
+ extern "C" void native_legacy_client_observed(IOReturn,IOUserClient *);
+ extern "C" void native_legacy_pm_observed(unsigned,IOReturn,unsigned long);
+@@ -410,12 +415,14 @@
+     }
+     static void vsyncFired(OSObject *owner,IOTimerEventSource *) {static_cast<NativeLegacyDisplay *>(owner)->vsyncTick();}
+     void vsyncTick() {
++        const uint64_t hkTick=native_legacy_disp_ticks();   // HakiOS v39: timer entry
+         vsyncArmed=false;
+         if(!vsyncTimer)return;
+         if(!vsyncWanted()){native_legacy_vsync_observed(2,vsyncHz);return;}
+         const uint64_t now=mach_absolute_time();
+         native_legacy_vsync_notify(this,now,mach_continuous_time(),vsyncInterval);
+         native_legacy_vsync_observed(1,vsyncHz);
++        native_legacy_disp_trace('T',hkTick);   // HakiOS v39: entry stamp, duration to after the notification
+         vsyncNext+=vsyncInterval;
+         if(vsyncNext<=now){vsyncNext=now+vsyncInterval;native_legacy_vsync_observed(3,vsyncHz);}
+         vsyncArmed=true;vsyncTimer->wakeAtTime(vsyncNext);
+@@ -570,6 +577,7 @@
+         if(transferred){stat(2);return;}
+         const OriginalLegacySwapRequest *request=pendingSwapRequest();
+         if(!request || !isValidated(request)){stat(4);return;}
++        native_legacy_disp_trace('Q',native_legacy_disp_ticks());   // HakiOS v39: transfer start
+         // This bounded first-frame transfer preserves the original queue's
+         // resource ownership. Separately gated retirement follows the copy;
+         // neither path signals a hardware fence, announces a vblank or
+@@ -590,6 +598,7 @@
+                 native_legacy_transfer_observed(kIOReturnNotReady,request,0);return;
+             }
+             if(!native_legacy_prepare_scanout()) {native_legacy_transfer_observed(kIOReturnNotReady,request,0);return;}
++            native_legacy_swap_mark(1,request,3);   // HakiOS v39: blank fill
+             directToBoot();
+             if(!native_legacy_fill_pixels(reinterpret_cast<volatile void *>(bootMapping->getVirtualAddress()),
+                 bootMapping->getLength(),blank.v_rowBytes,bw,bh,0xff000000U)) {
+@@ -632,7 +641,7 @@
+             if(!gpuWrote(request)) {transferred=true;return;}
+             const int slot=directSlot(surface,memory);
+             if(slot>=0) {
+-                native_legacy_swap_stage(1);
++                native_legacy_swap_mark(1,request,0);   // HakiOS v39: direct flip
+                 flip(directSlots[slot].iova,uint32_t(sourceStride));directBoot=false;
+                 native_legacy_direct[0]=native_legacy_direct[0]+1;
+                 stat(9);note(4,slot,request);noteFlipDelay(request);
+@@ -646,7 +655,7 @@
+         stat(7);note(7,-1,request);
+         if(!gpuBypass && native_legacy_gpu_offer(this,memory,sourceStride,width,height,half?halfOfferFormat():NGP_BGRX8888)) {
+             // The GPU writes the scanout memory behind the CPU's back: the differential copy's picture of it is stale from now on.
+-            native_legacy_swap_stage(1);
++            native_legacy_swap_mark(1,request,1);   // HakiOS v39: GPU copy
+             shadowValid=false;gpuRequest=request;gpuTraceRequest=traceId(request);gpuLength=length;transferred=true;
+             // The compositor renders the next frame only after this swap retires, so retiring at the end of the copy serialized render and
+             // copy (int-243: about 4.4 ms render then about 3 ms copy per frame). Retire now: the presenter holds its own reference to this
+@@ -658,6 +667,7 @@
+             }
+             return;
+         }
++        native_legacy_swap_mark(1,request,2);   // HakiOS v39: the CPU copy is chosen
+         // Surfaces may be write-combined (iPadOS 27 display surfaces are): reading them uncached costs seconds per frame. Read through
+         // a cacheable view, after cleaning and invalidating it so lines from the previous frame are not reused.
+         IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);
+@@ -667,13 +677,13 @@
+         flush_dcache64((addr64_t)source->getVirtualAddress(),(unsigned)source->getLength(),false);
+         if(half) {
+             if(!native_legacy_prepare_scanout()) {OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNotReady,request,0);return;}
+-            uint64_t copyStart;__asm__ volatile("isb\n\tmrs %0, cntpct_el0":"=r"(copyStart));
++            uint64_t copyStart;__asm__ volatile("isb\n\tmrs %0, cntvct_el0":"=r"(copyStart));
+             if(!convertHalfRows(reinterpret_cast<volatile void *>(bootMapping->getVirtualAddress()),bootMapping->getLength(),video.v_rowBytes,
+                 reinterpret_cast<const void *>(source->getVirtualAddress()),source->getLength(),sourceStride,width,height)) {
+                 OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;
+             }
+             __asm__ volatile("dsb sy" ::: "memory");
+-            {uint64_t copyEnd;__asm__ volatile("isb\n\tmrs %0, cntpct_el0":"=r"(copyEnd));native_legacy_copy_timing_observed(copyEnd-copyStart,length);}
++            {uint64_t copyEnd;__asm__ volatile("isb\n\tmrs %0, cntvct_el0":"=r"(copyEnd));native_legacy_copy_timing_observed(copyEnd-copyStart,length);}
+             shadowValid=false;OSSafeReleaseNULL(source);transferred=true;
+             native_legacy_transfer_observed(kIOReturnSuccess,request,length);
+             finishTransfer(request);
+@@ -687,7 +697,7 @@
+         if(!native_legacy_prepare_scanout()) {
+             OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNotReady,request,0);return;
+         }
+-        uint64_t copyStart;__asm__ volatile("isb\n\tmrs %0, cntpct_el0":"=r"(copyStart));
++        uint64_t copyStart;__asm__ volatile("isb\n\tmrs %0, cntvct_el0":"=r"(copyStart));
+         uint64_t stored=UINT64_MAX;
+         {
+             // Store only what changed since the previous frame (the scanout memory is slow device memory).
+@@ -714,7 +724,7 @@
+             stored=length;
+         }
+         __asm__ volatile("dsb sy" ::: "memory");
+-        {uint64_t copyEnd;__asm__ volatile("isb\n\tmrs %0, cntpct_el0":"=r"(copyEnd));native_legacy_copy_timing_observed(copyEnd-copyStart,stored);}
++        {uint64_t copyEnd;__asm__ volatile("isb\n\tmrs %0, cntvct_el0":"=r"(copyEnd));native_legacy_copy_timing_observed(copyEnd-copyStart,stored);}
+         OSSafeReleaseNULL(source);transferred=true;
+         native_legacy_transfer_observed(kIOReturnSuccess,request,length);
+         finishTransfer(request);
+@@ -769,6 +779,7 @@
+     // frame is not held behind the cancelled one. The family only logs the result; the slot used to be a guard that panicked.
+     bool cancelSwapsAfterTimeout() override {
+         native_legacy_swap_timeouts=native_legacy_swap_timeouts+1;
++        native_legacy_swap_mark(3,nullptr,0);   // HakiOS v39: the tracked swaps are cancelled
+         if(fenceTimer)fenceTimer->cancelTimeout();
+         fenceFor=nullptr;fenceTarget=0;fenceSince=0;fenceCaptured=false;fenceSlow=false;traceGpuComplete=false;
+         for(auto &entry: validated)entry=nullptr;
+@@ -787,6 +798,7 @@
+         // access. Accept only one full-frame, untransformed, nonplanar BGRA
+         // surface with real original backing memory. No generic capability
+         // or success is supplied for other layer/format/geometry contracts.
++        const uint64_t hkSubmit=native_legacy_disp_ticks();   // HakiOS v39: the client's swap reaches the driver
+         auto bytes=reinterpret_cast<const unsigned char *>(request);
+         auto word=[&](unsigned offset){uint32_t value=0;memcpy(&value,bytes+offset,4);return value;};
+         OSObject *surface=nullptr;unsigned reason=1;bool accepted=false;
+@@ -834,6 +846,7 @@
+         }
+         if(accepted){addValidated(request);stat(0);note(1,-1,request);const unsigned depth=validatedCount();if(depth>native_legacy_swapstat[15])native_legacy_swapstat[15]=depth;}
+         else removeValidated(request);
++        native_legacy_disp_validated(hkSubmit,accepted,request);   // HakiOS v39
+         native_legacy_swap_validation_observed(accepted,reason,request,surface);return accepted;
+     }
+     // The original slot-188 caller passes a uint32_t output and consumes an

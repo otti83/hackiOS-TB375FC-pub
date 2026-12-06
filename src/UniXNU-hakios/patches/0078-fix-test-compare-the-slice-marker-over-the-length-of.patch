@@ -1,0 +1,26 @@
+From c2c2efc726f606884542b23b7d5dff384ac3b6a6 Mon Sep 17 00:00:00 2001
+From: xVanTuring <xVanTuring@foxmail.com>
+Date: Wed, 21 Oct 2026 10:33:52 +0800
+Subject: [PATCH 078/319] fix(test): compare the slice marker over the length
+ of its prefix
+
+---
+ package/UniXNUPkg/Test/HelloPayload/HelloPayload.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/UniXNUPkg/Test/HelloPayload/HelloPayload.c b/package/UniXNUPkg/Test/HelloPayload/HelloPayload.c
+index ce98504..b3526ec 100644
+--- a/package/UniXNUPkg/Test/HelloPayload/HelloPayload.c
++++ b/package/UniXNUPkg/Test/HelloPayload/HelloPayload.c
+@@ -265,7 +265,7 @@ CheckSlice (
+       Block,
+       Status
+       );
+-    Report (L"slice", !EFI_ERROR (Status) && AsciiStrnCmp (Block, "UNIXNU-TAIL", 14) == 0, Detail);
++    Report (L"slice", !EFI_ERROR (Status) && AsciiStrnCmp (Block, "UNIXNU-TAIL", 11) == 0, Detail);
+     FreePool (Block);
+   }
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,126 @@
+From c932f64a1860856f54b6ab68f24cc7a34092e85e Mon Sep 17 00:00:00 2001
+From: xVanTuring <xVanTuring@foxmail.com>
+Date: Thu, 22 Oct 2026 20:26:25 +0800
+Subject: [PATCH 132/319] feat(payload): keep the entry probe's timed reset
+ from the board file
+
+The payload ran patch-xnu-entry-probe.py only for panic_screen, always
+with --no-reset. [payload] entry_probe_reset_delay now keeps the reset
+(--reset-delay), and entry_probe_reset_after, _in, _occurrence and
+_before move it after a given call (--reset-after, --in, --occurrence,
+--reset-before), with or without the panic screen. Before the kernel
+can draw, a reboot after the delay is the only sign that it got that
+far. Without the new keys the call is unchanged.
+---
+ docs/guide/debugging.md              | 15 +++++++++++++++
+ docs/porting/device-repository.md    |  1 +
+ docs/zh/guide/debugging.md           | 15 +++++++++++++++
+ docs/zh/porting/device-repository.md |  1 +
+ scripts/unixnu/payload.py            | 15 +++++++++++++--
+ 5 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/docs/guide/debugging.md b/docs/guide/debugging.md
+index 3daf6d3..83383cb 100644
+--- a/docs/guide/debugging.md
++++ b/docs/guide/debugging.md
+@@ -152,6 +152,21 @@ python3 scripts/patch-xnu-entry-probe.py <kernel> --panic-screen --no-reset
+ 
+ The panic screen writes the formatted panic message and registers to the framebuffer and keeps the image visible. `--no-reset` stops the automatic reset, so the screen stays for a photograph.
+ 
++### Entry probe reset
++
++Before the kernel can draw, a reboot is the only signal. `entry_probe_reset_delay` keeps the entry probe's reset: the patched kernel waits that many seconds and resets with PSCI SYSTEM_RESET right after the MMU is on. A reboot after that time shows the CPU got through the MMU enable.
++
++```toml
++[payload]
++entry_probe_reset_delay = 6
++entry_probe_reset_after = "_arm_vm_init"   # optional: reset after this call instead
++entry_probe_reset_in = "_arm_init"         # function that makes the call (default)
++entry_probe_reset_occurrence = 1           # which call (default 1)
++entry_probe_reset_before = false           # reset at the call site, without the call and the delay
++```
++
++With `entry_probe_reset_after` the reset moves after that call, so one run answers one question: did the kernel get past it? The keys map to `--reset-delay`, `--reset-after`, `--in`, `--occurrence` and `--reset-before` of the board's `patch-xnu-entry-probe.py`, and they combine with `panic_screen`. Without `entry_probe_reset_delay` the payload keeps `--no-reset`.
++
+ The first panic message is also copied to `boot_progress_panic_text`. A panic on a secondary core parks that core; the live banner keeps the text after the screen is repainted.
+ 
+ The device tree panic region is available with:
+diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
+index 236eae6..f0517d8 100644
+--- a/docs/porting/device-repository.md
++++ b/docs/porting/device-repository.md
+@@ -207,6 +207,7 @@ unique_chip_id = "required"
+ | `title` | Menu entry title |
+ | `dram_size` | DRAM size passed to the ADT tool |
+ | `panic_screen` | Patches the panic screen into the payload copy of the kernel |
++| `entry_probe_reset_*` | Keeps the entry probe's timed reset, optionally after a given call (see [Debugging](/guide/debugging)) |
+ | `skip_setup_tool` | Script used by `--skip-setup` |
+ | `trust_cache_sha256` | Accepted trust cache bundle hashes |
+ | `timeout` | Menu timeout in seconds |
+diff --git a/docs/zh/guide/debugging.md b/docs/zh/guide/debugging.md
+index 25f4b6d..734e175 100644
+--- a/docs/zh/guide/debugging.md
++++ b/docs/zh/guide/debugging.md
+@@ -152,6 +152,21 @@ python3 scripts/patch-xnu-entry-probe.py <kernel> --panic-screen --no-reset
+ 
+ panic 屏幕把格式化后的 panic 消息和寄存器写到 framebuffer，并保持显示。`--no-reset` 停止自动复位，屏幕保留到拍照完成。
+ 
++### 入口探针复位
++
++内核还不能绘图之前，重启是唯一的信号。`entry_probe_reset_delay` 保留入口探针的复位：打过补丁的内核在 MMU 打开后等待这么多秒，然后用 PSCI SYSTEM_RESET 复位。过了这段时间设备自己重启，说明 CPU 已经通过 MMU 打开这一步。
++
++```toml
++[payload]
++entry_probe_reset_delay = 6
++entry_probe_reset_after = "_arm_vm_init"   # 可选：改为在这个调用之后复位
++entry_probe_reset_in = "_arm_init"         # 发出调用的函数（默认值）
++entry_probe_reset_occurrence = 1           # 第几次调用（默认 1）
++entry_probe_reset_before = false           # 在调用点复位，不执行调用，也不等待
++```
++
++设置 `entry_probe_reset_after` 后，复位移到该调用之后，一次运行只回答一个问题：内核有没有走过这个调用。这些键对应板级 `patch-xnu-entry-probe.py` 的 `--reset-delay`、`--reset-after`、`--in`、`--occurrence` 和 `--reset-before`，可以和 `panic_screen` 同时使用。不设置 `entry_probe_reset_delay` 时，负载仍传 `--no-reset`。
++
+ 第一条 panic 消息也会复制到 `boot_progress_panic_text`。secondary core 上的 panic 只停住该 core，实时横幅在屏幕重绘后仍保留文本。
+ 
+ 设备树 panic 区域需要：
+diff --git a/docs/zh/porting/device-repository.md b/docs/zh/porting/device-repository.md
+index e4ccf63..ed23c2c 100644
+--- a/docs/zh/porting/device-repository.md
++++ b/docs/zh/porting/device-repository.md
+@@ -205,6 +205,7 @@ unique_chip_id = "required"
+ | `title` | 菜单标题 |
+ | `dram_size` | 传给 ADT 工具的 DRAM 大小 |
+ | `panic_screen` | 把 panic 屏幕打进负载内核副本 |
++| `entry_probe_reset_*` | 保留入口探针的定时复位，可改到某个调用之后（见[调试](/zh/guide/debugging)） |
+ | `skip_setup_tool` | `--skip-setup` 使用的脚本 |
+ | `trust_cache_sha256` | 接受的 trust cache 哈希 |
+ | `timeout` | 菜单超时 |
+diff --git a/scripts/unixnu/payload.py b/scripts/unixnu/payload.py
+index 6a1b8cf..4153f53 100644
+--- a/scripts/unixnu/payload.py
++++ b/scripts/unixnu/payload.py
+@@ -123,8 +123,19 @@ def build(ctx, kernel=None):
+     payloads = stage / 'EFI/UniXNU/Payloads'
+     payloads.mkdir(parents=True)
+     shutil.copyfile(kernel, payloads / 'kernel.macho')
+-    if spec.get('panic_screen'):
+-        run(['python3', ctx.tree / 'scripts/patch-xnu-entry-probe.py', payloads / 'kernel.macho', '--panic-screen', '--no-reset'],
++    # The entry probe (stage bars, optional reset) is wanted with either setting; the panic screen is only one part of it.
++    if spec.get('panic_screen') or spec.get('entry_probe_reset_delay'):
++        probe = (['--reset-delay', str(int(spec['entry_probe_reset_delay']))]
++                 if spec.get('entry_probe_reset_delay') else ['--no-reset'])
++        screen = ['--panic-screen'] if spec.get('panic_screen') else []
++        if spec.get('entry_probe_reset_delay') and spec.get('entry_probe_reset_after'):
++            # Stage 4 in place of stage 3: reset after the Nth call to SYMBOL in FUNCTION.
++            probe += ['--reset-after', spec['entry_probe_reset_after'], '--in', spec.get('entry_probe_reset_in', '_arm_init'),
++                      '--occurrence', str(int(spec.get('entry_probe_reset_occurrence', 1)))]
++            if spec.get('entry_probe_reset_before'):
++                # At the call site, without making the call (and without the delay).
++                probe.append('--reset-before')
++        run(['python3', ctx.tree / 'scripts/patch-xnu-entry-probe.py', payloads / 'kernel.macho', *screen, *probe],
+             cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-patch.log')
+     if trust:
+         shutil.copyfile(trust, payloads / 'kernel.macho.trustcache')
+-- 
+2.43.0
+

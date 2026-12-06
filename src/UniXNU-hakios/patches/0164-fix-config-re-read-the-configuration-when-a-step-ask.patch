@@ -1,0 +1,31 @@
+From da2e4aaccd3921ffe84f56e8098e3a301fe916b7 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 08:28:48 +0800
+Subject: [PATCH 164/319] fix(config): re-read the configuration when a step
+ asks for it
+
+A release writes the configuration at its preflight step, after the context
+exists, so the copy taken when the context was made is empty on a fresh output
+directory and build_archives built nothing: the kernel then linked archives
+nobody had built and failed with _native_source_storage_start undefined.
+need_config re-reads the file.
+---
+ scripts/unixnu/config.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/scripts/unixnu/config.py b/scripts/unixnu/config.py
+index 0e53ee3..296c117 100644
+--- a/scripts/unixnu/config.py
++++ b/scripts/unixnu/config.py
+@@ -195,6 +195,8 @@ class Context:
+     def need_config(self):
+         if not self.config_path.is_file():
+             raise Error(f'no configuration: run "unixnu defconfig NAME" first (see {self.device / "configs"})')
++        # Re-read: a release writes the configuration at its preflight step, after this context exists.
++        self.config = parse_config(self.config_path.read_text())
+         return self.config
+ 
+     def option_text(self, flag, env=None):
+-- 
+2.43.0
+

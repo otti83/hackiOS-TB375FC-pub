@@ -1,0 +1,113 @@
+From 43e95b2f50af9dc9e6efd253710213f5b472a449 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 06:02:56 +0800
+Subject: [PATCH 282/319] docs: describe Bluetooth native runtime integration
+
+---
+ docs/drivers/qca-bluetooth.md    | 21 +++++++++++++++++++--
+ docs/porting/device-tree.md      |  2 +-
+ docs/zh/drivers/qca-bluetooth.md | 15 ++++++++++++++-
+ docs/zh/porting/device-tree.md   |  2 +-
+ 4 files changed, 35 insertions(+), 5 deletions(-)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index f4cbfaf..ec44237 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -32,6 +32,11 @@ with native 4 KiB pages. Configuration locks coordinate clock votes and SMMU
+ allocation with touch and audio. GPIO79 wakes the gated UART through the shared
+ TLMM IRQ. The UART requires protocol-2 microcode from the boot firmware.
+ 
++The board exports a Bluetooth device-tree node and a matching IOService before
++userland starts. H4 UART.SK encoding and 3.2 Mbaud use four-byte little-endian
++properties. Both carry the stable private address derived from the platform
++identity. The Linux boundary converts the public address to bdaddr_t order.
++
+ The worker retains its DMA memory, services bounded batches and sleeps on IRQ,
+ ring-space or deadline events. Hardware faults abort command waiters immediately.
+ The `[bluetooth]` boot-log row records phase, transfers, sleep, power ownership
+@@ -80,8 +85,20 @@ The offline patch retains authenticated fixup metadata and PACIBSP entry pads.
+ It passes 144 native instruction cases at two ASLR slides; PAC operations are
+ modeled without device keys. The production publisher passes 58 ASan/UBSan HCI
+ and policy cases. `tools/build-type0.py` builds and signs the arm64e library.
+-Runtime installation and device scanning, pairing, audio, power and Wi-Fi
+-coexistence measurements are pending.
++The board's `payload.runtime` selects `build-bluetooth-userspace.py` for ios27.
++It stages signed BlueTool, bluetoothd and QcaBTType0.dylib with pinned firmware.
++The native daemon keeps its original identifier and entitlements. Read-only
++unions expose /usr/lib and /usr/sbin entries, with the library mounted first.
++BlueTool keeps its Mach service and runs as root with transactions enabled.
++Wi-Fi and Bluetooth share one signed launchd cache; other native jobs remain
++unchanged. Missing code hashes are appended to the preserved trust bundle.
++
++`check-bluetooth-runtime.py` validates the packed addon, signatures, firmware,
++launchd jobs, trust modules and original Data seed. The combined addon verifies
++45 files, three signed Bluetooth binaries and 716 launchd jobs. Host libxpc
++accepts the cache, and the overlay patch compiles for the target. Component
++registration, the complete image rebuild and device scanning, pairing, audio,
++power and coexistence measurements are pending.
+ 
+ Sources: [Linux](https://github.com/ianchb/sm8550-mainline),
+ [Debian sheng](https://github.com/ianchb/debian-sheng),
+diff --git a/docs/porting/device-tree.md b/docs/porting/device-tree.md
+index c7096ec..cf30396 100644
+--- a/docs/porting/device-tree.md
++++ b/docs/porting/device-tree.md
+@@ -56,7 +56,7 @@ See the [device template](/porting/device-repository) and [SoC support](/porting
+ | Property | Input | ADT representation |
+ | --- | --- | --- |
+ | `compatible`, `device_type`, `reg-names`, `interrupt-names`, `clock-names`, `method` | NUL-terminated strings | String bytes |
+-| `phandle`, `linux,phandle`, `#interrupt-cells`, `#iommu-cells`, `clock-frequency`, `timebase-frequency` | One big-endian cell | Little-endian u32 |
++| `phandle`, `linux,phandle`, `#interrupt-cells`, `#iommu-cells`, `clock-frequency`, `timebase-frequency`, `transport-encoding`, `transport-speed` | One big-endian cell | Little-endian u32 |
+ | `redistributor-stride` | One or two cells | Little-endian u64 |
+ | `interrupt-controller`, `dma-coherent` | Empty property | Empty property |
+ | `reg` | Address/size tuples using the parent's cell widths | Translated physical u64 address/size pairs |
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index 94da837..0a2148a 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -27,6 +27,10 @@ GENI SE6、中断 493 和 QUP2 DMA 流 0x423。SM8550 代码使用精确的 51.2
+ 与蓝牙的时钟票和 SMMU 分配。GPIO79 通过共享 TLMM 中断唤醒已关时钟的串口。
+ UART 需要启动固件提供协议号为 2 的微码。
+ 
++板级代码在用户态启动前导出蓝牙设备树节点和同名 IOService。H4 UART.SK 编码及
++3.2 Mbaud 使用四字节小端属性，两者携带从平台标识派生的稳定私有地址。
++Linux 接口把网络顺序的地址转换为 bdaddr_t 顺序。
++
+ 工作线程保留 DMA 内存，每次处理有界批量，等待中断、队列空间或期限事件。
+ 硬件错误立即结束命令等待。启动日志的 `[bluetooth]` 行记录阶段、收发、休眠、
+ 供电归属和 SMMU 状态；`log-bluetooth=1` 增加初始化信息。
+@@ -68,7 +72,16 @@ iPadOS 27 原生适配固定匹配目标二进制，选择控制器类型零并
+ 离线补丁保留指针修正链的认证信息与 PACIBSP 入口。144 项原生指令模拟覆盖两种
+ ASLR 偏移，PAC 操作按无设备密钥模型处理；生产能力发布代码通过 58 项 ASan/UBSan
+ HCI 与策略测试。`tools/build-type0.py` 构建并签名 arm64e 能力发布库。
+-运行时安装以及扫描、配对、音频、功耗和 Wi-Fi 共存的上机验证待完成。
++板级 `payload.runtime` 为 ios27 选择 `build-bluetooth-userspace.py`，打入已签名的
++BlueTool、bluetoothd、QcaBTType0.dylib 和固定版本固件。原生守护进程保留原有
++标识与权限。只读联合挂载暴露 /usr/lib 和 /usr/sbin 文件，先挂载库再挂载程序。
++BlueTool 保留原有 Mach 服务，以 root 身份运行并启用事务。Wi-Fi 和蓝牙共用一份
++签名启动缓存，其他原生任务保持原样；缺少的代码哈希追加到原有信任包。
++
++`check-bluetooth-runtime.py` 检查实际打包内容、签名、固件、启动任务、信任模块
++和原有 Data 种子。联合插件通过 45 个文件、3 个签名蓝牙程序及 716 个启动任务
++验证；宿主 libxpc 接受缓存，覆盖挂载补丁通过目标编译。组件注册、完整镜像重建
++以及扫描、配对、音频、功耗和共存的上机验证待完成。
+ 
+ 参考：[Linux](https://github.com/ianchb/sm8550-mainline)、
+ [Debian sheng](https://github.com/ianchb/debian-sheng)、
+diff --git a/docs/zh/porting/device-tree.md b/docs/zh/porting/device-tree.md
+index 35cf665..4d7d1cb 100644
+--- a/docs/zh/porting/device-tree.md
++++ b/docs/zh/porting/device-tree.md
+@@ -55,7 +55,7 @@ payload 步骤运行 `dtc`，在解析后的输出目录写入 `device-tree/hard
+ | 属性 | 输入 | ADT 表示 |
+ | --- | --- | --- |
+ | `compatible`, `device_type`, `reg-names`, `interrupt-names`, `clock-names`, `method` | NUL 结尾的字符串 | 字符串字节 |
+-| `phandle`, `linux,phandle`, `#interrupt-cells`, `#iommu-cells`, `clock-frequency`, `timebase-frequency` | 一个大端 cell | 小端 u32 |
++| `phandle`, `linux,phandle`, `#interrupt-cells`, `#iommu-cells`, `clock-frequency`, `timebase-frequency`, `transport-encoding`, `transport-speed` | 一个大端 cell | 小端 u32 |
+ | `redistributor-stride` | 一或两个 cell | 小端 u64 |
+ | `interrupt-controller`, `dma-coherent` | 空属性 | 空属性 |
+ | `reg` | 按父节点 cell 宽度编码的地址和长度 | 转换后的物理 u64 地址与长度对 |
+-- 
+2.43.0
+

@@ -1,0 +1,53 @@
+From 015717bfeba6ed6d4081c55ab142c954a1f1b60f Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 02:08:18 +0800
+Subject: [PATCH 096/319] fix(ci): expose the device directory to pre-build
+ steps
+
+---
+ .github/workflows/macos.yml | 1 +
+ docs/building.md            | 2 +-
+ docs/zh/building.md         | 2 +-
+ 3 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/.github/workflows/macos.yml b/.github/workflows/macos.yml
+index aedc067..53edfd2 100644
+--- a/.github/workflows/macos.yml
++++ b/.github/workflows/macos.yml
+@@ -140,6 +140,7 @@ jobs:
+         if: inputs.pre_build != ''
+         env:
+           PRE_BUILD: ${{ inputs.pre_build }}
++          DEVICE_DIR: ${{ github.workspace }}/device
+         run: bash -euo pipefail -c "$PRE_BUILD"
+ 
+       - name: Build kernel
+diff --git a/docs/building.md b/docs/building.md
+index e9b51aa..813c09e 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -42,7 +42,7 @@ The kernel, userdata and Data seed steps call Xcode, `hdiutil` and `diskutil`. A
+ | `defconfig` | Defconfig name |
+ | `steps` | `kernel`, `kernel userdata` or `kernel userdata payload`. The default is `kernel userdata` |
+ | `ipsw_url` | Optional IPSW URL. An empty value uses `board.toml` |
+-| `pre_build` | Optional shell commands run in the UniXNU checkout before the kernel build |
++| `pre_build` | Optional shell commands run in the UniXNU checkout before the kernel build. The device repository is at `DEVICE_DIR` |
+ | `trust_cache_url` | Optional trust cache bundle URL |
+ | `owner_trust_cache` | Treat the URL as an owner-signed bundle |
+ | `data_seed_url` | Optional Data seed URL |
+diff --git a/docs/zh/building.md b/docs/zh/building.md
+index 075dfc5..5b71373 100644
+--- a/docs/zh/building.md
++++ b/docs/zh/building.md
+@@ -42,7 +42,7 @@ git submodule update --init --recursive
+ | `defconfig` | defconfig 名称 |
+ | `steps` | `kernel`、`kernel userdata` 或 `kernel userdata payload`，默认 `kernel userdata` |
+ | `ipsw_url` | 可选 IPSW URL，空值使用 `board.toml` |
+-| `pre_build` | 可选 shell 命令，在内核构建前于 UniXNU 检出目录运行 |
++| `pre_build` | 可选 shell 命令，在内核构建前于 UniXNU 检出目录运行。设备仓库位于 `DEVICE_DIR` |
+ | `trust_cache_url` | 可选 trust cache 包 URL |
+ | `owner_trust_cache` | 把该 URL 当作 owner 签名的包 |
+ | `data_seed_url` | 可选 Data 种子 URL |
+-- 
+2.43.0
+

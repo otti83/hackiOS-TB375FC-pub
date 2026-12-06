@@ -1,0 +1,19 @@
+From 33e941bbcbd78facf3044b46946343455efdebd4 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Fri, 23 Oct 2026 04:33:55 +0800
+Subject: [PATCH 156/319] fix(gpu): render without hardware binning
+
+---
+ drivers/NativeMetal | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index a96fece..2df88bd 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit a96feceda55e8fed1e20c0a2998736cef7aab006
++Subproject commit 2df88bddc96e5828b2ffa9d99bb1498a6df52bd9
+-- 
+2.43.0
+

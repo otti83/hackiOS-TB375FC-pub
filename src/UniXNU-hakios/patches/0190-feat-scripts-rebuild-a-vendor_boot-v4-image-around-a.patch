@@ -1,0 +1,409 @@
+From c24314a5de4c7f704926fdc05e456ec82e333cf3 Mon Sep 17 00:00:00 2001
+From: xwsjjctz <xwsjjctz@icloud.com>
+Date: Sun, 1 Nov 2026 20:49:35 +0200
+Subject: [PATCH 190/319] feat(scripts): rebuild a vendor_boot v4 image around
+ a new vendor ramdisk
+
+GKI devices carry no ramdisk in boot and a vendor ABL rejects one there, so
+anything large that has to reach the bootloader belongs in vendor_boot's vendor
+ramdisk. Nothing in the tree could rewrite that image while leaving the stock one
+intact.
+
+Copy the device tree, the ramdisk table, the bootconfig and the vbmeta blob
+verbatim; change only the ramdisk bytes, the header's vendor_ramdisk_size, the
+ramdisk address and each table entry's size and offset; retarget the AVB footer
+because the vbmeta blob moves. --ramdisk-addr relocates the ramdisk, which stock
+images need when the default window is smaller than the payload.
+
+--verify-against repacks the stock ramdisk and requires a byte-identical result
+before the real ramdisk is written, so a device whose layout differs fails loudly
+instead of producing an unbootable partition.
+
+The offline tests build a synthetic v4 image and cover the repack, the
+relocation, the partition limit and the refusals; the command and its flags are
+documented in docs/reference/cli.md and the Chinese page. Checked on the NX769J
+against its stock vendor_boot: the stock image is reproduced byte for byte, and
+the 64 MiB payload image the tool produces is the one that boots on hardware.
+---
+ docs/reference/cli.md              |  11 ++
+ docs/zh/reference/cli.md           |   3 +
+ scripts/unixnu/cli.py              |  20 +++-
+ scripts/unixnu/test_vendor_boot.py | 105 +++++++++++++++++++
+ scripts/unixnu/vendor_boot.py      | 158 +++++++++++++++++++++++++++++
+ 5 files changed, 295 insertions(+), 2 deletions(-)
+ create mode 100644 scripts/unixnu/test_vendor_boot.py
+ create mode 100644 scripts/unixnu/vendor_boot.py
+
+diff --git a/docs/reference/cli.md b/docs/reference/cli.md
+index 55192da..b0e528c 100644
+--- a/docs/reference/cli.md
++++ b/docs/reference/cli.md
+@@ -65,6 +65,14 @@ unixnu bootimg [--fd FILE] [--dtb FILE] [--ramdisk FILE|none] [-o FILE]
+ 
+ Packs the boot image. The firmware volume defaults to the output under `--uefi`. The ramdisk defaults to the payload output when it exists.
+ 
++### vendor_boot
++
++```
++unixnu vendor_boot --stock FILE [--ramdisk FILE|none] [--ramdisk-addr ADDR] [--verify-against] [-o FILE]
++```
++
++Rewrites the vendor ramdisk of a stock `vendor_boot` v4 image. The device tree, the ramdisk table, the bootconfig and the vbmeta blob are copied verbatim and the AVB footer is retargeted, so only the ramdisk and the sizes that depend on it change. `--ramdisk-addr` relocates the ramdisk when the stock window is too small for the payload. `--verify-against` repacks the stock ramdisk first and refuses a device whose layout does not reproduce its own image byte for byte. The output defaults to `vendor_boot.img` next to `--stock`.
++
+ ### status
+ 
+ ```
+@@ -122,6 +130,9 @@ Runs the fixed steps `deps`, `preflight`, `patches`, `build`, `pack` and `verify
+ | `--dtb FILE` | Compiled device tree for bootimg |
+ | `--ramdisk FILE\|none` | Ramdisk for bootimg |
+ | `-o FILE`, `--output FILE` | Boot image output |
++| `--stock FILE` | Stock vendor_boot image for vendor_boot |
++| `--ramdisk-addr ADDR` | Ramdisk load address for vendor_boot |
++| `--verify-against` | Repack the stock ramdisk and require a byte-identical result |
+ 
+ ## Environment
+ 
+diff --git a/docs/zh/reference/cli.md b/docs/zh/reference/cli.md
+index 4d3b4b9..560f75a 100644
+--- a/docs/zh/reference/cli.md
++++ b/docs/zh/reference/cli.md
+@@ -124,6 +124,9 @@ unixnu release [--os VERSION] [--no-deps] [--check]
+ | `--dtb FILE` | bootimg 的编译设备树 |
+ | `--ramdisk FILE\|none` | bootimg 的 ramdisk |
+ | `-o FILE`、`--output FILE` | 启动镜像输出 |
++| `--stock FILE` | vendor_boot 使用的原厂镜像 |
++| `--ramdisk-addr ADDR` | vendor_boot 的 ramdisk 装载地址 |
++| `--verify-against` | 用原厂 ramdisk 重新打包并要求逐字节一致 |
+ 
+ ## 环境变量
+ 
+diff --git a/scripts/unixnu/cli.py b/scripts/unixnu/cli.py
+index 2784bcf..7b497b0 100644
+--- a/scripts/unixnu/cli.py
++++ b/scripts/unixnu/cli.py
+@@ -5,7 +5,7 @@ import platform
+ import shutil
+ import sys
+ 
+-from . import bootimg, components, feeds, firmware, ipsw, kernel, package, patches, payload, pipeline, profiles, runtime, tree, userdata
++from . import bootimg, components, feeds, firmware, ipsw, kernel, package, patches, payload, pipeline, profiles, runtime, tree, userdata, vendor_boot
+ from .config import LOCAL_KINDS, Context, parse_config
+ from .util import Error, expand, git, log
+ 
+@@ -67,6 +67,13 @@ def parser():
+     i.add_argument('--dtb', metavar='FILE', help='compiled device tree; or UNIXNU_DTB')
+     i.add_argument('--ramdisk', metavar='FILE', help='ramdisk image, or none (default: the payload step output when present, else empty)')
+     i.add_argument('-o', '--output', metavar='FILE', help='output (default: out/<device>/boot/boot.img)')
++    v = sub.add_parser('vendor_boot', parents=[c], help='replace the vendor ramdisk of a stock vendor_boot image')
++    v.add_argument('--stock', metavar='FILE', help='stock vendor_boot image to rebuild from')
++    v.add_argument('--ramdisk', metavar='FILE', help='vendor ramdisk to install, or none for an empty one')
++    v.add_argument('--ramdisk-addr', metavar='ADDR', help='ramdisk load address (default: the stock address)')
++    v.add_argument('--verify-against', action='store_true',
++                   help='repack the stock ramdisk first and require a byte-identical result')
++    v.add_argument('-o', '--output', metavar='FILE', help='output (default: vendor_boot.img next to --stock)')
+     w = sub.add_parser('ipsw', parents=[c], help='show or extract the components of the target IPSW')
+     w.add_argument('action', choices=('info', 'fetch'))
+     w.add_argument('components', nargs='*', help='components to extract (default: the small ones the board lists)')
+@@ -191,6 +198,14 @@ def cmd_bootimg(ctx):
+     bootimg.build(ctx, uefi, fd, dtb, ramdisk, expand(ctx.args.output) if ctx.args.output else None)
+ 
+ 
++def cmd_vendor_boot(ctx):
++    stock = expand(ctx.args.stock)
++    ramdisk = None if ctx.args.ramdisk in (None, 'none') else expand(ctx.args.ramdisk)
++    vendor_boot.build(stock, ramdisk, expand(ctx.args.output) if ctx.args.output else None,
++                      int(ctx.args.ramdisk_addr, 0) if ctx.args.ramdisk_addr else None,
++                      ctx.args.verify_against)
++
++
+ def cmd_ipsw(ctx):
+     source = ipsw.Ipsw(ctx)
+     components = ctx.args.components or ctx.board['ipsw'].get('fetch', [])
+@@ -333,7 +348,8 @@ def main(argv=None):
+     try:
+         ctx = Context(args)
+         {'defconfig': cmd_defconfig, 'fetch': cmd_fetch, 'tree': lambda c: prepare(c), 'build': cmd_build,
+-         'bootimg': cmd_bootimg, 'ipsw': cmd_ipsw, 'status': cmd_status, 'clean': cmd_clean, 'release': cmd_release}[args.command](ctx)
++         'bootimg': cmd_bootimg, 'vendor_boot': cmd_vendor_boot, 'ipsw': cmd_ipsw, 'status': cmd_status,
++         'clean': cmd_clean, 'release': cmd_release}[args.command](ctx)
+     except Error as error:
+         sys.exit(f'unixnu: {error}')
+     except KeyboardInterrupt:
+diff --git a/scripts/unixnu/test_vendor_boot.py b/scripts/unixnu/test_vendor_boot.py
+new file mode 100644
+index 0000000..6494af0
+--- /dev/null
++++ b/scripts/unixnu/test_vendor_boot.py
+@@ -0,0 +1,105 @@
++#!/usr/bin/env python3
++"""Offline tests of vendor_boot.py with a synthetic v4 image: repacking, the ramdisk
++address, the partition limit and the refusals.
++
++    python3 scripts/unixnu/test_vendor_boot.py
++"""
++import struct
++import sys
++import unittest
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from unixnu import vendor_boot
++
++PAGE = 4096
++
++
++def build_stock(ramdisk=b'R' * 0x3000, dtb=b'D' * 0x800, bootconfig=b'BC' * 8, vbmeta=b'V' * 640,
++                partition=0x100000):
++    """A vendor_boot v4 laid out the way the stock images are: parts page aligned and
++    an AVB footer in the last 64 bytes pointing at the vbmeta blob."""
++    header = bytearray(PAGE)
++    header[0:8] = b'VNDRBOOT'
++    struct.pack_into('<2I', header, 8, 4, PAGE)
++    struct.pack_into('<I', header, 20, 0x01000000)      # ramdisk address
++    struct.pack_into('<I', header, 24, len(ramdisk))    # vendor ramdisk size
++    struct.pack_into('<I', header, 2100, len(dtb))      # dtb size
++    table = bytearray(108)
++    struct.pack_into('<2I', table, 0, len(ramdisk), 0)
++    struct.pack_into('<4I', header, vendor_boot.TABLE_OFFSET, len(table), 1, 108, len(bootconfig))
++
++    dtb_at = vendor_boot.align(PAGE + len(ramdisk))
++    table_at = vendor_boot.align(dtb_at + len(dtb))
++    bootconfig_at = vendor_boot.align(table_at + len(table))
++    vbmeta_at = vendor_boot.align(bootconfig_at + len(bootconfig))
++    image = bytearray(max(partition, vendor_boot.align(vbmeta_at + len(vbmeta))))
++    image[0:PAGE] = header
++    image[PAGE:PAGE + len(ramdisk)] = ramdisk
++    image[dtb_at:dtb_at + len(dtb)] = dtb
++    image[table_at:table_at + len(table)] = table
++    image[bootconfig_at:bootconfig_at + len(bootconfig)] = bootconfig
++    image[vbmeta_at:vbmeta_at + len(vbmeta)] = vbmeta
++    footer = bytearray(64)
++    footer[0:4] = b'AVBf'
++    struct.pack_into('>3Q', footer, 12, vbmeta_at, vbmeta_at, len(vbmeta))
++    image[-64:] = footer
++    return bytes(image)
++
++
++class VendorBoot(unittest.TestCase):
++    def setUp(self):
++        self.tmp = TemporaryDirectory()
++        self.dir = Path(self.tmp.name)
++        self.stock = self.dir / 'stock.img'
++        self.stock.write_bytes(build_stock())
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def test_repacking_the_stock_ramdisk_is_byte_identical(self):
++        parts = vendor_boot.parse(self.stock.read_bytes())
++        rebuilt, report = vendor_boot.pack(parts, parts['ramdisk'], parts['ramdisk_address'])
++        self.assertEqual(rebuilt, self.stock.read_bytes())
++        self.assertEqual(report['ramdisk_bytes'], len(parts['ramdisk']))
++
++    def test_verify_against_accepts_the_stock_image(self):
++        out = self.dir / 'out.img'
++        vendor_boot.build(self.stock, b'R' * 0x3000, out, verify_against=True)
++        self.assertEqual(out.read_bytes(), self.stock.read_bytes())
++
++    def test_a_larger_ramdisk_moves_the_parts_and_updates_the_table(self):
++        ramdisk = b'N' * 0x9000
++        out = self.dir / 'big.img'
++        vendor_boot.build(self.stock, ramdisk, out)
++        data = out.read_bytes()
++        self.assertEqual(data[PAGE:PAGE + len(ramdisk)], ramdisk)
++        self.assertEqual(struct.unpack_from('<I', data, 24)[0], len(ramdisk))
++        table_at = vendor_boot.align(vendor_boot.align(PAGE + len(ramdisk)) + 0x800)
++        self.assertEqual(struct.unpack_from('<2I', data, table_at), (len(ramdisk), 0))
++        parts = vendor_boot.parse(data)
++        self.assertEqual(parts['dtb'], b'D' * 0x800)
++        self.assertEqual(parts['bootconfig'], b'BC' * 8)
++
++    def test_the_ramdisk_address_is_relocated_on_request(self):
++        out = self.dir / 'addr.img'
++        vendor_boot.build(self.stock, b'N' * 0x1000, out, ramdisk_address=0x40000000)
++        self.assertEqual(struct.unpack_from('<I', out.read_bytes(), 20)[0], 0x40000000)
++
++    def test_a_ramdisk_past_the_partition_is_refused(self):
++        with self.assertRaises(vendor_boot.Error):
++            vendor_boot.build(self.stock, b'N' * len(self.stock.read_bytes()), self.dir / 'x.img')
++
++    def test_an_image_that_is_not_vendor_boot_is_refused(self):
++        with self.assertRaises(vendor_boot.Error):
++            vendor_boot.parse(b'ANDROID!' + b'\0' * PAGE)
++
++    def test_an_empty_ramdisk_is_allowed(self):
++        out = self.dir / 'empty.img'
++        vendor_boot.build(self.stock, None, out)
++        self.assertEqual(struct.unpack_from('<I', out.read_bytes(), 24)[0], 0)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/scripts/unixnu/vendor_boot.py b/scripts/unixnu/vendor_boot.py
+new file mode 100644
+index 0000000..4eac48b
+--- /dev/null
++++ b/scripts/unixnu/vendor_boot.py
+@@ -0,0 +1,158 @@
++"""Android vendor_boot v4: replace the vendor ramdisk, keep everything else stock.
++
++GKI devices carry no ramdisk in `boot` (ramdisk_size is 0) and a vendor ABL
++rejects one there, so anything large that has to reach the bootloader belongs in
++`vendor_boot`'s vendor ramdisk. This rebuilds that image from the stock one:
++the device tree, the ramdisk table, the bootconfig and the vbmeta blob are
++copied verbatim, and only the ramdisk bytes, the header's vendor_ramdisk_size,
++the ramdisk address and each table entry's size/offset change. The AVB footer at
++the end of the partition is retargeted, because the vbmeta blob moves.
++
++Layout as written by the stock images this was checked against:
++
++    header (2128 B, padded to the page)
++    vendor ramdisk            @ page
++    dtb                       @ page-align(ramdisk end)
++    vendor ramdisk table      @ page-align(dtb end)   entry = size, offset, type
++    bootconfig                @ page-align(table end)
++    vbmeta                    @ page-align(bootconfig end)
++    AVB footer                last 64 bytes, big endian
++
++--verify-against rebuilds an image from the stock ramdisk and requires the
++result to equal the stock image byte for byte. Run it once per device before
++trusting the tool with a rewritten ramdisk.
++"""
++import hashlib
++import json
++import struct
++from pathlib import Path
++
++from .util import Error, log
++
++PAGE = 4096
++VERSION = 4
++HEADER_MAGIC = b'VNDRBOOT'
++TABLE_OFFSET = 28 + 2048 + 4 + 16 + 8 + 8
++FOOTER_MAGIC = b'AVBf'
++
++
++def align(value, alignment=PAGE):
++    return -(-value // alignment) * alignment
++
++
++def parse(stock):
++    """Split a vendor_boot v4 image into the parts this tool moves and copies."""
++    data = stock
++    if data[:8] != HEADER_MAGIC:
++        raise Error('not a vendor_boot image: header magic missing')
++    version, page = struct.unpack_from('<2I', data, 8)
++    if version != VERSION:
++        raise Error(f'vendor_boot v{version} is not supported; only v4 has the ramdisk table')
++    if page != PAGE:
++        raise Error(f'unexpected vendor_boot page size {page}')
++    ramdisk_size = struct.unpack_from('<I', data, 24)[0]
++    ramdisk_address = struct.unpack_from('<I', data, 20)[0]
++    dtb_size = struct.unpack_from('<I', data, 2100)[0]
++    table_size, table_count, table_entry, bootconfig_size = struct.unpack_from('<4I', data, TABLE_OFFSET)
++
++    dtb_start = align(PAGE + ramdisk_size)
++    table_start = align(dtb_start + dtb_size)
++    bootconfig_start = align(table_start + table_size)
++    vbmeta_start = align(bootconfig_start + bootconfig_size)
++
++    footer = data[-64:]
++    vbmeta = b''
++    if footer[:4] == FOOTER_MAGIC:
++        _major, _minor = struct.unpack_from('<2I', footer, 4)
++        _original, vbmeta_offset, vbmeta_size = struct.unpack_from('>3Q', footer, 12)
++        if vbmeta_offset + vbmeta_size > len(data):
++            raise Error('AVB footer points outside the image')
++        vbmeta = data[vbmeta_offset:vbmeta_offset + vbmeta_size]
++
++    return {
++        'header': data[:PAGE],
++        'ramdisk': data[PAGE:PAGE + ramdisk_size],
++        'ramdisk_address': ramdisk_address,
++        'dtb': data[dtb_start:dtb_start + dtb_size],
++        'table': bytearray(data[table_start:table_start + table_size]),
++        'table_count': table_count,
++        'table_entry': table_entry,
++        'bootconfig': data[bootconfig_start:bootconfig_start + bootconfig_size],
++        'vbmeta': vbmeta,
++        'footer': footer,
++        'partition_bytes': len(data),
++    }
++
++
++def pack(parts, ramdisk, ramdisk_address=None):
++    """Lay the image out again around a new ramdisk."""
++    dtb_start = align(PAGE + len(ramdisk))
++    table_start = align(dtb_start + len(parts['dtb']))
++    bootconfig_start = align(table_start + len(parts['table']))
++    vbmeta_start = align(bootconfig_start + len(parts['bootconfig']))
++    total = vbmeta_start + len(parts['vbmeta'])
++    if total > parts['partition_bytes']:
++        raise Error(f'image needs {total} bytes but the partition holds {parts["partition_bytes"]}')
++
++    header = bytearray(parts['header'])
++    struct.pack_into('<I', header, 24, len(ramdisk))
++    address = parts['ramdisk_address'] if ramdisk_address is None else ramdisk_address
++    struct.pack_into('<I', header, 20, address)
++    table = bytearray(parts['table'])
++    for index in range(parts['table_count']):
++        struct.pack_into('<2I', table, index * parts['table_entry'], len(ramdisk), 0)
++
++    image = bytearray(parts['partition_bytes'])
++    image[0:PAGE] = header
++    image[PAGE:PAGE + len(ramdisk)] = ramdisk
++    image[dtb_start:dtb_start + len(parts['dtb'])] = parts['dtb']
++    image[table_start:table_start + len(table)] = table
++    image[bootconfig_start:bootconfig_start + len(parts['bootconfig'])] = parts['bootconfig']
++    image[vbmeta_start:vbmeta_start + len(parts['vbmeta'])] = parts['vbmeta']
++    if parts['vbmeta']:
++        footer = bytearray(parts['footer'])
++        struct.pack_into('>3Q', footer, 12, vbmeta_start, vbmeta_start, len(parts['vbmeta']))
++        image[-64:] = footer
++    return bytes(image), {'ramdisk_bytes': len(ramdisk), 'ramdisk_address': address, 'dtb_offset': dtb_start,
++                          'table_offset': table_start, 'bootconfig_offset': bootconfig_start,
++                          'vbmeta_offset': vbmeta_start}
++
++
++def build(stock, ramdisk, output=None, ramdisk_address=None, verify_against=False):
++    """Write a vendor_boot image whose vendor ramdisk is `ramdisk`."""
++    stock = Path(stock)
++    if not stock.is_file():
++        raise Error(f'stock vendor_boot not found: {stock}')
++    stock_bytes = stock.read_bytes()
++    parts = parse(stock_bytes)
++
++    if verify_against:
++        # Rebuild from the stock ramdisk: anything but an identical image means the
++        # layout assumptions above are wrong for this device.
++        rebuilt, _ = pack(parts, parts['ramdisk'], parts['ramdisk_address'])
++        if rebuilt != stock_bytes:
++            raise Error('repacking the stock ramdisk did not reproduce the stock image; '
++                        'the layout of this vendor_boot is not the one this tool assumes')
++        log(f'vendor_boot: {stock.name} reproduces byte for byte from its own ramdisk')
++
++    if ramdisk in (None, 'none', ''):
++        payload = b''
++    elif isinstance(ramdisk, (bytes, bytearray)):
++        payload = bytes(ramdisk)
++    else:
++        path = Path(ramdisk)
++        if not path.is_file():
++            raise Error(f'ramdisk not found: {path}')
++        payload = path.read_bytes()
++
++    image, report = pack(parts, payload, ramdisk_address)
++    out = Path(output) if output else stock.with_name('vendor_boot.img')
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_bytes(image)
++
++    report.update(image_sha256=hashlib.sha256(image).hexdigest(), image_bytes=len(image),
++                  stock_sha256=hashlib.sha256(stock_bytes).hexdigest(), stock=stock.name)
++    (out.parent / 'vendor_boot.json').write_text(json.dumps(report, indent=2) + '\n')
++    log(f'vendor_boot: {out} ({len(image)} bytes), ramdisk {len(payload)} bytes at 0x{PAGE:x}, '
++        f'address 0x{report["ramdisk_address"]:x}')
++    return out
+-- 
+2.43.0
+

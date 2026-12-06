@@ -1,0 +1,57 @@
+From 7c19d4d25ece1efba840f978b9ee3c068af5b0c4 Mon Sep 17 00:00:00 2001
+From: xwsjjctz <xwsjjctz@icloud.com>
+Date: Sun, 1 Nov 2026 06:39:09 +0200
+Subject: [PATCH 192/319] fix(package): round a bootloader initrd up to a whole
+ sector
+
+PublishInitrd() refused any initrd whose length was not a multiple of
+RAM_BLOCK_SIZE: it logged an error and returned before publishing the block
+device, so the payload looked absent even though the bootloader had handed over
+a perfectly good ramdisk.
+
+Bootloaders are not obliged to end the initrd on a sector boundary. The NX769J
+hands over B3DFA000-B7FFF430, whose low bits are 0x430, and the initrd volume
+never appeared: payload discovery reported fs 0 and the menu showed no payload.
+
+Keep rejecting empty ranges, and round the published length up instead. The tail
+bytes past the real end are inside the RAM the bootloader reserved for the
+initrd and the volume is read-only, so nothing outside the reservation is read.
+An already aligned initrd takes exactly the same path as before.
+---
+ .../Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c  | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+index 7d4def5..cd2a9e0 100644
+--- a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
++++ b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+@@ -161,11 +161,24 @@ PublishInitrd (
+ 
+   Start = ReadCells (StartProp, StartLength / 4);
+   End   = ReadCells (EndProp, EndLength / 4);
+-  if ((End <= Start) || (((End - Start) % RAM_BLOCK_SIZE) != 0)) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: initrd 0x%lx-0x%lx is not a whole number of sectors\n", Start, End));
++  if (End <= Start) {
++    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: empty initrd 0x%lx-0x%lx\n", Start, End));
+     return;
+   }
+ 
++  //
++  // The bootloader does not always end the initrd on a sector boundary: the
++  // nubia NX769J hands over an end address whose low bits are 0x430. Round the
++  // published length up instead of refusing the ramdisk; the bytes between the
++  // real end and the rounded end are inside the RAM the bootloader reserved for
++  // the initrd, and the volume is read-only.
++  //
++  if (((End - Start) % RAM_BLOCK_SIZE) != 0) {
++    UINT64  Rounded = ((End - Start) + RAM_BLOCK_SIZE - 1) / RAM_BLOCK_SIZE * RAM_BLOCK_SIZE;
++    DEBUG ((DEBUG_WARN, "UNIXNURAMDISK: initrd 0x%lx-0x%lx rounded to 0x%lx bytes\n", Start, End, Rounded));
++    End = Start + Rounded;
++  }
++
+   mRamBase                = (UINT8 *)(UINTN)Start;
+   mMedia.MediaId          = 1;
+   mMedia.RemovableMedia   = FALSE;
+-- 
+2.43.0
+

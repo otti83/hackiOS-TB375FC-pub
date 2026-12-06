@@ -1,0 +1,330 @@
+From 1125c2e77e27f569cedb271c5a88505de902f436 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 20:39:48 +0800
+Subject: [PATCH 013/319] feat(payload): build the boot image ramdisk payload
+
+The payload step writes a FAT volume with the CrabApple config, the
+prelinked kernel (optionally with the panic screen patched into a copy),
+the generated device tree and the optional trust cache and Data seed.
+The volume is written with mtools and is reproducible. bootimg uses it
+as the ramdisk when present.
+
+--skip-setup marks Setup as done in a copy of the Data seed so the Hello
+pages are skipped. A non-macOS host now only prints a note, and the
+kernel step checks for xcodebuild.
+---
+ scripts/check-unixnu.py   |  22 +++++-
+ scripts/unixnu/cli.py     |  24 ++++--
+ scripts/unixnu/config.py  |   1 +
+ scripts/unixnu/kernel.py  |   1 +
+ scripts/unixnu/payload.py | 161 ++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 202 insertions(+), 7 deletions(-)
+ create mode 100644 scripts/unixnu/payload.py
+
+diff --git a/scripts/check-unixnu.py b/scripts/check-unixnu.py
+index ae92fa0..38efbfd 100644
+--- a/scripts/check-unixnu.py
++++ b/scripts/check-unixnu.py
+@@ -6,7 +6,7 @@ import tempfile
+ from pathlib import Path
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+-from unixnu import cli, feeds
++from unixnu import cli, feeds, payload
+ from unixnu.config import Context, parse_config
+ from unixnu.util import Error
+ 
+@@ -51,7 +51,25 @@ def main():
+             expect(False, 'missing --local directory accepted')
+         except Error:
+             pass
+-    print('PASS: unixnu defconfig parsing and module precedence')
++    expect(payload.check_args(['-v', 'a=1', 'b=x,y']) == '-v a=1 b=x,y', 'kernel arguments')
++    for bad in (['a b'], ['x' * 1100], ['a;b']):
++        try:
++            payload.check_args(bad)
++            expect(False, f'bad kernel argument accepted: {bad[0][:10]}')
++        except Error:
++            pass
++    with tempfile.TemporaryDirectory() as name:
++        root = Path(name)
++        stage = root / 'stage/EFI/CrabApple'
++        stage.mkdir(parents=True)
++        (stage / 'crabapple.toml').write_text('version = 1\n')
++        import os
++        for path in (root / 'stage', *(root / 'stage').rglob('*')):
++            os.utime(path, (payload.EPOCH, payload.EPOCH))
++        payload.write_volume(root / 'stage', root / 'a.img', 'TEST', 64)
++        payload.write_volume(root / 'stage', root / 'b.img', 'TEST', 64)
++        expect((root / 'a.img').read_bytes() == (root / 'b.img').read_bytes(), 'payload volume is reproducible')
++    print('PASS: unixnu defconfig parsing, module precedence and payload helpers')
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/scripts/unixnu/cli.py b/scripts/unixnu/cli.py
+index 65b5675..3307ba9 100644
+--- a/scripts/unixnu/cli.py
++++ b/scripts/unixnu/cli.py
+@@ -4,11 +4,11 @@ import platform
+ import shutil
+ import sys
+ 
+-from . import bootimg, feeds, firmware, kernel, package, tree
++from . import bootimg, feeds, firmware, kernel, package, payload, tree
+ from .config import LOCAL_KINDS, Context, parse_config
+ from .util import Error, expand, git, log
+ 
+-STEPS = ('kernel', 'package', 'firmware')
++STEPS = ('kernel', 'package', 'firmware', 'payload')
+ 
+ 
+ def common():
+@@ -24,6 +24,12 @@ def common():
+     p.add_argument('--edk2', metavar='DIR', help='Mu_Basecore checkout; or UNIXNU_EDK2')
+     p.add_argument('--kernelcache', metavar='FILE', help='original decompressed kernelcache; or UNIXNU_KERNELCACHE')
+     p.add_argument('--skip-preflight', action='store_true', help='skip the board preflight scripts of the firmware step')
++    p.add_argument('--kernel', metavar='FILE', help='prelinked kernel Mach-O for the payload (default: the kernel step output)')
++    p.add_argument('--kernel-arg', action='append', metavar='NAME[=VALUE]', help='extra kernel boot argument (repeatable)')
++    p.add_argument('--trust-cache', metavar='FILE', help='trust cache bundle for the payload')
++    p.add_argument('--skip-setup', action='store_true', help='mark Setup as done in the Data seed, so the Hello pages are skipped (needs --data-ramdisk; optional)')
++    p.add_argument('--data-ramdisk', metavar='FILE', help='Data ramdisk seed for the payload (an input; not built here)')
++    p.add_argument('--unique-chip-id', metavar='HEX', help='platform seed for the device tree; or UNIXNU_UNIQUE_CHIP_ID')
+     p.add_argument('--target', default='DEBUG', choices=('DEBUG', 'RELEASE'), help='EDK II build target')
+     return p
+ 
+@@ -43,7 +49,7 @@ def parser():
+     i = sub.add_parser('bootimg', parents=[c], help='pack the boot image from the firmware volume and a device tree')
+     i.add_argument('--fd', metavar='FILE', help='firmware volume (default: the build output under --uefi)')
+     i.add_argument('--dtb', metavar='FILE', help='compiled device tree; or UNIXNU_DTB')
+-    i.add_argument('--ramdisk', metavar='FILE', help='ramdisk / payload image (default: empty)')
++    i.add_argument('--ramdisk', metavar='FILE', help='ramdisk image, or none (default: the payload step output when present, else empty)')
+     i.add_argument('-o', '--output', metavar='FILE', help='output (default: out/<device>/boot/boot.img)')
+     sub.add_parser('status', parents=[c], help='show the device, configuration and where each module comes from')
+     sub.add_parser('clean', parents=[c], help='remove the build output of the device (keeps fetched sources)')
+@@ -110,6 +116,9 @@ def cmd_build(ctx):
+         kernel.prelink(ctx)
+     if 'package' in steps:
+         package.build(ctx, modules, ctx.args.target)
++    if 'payload' in steps:
++        ctx.uefi = ctx.option('uefi', 'UNIXNU_UEFI')
++        payload.build(ctx)
+     if 'firmware' in steps:
+         firmware.build(ctx, modules, need_uefi(ctx), package.edk2_dir(ctx, modules), ctx.args.target)
+ 
+@@ -119,7 +128,12 @@ def cmd_bootimg(ctx):
+     uefi = need_uefi(ctx)
+     fd = expand(ctx.args.fd) if ctx.args.fd else firmware.fd_path(ctx, uefi, ctx.args.target)
+     dtb = ctx.option('dtb', 'UNIXNU_DTB')
+-    ramdisk = expand(ctx.args.ramdisk) if ctx.args.ramdisk else None
++    ramdisk = None
++    if ctx.args.ramdisk and ctx.args.ramdisk != 'none':
++        ramdisk = expand(ctx.args.ramdisk)
++    elif not ctx.args.ramdisk and payload.paths(ctx)[1].is_file():
++        ramdisk = payload.paths(ctx)[1]
++        log(f'ramdisk: {ramdisk} (use --ramdisk none for an empty one)')
+     bootimg.build(ctx, uefi, fd, dtb, ramdisk, expand(ctx.args.output) if ctx.args.output else None)
+ 
+ 
+@@ -156,7 +170,7 @@ def main(argv=None):
+     if sys.version_info < (3, 11):
+         sys.exit('unixnu needs Python 3.11 or newer')
+     if platform.system() != 'Darwin':
+-        sys.exit('unixnu supports macOS hosts only')
++        print('unixnu: developed and tested on macOS only; the kernel step needs Xcode and --skip-setup needs hdiutil', file=sys.stderr)
+     args = parser().parse_args(argv)
+     try:
+         ctx = Context(args)
+diff --git a/scripts/unixnu/config.py b/scripts/unixnu/config.py
+index be64a59..057fa15 100644
+--- a/scripts/unixnu/config.py
++++ b/scripts/unixnu/config.py
+@@ -82,6 +82,7 @@ class Context:
+         self.logs = self.work / 'logs'
+         self.feeds_dir = self.out_root / 'feeds'
+         self.config_path = self.work / '.config'
++        self.uefi = None
+         self.jobs = args.jobs or int(os.environ.get('JOBS', 0)) or os.cpu_count() or 2
+         self._save_state({'device': str(self.device)})
+         self.config = parse_config(self.config_path.read_text()) if self.config_path.is_file() else {}
+diff --git a/scripts/unixnu/kernel.py b/scripts/unixnu/kernel.py
+index 3b4eb4a..8b6cc17 100644
+--- a/scripts/unixnu/kernel.py
++++ b/scripts/unixnu/kernel.py
+@@ -39,6 +39,7 @@ def build(ctx, modules):
+     log('kernel: XNU')
+     for name in ('git', 'make', 'clang', 'cmake', 'ninja', 'unifdef'):
+         tool(name, 'brew install ' + name)
++    tool('xcodebuild', 'the kernel step builds with the Xcode iphoneos SDK')
+     script = ctx.tree / 'scripts/build-xnu-4k-baseline.sh'
+     if not script.is_file():
+         raise Error(f'{script} missing')
+diff --git a/scripts/unixnu/payload.py b/scripts/unixnu/payload.py
+new file mode 100644
+index 0000000..746ee15
+--- /dev/null
++++ b/scripts/unixnu/payload.py
+@@ -0,0 +1,161 @@
++"""Boot payload: the FAT volume that becomes the ramdisk of the boot image.
++
++The volume is what CrabApple reads at boot: its config, the kernel Mach-O (optionally with the panic
++screen patched into a copy), the device tree sidecar the board script generates, and optionally the
++trust cache and the Data ramdisk seed. The loader (DarwinBoot) is part of the firmware volume.
++
++Inputs that are not in a repository are options: the prelinked kernel (default: the output of
++"build kernel"), --trust-cache, --data-ramdisk and the platform seed --unique-chip-id.
++The volume is written with mtools, without mounting, so it is the same on every run.
++"""
++import json
++import os
++import re
++import shutil
++import tempfile
++from pathlib import Path
++
++from .util import Error, expand, log, run, sha256_file, tool
++
++EPOCH = 315532800   # 1980-01-01, the first FAT timestamp; keeps the volume reproducible
++
++
++def paths(ctx):
++    out = ctx.work / 'payload'
++    return out, out / 'payload.img', out / 'payload.json'
++
++
++def check_args(arguments):
++    for value in arguments:
++        if not re.fullmatch(r'[A-Za-z0-9_.\-]+(=[A-Za-z0-9_.,\-]+)?', value):
++            raise Error(f'unsupported kernel argument: {value}')
++    line = ' '.join(arguments)
++    # DarwinBoot copies the command line into a 1024-byte buffer and refuses a longer one.
++    if len(line) > 1000:
++        raise Error(f'the kernel command line is {len(line)} bytes; the boot loader accepts at most 1023')
++    return line
++
++
++def check_native_root(kernel, arguments):
++    """Refuse the known bare-metal AMFI panic before the volume is written."""
++    values = {}
++    for argument in arguments:
++        key, separator, value = argument.partition('=')
++        if separator:
++            values.setdefault(key, []).append(value)
++    if '1' not in values.get('native-ufs-root', []):
++        return
++    if values.get('sheng-pmgr') != ['2']:
++        raise Error('native UFS root boot needs exactly one sheng-pmgr=2; the unchanged target AMFI otherwise panics with No PMGR')
++    symbols = run([tool('llvm-nm', 'brew install llvm'), '--defined-only', kernel], capture=True)
++    if not any(line.split()[-1:] == ['_sheng_pmgr_run'] for line in symbols.splitlines()):
++        raise Error('the native UFS root kernel lacks the linked sheng PMGR integration')
++
++
++def write_volume(stage, image, label, size_mib):
++    for tool_name in ('mformat', 'mcopy'):
++        tool(tool_name, 'brew install mtools')
++    image.unlink(missing_ok=True)
++    env = dict(os.environ, MTOOLS_SKIP_CHECK='1', TZ='UTC')
++    sectors = size_mib * 2048
++    run(['mformat', '-C', '-F', '-T', str(sectors), '-v', label, '-N', '53484e47', '-i', image, '::'], env=env, capture=True)
++    for entry in sorted(stage.iterdir()):
++        run(['mcopy', '-i', image, '-s', '-Q', '-m', entry, '::/'], env=env, capture=True)
++
++
++def skip_setup_seed(ctx, base, tool_path):
++    """A copy of the Data seed whose preferences mark Setup (the Hello pages) as done; cached by the hash of the base."""
++    tool('hdiutil')
++    out = paths(ctx)[0]
++    out.mkdir(parents=True, exist_ok=True)
++    seed = out / f'data-skip-setup-{sha256_file(base)[:12]}.dbr'
++    if not seed.is_file():
++        log('payload: marking Setup as done in a copy of the Data seed (mounts the seed read-write, no root needed)')
++        for stale in out.glob('data-skip-setup-*'):
++            stale.unlink()
++        (ctx.tree / 'build').mkdir(exist_ok=True)
++        run(['python3', ctx.tree / tool_path, base, seed], cwd=ctx.tree, log_file=ctx.logs / 'payload-skip-setup.log')
++    return seed
++
++
++def build(ctx, kernel=None):
++    log('payload')
++    spec = ctx.board.get('payload')
++    if not spec:
++        raise Error('board.toml has no [payload]')
++    args = ctx.args
++    kernel = expand(kernel or getattr(args, 'kernel', None) or ctx.work / 'kernel/kernel.macho')
++    if not kernel.is_file():
++        raise Error(f'kernel not found: {kernel}; run "unixnu build kernel" or pass --kernel FILE')
++    arguments = list(spec.get('kernel_args', [])) + list(getattr(args, 'kernel_arg', None) or [])
++    line = check_args(arguments)
++    check_native_root(kernel, arguments)
++    trust = expand(args.trust_cache) if getattr(args, 'trust_cache', None) else None
++    if trust:
++        allowed = spec.get('trust_cache_sha256')
++        if not trust.is_file():
++            raise Error(f'trust cache not found: {trust}')
++        if allowed and sha256_file(trust) not in allowed:
++            raise Error(f'{trust} is not one of the trust caches this board accepts (board.toml [payload] trust_cache_sha256)')
++    data = expand(args.data_ramdisk) if getattr(args, 'data_ramdisk', None) else None
++    if data and not data.is_file():
++        raise Error(f'Data ramdisk not found: {data}')
++    if getattr(args, 'skip_setup', False):
++        if not data:
++            raise Error('--skip-setup edits the Data seed: pass the original one with --data-ramdisk FILE')
++        if not spec.get('skip_setup_tool'):
++            raise Error('board.toml [payload] has no skip_setup_tool')
++        data = skip_setup_seed(ctx, data, spec['skip_setup_tool'])
++    seed = getattr(args, 'unique_chip_id', None) or os.environ.get('UNIXNU_UNIQUE_CHIP_ID')
++    adt = spec.get('adt', {})
++    if adt.get('unique_chip_id') == 'required' and not seed:
++        raise Error('the platform seed is not stored in any repository: pass --unique-chip-id HEX (or UNIXNU_UNIQUE_CHIP_ID)')
++    out, image, report = paths(ctx)
++    stage = out / 'stage'
++    shutil.rmtree(stage, ignore_errors=True)
++    payloads = stage / 'EFI/CrabApple/Payloads'
++    payloads.mkdir(parents=True)
++    shutil.copyfile(kernel, payloads / 'kernel.macho')
++    if spec.get('panic_screen'):
++        run(['python3', ctx.tree / 'scripts/patch-xnu-entry-probe.py', payloads / 'kernel.macho', '--panic-screen', '--no-reset'],
++            cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-patch.log')
++    if trust:
++        shutil.copyfile(trust, payloads / 'kernel.macho.trustcache')
++    if data:
++        shutil.copyfile(data, payloads / 'scratch-data.img')
++    command = ['python3', ctx.tree / adt['tool'], '--output', payloads / 'kernel.macho.adt', '--dram-size', str(spec['dram_size'])]
++    for key, flag in (('owned_memory_size', '--owned-memory-size'), ('root_match_volume_uuid', '--root-match-volume-uuid'),
++                      ('chip_id', '--chip-id'), ('cpu_regs', '--cpu-regs'), ('psci_method', '--psci-method')):
++        if adt.get(key) is not None:
++            command += [flag, str(adt[key])]
++    if seed:
++        command += ['--unique-chip-id', seed]
++    if data:
++        command.append('--packed-data-ramdisk' if adt.get('packed_data_ramdisk') else '--data-ramdisk')
++    if trust:
++        command.append('--trust-cache')
++    if adt.get('ipad_identity'):
++        command.append('--ipad-identity')
++    run(command, cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-adt.log')
++    initrd = 'initrd = "Payloads/scratch-data.img"\n' if data else ''
++    loader = '' if spec.get('loader', 'firmware') == 'firmware' else 'driver\npath = "Payloads/DarwinBoot.efi"\n'
++    (stage / 'EFI/CrabApple/crabapple.toml').write_text(
++        f'version = 1\n[boot]\ntimeout = {spec.get("timeout", 3)}\ndefault = "xnu"\n[kits]\nautoload = false\n{loader}'
++        f'entry\nid = "xnu"\ntitle = "{spec.get("title", "UniXNU")}"\ntype = "xnu"\npath = "Payloads/kernel.macho"\n{initrd}'
++        f'args = "{line}"\n')
++    for path in [stage, *stage.rglob('*')]:
++        os.utime(path, (EPOCH, EPOCH))
++    size = int(spec.get('size_mib', 192))
++    content = sum(p.stat().st_size for p in stage.rglob('*') if p.is_file())
++    if content > size * 1024 * 1024 * 0.95:
++        raise Error(f'the payload files take {content >> 20} MiB; raise size_mib (now {size}) in board.toml [payload]')
++    write_volume(stage, image, spec.get('volume', 'UNIXNU')[:11], size)
++    data_report = {'kernel_sha256': sha256_file(kernel), 'payload_kernel_sha256': sha256_file(payloads / 'kernel.macho'),
++                   'adt_sha256': sha256_file(payloads / 'kernel.macho.adt'), 'kernel_args': line,
++                   'trust_cache_sha256': sha256_file(trust) if trust else None,
++                   'data_ramdisk_sha256': sha256_file(data) if data else None, 'skip_setup': bool(getattr(args, 'skip_setup', False)), 'panic_screen': bool(spec.get('panic_screen')),
++                   'payload_sha256': sha256_file(image), 'payload_bytes': image.stat().st_size, 'hardware_tested': False}
++    report.write_text(json.dumps(data_report, indent=2) + '\n')
++    shutil.rmtree(stage)
++    log(f'payload: {image} ({image.stat().st_size >> 20} MiB)')
++    return image
+-- 
+2.43.0
+

@@ -1,0 +1,234 @@
+From 2f95f263f32884b4931ebb43d8d2ea75c8c8cdf3 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 03:32:47 +0800
+Subject: [PATCH 067/319] feat(package): offer choices that add arguments in
+ the confirmation
+
+confirm_titles and confirm_args give the question a list of choices.
+Up and Down step through them, Cancel is shown first, and Enter picks
+the shown one. Its argument is appended to the entry's own on a copy,
+so the entry itself stays as configured.
+---
+ package/UniXNUPkg/Library/UniXNULib/Config.c  | 28 +++++++++++
+ .../UniXNUPkg/Library/UniXNULib/Internal.h    | 13 +++--
+ package/UniXNUPkg/Library/UniXNULib/Main.c    | 32 ++++++++++---
+ package/UniXNUPkg/Library/UniXNULib/Menu.c    | 48 ++++++++++++++++---
+ 4 files changed, 105 insertions(+), 16 deletions(-)
+
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Config.c b/package/UniXNUPkg/Library/UniXNULib/Config.c
+index 272c650..425adec 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Config.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Config.c
+@@ -1158,6 +1158,34 @@ AddEntry (
+   Entry->Path   = MakePath (UNIXNU_CONFIG_DIR, Path);
+   Entry->Args   = UniXNUAsciiToUnicode (TomlGetString (Table, "args", NULL));
+   Entry->Confirm = UniXNUAsciiToUnicode (TomlGetString (Table, "confirm", NULL));
++  {
++    TOML_NODE  *Titles = TomlGet (Table, "confirm_titles");
++    TOML_NODE  *Extra  = TomlGet (Table, "confirm_args");
++    TOML_NODE  *T;
++    TOML_NODE  *A;
++    UINTN      N;
++
++    if ((Titles != NULL) && (Extra != NULL) && (Titles->Type == TomlArray) && (Extra->Type == TomlArray) &&
++        (TomlCount (Titles) == TomlCount (Extra)) && (TomlCount (Titles) > 0) && (Entry->Confirm != NULL))
++    {
++      N                    = TomlCount (Titles);
++      Entry->ConfirmTitles = AllocateZeroPool (N * sizeof (CHAR16 *));
++      Entry->ConfirmArgs   = AllocateZeroPool (N * sizeof (CHAR16 *));
++      if ((Entry->ConfirmTitles != NULL) && (Entry->ConfirmArgs != NULL)) {
++        for (T = Titles->Child, A = Extra->Child; (T != NULL) && (A != NULL); T = T->Next, A = A->Next) {
++          if ((T->Type != TomlString) || (A->Type != TomlString)) {
++            break;
++          }
++
++          Entry->ConfirmTitles[Entry->ConfirmCount] = UniXNUAsciiToUnicode (T->String);
++          Entry->ConfirmArgs[Entry->ConfirmCount]   = UniXNUAsciiToUnicode (A->String);
++          Entry->ConfirmCount++;
++        }
++      }
++    } else if ((Titles != NULL) || (Extra != NULL)) {
++      ConfigError (Config, "entry '%a': confirm_titles and confirm_args must be arrays of strings of equal length, with confirm", (Entry->Id != NULL) ? Entry->Id : "?");
++    }
++  }
+   Entry->Initrd = MakePath (UNIXNU_CONFIG_DIR, TomlGetString (Table, "initrd", NULL));
+   List = TomlGet (Table, "kext");
+   if (List != NULL) {
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Internal.h b/package/UniXNUPkg/Library/UniXNULib/Internal.h
+index 7343a0d..71aa4b8 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Internal.h
++++ b/package/UniXNUPkg/Library/UniXNULib/Internal.h
+@@ -213,6 +213,9 @@ typedef struct {
+   CHAR16           *Path;       ///< "\\EFI\\x.efi" or "fv:<GUID>".
+   CHAR16           *Args;
+   CHAR16           *Confirm;    ///< NULL, or the question shown before this entry boots (it never boots by countdown).
++  CHAR16           **ConfirmTitles;  ///< Optional choices offered with the question; each adds ConfirmArgs[i] to Args.
++  CHAR16           **ConfirmArgs;
++  UINTN            ConfirmCount;
+   CHAR16           *Dtb;        ///< NULL, L"firmware" or a file path.
+   CHAR16           *Initrd;
+   UNIXNU_DT_PATCH      *Patches;    ///< Entry patches, chosen properties last.
+@@ -579,16 +582,18 @@ UniXNUMenuRun (
+   );
+ 
+ /**
+-  Ask the user to confirm an entry that has a `confirm` text. Only the Enter key (the power key on a device with hardware keys)
+-  confirms; any other key, or no input device at all, cancels. Keys pressed before the question appeared are discarded.
++  Ask the user to confirm an entry that has a `confirm` text. Without choices only the Enter key (the power key on a device with
++  hardware keys) confirms and any other key cancels. With choices, Up/Down step through them and a final Cancel (selected first),
++  Enter picks the shown one. No input device at all cancels. Keys pressed before the question appeared are discarded.
+ 
+   @retval TRUE   Confirmed.
+   @retval FALSE  Cancelled.
+ **/
+ BOOLEAN
+ UniXNUMenuConfirm (
+-  IN UNIXNU_UI      *Ui,
+-  IN UNIXNU_ENTRY   *Entry
++  IN  UNIXNU_UI      *Ui,
++  IN  UNIXNU_ENTRY   *Entry,
++  OUT UINTN      *Choice
+   );
+ 
+ #endif
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Main.c b/package/UniXNUPkg/Library/UniXNULib/Main.c
+index 0c5208f..c1d76fe 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Main.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Main.c
+@@ -60,6 +60,7 @@ UniXNURun (
+   UINTN            Index;
+   BOOLEAN          Countdown;
+   UNIXNU_ENTRY         *Entry;
++  UNIXNU_ENTRY         BootCopy;
+ 
+   //
+   // A boot manager waits for people; the 5 minute BDS watchdog does not.
+@@ -118,14 +119,33 @@ UniXNURun (
+   for ( ; ;) {
+     Index  = UniXNUMenuRun (&Ui, &Config, Countdown);
+     Entry  = &Config.Entries[Index];
+-    if ((Entry->Confirm != NULL) && !UniXNUMenuConfirm (&Ui, Entry)) {
+-      UniXNULog ("menu: entry %u not confirmed", (UINT32)Index);
+-      UnicodeSPrint (Ui.Notice, sizeof (Ui.Notice), L"'%s' cancelled", Entry->Title);
+-      Countdown = FALSE;
+-      continue;
++    BootCopy = *Entry;
++    if (Entry->Confirm != NULL) {
++      UINTN  Choice;
++
++      if (!UniXNUMenuConfirm (&Ui, Entry, &Choice)) {
++        UniXNULog ("menu: entry %u not confirmed", (UINT32)Index);
++        UnicodeSPrint (Ui.Notice, sizeof (Ui.Notice), L"'%s' cancelled", Entry->Title);
++        Countdown = FALSE;
++        continue;
++      }
++
++      if (Entry->ConfirmCount > 0) {
++        //
++        // The chosen option's arguments follow the entry's own, on a copy: the entry itself stays as configured.
++        //
++        UINTN  Length = (Entry->Args != NULL ? StrLen (Entry->Args) : 0) + 1 + StrLen (Entry->ConfirmArgs[Choice]) + 1;
++
++        BootCopy.Args = AllocateZeroPool (Length * sizeof (CHAR16));
++        if (BootCopy.Args != NULL) {
++          UnicodeSPrint (BootCopy.Args, Length * sizeof (CHAR16), L"%s %s", Entry->Args != NULL ? Entry->Args : L"", Entry->ConfirmArgs[Choice]);
++        } else {
++          BootCopy.Args = Entry->Args;
++        }
++      }
+     }
+ 
+-    Status = UniXNUBootEntry (ImageHandle, &Config, Entry);
++    Status = UniXNUBootEntry (ImageHandle, &Config, &BootCopy);
+     if ((Entry->Type == UniXNUEntryAction) && (Entry->Action == UniXNUActionExit)) {
+       return EFI_SUCCESS;
+     }
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Menu.c b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+index 235a21f..4f7fd52 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Menu.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+@@ -249,23 +249,32 @@ UniXNUMenuRun (
+ 
+ BOOLEAN
+ UniXNUMenuConfirm (
+-  IN UNIXNU_UI      *Ui,
+-  IN UNIXNU_ENTRY   *Entry
++  IN  UNIXNU_UI      *Ui,
++  IN  UNIXNU_ENTRY   *Entry,
++  OUT UINTN      *Choice
+   )
+ {
+   EFI_INPUT_KEY  Key;
+   UINTN          Index;
+-  CHAR16         Line[128];
++  UINTN          Shown;
++  UINTN          Items;
++  CHAR16         Line[160];
+ 
++  *Choice = 0;
+   if ((gST->ConIn == NULL) || (CountInputDevices () == 0)) {
+     UniXNULog ("menu: confirmation needs an input device, cancelled");
+     return FALSE;
+   }
+ 
++  //
++  // With choices the items are the choices and then Cancel, and Cancel is shown first, so the first press cannot confirm anything.
++  //
++  Items = (Entry->ConfirmCount > 0) ? Entry->ConfirmCount + 1 : 0;
++  Shown = Items > 0 ? Items - 1 : 0;
++
+   UnicodeSPrint (Line, sizeof (Line), L"%s", Entry->Confirm);
+   UniXNUUiDrawStatus (Ui, 0, Line);
+-  UniXNUUiDrawStatus (Ui, 1, L"Power key = confirm     any other key = cancel");
+-  UniXNUUiDrawStatus (Ui, 2, L"");
++  UniXNUUiDrawStatus (Ui, 2, Items > 0 ? L"Volume keys: choose     Power key: confirm" : L"Power key = confirm     any other key = cancel");
+ 
+   //
+   // The press that chose the entry, and anything typed since, must not answer the question.
+@@ -275,6 +284,13 @@ UniXNUMenuConfirm (
+   }
+ 
+   for ( ; ;) {
++    if (Items > 0) {
++      UnicodeSPrint (Line, sizeof (Line), L"<  %s  >", (Shown + 1 == Items) ? L"Cancel" : Entry->ConfirmTitles[Shown]);
++      UniXNUUiDrawStatus (Ui, 1, Line);
++    } else {
++      UniXNUUiDrawStatus (Ui, 1, L"");
++    }
++
+     if (EFI_ERROR (gBS->WaitForEvent (1, &gST->ConIn->WaitForKey, &Index))) {
+       return FALSE;
+     }
+@@ -283,8 +299,28 @@ UniXNUMenuConfirm (
+       continue;
+     }
+ 
++    if (Items > 0) {
++      if (Key.ScanCode == SCAN_UP) {
++        Shown = (Shown + Items - 1) % Items;
++        continue;
++      }
++
++      if (Key.ScanCode == SCAN_DOWN) {
++        Shown = (Shown + 1) % Items;
++        continue;
++      }
++    }
++
+     if ((Key.UnicodeChar == CHAR_CARRIAGE_RETURN) || (Key.UnicodeChar == CHAR_LINEFEED)) {
+-      UniXNULog ("menu: confirmed '%a'", (Entry->Id != NULL) ? Entry->Id : "?");
++      if (Items > 0) {
++        if (Shown + 1 == Items) {
++          return FALSE;
++        }
++
++        *Choice = Shown;
++      }
++
++      UniXNULog ("menu: confirmed '%a' choice %u", (Entry->Id != NULL) ? Entry->Id : "?", (UINT32)*Choice);
+       return TRUE;
+     }
+ 
+-- 
+2.43.0
+

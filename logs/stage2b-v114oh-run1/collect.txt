@@ -1,0 +1,14 @@
+saving to /data/local/tmp/ps10-20261205-192007-3862
+expdb full: 134217728 B
+run id: a3afb16e615f; bootreason: reboot; expdb head nonzero hex digits: 0
+records of run a3afb16e615f from: pmsg (pstore) (3380 lines)
+last markers:
+[HAKIOS-XNU] K9 kernel_bootstrap
+[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+[HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
+[HAKIOS-XNU] K11 PE_init_iokit
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] K13 bsd_init
+[HAKIOS-XNU] STOP: observation limit, 300 s after the pulse start (K11); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop arm
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (observation limit, 300 s after the pulse start (K11)); TOPRGU backstop armed
+END: the kernel reached the PSCI SYSTEM_RESET call (written just before the SMC); no return logged

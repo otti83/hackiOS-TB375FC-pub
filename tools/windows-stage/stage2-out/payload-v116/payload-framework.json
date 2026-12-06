@@ -1,0 +1,14 @@
+{
+  "kernel_sha256": "4d9313d7cd5b9a1833750009adf2eca2922328bc0cd2624349d8a1f38075d691",
+  "payload_kernel_sha256": "1c3dd68b57986bb3b41fed0bf989f5e31087ea153077a78a4e50f65a2b67a248",
+  "adt_sha256": "750b7312bd6b0209da96ea2fefd1c0d13bcc927b642fb6c4f5c7120af64e4268",
+  "kernel_args": "-v serial=3 debug=0x14e use_contiguous_hint=0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150",
+  "trust_cache_sha256": "e541ae5b871246ac384b51d3575efe85f75288efc040852e75ef115e0ee63f5b",
+  "gpu_addon_sha256": "5d77485c01a83a30c3273a9432023fbf7572fa59b94d01af98475123383298b7",
+  "data_ramdisk_sha256": "83906bbb742f12eee22175f20856a6aa838a284ddf1c0bf7c95c1847d90b1349",
+  "skip_setup": false,
+  "panic_screen": true,
+  "payload_sha256": "0831d3b1eeb31887c41e1f8473f5a8db0fc0f1110e656ca4e884ba6f2422406d",
+  "payload_bytes": 67108864,
+  "hardware_tested": false
+}

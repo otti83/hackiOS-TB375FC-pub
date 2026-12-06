@@ -1,0 +1,809 @@
+From c2a456c3b6e8138ec764760cbc1ed29e8f19d20c Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 02:02:44 +0800
+Subject: [PATCH 064/319] docs: document the kernel archive builders and
+ payload options
+
+---
+ docs/building.md                     | 15 +++++++----
+ docs/concepts/payload.md             |  4 +++
+ docs/drivers/xnu-drivers.md          |  2 ++
+ docs/guide/build-kernel.md           | 37 ++++++++++++++++++++++------
+ docs/guide/requirements.md           |  3 ++-
+ docs/porting/device-repository.md    | 16 +++++++++++-
+ docs/reference/cli.md                |  6 ++++-
+ docs/reference/configuration.md      |  3 ++-
+ docs/reference/output-layout.md      |  5 ++--
+ docs/reference/qemu.md               |  3 ++-
+ docs/reference/troubleshooting.md    |  4 ++-
+ docs/xnu/boot-arguments.md           |  2 +-
+ docs/xnu/source-and-patches.md       |  4 ++-
+ docs/zh/building.md                  | 15 +++++++----
+ docs/zh/concepts/payload.md          |  4 +++
+ docs/zh/drivers/xnu-drivers.md       |  2 ++
+ docs/zh/guide/build-kernel.md        | 37 ++++++++++++++++++++++------
+ docs/zh/guide/requirements.md        |  3 ++-
+ docs/zh/porting/device-repository.md | 16 +++++++++++-
+ docs/zh/reference/cli.md             |  6 ++++-
+ docs/zh/reference/configuration.md   |  3 ++-
+ docs/zh/reference/output-layout.md   |  5 ++--
+ docs/zh/reference/qemu.md            |  3 ++-
+ docs/zh/reference/troubleshooting.md |  4 ++-
+ docs/zh/xnu/boot-arguments.md        |  2 +-
+ docs/zh/xnu/source-and-patches.md    |  4 ++-
+ 26 files changed, 164 insertions(+), 44 deletions(-)
+
+diff --git a/docs/building.md b/docs/building.md
+index a0ea393..3b79e65 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -53,8 +53,9 @@ The boot image is `out/<board>/boot/boot.img` with `out/<board>/boot/boot.json`
+ | `--edk2 DIR` | Mu_Basecore checkout. |
+ | `--kernelcache FILE` | Original decompressed kernelcache. |
+ | `--kernel FILE` | Prelinked kernel Mach-O for the payload. |
+-| `--kernel-arg NAME[=VALUE]` | Extra kernel argument. Repeatable. |
++| `--kernel-arg NAME[=VALUE]` | Extra kernel argument. A name already in `[payload] kernel_args` is replaced. Repeatable. |
+ | `--trust-cache FILE` | Trust cache bundle. |
++| `--owner-trust-cache FILE` | Owner-signed bundle with the original caches and extra modules. Replaces `--trust-cache` and skips the board allow-list. |
+ | `--data-ramdisk FILE` | Data ramdisk seed. |
+ | `--skip-setup` | Marks Setup as done in a copy of the Data seed. Requires `--data-ramdisk`. |
+ | `--unique-chip-id HEX` | Platform seed for the device tree. |
+@@ -85,7 +86,7 @@ tree/
+   build/ .cache/
+ ```
+ 
+-Modules are symbolic links to their sources. Scripts are copied. The device `package/` appears as `kits/<board.kit>`.
++Modules are symbolic links to their sources. Scripts are copied. The device `package/` appears as `kits/<board.kit>`. `.cache/firmware` links to the device repository's `.cache/firmware`, so every tree uses the same proprietary files.
+ 
+ ### ipsw
+ 
+@@ -99,8 +100,10 @@ The kernel step:
+ 
+ 1. Applies `patches/xnu` and `kits/NativePrelink/patches` to the pinned XNU source.
+ 2. Runs `prepare-xnu-source.py` to restore omitted DriverKit headers.
+-3. Builds XNU for `ARM64`, machine `BCM2837`, configuration `DEVELOPMENT`, iOS 17.
+-4. Prelinks the native kernel against the original kernelcache with `kits/NativePrelink`.
++3. Runs one XNU pass for the compile records when `startup.o.json` is absent. The pass may stop at the link.
++4. Runs the archive builders in `[kernel] archives` order.
++5. Builds XNU for `ARM64`, machine `BCM2837`, configuration `DEVELOPMENT`, iOS 17, and links the archives.
++6. Prelinks the native kernel against the original kernelcache with `kits/NativePrelink`. A rebuild replaces the earlier candidate.
+ 
+ The kernelcache comes from the IPSW unless `--kernelcache` supplies one. The LZFSE payload of the `KernelCache` IM4P is decoded with macOS `compression_tool`, the arm64 slice is selected, and the result is checked against `[kernel.prelink] kernelcache_sha256`.
+ 
+@@ -130,7 +133,9 @@ The payload step writes a FAT volume with:
+ - the optional `kernel.macho.trustcache`
+ - the optional `scratch-data.img`
+ 
+-The kernel command line comes from `[payload] kernel_args` plus every `--kernel-arg`. The volume is written with mtools without mounting. The output is `out/<board>/payload/payload.img` with `payload.json`.
++The kernel command line comes from `[payload] kernel_args`. An extra `--kernel-arg NAME=VALUE` replaces the board argument with the same name. The volume is written with mtools without mounting. The output is `out/<board>/payload/payload.img` with `payload.json`.
++
++`--owner-trust-cache` supplies an owner-signed bundle with the original caches and extra modules. It replaces `--trust-cache` and skips `[payload] trust_cache_sha256`.
+ 
+ `--skip-setup` marks Setup as done in a copy of the Data seed supplied with `--data-ramdisk`.
+ 
+diff --git a/docs/concepts/payload.md b/docs/concepts/payload.md
+index acb3815..c8b96f0 100644
+--- a/docs/concepts/payload.md
++++ b/docs/concepts/payload.md
+@@ -56,6 +56,7 @@ The ADT uses Apple's flattened node encoding. The board script named in `[payloa
+ | `--packed-data-ramdisk` | `[payload.adt] packed_data_ramdisk` |
+ | `--data-ramdisk` | a Data seed without packed delivery |
+ | `--trust-cache` | a trust cache bundle |
++| `--owner-trust-cache` | an owner-signed bundle with the original caches and extra modules. It replaces `--trust-cache` and skips the board allow-list |
+ | `--ipad-identity` | `[payload.adt] ipad_identity` |
+ 
+ The ADT must reserve the following properties when the matching input exists:
+@@ -74,6 +75,7 @@ DarwinBoot requires the placeholder to exist for every input it receives. A mism
+ The payload checks the command line before writing the volume:
+ 
+ - Every argument matches `[A-Za-z0-9_.\-]+` with an optional `=value` of `[A-Za-z0-9_.,\-]+`.
++- An extra `--kernel-arg NAME=VALUE` replaces the board argument with the same name.
+ - The joined line is at most 1000 bytes. DarwinBoot copies it into a 1024-byte buffer.
+ 
+ The command line is stored in `unixnu.toml` as `args`. DarwinBoot copies it into `boot_args` without modification.
+@@ -91,6 +93,8 @@ The trust cache bundle is validated by DarwinBoot:
+ 
+ The bundle is copied into the kernel window and its address and size replace the `TrustCache` placeholder.
+ 
++An `--owner-trust-cache` bundle is copied without the `[payload] trust_cache_sha256` check. It carries the original caches and extra modules such as the GPU plugin.
++
+ ## Data ramdisk
+ 
+ A Data seed can be delivered in two forms:
+diff --git a/docs/drivers/xnu-drivers.md b/docs/drivers/xnu-drivers.md
+index ffc34d6..24e8663 100644
+--- a/docs/drivers/xnu-drivers.md
++++ b/docs/drivers/xnu-drivers.md
+@@ -121,6 +121,8 @@ The compile record carries the flags that make these values match the kernel.
+ xcrun ar rcs build/my-driver/libMyDriver.a build/my-driver/MyDriver.o
+ ```
+ 
++Add the builder script to `[kernel] archives` in `board.toml`. `unixnu build kernel` runs it before the kernel link.
++
+ ## Link into the kernel
+ 
+ Add the archive to `scripts/build-xnu-4k-baseline.sh`:
+diff --git a/docs/guide/build-kernel.md b/docs/guide/build-kernel.md
+index 818833b..4f41fe6 100644
+--- a/docs/guide/build-kernel.md
++++ b/docs/guide/build-kernel.md
+@@ -12,6 +12,7 @@ The kernel step builds Apple's XNU source with UniXNU patches, then prelinks the
+ | `out/<board>/tree/build/xnu/ios-sym` | Symbols |
+ | `out/<board>/tree/build/xnu/ios-dst` | Install headers |
+ | `out/<board>/tree/.cache/fakeroot` | Kernel SDK root with restored headers |
++| `out/<board>/tree/.cache/firmware` | Device proprietary inputs, linked from the device repository |
+ | `out/<board>/kernel/kernel.macho` | Prelinked kernel |
+ 
+ The source version comes from `feeds.toml`:
+@@ -31,6 +32,8 @@ trustcache_tag = "xnu-8796.101.5"
+ 
+ `unixnu build kernel` passes these values to `scripts/build-xnu-4k-baseline.sh` as `UNIXNU_XNU_TAG`, `UNIXNU_XNU_COMMIT`, `UNIXNU_XNU_DARWIN`, `UNIXNU_XNU_VERSION`, `UNIXNU_DRIVERKIT_TAG` and `UNIXNU_TRUSTCACHE_TAG`.
+ 
++The kernel reference set also pins `libpthread` at `libpthread-519.120.4` and `corecrypto-2023` at commit `11fba65`. The source providers compile against the XNU compile records.
++
+ The build target is:
+ 
+ ```
+@@ -74,15 +77,35 @@ Each `CONFIG_XNU_<NAME>` line becomes `XNU_<NAME>` in the kernel build environme
+ | `XNU_BOOT_PROGRESS` | Adds the boot progress layer | `build/boot-progress/libBootProgress.a` |
+ | `XNU_SOURCE_MOCKFS` | Adds the mockfs test file | `build/mockfs-fixture/libmockfs_fixture.a` |
+ 
+-The device repository owns the scripts that produce its archives. Run them after the first kernel build produces the compile command records, then run `unixnu build kernel` again.
++`[kernel] archives` in `board.toml` lists the archive builders in order. Each entry is a script of the build tree and its arguments. For example:
++
++```toml
++[kernel]
++defconfig = "sheng_defconfig"
++archives = [
++  "scripts/build-native-aes-bindings.py",
++  "scripts/build-libpthread-kernel.py",
++  "scripts/build-corecrypto-14.py",
++  "scripts/build-corecrypto-14.py --namespace",
++]
++```
++
++`unixnu build kernel` runs the builders after the compile records exist, then links. Entries run in order, so a builder that consumes another builder's output follows it. An archive that no builder makes must be supplied in the build tree.
++
++The builders read symbol names through `scripts/xnu_symbols.py`. It uses the recorded checkpoint kernel, or the objects in `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/link.filelist` plus the aliases in `all-alias.exp`. A fresh tree therefore needs one kernel pass for the records, and the archive output cannot collide with a previously linked kernel.
++
++`build-native-aes-bindings.py` and `build-native-adreno-accelerator.py` use the recorded audit results in `scripts/data/` when the original hardware evidence is absent. The recorded addresses belong to the kernelcache pinned in `board.toml`.
+ 
+ ## Build sequence
+ 
+-1. `unixnu fetch` clones XNU and the Apple references.
+-2. `unixnu build kernel` applies patches and builds XNU. When `XNU_BOOT_PROGRESS=1` and `startup.o.json` is absent, the step runs once with boot progress disabled, then again with it enabled.
+-3. Build the device archives. Each device script compiles against the actual XNU compile flags recorded in `build/xnu/ios-obj/.../*.cpo.json`.
+-4. `unixnu build kernel` links the archives into the kernel.
+-5. `unixnu build prelink` produces `out/<board>/kernel/kernel.macho`.
++1. `unixnu fetch` clones XNU, libpthread, corecrypto-2023 and the Apple references.
++2. `unixnu build kernel` applies the patches and restores the omitted headers.
++3. When the compile records are absent, it runs one XNU pass for them. The pass may stop at the link.
++4. It runs the `[kernel] archives` builders in order.
++5. It builds and links the kernel with the archives, then prelinks it against the original kernelcache.
++6. `unixnu build prelink` repeats only the prelink. It replaces the earlier candidate and its report.
++
++The prelinked kernel is `out/<board>/kernel/kernel.macho`.
+ 
+ The prelink reads `[kernel.prelink]` from `board.toml`:
+ 
+@@ -106,7 +129,7 @@ roots = [
+ 1. Add `CONFIG_XNU_<NAME>=y` to the device defconfig.
+ 2. Read `XNU_<NAME>` in `scripts/build-xnu-4k-baseline.sh`.
+ 3. Add the object flags with `EXTRA_MAKE_ARGS+=("<file>.o_CFLAGS_ADD=-DXNU_<NAME>=$VALUE")`.
+-4. Add the archive to `KERNEL_EXTRA_ARCHIVES` and `KERNEL_ARCHIVE_DEPENDENCIES`.
++4. Add the builder script to `[kernel] archives`, then add the archive to `KERNEL_EXTRA_ARCHIVES` and `KERNEL_ARCHIVE_DEPENDENCIES`.
+ 5. Add the personality to `iokit/KernelConfigTables.cpp` through a patch.
+ 
+ ## Prebuilt kernel
+diff --git a/docs/guide/requirements.md b/docs/guide/requirements.md
+index 8e5ab0a..1204668 100644
+--- a/docs/guide/requirements.md
++++ b/docs/guide/requirements.md
+@@ -31,12 +31,13 @@ These inputs live outside the UniXNU repositories.
+ | Decompressed kernelcache | kernel prelink | `--kernelcache FILE` | `UNIXNU_KERNELCACHE` |
+ | Compiled device tree | boot image | `--dtb FILE` | `UNIXNU_DTB` |
+ | Trust cache bundle | payload | `--trust-cache FILE` | |
++| Owner trust cache bundle | payload | `--owner-trust-cache FILE` | |
+ | Data ramdisk seed | payload | `--data-ramdisk FILE` | |
+ | Platform seed | payload | `--unique-chip-id HEX` | `UNIXNU_UNIQUE_CHIP_ID` |
+ | Prebuilt static archives | kernel | `--kernel FILE` for the payload, archives in the build tree | |
+ | edk2 or Mu_Basecore tree | package, firmware | `--edk2 DIR` | `UNIXNU_EDK2` |
+ 
+-The device repository supplies the board description, the kernel defconfig and the scripts that produce device-specific archives.
++The device repository supplies the board description, the kernel defconfig and the archive builders listed in `[kernel] archives`.
+ 
+ ## Device
+ 
+diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
+index 67f2f48..236eae6 100644
+--- a/docs/porting/device-repository.md
++++ b/docs/porting/device-repository.md
+@@ -16,6 +16,7 @@ UniXNU-<device>/
+   scripts/                    build and bring-up scripts
+   package/                    UniXNU kit contents
+   .gitmodules                 module submodules
++  .cache/firmware/            proprietary inputs, not tracked
+   unixnu.lock                 written by unixnu fetch
+ ```
+ 
+@@ -86,6 +87,12 @@ windows = [
+ ```toml
+ [kernel]
+ defconfig = "<name>_defconfig"
++archives = [
++  "scripts/build-native-aes-bindings.py",
++  "scripts/build-libpthread-kernel.py",
++  "scripts/build-corecrypto-14.py",
++  "scripts/build-corecrypto-14.py --namespace",
++]
+ 
+ [kernel.prelink]
+ tool = "kits/NativePrelink/emit_prelink.py"
+@@ -103,6 +110,7 @@ extra_args = []
+ | Key | Meaning |
+ | --- | --- |
+ | `defconfig` | File name under `configs/` |
++| `archives` | Archive builder scripts, run in order before the kernel link |
+ | `tool` | Prelink tool path in the build tree |
+ | `kernel` | Native kernel path in the build tree |
+ | `kernelcache_sha256` | Pins the original kernelcache |
+@@ -204,6 +212,8 @@ unique_chip_id = "required"
+ | `timeout` | Menu timeout in seconds |
+ | `kernel_args` | Default kernel command line |
+ 
++`--owner-trust-cache` supplies an owner-signed bundle with the original caches and extra modules. It replaces `--trust-cache` and skips `trust_cache_sha256`.
++
+ The `[payload.adt]` keys are passed to the ADT tool. The tool contract is device specific. The generic keys are documented in [Device tree](/porting/device-tree).
+ 
+ ## Defconfig
+@@ -241,7 +251,11 @@ local = "~/Code/device-kit"
+ 
+ Kinds are `driver`, `kit`, `patch`, `package` and `refer`. `path` fetches only a subdirectory. `local` uses a local directory.
+ 
+-The base `feeds.toml` supplies `xnu`, `libplatform`, `libdispatch`, `AvailabilityVersions` and `edk2`.
++The base `feeds.toml` supplies `xnu`, `libplatform`, `libdispatch`, `AvailabilityVersions`, `edk2`, `libpthread` and `corecrypto-2023`.
++
++## Proprietary files
++
++The device repository keeps its proprietary inputs under `.cache/firmware`. The build tree links to that directory, so every tree and every rebuild uses the same files without copying them into the repository.
+ 
+ ## Local development
+ 
+diff --git a/docs/reference/cli.md b/docs/reference/cli.md
+index 531603a..2d75d29 100644
+--- a/docs/reference/cli.md
++++ b/docs/reference/cli.md
+@@ -51,6 +51,8 @@ Runs the named steps in this order: kernel, prelink, package, payload, firmware.
+ 
+ `build prelink` repeats the prelink without rebuilding XNU.
+ 
++`build kernel` runs the compile-record pass and the `[kernel] archives` builders before the link.
++
+ `build userdata --dry-run` checks the IPSW and the partition size.
+ 
+ ### bootimg
+@@ -96,8 +98,9 @@ Removes `tree`, `logs`, `kernel`, `package`, `boot` and `edk2-conf` under the bo
+ | `--kernelcache FILE` | Original decompressed kernelcache |
+ | `--skip-preflight` | Skips the board preflight scripts |
+ | `--kernel FILE` | Prelinked kernel for the payload |
+-| `--kernel-arg NAME[=VALUE]` | Extra kernel argument. Repeatable |
++| `--kernel-arg NAME[=VALUE]` | Extra kernel argument. A name already in `[payload] kernel_args` is replaced. Repeatable |
+ | `--trust-cache FILE` | Trust cache bundle |
++| `--owner-trust-cache FILE` | Owner-signed bundle with the original caches and extra modules. Replaces `--trust-cache` and skips the board allow-list |
+ | `--skip-setup` | Marks Setup as done in a copy of the Data seed |
+ | `--data-ramdisk FILE` | Data ramdisk seed |
+ | `--unique-chip-id HEX` | Platform seed for the ADT |
+@@ -135,6 +138,7 @@ Removes `tree`, `logs`, `kernel`, `package`, `boot` and `edk2-conf` under the bo
+ | Firmware volume size mismatch | Error naming the size |
+ | Payload larger than `size_mib` | Error with the size to raise |
+ | Invalid kernel argument | Error naming the argument |
++| Kernel command line over 1000 bytes | Error naming the length and the limit |
+ | Missing platform seed | Error with the `--unique-chip-id` hint |
+ | Example device repository | Error before build or bootimg |
+ 
+diff --git a/docs/reference/configuration.md b/docs/reference/configuration.md
+index 8188e09..3085f63 100644
+--- a/docs/reference/configuration.md
++++ b/docs/reference/configuration.md
+@@ -47,6 +47,7 @@ A device repository has four configuration files: `board.toml`, `configs/<name>_
+ | Key | Type | Meaning |
+ | --- | --- | --- |
+ | `defconfig` | string | File name under `configs/` |
++| `archives` | array | Archive builder scripts of the build tree, run in order before the kernel link |
+ 
+ ### [kernel.prelink]
+ 
+@@ -108,7 +109,7 @@ Types are `s` for string, `x` for hex cells, `i` for decimal cells, `u` for unsi
+ | `title` | string | Menu title |
+ | `dram_size` | string | DRAM size for the ADT |
+ | `panic_screen` | boolean | Patch the panic screen into the payload kernel |
+-| `trust_cache_sha256` | array | Accepted trust cache hashes |
++| `trust_cache_sha256` | array | Accepted trust cache hashes. An owner bundle passed with `--owner-trust-cache` skips this list |
+ | `kernel_args` | array | Default kernel arguments |
+ | `timeout` | integer | Menu timeout |
+ | `skip_setup_tool` | string | Script used by `--skip-setup` |
+diff --git a/docs/reference/output-layout.md b/docs/reference/output-layout.md
+index e8c89b2..cfd36aa 100644
+--- a/docs/reference/output-layout.md
++++ b/docs/reference/output-layout.md
+@@ -74,7 +74,7 @@ tree/
+   .cache/
+ ```
+ 
+-Module directories are symbolic links. `scripts/` is copied. The device package appears as `kits/<board.kit>`.
++Module directories are symbolic links. `scripts/` is copied. The device package appears as `kits/<board.kit>`. `.cache/firmware` is a symbolic link to the device repository's `.cache/firmware`.
+ 
+ ## logs
+ 
+@@ -83,7 +83,8 @@ One log per step:
+ | File | Step |
+ | --- | --- |
+ | `kernel.log` | XNU build |
+-| `kernel-bootstrap.log` | First pass without boot progress |
++| `kernel-bootstrap.log` | First XNU pass for the compile records |
++| `archive-NN-<name>.log` | Archive builder `NN` from `[kernel] archives` |
+ | `prelink.log` | Prelink |
+ | `package.log` | EDK II package build |
+ | `firmware-preflight.log` | Board preflight |
+diff --git a/docs/reference/qemu.md b/docs/reference/qemu.md
+index 29a6e93..e6683ae 100644
+--- a/docs/reference/qemu.md
++++ b/docs/reference/qemu.md
+@@ -58,7 +58,7 @@ The runner exposes the ESP read-only through QEMU `vvfat`, captures the serial l
+ JOBS=8 bash package/Scripts/smoke.sh
+ ```
+ 
+-The script builds the package and runs five scenarios:
++The script builds the package and runs six scenarios:
+ 
+ | Scenario | Checks |
+ | --- | --- |
+@@ -67,6 +67,7 @@ The script builds the package and runs five scenarios:
+ | Degraded | No GOP and no configuration, built-in entries, text console |
+ | Block slice | Configuration on a FAT partition head, tail published as a block device |
+ | Kext staging | Revision 2 handoff, revision 1 refusal, invalid bundles, duplicates |
++| Layout | A 1080x2400 display uses portrait, an 800x1000 display stays landscape |
+ 
+ Logs and screenshots go to `package/Build/Smoke/`.
+ 
+diff --git a/docs/reference/troubleshooting.md b/docs/reference/troubleshooting.md
+index d49e223..0288b96 100644
+--- a/docs/reference/troubleshooting.md
++++ b/docs/reference/troubleshooting.md
+@@ -11,11 +11,13 @@
+ | `no Mu-Silicium checkout` | `--uefi` path | Pass a checkout with `Resources/Scripts/mkbootimg.py` |
+ | `is not a Mu-Silicium checkout` | Path | Point `--uefi` at the root of the checkout |
+ | `no edk2 tree` | `--edk2` or fetched edk2 | Run `unixnu fetch` or pass a Mu_Basecore tree |
+-| Missing archive in the kernel step | `build/<component>/lib<Name>.a` | Run the device archive scripts |
++| Missing archive in the kernel step | `[kernel] archives` and `logs/archive-NN-*.log` | Fix the builder entry or supply the archive |
++| `no builder makes it` | The named `*_ARCHIVE` path | Add a builder to `[kernel] archives` or place the archive in the build tree |
+ | `kernelcache not found` | `--kernelcache` or IPSW | Fetch the IPSW or pass the file |
+ | `does not match the kernelcache` | `[kernel.prelink] kernelcache_sha256` | Use the pinned image |
+ | Firmware volume size mismatch | `[uefi_fd] size` | Rebuild the firmware or correct the config |
+ | Payload larger than `size_mib` | `[payload] size_mib` | Raise the size or remove files |
++| `not one of the trust caches this board accepts` | `[payload] trust_cache_sha256` | Use an accepted bundle or pass the owner-signed bundle with `--owner-trust-cache` |
+ | `unsupported kernel argument` | Argument characters | Use letters, digits, `_`, `.`, `-` |
+ | `command line is ... bytes` | Argument count | Shorten the line to 1000 bytes |
+ 
+diff --git a/docs/xnu/boot-arguments.md b/docs/xnu/boot-arguments.md
+index a048aac..6abbf5a 100644
+--- a/docs/xnu/boot-arguments.md
++++ b/docs/xnu/boot-arguments.md
+@@ -1,6 +1,6 @@
+ # Boot arguments
+ 
+-The kernel command line comes from `[payload] kernel_args` in the board file plus every `--kernel-arg`. The payload step writes the joined line into `unixnu.toml`, and DarwinBoot copies it into `boot_args`.
++The kernel command line comes from `[payload] kernel_args` in the board file. An extra `--kernel-arg NAME=VALUE` replaces the board argument with the same name. The payload step writes the joined line into `unixnu.toml`, and DarwinBoot copies it into `boot_args`.
+ 
+ ## Format
+ 
+diff --git a/docs/xnu/source-and-patches.md b/docs/xnu/source-and-patches.md
+index 61ff424..af70375 100644
+--- a/docs/xnu/source-and-patches.md
++++ b/docs/xnu/source-and-patches.md
+@@ -12,6 +12,8 @@ UniXNU builds XNU from the pinned Apple source and applies its patches in name o
+ | `libplatform` | `libplatform-316.100.10` | Platform headers |
+ | `libdispatch` | `libdispatch-1477.100.9` | Dispatch headers |
+ | `AvailabilityVersions` | `AvailabilityVersions-141.1` | Availability macros |
++| `libpthread` | `libpthread-519.120.4` | Source pthread component |
++| `corecrypto-2023` | commit `11fba65` | Source corecrypto component |
+ | `edk2` | `release/202608` | EDK II base for the package and firmware |
+ 
+ The XNU entry also carries:
+@@ -136,7 +138,7 @@ out/<board>/tree/
+ 1. Set a new `ref` and `commit` in `feeds.toml`.
+ 2. Update `darwin`, `version`, `driverkit_tag` and `trustcache_tag`.
+ 3. Rebase the patches onto the new tag.
+-4. Rebuild the device archives against the new compile records.
++4. Update the archive builders in `[kernel] archives` for the new compile records.
+ 5. Rebuild the prelink and re-qualify the kernelcache pin.
+ 
+ The prelink output depends on the original kernelcache ABI. A new source version can require a new kernelcache pin and new roots.
+diff --git a/docs/zh/building.md b/docs/zh/building.md
+index 37a47e1..83d8b52 100644
+--- a/docs/zh/building.md
++++ b/docs/zh/building.md
+@@ -53,8 +53,9 @@ git submodule update --init --recursive
+ | `--edk2 DIR` | Mu_Basecore 仓库。 |
+ | `--kernelcache FILE` | 原始解压 kernelcache。 |
+ | `--kernel FILE` | 负载使用的预链接内核。 |
+-| `--kernel-arg NAME[=VALUE]` | 追加内核参数，可重复。 |
++| `--kernel-arg NAME[=VALUE]` | 额外内核参数；与 `[payload] kernel_args` 同名时替换，可重复。 |
+ | `--trust-cache FILE` | trust cache 包。 |
++| `--owner-trust-cache FILE` | owner 签名的包，包含原始缓存和额外模块。替换 `--trust-cache`，并跳过板级允许列表。 |
+ | `--data-ramdisk FILE` | Data ramdisk 种子。 |
+ | `--skip-setup` | 在 Data 种子副本中把 Setup 标记为完成，需要 `--data-ramdisk`。 |
+ | `--unique-chip-id HEX` | 设备树平台种子。 |
+@@ -85,7 +86,7 @@ tree/
+   build/ .cache/
+ ```
+ 
+-模块是指向源码的符号链接，脚本会复制。设备 `package/` 出现在 `kits/<board.kit>`。
++模块是指向源码的符号链接，脚本会复制。设备 `package/` 出现在 `kits/<board.kit>`。`.cache/firmware` 指向设备仓库的 `.cache/firmware`，每个构建树使用同一份专有文件。
+ 
+ ### ipsw
+ 
+@@ -99,8 +100,10 @@ IPSW 按成员读取，远程 IPSW 不会整体下载。zip 目录和需要的
+ 
+ 1. 把 `patches/xnu` 和 `kits/NativePrelink/patches` 应用到固定版本的 XNU 源码。
+ 2. 运行 `prepare-xnu-source.py` 恢复缺失的 DriverKit 头文件。
+-3. 为 `ARM64`、机型 `BCM2837`、配置 `DEVELOPMENT`、iOS 17 构建 XNU。
+-4. 用 `kits/NativePrelink` 把原生内核与原始 kernelcache 预链接。
++3. `startup.o.json` 不存在时，先运行一次 XNU 以生成编译记录。该轮可以在链接前停止。
++4. 按 `[kernel] archives` 的顺序运行静态库脚本。
++5. 为 `ARM64`、机型 `BCM2837`、配置 `DEVELOPMENT`、iOS 17 构建 XNU，并链接静态库。
++6. 用 `kits/NativePrelink` 把原生内核与原始 kernelcache 预链接。重建会替换上一轮的结果。
+ 
+ kernelcache 来自 IPSW，除非 `--kernelcache` 指定文件。`KernelCache` IM4P 的 LZFSE 负载由 macOS `compression_tool` 解码，选出 arm64 切片，并按 `[kernel.prelink] kernelcache_sha256` 校验。
+ 
+@@ -130,7 +133,9 @@ package 步骤用 EDK II 构建 `package/`，输出到 `out/<board>/package/Buil
+ - 可选的 `kernel.macho.trustcache`
+ - 可选的 `scratch-data.img`
+ 
+-内核命令行来自 `[payload] kernel_args` 和每个 `--kernel-arg`。卷用 mtools 写入，不挂载。输出为 `out/<board>/payload/payload.img` 和 `payload.json`。
++内核命令行来自 `[payload] kernel_args`。额外的 `--kernel-arg NAME=VALUE` 替换板级同名参数。卷用 mtools 写入，不挂载。输出为 `out/<board>/payload/payload.img` 和 `payload.json`。
++
++`--owner-trust-cache` 传入 owner 签名的包，包含原始缓存和额外模块。它替换 `--trust-cache`，并跳过 `[payload] trust_cache_sha256`。
+ 
+ `--skip-setup` 在 `--data-ramdisk` 提供的 Data 种子副本中把 Setup 标记为完成。
+ 
+diff --git a/docs/zh/concepts/payload.md b/docs/zh/concepts/payload.md
+index ac38a77..71e1094 100644
+--- a/docs/zh/concepts/payload.md
++++ b/docs/zh/concepts/payload.md
+@@ -56,6 +56,7 @@ ADT 使用 Apple 的扁平节点编码。`[payload.adt] tool` 指定的板级脚
+ | `--packed-data-ramdisk` | `[payload.adt] packed_data_ramdisk` |
+ | `--data-ramdisk` | 非 packed Data 种子 |
+ | `--trust-cache` | trust cache 包 |
++| `--owner-trust-cache` | owner 签名的包，包含原始缓存和额外模块。它替换 `--trust-cache`，并跳过板级允许列表 |
+ | `--ipad-identity` | `[payload.adt] ipad_identity` |
+ 
+ ADT 必须为对应输入预留以下属性：
+@@ -74,6 +75,7 @@ DarwinBoot 要求每个输入都有对应占位符。不匹配时返回 `EFI_COM
+ 写卷前会检查命令行：
+ 
+ - 每个参数匹配 `[A-Za-z0-9_.\-]+`，可选 `=value`，值匹配 `[A-Za-z0-9_.,\-]+`。
++- 额外的 `--kernel-arg NAME=VALUE` 会替换板级同名参数。
+ - 合并后的行不超过 1000 字节。DarwinBoot 把它复制到 1024 字节缓冲区。
+ 
+ 命令行以 `args` 写入 `unixnu.toml`，DarwinBoot 原样复制到 `boot_args`。
+@@ -91,6 +93,8 @@ DarwinBoot 校验 trust cache 包：
+ 
+ 包被复制到内核窗口，地址和大小替换 `TrustCache` 占位符。
+ 
++`--owner-trust-cache` 包不经过 `[payload] trust_cache_sha256` 校验。它携带原始缓存和 GPU 插件等额外模块。
++
+ ## Data ramdisk
+ 
+ Data 种子有两种交付形式：
+diff --git a/docs/zh/drivers/xnu-drivers.md b/docs/zh/drivers/xnu-drivers.md
+index 2b80320..b73f91e 100644
+--- a/docs/zh/drivers/xnu-drivers.md
++++ b/docs/zh/drivers/xnu-drivers.md
+@@ -121,6 +121,8 @@ subprocess.run(command, cwd=record["directory"], check=True)
+ xcrun ar rcs build/my-driver/libMyDriver.a build/my-driver/MyDriver.o
+ ```
+ 
++把构建脚本加入 `board.toml` 的 `[kernel] archives`。`unixnu build kernel` 在链接内核前运行它。
++
+ ## 链接进内核
+ 
+ 在 `scripts/build-xnu-4k-baseline.sh` 中加入：
+diff --git a/docs/zh/guide/build-kernel.md b/docs/zh/guide/build-kernel.md
+index 18faa09..d8b04df 100644
+--- a/docs/zh/guide/build-kernel.md
++++ b/docs/zh/guide/build-kernel.md
+@@ -12,6 +12,7 @@
+ | `out/<board>/tree/build/xnu/ios-sym` | 符号 |
+ | `out/<board>/tree/build/xnu/ios-dst` | 安装头文件 |
+ | `out/<board>/tree/.cache/fakeroot` | 内核 SDK 根 |
++| `out/<board>/tree/.cache/firmware` | 设备专有输入，链接自设备仓库 |
+ | `out/<board>/kernel/kernel.macho` | 预链接内核 |
+ 
+ 源码版本来自 `feeds.toml`：
+@@ -31,6 +32,8 @@ trustcache_tag = "xnu-8796.101.5"
+ 
+ `unixnu build kernel` 把这些值作为 `UNIXNU_XNU_TAG`、`UNIXNU_XNU_COMMIT`、`UNIXNU_XNU_DARWIN`、`UNIXNU_XNU_VERSION`、`UNIXNU_DRIVERKIT_TAG` 和 `UNIXNU_TRUSTCACHE_TAG` 传给 `scripts/build-xnu-4k-baseline.sh`。
+ 
++内核参考源码还固定了 `libpthread`（`libpthread-519.120.4`）和 `corecrypto-2023`（commit `11fba65`）。源码提供者按 XNU 编译记录构建。
++
+ 构建目标：
+ 
+ ```
+@@ -74,15 +77,35 @@ DEPLOYMENT_TARGET_FLAGS="-miphoneos-version-min=17.0 -DXNU_TARGET_OS_IOS"
+ | `XNU_BOOT_PROGRESS` | 加入启动进度层 | `build/boot-progress/libBootProgress.a` |
+ | `XNU_SOURCE_MOCKFS` | 加入 mockfs 测试文件 | `build/mockfs-fixture/libmockfs_fixture.a` |
+ 
+-设备仓库负责生成自己的静态库。先构建一次内核得到编译命令记录，再运行设备脚本，然后重新构建内核。
++`board.toml` 的 `[kernel] archives` 按顺序列出静态库脚本。每个条目是构建树中的脚本及其参数。例如：
++
++```toml
++[kernel]
++defconfig = "sheng_defconfig"
++archives = [
++  "scripts/build-native-aes-bindings.py",
++  "scripts/build-libpthread-kernel.py",
++  "scripts/build-corecrypto-14.py",
++  "scripts/build-corecrypto-14.py --namespace",
++]
++```
++
++`unixnu build kernel` 在编译记录存在后运行这些脚本，然后链接内核。条目按顺序执行，依赖另一个脚本输出的条目排在它后面。没有脚本生成的静态库需要放入构建树。
++
++脚本通过 `scripts/xnu_symbols.py` 读取符号名。它使用已记录的 checkpoint 内核，或 `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/link.filelist` 中的目标文件以及 `all-alias.exp` 中的别名。新构建树因此只需要一轮生成编译记录的内核构建，静态库输出也不会与上一次链接的内核冲突。
++
++`build-native-aes-bindings.py` 和 `build-native-adreno-accelerator.py` 在原始硬件证据缺失时使用 `scripts/data/` 中记录的审计结果。记录的地址属于 `board.toml` 固定的 kernelcache。
+ 
+ ## 构建顺序
+ 
+-1. `unixnu fetch` 克隆 XNU 和 Apple 参考源码。
+-2. `unixnu build kernel` 应用补丁并构建 XNU。当 `XNU_BOOT_PROGRESS=1` 且 `startup.o.json` 不存在时，先用关闭进度层的配置构建一次，再开启进度层构建。
+-3. 构建设备静态库。脚本使用 `build/xnu/ios-obj/.../*.cpo.json` 中记录的实际编译参数。
+-4. `unixnu build kernel` 把静态库链接进内核。
+-5. `unixnu build prelink` 生成 `out/<board>/kernel/kernel.macho`。
++1. `unixnu fetch` 克隆 XNU、libpthread、corecrypto-2023 和 Apple 参考源码。
++2. `unixnu build kernel` 应用补丁并恢复缺失头文件。
++3. 编译记录不存在时，先运行一次 XNU 生成记录。该轮可以在链接前停止。
++4. 按 `[kernel] archives` 的顺序运行静态库脚本。
++5. 构建并链接内核，然后与原始 kernelcache 预链接。
++6. `unixnu build prelink` 只重做预链接。它会替换上一轮的结果和报告。
++
++预链接内核为 `out/<board>/kernel/kernel.macho`。
+ 
+ 预链接读取 `board.toml` 的 `[kernel.prelink]`：
+ 
+@@ -106,7 +129,7 @@ roots = [
+ 1. 在设备 defconfig 中加入 `CONFIG_XNU_<NAME>=y`。
+ 2. 在 `scripts/build-xnu-4k-baseline.sh` 中读取 `XNU_<NAME>`。
+ 3. 用 `EXTRA_MAKE_ARGS+=("<file>.o_CFLAGS_ADD=-DXNU_<NAME>=$VALUE")` 加入目标文件开关。
+-4. 把静态库加入 `KERNEL_EXTRA_ARCHIVES` 和 `KERNEL_ARCHIVE_DEPENDENCIES`。
++4. 把构建脚本加入 `[kernel] archives`，再把静态库加入 `KERNEL_EXTRA_ARCHIVES` 和 `KERNEL_ARCHIVE_DEPENDENCIES`。
+ 5. 通过补丁把 personality 加入 `iokit/KernelConfigTables.cpp`。
+ 
+ ## 使用已有内核
+diff --git a/docs/zh/guide/requirements.md b/docs/zh/guide/requirements.md
+index c6f435d..180208b 100644
+--- a/docs/zh/guide/requirements.md
++++ b/docs/zh/guide/requirements.md
+@@ -31,12 +31,13 @@
+ | 解压后的 kernelcache | 内核预链接 | `--kernelcache FILE` | `UNIXNU_KERNELCACHE` |
+ | 编译后的设备树 | 启动镜像 | `--dtb FILE` | `UNIXNU_DTB` |
+ | trust cache 包 | 负载 | `--trust-cache FILE` | |
++| owner trust cache 包 | 负载 | `--owner-trust-cache FILE` | |
+ | Data ramdisk 种子 | 负载 | `--data-ramdisk FILE` | |
+ | 平台种子 | 负载 | `--unique-chip-id HEX` | `UNIXNU_UNIQUE_CHIP_ID` |
+ | 预编译静态库 | 内核 | 负载可用 `--kernel FILE` | |
+ | edk2 或 Mu_Basecore 树 | package、固件 | `--edk2 DIR` | `UNIXNU_EDK2` |
+ 
+-设备仓库提供板级描述、内核 defconfig 和生成设备静态库的脚本。
++设备仓库提供板级描述、内核 defconfig 和 `[kernel] archives` 中列出的静态库脚本。
+ 
+ ## 设备
+ 
+diff --git a/docs/zh/porting/device-repository.md b/docs/zh/porting/device-repository.md
+index fca23c3..e4ccf63 100644
+--- a/docs/zh/porting/device-repository.md
++++ b/docs/zh/porting/device-repository.md
+@@ -16,6 +16,7 @@ UniXNU-<device>/
+   scripts/                    构建和 bring-up 脚本
+   package/                    UniXNU kit 内容
+   .gitmodules                 模块子模块
++  .cache/firmware/            专有输入，不跟踪
+   unixnu.lock                 unixnu fetch 写入
+ ```
+ 
+@@ -84,6 +85,12 @@ windows = [
+ ```toml
+ [kernel]
+ defconfig = "<name>_defconfig"
++archives = [
++  "scripts/build-native-aes-bindings.py",
++  "scripts/build-libpthread-kernel.py",
++  "scripts/build-corecrypto-14.py",
++  "scripts/build-corecrypto-14.py --namespace",
++]
+ 
+ [kernel.prelink]
+ tool = "kits/NativePrelink/emit_prelink.py"
+@@ -101,6 +108,7 @@ extra_args = []
+ | 键 | 含义 |
+ | --- | --- |
+ | `defconfig` | `configs/` 下的文件名 |
++| `archives` | 静态库脚本，在链接内核前按顺序执行 |
+ | `tool` | 构建树中的预链接工具 |
+ | `kernel` | 构建树中的原生内核 |
+ | `kernelcache_sha256` | 固定原始 kernelcache |
+@@ -202,6 +210,8 @@ unique_chip_id = "required"
+ | `timeout` | 菜单超时 |
+ | `kernel_args` | 默认内核命令行 |
+ 
++`--owner-trust-cache` 传入 owner 签名的包，包含原始缓存和额外模块。它替换 `--trust-cache`，并跳过 `trust_cache_sha256`。
++
+ `[payload.adt]` 的键传给 ADT 工具。工具契约由设备决定，通用键见[设备树](/zh/porting/device-tree)。
+ 
+ ## defconfig
+@@ -237,7 +247,11 @@ local = "~/Code/device-kit"
+ 
+ kind 为 `driver`、`kit`、`patch`、`package` 或 `refer`。`path` 只拉取子目录，`local` 使用本地目录。
+ 
+-基础 `feeds.toml` 提供 `xnu`、`libplatform`、`libdispatch`、`AvailabilityVersions` 和 `edk2`。
++基础 `feeds.toml` 提供 `xnu`、`libplatform`、`libdispatch`、`AvailabilityVersions`、`edk2`、`libpthread` 和 `corecrypto-2023`。
++
++## 专有文件
++
++设备仓库把专有输入放在 `.cache/firmware`。构建树链接到该目录，每个构建树和每次重建都使用同一份文件，不把它们复制进仓库。
+ 
+ ## 本地开发
+ 
+diff --git a/docs/zh/reference/cli.md b/docs/zh/reference/cli.md
+index 28a782a..80fa828 100644
+--- a/docs/zh/reference/cli.md
++++ b/docs/zh/reference/cli.md
+@@ -51,6 +51,8 @@ unixnu build [kernel] [package] [firmware] [payload] [prelink] [userdata]
+ 
+ `build prelink` 只重做预链接。
+ 
++`build kernel` 在链接前运行生成编译记录的构建和 `[kernel] archives` 中的静态库脚本。
++
+ `build userdata --dry-run` 检查 IPSW 和分区大小。
+ 
+ ### bootimg
+@@ -96,8 +98,9 @@ unixnu clean
+ | `--kernelcache FILE` | 原始解压 kernelcache |
+ | `--skip-preflight` | 跳过板级预检 |
+ | `--kernel FILE` | 负载使用的预链接内核 |
+-| `--kernel-arg NAME[=VALUE]` | 追加内核参数，可重复 |
++| `--kernel-arg NAME[=VALUE]` | 额外内核参数；与 `[payload] kernel_args` 同名时替换，可重复 |
+ | `--trust-cache FILE` | trust cache 包 |
++| `--owner-trust-cache FILE` | owner 签名的包，包含原始缓存和额外模块。替换 `--trust-cache`，并跳过板级允许列表 |
+ | `--skip-setup` | 在 Data 种子副本中标记 Setup 完成 |
+ | `--data-ramdisk FILE` | Data ramdisk 种子 |
+ | `--unique-chip-id HEX` | ADT 平台种子 |
+@@ -135,6 +138,7 @@ unixnu clean
+ | 固件卷大小不匹配 | 报错并给出大小 |
+ | 负载超过 `size_mib` | 报错并给出需要提高的大小 |
+ | 内核参数非法 | 报错并给出参数 |
++| 内核命令行超过 1000 字节 | 报错并给出长度和上限 |
+ | 缺少平台种子 | 提示 `--unique-chip-id` |
+ | 示例设备仓库 | `build` 或 `bootimg` 前报错 |
+ 
+diff --git a/docs/zh/reference/configuration.md b/docs/zh/reference/configuration.md
+index 7cd2f16..7c2c25e 100644
+--- a/docs/zh/reference/configuration.md
++++ b/docs/zh/reference/configuration.md
+@@ -47,6 +47,7 @@
+ | 键 | 类型 | 含义 |
+ | --- | --- | --- |
+ | `defconfig` | 字符串 | `configs/` 下的文件名 |
++| `archives` | 数组 | 构建树中的静态库脚本，在链接内核前按顺序执行 |
+ 
+ ### [kernel.prelink]
+ 
+@@ -108,7 +109,7 @@
+ | `title` | 字符串 | 菜单标题 |
+ | `dram_size` | 字符串 | ADT 使用的 DRAM 大小 |
+ | `panic_screen` | 布尔 | 把 panic 屏幕打进负载内核 |
+-| `trust_cache_sha256` | 数组 | 接受的 trust cache 哈希 |
++| `trust_cache_sha256` | 数组 | 接受的 trust cache 哈希。用 `--owner-trust-cache` 传入的 owner 包跳过此列表 |
+ | `kernel_args` | 数组 | 默认内核参数 |
+ | `timeout` | 整数 | 菜单超时 |
+ | `skip_setup_tool` | 字符串 | `--skip-setup` 使用的脚本 |
+diff --git a/docs/zh/reference/output-layout.md b/docs/zh/reference/output-layout.md
+index b7f7e88..05e185d 100644
+--- a/docs/zh/reference/output-layout.md
++++ b/docs/zh/reference/output-layout.md
+@@ -72,14 +72,15 @@ tree/
+   .cache/
+ ```
+ 
+-模块目录是符号链接，`scripts/` 是副本。设备 package 出现在 `kits/<board.kit>`。
++模块目录是符号链接，`scripts/` 是副本。设备 package 出现在 `kits/<board.kit>`。`.cache/firmware` 是指向设备仓库 `.cache/firmware` 的符号链接。
+ 
+ ## logs
+ 
+ | 文件 | 步骤 |
+ | --- | --- |
+ | `kernel.log` | XNU 构建 |
+-| `kernel-bootstrap.log` | 关闭进度层的首轮构建 |
++| `kernel-bootstrap.log` | 为编译记录执行的首次 XNU 构建 |
++| `archive-NN-<name>.log` | `[kernel] archives` 中第 `NN` 个静态库脚本 |
+ | `prelink.log` | 预链接 |
+ | `package.log` | EDK II package 构建 |
+ | `firmware-preflight.log` | 板级预检 |
+diff --git a/docs/zh/reference/qemu.md b/docs/zh/reference/qemu.md
+index 939bfa9..9e5014b 100644
+--- a/docs/zh/reference/qemu.md
++++ b/docs/zh/reference/qemu.md
+@@ -58,7 +58,7 @@ python3 package/Scripts/qemu-run.py out/esp \
+ JOBS=8 bash package/Scripts/smoke.sh
+ ```
+ 
+-脚本构建 package 并运行五个场景：
++脚本构建 package 并运行六个场景：
+ 
+ | 场景 | 检查 |
+ | --- | --- |
+@@ -67,6 +67,7 @@ JOBS=8 bash package/Scripts/smoke.sh
+ | 降级 | 无 GOP、无配置、内置菜单项、文本控制台 |
+ | 块切片 | FAT 分区头部的配置，尾部发布为块设备 |
+ | kext 暂存 | revision 2 交接、revision 1 拒绝、非法包、重复 |
++| 布局 | 1080x2400 显示器使用竖屏，800x1000 显示器保持横屏 |
+ 
+ 日志和截图位于 `package/Build/Smoke/`。
+ 
+diff --git a/docs/zh/reference/troubleshooting.md b/docs/zh/reference/troubleshooting.md
+index d694562..67070f1 100644
+--- a/docs/zh/reference/troubleshooting.md
++++ b/docs/zh/reference/troubleshooting.md
+@@ -11,11 +11,13 @@
+ | `no Mu-Silicium checkout` | `--uefi` 路径 | 传入含 `Resources/Scripts/mkbootimg.py` 的仓库 |
+ | `is not a Mu-Silicium checkout` | 路径 | 指向仓库根目录 |
+ | `no edk2 tree` | `--edk2` 或已拉取 edk2 | 运行 `unixnu fetch` 或传入 Mu_Basecore |
+-| 内核步骤缺少静态库 | `build/<component>/lib<Name>.a` | 运行设备静态库脚本 |
++| 内核步骤缺少静态库 | `[kernel] archives` 和 `logs/archive-NN-*.log` | 修正脚本条目或提供静态库 |
++| `no builder makes it` | 指定的 `*_ARCHIVE` 路径 | 在 `[kernel] archives` 中加入脚本，或把静态库放入构建树 |
+ | `kernelcache not found` | `--kernelcache` 或 IPSW | 拉取 IPSW 或传入文件 |
+ | `does not match the kernelcache` | `[kernel.prelink] kernelcache_sha256` | 使用固定镜像 |
+ | 固件卷大小不匹配 | `[uefi_fd] size` | 重新构建固件或修正配置 |
+ | 负载超过 `size_mib` | `[payload] size_mib` | 提高大小或移除文件 |
++| `not one of the trust caches this board accepts` | `[payload] trust_cache_sha256` | 使用接受的包，或用 `--owner-trust-cache` 传入 owner 签名的包 |
+ | `unsupported kernel argument` | 参数字符 | 使用字母、数字、`_`、`.`、`-` |
+ | `command line is ... bytes` | 参数数量 | 缩短到 1000 字节 |
+ 
+diff --git a/docs/zh/xnu/boot-arguments.md b/docs/zh/xnu/boot-arguments.md
+index 26b80c3..2613bec 100644
+--- a/docs/zh/xnu/boot-arguments.md
++++ b/docs/zh/xnu/boot-arguments.md
+@@ -1,6 +1,6 @@
+ # 启动参数
+ 
+-内核命令行来自板级文件的 `[payload] kernel_args` 和每个 `--kernel-arg`。负载步骤把合并后的行写入 `unixnu.toml`，DarwinBoot 复制到 `boot_args`。
++内核命令行来自板级文件的 `[payload] kernel_args`。额外的 `--kernel-arg NAME=VALUE` 会替换板级同名参数。负载步骤把合并后的行写入 `unixnu.toml`，DarwinBoot 复制到 `boot_args`。
+ 
+ ## 格式
+ 
+diff --git a/docs/zh/xnu/source-and-patches.md b/docs/zh/xnu/source-and-patches.md
+index f84705d..e82a8cc 100644
+--- a/docs/zh/xnu/source-and-patches.md
++++ b/docs/zh/xnu/source-and-patches.md
+@@ -12,6 +12,8 @@ UniXNU 从固定版本的 Apple 源码构建 XNU，并按名称顺序应用补
+ | `libplatform` | `libplatform-316.100.10` | 平台头文件 |
+ | `libdispatch` | `libdispatch-1477.100.9` | dispatch 头文件 |
+ | `AvailabilityVersions` | `AvailabilityVersions-141.1` | availability 宏 |
++| `libpthread` | `libpthread-519.120.4` | 源码 pthread 组件 |
++| `corecrypto-2023` | commit `11fba65` | 源码 corecrypto 组件 |
+ | `edk2` | `release/202608` | package 和固件的 EDK II 基础 |
+ 
+ XNU 条目还包含：
+@@ -134,7 +136,7 @@ out/<board>/tree/
+ 1. 在 `feeds.toml` 中设置新的 `ref` 和 `commit`。
+ 2. 更新 `darwin`、`version`、`driverkit_tag` 和 `trustcache_tag`。
+ 3. 把补丁 rebase 到新 tag。
+-4. 按新的编译记录重建设备静态库。
++4. 按新的编译记录更新 `[kernel] archives` 中的静态库脚本。
+ 5. 重建预链接并重新验证 kernelcache 固定。
+ 
+ 预链接输出依赖原始 kernelcache ABI。新的源码版本可能需要新的 kernelcache 固定和 roots。
+-- 
+2.43.0
+

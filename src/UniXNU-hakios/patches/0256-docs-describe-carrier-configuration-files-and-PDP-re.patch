@@ -1,0 +1,99 @@
+From a9a723aebd80643fa4be482e50f9a81f338b1373 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 4 Nov 2026 15:10:44 +0800
+Subject: [PATCH 256/319] docs: describe carrier configuration files and PDP
+ reconnects
+
+Advance drivers/QcomBaseband to the sync of Trogdor-ipadOS 58b5bc8.
+---
+ docs/drivers/qcom-baseband.md    | 2 +-
+ docs/porting/baseband.md         | 6 +++---
+ docs/zh/drivers/qcom-baseband.md | 2 +-
+ docs/zh/porting/baseband.md      | 6 +++---
+ drivers/QcomBaseband             | 2 +-
+ 5 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/docs/drivers/qcom-baseband.md b/docs/drivers/qcom-baseband.md
+index 0e24bcc..e46cc03 100644
+--- a/docs/drivers/qcom-baseband.md
++++ b/docs/drivers/qcom-baseband.md
+@@ -8,6 +8,6 @@ The component provides QMUX/QRTR and QMI CTL, a SAHARA endpoint, AppleBaseband I
+ 
+ `baseband/QcomBaseband.h` defines the transport hooks. `scripts/build-qcom-baseband.py` builds the bridge archive from the selected XNU compile records; `--coachz` adds the SC7180 IPA adapter. Output: `build/qcom-baseband/libQcomBaseband.a`.
+ 
+-The Coachz example displays IMEI/ICCID and registers a valid SIM on LTE roaming with CS/PS attached. Operator and signal bars appear directly after a cold boot; data-port bindings succeed. The ABM receive queue holds up to 1,024 frames per channel. The bridge publishes the card's ICCID/IMSI for carrier-bundle matching. LTE is shown and cellular data send/receive works through raw-IP `pdp_ip0` through `pdp_ip3` and the IPA adapter. IPv4/IPv6 state is tracked independently; read-only eSIM queries use a four-entry cache. The eSIM Tape/UIM bridge preserves capabilities across card-status changes, answers legacy initialization and keeps the logical channel through download preparation. Host models pass. eSIM appears in Settings on Coachz with an incomplete page; profile provisioning remains unverified. Wi-Fi-only devices can skip this component.
++The Coachz example displays IMEI/ICCID and registers a valid SIM on LTE roaming with CS/PS attached. Operator and signal bars appear directly after a cold boot; data-port bindings succeed. The ABM receive queue holds up to 1,024 frames per channel. The bridge publishes the card's ICCID/IMSI for carrier-bundle matching. LTE is shown, and the carrier bundle's PRI/GRI files are accepted so CommCenter caches the configuration instead of restarting the baseband. BSP chip-ID/serial queries are answered. Cellular IPv4 web loading works through raw-IP `pdp_ip0` through `pdp_ip3` and the IPA adapter, including after PDP reconnects; IPv6 data, APN editing and long sessions are pending. IPv4/IPv6 state is tracked independently; read-only eSIM queries use a four-entry cache. The eSIM Tape/UIM bridge preserves capabilities across card-status changes, answers legacy initialization and keeps the logical channel through download preparation. Host models pass. eSIM appears in Settings on Coachz with an incomplete page; profile provisioning remains unverified. Wi-Fi-only devices can skip this component.
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/porting/baseband.md b/docs/porting/baseband.md
+index 931d6d1..8c7c4a9 100644
+--- a/docs/porting/baseband.md
++++ b/docs/porting/baseband.md
+@@ -36,7 +36,7 @@ Read `baseband/QcomBaseband.h` and the [Coachz integration](https://github.com/U
+ 
+ 1. Publish `AppleBaseband`, `AppleBasebandPCIControl`, and one `AppleBasebandPCIInterface` per channel. Set and match `ABPInterfaceProtocol` for names such as `pbl`, `sahara`, `qmux1` and `qmux2`. Keep UserClient names, selectors, argument sizes and asynchronous completion shapes aligned with the selected OS.
+ 2. Supply `coachz_baseband_configure(send, del_client)`. Forward QRTR service changes and messages through `coachz_baseband_new_server`, `coachz_baseband_del_server` and `coachz_baseband_qrtr`. Call `coachz_baseband_poll` on the transport worker.
+-3. CTL allocates QMI clients and local QRTR ports. Ordinary service messages cross the QMUX/QRTR bridge. The bridge handles BSP activation and VINYL Tape requests; other Apple-private requests receive `QMI_ERR_NOT_SUPPORTED`. Activation indications include service-provisioned and accepted-slot states.
++3. CTL allocates QMI clients and local QRTR ports. Ordinary service messages cross the QMUX/QRTR bridge. The bridge handles BSP activation and VINYL Tape requests; other Apple-private requests receive `QMI_ERR_NOT_SUPPORTED`. Activation indications include service-provisioned and accepted-slot states. BSP 0xb001 returns the chip ID and serial already reported over BHI. Carrier-bundle PRI/GRI segments (BSP 0xa000, SetConfig 0xe00d) are acknowledged with the next expected segment number, discarded, and followed by FileTransferStatus 0xa001; CommCenter then caches the configuration and stops resetting the baseband.
+ 4. Add the selected cellular ADT nodes and product properties so launchd selects the cellular CommCenter job. The reference uses `/chosen/coachz-baseband`, `/baseband`, `baseband-chipset = mav16` and root `compatible = J121AP`; its display identity properties stay unchanged. Adapt these identities to the chosen IPSW and baseband ABI.
+ 5. Package and mount the Apple firmware where ABM and BBUpdater look for it. The reference's SAHARA endpoint consumes that boot exchange while the Qualcomm modem continues running its own firmware.
+ 6. Publish the PDP manager services required by CommCenter. Check ABM boot completion, QMUX clients, SIM status, modem identity and Settings > Cellular separately.
+@@ -53,9 +53,9 @@ A modem's `kOnline` state means its radio is online. Check NAS registration, the
+ 
+ `coachz_bb_data.h` opens the IPA hardware port with DPM and configures WDA raw IP/QMAPv4 before the first WDS client binds. It translates WDS/QOS endpoint fields from Apple PCIe `{3, 4}` to embedded `{4, 1}` and supplies the endpoint for mux-only requests. Bind the WDS session to a QMAP mux, then start a data call. Connect the returned address, routes, DNS and MTU to `pdp_ip`. Route each QMAP mux to the corresponding interface, and pair DMA completion with buffer ownership. Exercise transmit, receive, disconnect, flight mode and modem reset. eSIM needs its UIM/APDU and VINYL flow in addition to the physical-SIM path.
+ 
+-The Coachz example displays IMEI, ICCID and modem firmware with its factory FSG. A valid SIM registers on LTE roaming with CS/PS attached; the operator and signal bars appear directly after a cold boot. DPM/WDA setup and WDS/QOS bindings succeed. The SIM matches its carrier bundle, LTE is shown and cellular data send/receive works. EFS writes remain in memory until reboot.
++The Coachz example displays IMEI, ICCID and modem firmware with its factory FSG. A valid SIM registers on LTE roaming with CS/PS attached; the operator and signal bars appear directly after a cold boot. DPM/WDA setup and WDS/QOS bindings succeed. The SIM matches its carrier bundle, LTE is shown and cellular IPv4 web loading works, including after PDP reconnects. The pinned CommCenter blocks the Internet context without an Apple postponement ticket; Trogdor-ipadOS supplies a hash-checked patched copy for that condition. IPv6 data, APN editing and long sessions are pending. EFS writes remain in memory until reboot.
+ 
+-`coachz_bb_pdp.cpp`, included by `coachz_baseband.cpp`, registers `pdp_ip0` through `pdp_ip3` for QMAP muxes 1 through 4 with MTU 1492. WDS bind, IP-family, start, stop and status replies control each family independently. Supply `coachz_modem_data_send` and `coachz_modem_data_receiver` from `QcomBaseband.h` on the QRTR/IPA owner thread; the Coachz adapter implements both. Verify IPv4 and IPv6 separately, including disconnect of one family while the other remains active.
++`coachz_bb_pdp.cpp`, included by `coachz_baseband.cpp`, registers `pdp_ip0` through `pdp_ip3` for QMAP muxes 1 through 4 with MTU 1492. WDS bind, IP-family, start, stop and status replies control each family independently. Supply `coachz_modem_data_send` and `coachz_modem_data_receiver` from `QcomBaseband.h` on the QRTR/IPA owner thread; the Coachz adapter implements both. Register `PF_INET` and `PF_INET6` protocol plumbers on the interface so CommCenter can reattach a family after it unloads the old context; the initial attach uses the same callback. Verify IPv4 and IPv6 separately, including disconnect of one family while the other remains active.
+ 
+ `coachz_bb_esim.h` discovers real eUICC slots and carries VINYL Tape through ISD-R logical-channel APDUs. Preserve capability TLV `0x21` in card-status replies and indications. Legacy GetCsn returns `0x204` to complete native driver initialization; EID/capability requests read TLV `0x01`, and Tape results use an 11-byte header.
+ 
+diff --git a/docs/zh/drivers/qcom-baseband.md b/docs/zh/drivers/qcom-baseband.md
+index ff5b7f6..c8aff59 100644
+--- a/docs/zh/drivers/qcom-baseband.md
++++ b/docs/zh/drivers/qcom-baseband.md
+@@ -8,6 +8,6 @@
+ 
+ `baseband/QcomBaseband.h` 定义传输挂钩。`scripts/build-qcom-baseband.py` 使用所选 XNU 的编译记录构建桥接归档；`--coachz` 加入 SC7180 IPA 接线。输出为 `build/qcom-baseband/libQcomBaseband.a`。
+ 
+-Coachz 示例能显示 IMEI、ICCID，有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着；冷启动后直接显示运营商和信号格，数据口绑定已成功。ABM 接收队列每通道最多暂存 1024 帧。桥接层提供卡内 ICCID/IMSI，SIM 已匹配运营商设置包，显示 LTE；蜂窝数据通过 raw-IP `pdp_ip0` 至 `pdp_ip3` 与 IPA 适配器收发。IPv4/IPv6 状态独立跟踪，只读 eSIM 查询使用四项缓存。eSIM Tape/UIM 桥在卡状态变化后保留能力字段，回应旧版初始化，并在下载准备期间保持逻辑通道。主机模型已通过。Coachz 设置中已出现 eSIM，页面显示仍需完善，profile 开通仍待实机验证。没有蜂窝基带的设备可跳过此组件。
++Coachz 示例能显示 IMEI、ICCID，有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着；冷启动后直接显示运营商和信号格，数据口绑定已成功。ABM 接收队列每通道最多暂存 1024 帧。桥接层提供卡内 ICCID/IMSI，SIM 已匹配运营商设置包，显示 LTE；运营商包的 PRI/GRI 配置文件被收下并回报完成，CommCenter 缓存配置后不再重启基带，BSP 芯片 ID/序列号查询有应答。蜂窝 IPv4 网页加载通过 raw-IP `pdp_ip0` 至 `pdp_ip3` 与 IPA 适配器完成，PDP 重建后仍可收发；IPv6 数据、APN 编辑和长时间连接待验收。IPv4/IPv6 状态独立跟踪，只读 eSIM 查询使用四项缓存。eSIM Tape/UIM 桥在卡状态变化后保留能力字段，回应旧版初始化，并在下载准备期间保持逻辑通道。主机模型已通过。Coachz 设置中已出现 eSIM，页面显示仍需完善，profile 开通仍待实机验证。没有蜂窝基带的设备可跳过此组件。
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/porting/baseband.md b/docs/zh/porting/baseband.md
+index 7d6829f..21648de 100644
+--- a/docs/zh/porting/baseband.md
++++ b/docs/zh/porting/baseband.md
+@@ -36,7 +36,7 @@ SC7180 通过 GLINK/QRTR 传输 QMI，桥接层在其上向 iOS 发布苹果 PCI
+ 
+ 1. 发布 `AppleBaseband`、`AppleBasebandPCIControl`，以及每个通道的 `AppleBasebandPCIInterface`。用 `ABPInterfaceProtocol` 设置并匹配 `pbl`、`sahara`、`qmux1`、`qmux2` 等名称。按所选 OS 核对 UserClient 类名、方法号、参数大小和异步完成参数。
+ 2. 提供 `coachz_baseband_configure(send, del_client)`，通过 `coachz_baseband_new_server`、`coachz_baseband_del_server`、`coachz_baseband_qrtr` 转发 QRTR 服务变化和消息，在传输工作线程调用 `coachz_baseband_poll`。
+-3. CTL 分配 QMI 客户端和本地 QRTR 端口；标准服务消息经 QMUX/QRTR 桥转发。桥接层处理 BSP 激活和 VINYL Tape 请求，其他苹果私有请求回复 `QMI_ERR_NOT_SUPPORTED`。激活指示带上服务已开通和卡槽已接受状态。
++3. CTL 分配 QMI 客户端和本地 QRTR 端口；标准服务消息经 QMUX/QRTR 桥转发。桥接层处理 BSP 激活和 VINYL Tape 请求，其他苹果私有请求回复 `QMI_ERR_NOT_SUPPORTED`。激活指示带上服务已开通和卡槽已接受状态。BSP 0xb001 返回 BHI 阶段已报告的芯片 ID 和序列号。运营商包的 PRI/GRI 分段（BSP 0xa000、SetConfig 0xe00d）以下一段段号应答并丢弃，最后一段之后发送 FileTransferStatus 0xa001；CommCenter 随后缓存配置，不再重启基带。
+ 4. 加入所选蜂窝 ADT 节点与产品属性，让 launchd 选择蜂窝版 CommCenter。示例使用 `/chosen/coachz-baseband`、`/baseband`、`baseband-chipset = mav16` 和根节点 `compatible = J121AP`，保持显示身份属性不变。按目标 IPSW 与基带 ABI 适配这些身份值。
+ 5. 将苹果固件打包并挂载到 ABM、BBUpdater 读取的位置。示例的 SAHARA 端点接收这段启动交互，高通 modem 继续运行自己的固件。
+ 6. 发布 CommCenter 需要的 PDP 管理服务，分别检查 ABM 启动、QMUX 客户端、SIM 状态、modem 身份和设置中的蜂窝网络页面。
+@@ -53,9 +53,9 @@ modem 的 `kOnline` 表示无线电已上线。网络注册需要检查 NAS 注
+ 
+ `coachz_bb_data.h` 在第一个 WDS 客户端绑定前通过 DPM 打开 IPA 硬件端口，配置 WDA raw IP/QMAPv4。它将 WDS/QOS 的苹果 PCIe 端点 `{3, 4}` 转换为 embedded `{4, 1}`，为只带 mux id 的请求补上端点。随后将 WDS 会话绑定到 QMAP mux，再建立数据会话。把返回的地址、路由、DNS、MTU 接到 `pdp_ip`。按 mux 将数据送到对应网卡，按 DMA 完成结果归还缓冲区。依次验证发送、接收、断开、飞行模式和 modem 复位。eSIM 还需要 UIM/APDU 与 VINYL 流程。
+ 
+-Coachz 使用原厂 FSG 后显示 IMEI、ICCID 和 modem 固件。有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着，冷启动后状态栏直接显示运营商和信号格。DPM/WDA 配置与 WDS/QOS 绑定已成功。SIM 已匹配运营商设置包，状态栏显示 LTE，蜂窝数据收发可用。EFS 写入仍保存在内存中，重启后重新加载原厂数据。
++Coachz 使用原厂 FSG 后显示 IMEI、ICCID 和 modem 固件。有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着，冷启动后状态栏直接显示运营商和信号格。DPM/WDA 配置与 WDS/QOS 绑定已成功。SIM 已匹配运营商设置包，状态栏显示 LTE，蜂窝 IPv4 网页加载通过，PDP 重建后仍可用。固定版本的 CommCenter 在缺少 Apple postponement ticket 时阻塞 Internet 上下文，Trogdor-ipadOS 提供经哈希核对的补丁副本。IPv6 数据、APN 编辑和长时间连接待验收。EFS 写入仍保存在内存中，重启后重新加载原厂数据。
+ 
+-`coachz_bb_pdp.cpp` 由 `coachz_baseband.cpp` 包含，为 QMAP mux 1 至 4 注册 `pdp_ip0` 至 `pdp_ip3`，MTU 为 1492。WDS 绑定、IP family、启动、停止与状态应答分别控制各地址族。在 QRTR/IPA 所属线程实现 `QcomBaseband.h` 中的 `coachz_modem_data_send` 与 `coachz_modem_data_receiver`；Coachz 适配器已提供两者。分别验证 IPv4、IPv6，以及停止一个地址族后另一个仍能通信。
++`coachz_bb_pdp.cpp` 由 `coachz_baseband.cpp` 包含，为 QMAP mux 1 至 4 注册 `pdp_ip0` 至 `pdp_ip3`，MTU 为 1492。WDS 绑定、IP family、启动、停止与状态应答分别控制各地址族。在 QRTR/IPA 所属线程实现 `QcomBaseband.h` 中的 `coachz_modem_data_send` 与 `coachz_modem_data_receiver`；Coachz 适配器已提供两者。接口需注册 `PF_INET` 与 `PF_INET6` 的 protocol plumber，使 CommCenter 卸载旧上下文后能重新挂接地址族，初始挂接复用同一回调。分别验证 IPv4、IPv6，以及停止一个地址族后另一个仍能通信。
+ 
+ `coachz_bb_esim.h` 发现真实 eUICC 卡槽，将 VINYL Tape 请求转为 ISD-R 逻辑通道上的 APDU。卡状态应答与指示都保留能力 TLV `0x21`；旧版 GetCsn 返回 `0x204`，完成原版驱动初始化。EID 与能力请求读取 TLV `0x01`，Tape 结果使用 11 字节头。
+ 
+diff --git a/drivers/QcomBaseband b/drivers/QcomBaseband
+index c85fc3f..64c56d8 160000
+--- a/drivers/QcomBaseband
++++ b/drivers/QcomBaseband
+@@ -1 +1 @@
+-Subproject commit c85fc3f7eb496043c563b41b0b0086634967d43f
++Subproject commit 64c56d8f8c214cb751462908aa6ad447f9ae4199
+-- 
+2.43.0
+

@@ -1,0 +1,34 @@
+From d65d5c017e3aa9715cd20143aea83dc01ec5c68c Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 02:03:46 +0800
+Subject: [PATCH 092/319] fix(ci): check out the macOS sources without
+ recursive submodules
+
+---
+ .github/workflows/macos.yml | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/.github/workflows/macos.yml b/.github/workflows/macos.yml
+index c3dfe1c..d0a0154 100644
+--- a/.github/workflows/macos.yml
++++ b/.github/workflows/macos.yml
+@@ -69,16 +69,12 @@ jobs:
+     timeout-minutes: 360
+     steps:
+       - uses: actions/checkout@v4
+-        with:
+-          submodules: recursive
+-          fetch-depth: 0
+ 
+       - uses: actions/checkout@v4
+         with:
+           repository: ${{ inputs.device_repository }}
+           ref: ${{ inputs.device_ref }}
+           path: device
+-          submodules: recursive
+           token: ${{ secrets.UNIXNU_DEVICE_TOKEN || github.token }}
+ 
+       - uses: actions/setup-python@v5
+-- 
+2.43.0
+

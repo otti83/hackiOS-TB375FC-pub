@@ -1,0 +1,42 @@
+From 3a8a63e80316611213cb54390f3e0680b1cb3354 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 06:29:28 +0800
+Subject: [PATCH 286/319] docs: describe Bluetooth channel fault propagation
+
+---
+ docs/drivers/qca-bluetooth.md    | 4 ++++
+ docs/zh/drivers/qca-bluetooth.md | 3 +++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index 95ae592..0655fc5 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -41,6 +41,10 @@ The resolved QcaBluetooth checkout supplies both kernel and userland builds.
+ UART clock-restore failures end the transport with the original error and stop
+ forwarding and retries.
+ 
++Controller shutdown and faults wake both UART.SK rings. Their synchronization
++callbacks return the controller error before moving data. Notifications retain
++the rings until completion so disconnect can drain them.
++
+ The worker retains its DMA memory, services bounded batches and sleeps on IRQ,
+ ring-space or deadline events. Hardware faults abort command waiters immediately.
+ The `[bluetooth]` boot-log row records phase, transfers, sleep, power ownership
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index dfc21f6..31bb771 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -34,6 +34,9 @@ Linux 接口把网络顺序的地址转换为 bdaddr_t 顺序。
+ 内核与用户态构建使用同一份已解析的 QcaBluetooth 源码。串口时钟恢复失败时，
+ 驱动结束当前传输并保留硬件错误，停止转发和重试。
+ 
++控制器关闭或故障时会唤醒 UART.SK 的收发队列，同步回调在搬运数据前返回控制器
++错误。通知期间保留队列引用，断开流程等待通知完成后再释放。
++
+ 工作线程保留 DMA 内存，每次处理有界批量，等待中断、队列空间或期限事件。
+ 硬件错误立即结束命令等待。启动日志的 `[bluetooth]` 行记录阶段、收发、休眠、
+ 供电归属和 SMMU 状态；`log-bluetooth=1` 增加初始化信息。
+-- 
+2.43.0
+

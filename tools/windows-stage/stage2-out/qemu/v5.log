@@ -1,0 +1,21 @@
+== FD cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94
+== payload abfe3c0068e99cff81359e060ab7309f70018122ffaa4fec00ca466eb2f71a16
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
++    8s DARWINBOOT: hand-off to the kernel
++    8s [HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
++    8s [HAKIOS-XNU] panic screen drawn; frames 0xfffffff007414cb8 0xfffffff0079dc5cc 0xfffffff007412894 0xfffffff0074115d8 0xfffffff0079c5918 0xfffffff0079c6090 0xffff
++    8s [HAKIOS-XNU] pages=0x000000000000bc44 free=0x000000000000b848
++    8s [HAKIOS-XNU] panic: Kernel data abort. at pc 0xfffffff0079c5920, lr 0xfffffff0079c5918 (saved state: 0xfffffffbf96f7770)
++    8s [HAKIOS-XNU] PSCI SYSTEM_RESET in hakios-panic-reset s
+== stopped after 309s
+== qemu -d guest_errors,unimp lines: 3
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0xC40FFE8, size 4, region '(null)', reason: rejected
+== ring: XNU lines
+813
+742:[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
+805:[HAKIOS-XNU] panic screen drawn; frames 0xfffffff007414cb8 0xfffffff0079dc5cc 0xfffffff007412894 0xfffffff0074115d8 0xfffffff0079c5918 0xfffffff0079c6090 0xfffffff0078f637c 0xfffffff0078f5a30 0xfffffff0078ef6a8 0xfffffff0078f8074 0xfffffff0074164a4
+806:[HAKIOS-XNU] pages=0x000000000000bc44 free=0x000000000000b848
+807:[HAKIOS-XNU] panic: Kernel data abort. at pc 0xfffffff0079c5920, lr 0xfffffff0079c5918 (saved state: 0xfffffffbf96f7770)
+818:[HAKIOS-XNU] PSCI SYSTEM_RESET in hakios-panic-reset s

@@ -1,0 +1,26 @@
+== uefi-payload-fault: 66140 bytes + stock GKI Image + UEFI FD, entered at 0x40000000 with x0 = 0x47c80000 (as LK)
+== UEPL at blob offset 0x2261000 (pa 0x42261000), FAT at pa 0x42262000, blob 42494336 bytes
+== LZMA stream of 6441336 bytes; -badlzma: one byte of it changed, its CRC-32 recomputed
+== 537968264b134418968187b291e552605b6636d31280dd49ec639be3bb8f8a86  /tmp/tmp.tPusoOMU6P/blob
+== 1aeade09797bc98fe37d8beafaab305a4bd1040152621114334e3e0fee424b3c  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v7/payload.img
+== d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/SILICIUM_UEFI-2b-alpha.fd
+== case fault2: --expect reset --reset-at 0x0000000040000440 --nonce 0123456789abcdef --reason during the RAM-disk window: a reset instead --replay /tmp/tmp.tPusoOMU6P/pmsg-b.bin
+   ==== boot 1: expect reset
+   PASS boot 1: the loader was entered at 0x40000000
+   PASS boot 1: the loader took the reset path (pc 0x40000440, x0 0x480ef000)
+   PASS boot 1: no request is left in the live bytes
+   PASS boot 1: the loader wrote only "-" into pmsg (46 bytes)
+   PASS boot 1: the nonce record holds 0x0123456789abcdef, 3 copies that check
+   PASS boot 1: the console says the copy failed and the loader resets instead of starting Android
+   PASS boot 1: the console gives the reason "during the RAM-disk window: a reset instead"
+   PASS replay: the flagged pmsg snapshot is back in place
+   ==== boot 2 (replayed snapshot): expect android
+   PASS boot 2 (replayed snapshot): the loader was entered at 0x40000000
+   PASS boot 2 (replayed snapshot): the loader took the android path (pc 0x4a000000, x0 0x47c80000)
+   PASS boot 2 (replayed snapshot): no request is left in the live bytes
+   PASS boot 2 (replayed snapshot): the loader wrote only "-" into pmsg (46 bytes)
+   PASS boot 2 (replayed snapshot): the nonce record is unchanged
+   PASS boot 2 (replayed snapshot): the console says "starting Android"
+   PASS boot 2 (replayed snapshot): the console gives the reason "nonce already taken"
+   == ALL PASSED
+== RESULT: uefi-payload: all 1 cases passed (logs in /home/<user>/hakios/qemu-uefi-payload-fault)

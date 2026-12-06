@@ -1,0 +1,44 @@
+From 1833131de369eca4522255c299779e2e44a7f8b9 Mon Sep 17 00:00:00 2001
+From: xwsjjctz <xwsjjctz@icloud.com>
+Date: Sun, 1 Nov 2026 06:39:33 +0200
+Subject: [PATCH 193/319] fix(package): connect controllers on every boot path
+
+ConnectAll ran only when UniXNU was started straight from BDS. The other entry
+path, a DXE driver launching UniXNU, skipped it. UniXNURamDiskDxe publishes its
+BlockIo during dispatch, so the DiskIo to SimpleFileSystem connection never
+happened and the initrd volume had no filesystem: payload discovery reported fs 0
+and the menu offered no boot entry, on firmware where the same payload worked
+when UniXNU was started from BDS.
+
+The comment claimed connecting was a BDS-only concern; it is not, because the
+connection order matters for a block device published during dispatch. Run it
+unconditionally. [boot] connect_all still allows turning it off.
+---
+ package/UniXNUPkg/Library/UniXNULib/Main.c | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Main.c b/package/UniXNUPkg/Library/UniXNULib/Main.c
+index 482f4d6..c54a57a 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Main.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Main.c
+@@ -76,11 +76,13 @@ UniXNURun (
+     );
+ 
+   //
+-  // Started straight from BDS, storage may not be connected yet.
++  // Storage may not be connected yet, whichever way UniXNU was entered. Started
++  // from BDS it is because nothing has connected the controllers; started as a
++  // DXE driver it is because the ramdisk BlockIo is dispatched before
++  // UniXNURamDiskDxe installs it, so without this the initrd volume never gets a
++  // SimpleFileSystem and payload discovery reports that no payload exists.
+   //
+-  if (Host == UniXNUHostFirmware) {
+-    UniXNUConnectAll ();
+-  }
++  UniXNUConnectAll ();
+ 
+   UniXNUConfigLoad (ImageHandle, &Config);
+   UniXNULog (
+-- 
+2.43.0
+

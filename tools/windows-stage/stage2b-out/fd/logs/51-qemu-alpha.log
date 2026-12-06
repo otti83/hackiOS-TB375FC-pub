@@ -1,0 +1,11 @@
+30:#define TB375FC_DISPLAY_ALPHA_OFF  1
+Tb375fcPsciResetSystemLib in tb375fc.dsc: 2
+stage 2b entry-argument HOB patch applied
+QEMU-only GIC addresses applied
+diff lines: 127
+build rc=0
+- Done -
+Build end time: 00:04:07, Nov.29 2026
+Build total time: 00:01:33
+
+cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94  /root/stage2b/work-qemu-alpha/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd

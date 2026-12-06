@@ -1,0 +1,40 @@
+From 7b52e7968c76453cdc18b5aa174fc368d5293b91 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Tue, 20 Oct 2026 00:22:50 +0800
+Subject: [PATCH 038/319] docs: remove the icon caveat from the sheng desktop
+ status
+
+---
+ docs/devices/sheng.md    | 2 +-
+ docs/zh/devices/sheng.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 42b9e87..f6b9f0a 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -268,7 +268,7 @@ The current support table is in the [UniXNU-sheng README](https://github.com/Uni
+ | UniXNU reads the payload volume | works |
+ | XNU and userland | the original iPadOS userland runs from the IPSW; Setup and Hello can be skipped, and SpringBoard, the lock screen, the home screen and Settings are reached |
+ | Touch | accepted by SpringBoard and backboardd |
+-| Desktop rendering | CPU-rendered; icons are absent |
++| Desktop rendering | CPU-rendered |
+ | GPU | not enabled |
+ 
+ The touch driver is documented in [Touch driver example](/devices/sheng-touch-driver).
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index 06743f0..3a6dc39 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -268,7 +268,7 @@ fastboot boot out/sheng/boot/boot.img
+ | UniXNU 读取负载卷 | 工作 |
+ | XNU 与用户态 | 原始 iPadOS 用户态从 IPSW 运行；可跳过 Setup 和 Hello，进入 SpringBoard、锁屏、主屏幕和 Settings |
+ | 触控 | SpringBoard 和 backboardd 接受触控事件 |
+-| 桌面渲染 | CPU 渲染；图标缺失 |
++| 桌面渲染 | CPU 渲染 |
+ | GPU | 未启用 |
+ 
+ 触控驱动见[触控驱动示例](/zh/devices/sheng-touch-driver)。
+-- 
+2.43.0
+

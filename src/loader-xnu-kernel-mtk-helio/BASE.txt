@@ -1,0 +1,1 @@
+upstream https://github.com/oosexgang/xnu-kernel-mtk-helio.git base fa0e15fe6a991a0ec28157a934103c65b8f86038; branches mt6897 (LK loader) and mt6897-uefi (current, checked out: mt6897-uefi)

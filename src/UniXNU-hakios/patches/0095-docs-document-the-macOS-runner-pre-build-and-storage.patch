@@ -1,0 +1,110 @@
+From 28abf4dfbd021f97d7b64c4c0fb12a3d21d2f4ac Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 02:07:41 +0800
+Subject: [PATCH 095/319] docs: document the macOS runner pre-build and storage
+ headers
+
+---
+ docs/building.md                  | 3 +++
+ docs/guide/build-kernel.md        | 2 ++
+ docs/xnu/source-and-patches.md    | 1 +
+ docs/zh/building.md               | 3 +++
+ docs/zh/guide/build-kernel.md     | 2 ++
+ docs/zh/xnu/source-and-patches.md | 1 +
+ 6 files changed, 12 insertions(+)
+
+diff --git a/docs/building.md b/docs/building.md
+index f4ff01d..e9b51aa 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -42,6 +42,7 @@ The kernel, userdata and Data seed steps call Xcode, `hdiutil` and `diskutil`. A
+ | `defconfig` | Defconfig name |
+ | `steps` | `kernel`, `kernel userdata` or `kernel userdata payload`. The default is `kernel userdata` |
+ | `ipsw_url` | Optional IPSW URL. An empty value uses `board.toml` |
++| `pre_build` | Optional shell commands run in the UniXNU checkout before the kernel build |
+ | `trust_cache_url` | Optional trust cache bundle URL |
+ | `owner_trust_cache` | Treat the URL as an owner-signed bundle |
+ | `data_seed_url` | Optional Data seed URL |
+@@ -51,6 +52,8 @@ The kernel, userdata and Data seed steps call Xcode, `hdiutil` and `diskutil`. A
+ 
+ Add the repository secret `UNIXNU_DEVICE_TOKEN` when the device repository is private.
+ 
++A device archive chain that needs a bootstrap candidate, display ABI evidence or a staged kernelcache uses `pre_build`. Its commands run after `unixnu fetch` and before `unixnu build kernel`. The workflow removes the fetched IPSW, the fetched feeds and the staged firmware cache after the artifacts are uploaded.
++
+ The workflow runs kernel, userdata and payload. Package, firmware and boot image steps run on any OS and stay outside the workflow. Public repositories use the free macOS runner quota. Private repositories consume Actions minutes.
+ 
+ ## Commands
+diff --git a/docs/guide/build-kernel.md b/docs/guide/build-kernel.md
+index 4f41fe6..73297ee 100644
+--- a/docs/guide/build-kernel.md
++++ b/docs/guide/build-kernel.md
+@@ -94,6 +94,8 @@ archives = [
+ 
+ The builders read symbol names through `scripts/xnu_symbols.py`. It uses the recorded checkpoint kernel, or the objects in `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/link.filelist` plus the aliases in `all-alias.exp`. A fresh tree therefore needs one kernel pass for the records, and the archive output cannot collide with a previously linked kernel.
+ 
++The kernel step prepares the public `IOStorageFamily` headers under `build/storage-abi/include` before the archive builders.
++
+ `build-native-aes-bindings.py` and `build-native-adreno-accelerator.py` use the recorded audit results in `scripts/data/` when the original hardware evidence is absent. The recorded addresses belong to the kernelcache pinned in `board.toml`.
+ 
+ ## Build sequence
+diff --git a/docs/xnu/source-and-patches.md b/docs/xnu/source-and-patches.md
+index af70375..6d4603f 100644
+--- a/docs/xnu/source-and-patches.md
++++ b/docs/xnu/source-and-patches.md
+@@ -14,6 +14,7 @@ UniXNU builds XNU from the pinned Apple source and applies its patches in name o
+ | `AvailabilityVersions` | `AvailabilityVersions-141.1` | Availability macros |
+ | `libpthread` | `libpthread-519.120.4` | Source pthread component |
+ | `corecrypto-2023` | commit `11fba65` | Source corecrypto component |
++| `IOStorageFamily` | commit `e45fbe3` | Public storage headers for the block drivers |
+ | `edk2` | `release/202608` | EDK II base for the package and firmware |
+ 
+ The XNU entry also carries:
+diff --git a/docs/zh/building.md b/docs/zh/building.md
+index b48556d..075dfc5 100644
+--- a/docs/zh/building.md
++++ b/docs/zh/building.md
+@@ -42,6 +42,7 @@ git submodule update --init --recursive
+ | `defconfig` | defconfig 名称 |
+ | `steps` | `kernel`、`kernel userdata` 或 `kernel userdata payload`，默认 `kernel userdata` |
+ | `ipsw_url` | 可选 IPSW URL，空值使用 `board.toml` |
++| `pre_build` | 可选 shell 命令，在内核构建前于 UniXNU 检出目录运行 |
+ | `trust_cache_url` | 可选 trust cache 包 URL |
+ | `owner_trust_cache` | 把该 URL 当作 owner 签名的包 |
+ | `data_seed_url` | 可选 Data 种子 URL |
+@@ -51,6 +52,8 @@ git submodule update --init --recursive
+ 
+ 设备仓库为私有仓库时，添加仓库 secret `UNIXNU_DEVICE_TOKEN`。
+ 
++需要 bootstrap 候选、显示 ABI 证据或预置 kernelcache 的设备静态库链使用 `pre_build`。命令在 `unixnu fetch` 之后、`unixnu build kernel` 之前运行。workflow 在上传 artifact 后删除抓取的 IPSW、抓取的 feeds 和预置的固件缓存。
++
+ workflow 运行 kernel、userdata 和 payload。package、firmware 和 boot image 步骤可以在任意系统运行，不在 workflow 中。公开仓库使用免费的 macOS runner 配额，私有仓库消耗 Actions 分钟。
+ 
+ ## 命令
+diff --git a/docs/zh/guide/build-kernel.md b/docs/zh/guide/build-kernel.md
+index d8b04df..eb24e72 100644
+--- a/docs/zh/guide/build-kernel.md
++++ b/docs/zh/guide/build-kernel.md
+@@ -94,6 +94,8 @@ archives = [
+ 
+ 脚本通过 `scripts/xnu_symbols.py` 读取符号名。它使用已记录的 checkpoint 内核，或 `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/link.filelist` 中的目标文件以及 `all-alias.exp` 中的别名。新构建树因此只需要一轮生成编译记录的内核构建，静态库输出也不会与上一次链接的内核冲突。
+ 
++内核步骤还会在静态库脚本运行前，把公开的 `IOStorageFamily` 头文件放到 `build/storage-abi/include`。
++
+ `build-native-aes-bindings.py` 和 `build-native-adreno-accelerator.py` 在原始硬件证据缺失时使用 `scripts/data/` 中记录的审计结果。记录的地址属于 `board.toml` 固定的 kernelcache。
+ 
+ ## 构建顺序
+diff --git a/docs/zh/xnu/source-and-patches.md b/docs/zh/xnu/source-and-patches.md
+index e82a8cc..caf3062 100644
+--- a/docs/zh/xnu/source-and-patches.md
++++ b/docs/zh/xnu/source-and-patches.md
+@@ -14,6 +14,7 @@ UniXNU 从固定版本的 Apple 源码构建 XNU，并按名称顺序应用补
+ | `AvailabilityVersions` | `AvailabilityVersions-141.1` | availability 宏 |
+ | `libpthread` | `libpthread-519.120.4` | 源码 pthread 组件 |
+ | `corecrypto-2023` | commit `11fba65` | 源码 corecrypto 组件 |
++| `IOStorageFamily` | commit `e45fbe3` | 块驱动的公开存储头文件 |
+ | `edk2` | `release/202608` | package 和固件的 EDK II 基础 |
+ 
+ XNU 条目还包含：
+-- 
+2.43.0
+

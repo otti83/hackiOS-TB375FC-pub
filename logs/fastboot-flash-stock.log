@@ -1,0 +1,9 @@
+﻿13:22:16 sha 0cdc21211eaefc90
+13:22:21 current-slot: a
+13:25:47   Sending 'boot_a' (65536 KB)                        OKAY [204.751s]
+13:25:47   Writing 'boot_a'                                   OKAY [  0.342s]
+13:25:47   Finished. Total time: 205.748s
+13:25:47   Rebooting                                          OKAY [  0.047s]
+13:25:48   Finished. Total time: 0.399s
+13:26:24 ANDROID UP
+13:26:25 boot_a full sha: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05  -

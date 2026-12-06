@@ -1,0 +1,5 @@
+﻿13:28:03 adb reboot
+13:28:49 ANDROID UP
+13:28:49 uname: Linux localhost 6.1.78-android14-11-gb6577b760481-ab12075023 #1 SMP PREEMPT Thu Jul 11 07:05:47 UTC 2024 aarch64 Toybox
+13:28:49 cmdline: console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.page_alloc.sample=10 kasan.stacktrace=off kvm-arm.mode=protected bootconfig ioremap_guard  console=tty0 root=/dev/ram nosoftlockup transparent_hugepage=never kasan.page_alloc.sample=1 allow_mismatched_32bit_el0 8250.nr_uarts=4 cgroup.memory=nosocket,nokmem disable_dma32=on vmalloc=400M swiotlb=noforce firmware_class.path=/vendor/firmware 8250.nr_uarts=4 gpt=1 loop.max_part=7 ufshcd_core.poll_queues=0 arm64.nomte mtk_printk_ctrl.disable_uart=1 usb2jtag_mode=0 root=/dev/ram bootopt=64S3,32N2,64N2 lenovoraw_backup_size=0 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.pmsg_size=0x80000 ramoops.console_size=0x40000 fastboot_enable=1 sd_update_enable=1 hard_reset_enable=1 usb20.otg_enable=1 recoverydis=0 charger_dis=1 custLogo_enable=0 bootconfig
+13:28:49 pstore saved to  C:\Users\<user>\Desktop\HakiOS\logs\loader-testA

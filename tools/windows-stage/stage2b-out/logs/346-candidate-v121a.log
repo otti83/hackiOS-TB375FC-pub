@@ -1,0 +1,17 @@
+== repo: mt6897-uefi 99f1bc4846b6097ed5c68e83a26a23b72726ca18
+?? loader/avbfooter.py
+== stock: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05
+== FD: ebc1608f8d8304287f8323ea4a64307110902b299452cd0318302bdbe9ab189f
+== payload: d4cf7080135ccb9a9673a6c13de977d85099eea66d50b415e06fa4b8593dded7
+build.sh: tb375fc: 66124 bytes in build/loader/mtkloader.bin
+== loader: a9f7e4cd926cbc5363c43d48089b806648492db8778cf1737c2c96f79a779c67 (v4: a9f7e4cd...)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-v121a.img: header v4, 32755712 bytes (program 66124, Image 35154432, payload 630128, UEFI payload 18193024 at 0x2261000 -> 0x66f00000, inflated 54246016, kernel gz 32747709)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-full-v121a.bin: 67108864 bytes: image 32755712, vbmeta 1664 at 0x1f3d000 (stock: image 16433152, vbmeta at 0xfac000), footer v1.0
+== verify: == 1 FAILED
+FAIL v3: the inflated kernel field 54246016 B is at most the 54,231,360 B LK inflated on this device (XNU image b5d3a86b; stage 1d: 43,805,200 B), -14656 B below
+INFO  display variant: -alpha (per-pixel alpha switched off in SEC)
+== inflated kernel field: 54246016 bytes (limit: the proven 54,231,360; v4 42,518,224) -> TOO LARGE
+4c0897b167838b5c93764afa7ca05cf886a4d066d32a7fee00b4a8514c906933  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-full-v121a.bin
+998440e917db9126878914e62ec9aaf1d8213ea3726f4379670b05f8aa506fff  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-v121a.img
+a9f7e4cd926cbc5363c43d48089b806648492db8778cf1737c2c96f79a779c67  /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/mtkloader-payload-v121a.bin
+?? loader/avbfooter.py

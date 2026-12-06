@@ -1,0 +1,40 @@
+From e67a79eb64012e8f30ba04c56ea37753bdb720a2 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Wed, 4 Nov 2026 16:11:55 +0800
+Subject: [PATCH 258/319] docs: describe the project as XNU patches and a
+ bootable image build
+
+---
+ docs/index.md    | 2 +-
+ docs/zh/index.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/index.md b/docs/index.md
+index e83233b..b6df644 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -7,7 +7,7 @@ migration:
+   link: /porting/migration
+ hero:
+   text: Run iOS and macOS on non-Apple ARM64 hardware
+-  tagline: A general UEFI environment and driver loading system, similar to OpenCore, with a device tree platform, a patched XNU kernel and a complete boot image.
++  tagline: A general UEFI environment and driver loading system, similar to OpenCore, with a device tree platform, patches for XNU and a build that produces a bootable image.
+   image:
+     src: /logo-light.svg
+     alt: UniXNU logo
+diff --git a/docs/zh/index.md b/docs/zh/index.md
+index fce9903..f006267 100644
+--- a/docs/zh/index.md
++++ b/docs/zh/index.md
+@@ -7,7 +7,7 @@ migration:
+   link: /zh/porting/migration
+ hero:
+   text: 在非 Apple ARM64 硬件上运行 iOS 与 macOS
+-  tagline: 类似 OpenCore 的通用 UEFI 环境和驱动加载系统，配合设备树平台、打过补丁的 XNU 内核和完整启动镜像。
++  tagline: 类似 OpenCore 的通用 UEFI 环境和驱动加载系统，配合设备树平台、针对 XNU 的补丁，以及可编译出可启动镜像的构建流程。
+   image:
+     src: /logo-light.svg
+     alt: UniXNU 标志
+-- 
+2.43.0
+

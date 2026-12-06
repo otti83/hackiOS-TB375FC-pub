@@ -1,0 +1,3 @@
+K-ufs4: Mt6897Ufs (ShengUfs port) scheduled, read-only
+K-ufs4: t=0ms cold init: cap=0xffffffff ver=0xffffffff hce=0xffffffff hcs=0xffffffff xoufs=0xffffffff refclk=0xffffffff
+K-ufs4: FAILED MCQ enabled (stage MT6897 cold init, result 0x0, ocs 0xff, hcs 0xffffffff, is 0xffffffff)

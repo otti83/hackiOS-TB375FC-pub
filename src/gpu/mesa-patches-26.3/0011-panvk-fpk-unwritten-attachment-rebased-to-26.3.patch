@@ -1,0 +1,105 @@
+From 6867f118960f5b87cf47a62764f208e8ad658097 Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:57:44 +0900
+Subject: panvk-fpk-unwritten-attachment (rebased to 26.3)
+
+MaliMetal mesa-patches/0011-panvk-fpk-unwritten-attachment.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+
+Port notes: the allow_forward_pixel_to_kill hunk conflicted because 26.3 moved
+it into build_dcd_flags() (out->rt_written / out->rt_read) and added an
+upstream `!roa_color` term (VK_EXT_rasterization_order_attachment_access).
+Only the `!(rt_mask & ~rt_written)` term was made conditional on
+render.fpk_needs_all_rts (PANVK_FPK=bound), exactly as in the original; the
+upstream roa_color term is kept. The other hunks applied with offsets.
+NOTE: the relaxed FPK rule was validated on Mali-G610 (v10) only.
+---
+ src/panfrost/vulkan/csf/panvk_vX_cmd_draw.c |  5 ++++-
+ src/panfrost/vulkan/panvk_cmd_draw.h        | 22 +++++++++++++++++++++
+ src/panfrost/vulkan/panvk_vX_cmd_draw.c     |  1 +
+ 3 files changed, 27 insertions(+), 1 deletion(-)
+
+diff --git a/src/panfrost/vulkan/csf/panvk_vX_cmd_draw.c b/src/panfrost/vulkan/csf/panvk_vX_cmd_draw.c
+index 5ff97f9..a68c6d0 100644
+--- a/src/panfrost/vulkan/csf/panvk_vX_cmd_draw.c
++++ b/src/panfrost/vulkan/csf/panvk_vX_cmd_draw.c
+@@ -2505,7 +2505,9 @@ build_dcd_flags(struct panvk_cmd_buffer *cmdbuf,
+             VK_IMAGE_ASPECT_COLOR_BIT;
+ 
+          cfg.allow_forward_pixel_to_kill =
+-            fs->info.fs.can_fpk && !(rt_mask & ~out->rt_written) &&
++            fs->info.fs.can_fpk &&
++            (!cmdbuf->state.gfx.render.fpk_needs_all_rts ||
++             !(rt_mask & ~out->rt_written)) &&
+             !(out->rt_read & out->rt_written) && !alpha_to_coverage &&
+             !cmdbuf->state.gfx.cb.info.any_dest_read && !roa_color;
+ 
+@@ -3738,6 +3740,7 @@ panvk_per_arch(cmd_inherit_render_state)(
+    memset(&render->z_attachment, 0, sizeof(render->z_attachment));
+    memset(&render->s_attachment, 0, sizeof(render->s_attachment));
+    cmdbuf->state.gfx.render.bound_attachments = 0;
++   render->fpk_needs_all_rts = panvk_fpk_needs_all_rts_from_env();
+ 
+    render->view_mask = inheritance_info->viewMask;
+    render->layer_count = inheritance_info->viewMask ?
+diff --git a/src/panfrost/vulkan/panvk_cmd_draw.h b/src/panfrost/vulkan/panvk_cmd_draw.h
+index 2a40cf2..8c6d899 100644
+--- a/src/panfrost/vulkan/panvk_cmd_draw.h
++++ b/src/panfrost/vulkan/panvk_cmd_draw.h
+@@ -10,6 +10,9 @@
+ #error "PAN_ARCH must be defined"
+ #endif
+ 
++#include <stdlib.h>
++#include <string.h>
++
+ #include "panvk_blend.h"
+ #include "panvk_cmd_desc_state.h"
+ #include "panvk_cmd_query.h"
+@@ -52,6 +55,22 @@ struct panvk_resolve_attachment {
+    struct panvk_image_view *dst_iview;
+ };
+ 
++/* PANVK_FPK=bound: a draw may kill the fragments of earlier draws (forward pixel kill, FPK) only if it writes every
++ * color attachment that is bound, which is what this driver used to require of every draw. Without it a draw that
++ * leaves a bound attachment unwritten may kill too. On a Mali-G610 a fragment kills an earlier one only when its draw
++ * writes at least the attachments the earlier fragment's draw writes, so nothing a killed fragment wrote to an
++ * attachment the killer leaves alone is lost (measured for every pair of write sets of two attachments: a heavy draw
++ * writing attachment 1 survives four fills that write attachment 0 only, and those fills kill each other).
++ * Core Animation's passes bind a memoryless, write-masked second color attachment next to the one they fill, and with
++ * the old rule every one of their overdrawn opaque fills was shaded. */
++static inline bool
++panvk_fpk_needs_all_rts_from_env(void)
++{
++   const char *v = getenv("PANVK_FPK");
++
++   return v && !strcmp(v, "bound");
++}
++
+ struct panvk_rendering_state {
+    VkRenderingFlags flags;
+    uint32_t layer_count;
+@@ -59,6 +78,9 @@ struct panvk_rendering_state {
+    enum u_tristate first_provoking_vertex;
+ 
+    enum vk_rp_attachment_flags bound_attachments;
++
++   /* PANVK_FPK=bound, read when the render pass instance begins (see panvk_fpk_needs_all_rts_from_env) */
++   bool fpk_needs_all_rts;
+    struct {
+       struct panvk_image_view *iviews[MAX_RTS];
+       /* If non-null, preload_iviews[i] overrides iviews[i] for preloads. */
+diff --git a/src/panfrost/vulkan/panvk_vX_cmd_draw.c b/src/panfrost/vulkan/panvk_vX_cmd_draw.c
+index 596ada0..cd4cf1e 100644
+--- a/src/panfrost/vulkan/panvk_vX_cmd_draw.c
++++ b/src/panfrost/vulkan/panvk_vX_cmd_draw.c
+@@ -616,6 +616,7 @@ panvk_per_arch(cmd_init_render_state)(struct panvk_cmd_buffer *cmdbuf,
+    memset(&render->s_attachment, 0, sizeof(render->s_attachment));
+    memset(&render->fb, 0, sizeof(render->fb));
+    render->bound_attachments = 0;
++   render->fpk_needs_all_rts = panvk_fpk_needs_all_rts_from_env();
+ 
+    const VkMultisampledRenderToSingleSampledInfoEXT *ms2ss_info =
+       vk_find_struct_const(pRenderingInfo,
+-- 
+2.43.0
+

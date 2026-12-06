@@ -1,0 +1,34 @@
+From 10edc1efeeabc8c180b1a3ad9f96b7c8e36a385e Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 23:43:22 +0800
+Subject: [PATCH 304/319] build(components): pin XnuPrelink to its merged USB
+ branch
+
+---
+ components.toml | 2 +-
+ kits/XnuPrelink | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 5dad95c..f6c1e5a 100644
+--- a/components.toml
++++ b/components.toml
+@@ -343,7 +343,7 @@ kind = "kit"
+ function = "XNU kernelcache prelink and ABI inspection"
+ scope = "tool"
+ repository = "https://github.com/UniXNU/XnuPrelink.git"
+-revision = "f24e3983659d3f46010478fa3cfa06ebeb0a5e9f"
++revision = "c645d76bb0ab8c506a76840ddf93a2276d419a0e"
+ path = "kits/XnuPrelink"
+ hardware = []
+ os_abi = []
+diff --git a/kits/XnuPrelink b/kits/XnuPrelink
+index f24e398..c645d76 160000
+--- a/kits/XnuPrelink
++++ b/kits/XnuPrelink
+@@ -1 +1 @@
+-Subproject commit f24e3983659d3f46010478fa3cfa06ebeb0a5e9f
++Subproject commit c645d76bb0ab8c506a76840ddf93a2276d419a0e
+-- 
+2.43.0
+

@@ -1,0 +1,45 @@
+From 7627e2cb26d9d8200d8f34f2a88da8596e5b12d9 Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Tue, 3 Nov 2026 16:55:06 +0800
+Subject: [PATCH 249/319] build(baseband): pin carrier identity and PDP
+ networking
+
+---
+ components.toml      | 8 ++++----
+ drivers/QcomBaseband | 2 +-
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 795296a..090555c 100644
+--- a/components.toml
++++ b/components.toml
+@@ -518,15 +518,15 @@ kind = "driver"
+ function = "Qualcomm baseband IOKit bridge, QMUX/QRTR and IPA v4.2"
+ scope = "modem"
+ repository = "https://github.com/UniXNU/QcomBaseband.git"
+-revision = "51d2f90c516ae21b4b9618294fcaa2e83cbfdeb5"
++revision = "c85fc3f7eb496043c563b41b0b0086634967d43f"
+ path = "drivers/QcomBaseband"
+ hardware = ["Qualcomm QMI over QRTR", "SC7180 IPA v4.2 reference"]
+ os_abi = ["ipados-17.7.11-21H461 AppleBaseband IOUserClient"]
+-board_dependencies = ["modem power and firmware boot", "GLINK/QRTR transport and rmtfs", "DMA and EFS/NV storage", "cellular ADT and firmware packaging"]
++board_dependencies = ["modem power and firmware boot", "GLINK/QRTR transport and rmtfs", "DMA and EFS/NV storage", "cellular ADT and firmware packaging", "raw-IP transport on the QRTR/IPA owner thread"]
+ verified_devices = []
+ dependencies = []
+-source_files = ["baseband/coachz_baseband.cpp", "baseband/QcomBaseband.h", "ipa/coachz_ipa_kernel.h", "platform/coachz/coachz_modem.c"]
+-runtime_identifiers = ["AppleBaseband", "AppleBasebandPCIControl", "AppleBasebandPCIInterface", "AppleIPAppender", "AppleBasebandPCIMAVPDPManager", "coachz_baseband_configure", "coachz_modem_configure"]
++source_files = ["baseband/coachz_baseband.cpp", "baseband/QcomBaseband.h", "baseband/coachz_bb_pdp.cpp", "baseband/coachz_bb_pdp.h", "ipa/coachz_ipa_kernel.h", "platform/coachz/coachz_modem.c"]
++runtime_identifiers = ["AppleBaseband", "AppleBasebandPCIControl", "AppleBasebandPCIInterface", "AppleIPAppender", "AppleBasebandPCIMAVPDPManager", "coachz_baseband_configure", "coachz_modem_configure", "coachz_modem_data_send", "coachz_modem_data_receiver", "pdp_ip0", "pdp_ip1", "pdp_ip2", "pdp_ip3"]
+ build_stage = "kernel"
+ build = ["build-qcom-baseband.py"]
+ outputs = ["build/qcom-baseband/libQcomBaseband.a"]
+diff --git a/drivers/QcomBaseband b/drivers/QcomBaseband
+index 51d2f90..c85fc3f 160000
+--- a/drivers/QcomBaseband
++++ b/drivers/QcomBaseband
+@@ -1 +1 @@
+-Subproject commit 51d2f90c516ae21b4b9618294fcaa2e83cbfdeb5
++Subproject commit c85fc3f7eb496043c563b41b0b0086634967d43f
+-- 
+2.43.0
+

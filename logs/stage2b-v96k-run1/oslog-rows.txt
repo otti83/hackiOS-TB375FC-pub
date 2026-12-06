@@ -1,0 +1,1000 @@
+hk-oslogd v96k stream from 19 s (pid 79 uid 0)
+stream: LoggingSupport ok for_pid ok resume ok cancel ok format ok at 19.9 s
+  29.96 containermanagerd[62] L Checking for invalidation: identifier = com.apple.TVAccessViewService, codeSigningEntry = <0x101498420>, isRegisteredByCaller = 0, isPlugIn = 0, hasParent =
++  0
+  29.96 containermanagerd[62] L Checking for invalidation: identifier = com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetIntentsExtension, codeSigningEntry = <0x101498a20>, isRegister
++ edByCaller = 0, isPlugIn = 1, hasParent = 1
+  29.97 containermanagerd[62] L Checking for invalidation: identifier = <private>, codeSigningEntry = <0x101498420>, isRegisteredByCaller = 0, isPlugIn = 1, hasParent = 0
+  29.97 containermanagerd[62] L Checking for invalidation: identifier = com.apple.EscrowSecurityAlert, codeSigningEntry = <0x101498a20>, isRegisteredByCaller = 0, isPlugIn = 0, hasParent =
++  0
+  29.97 containermanagerd[62] L Invalidating: identifier = com.apple.EscrowSecurityAlert, isPlugin = 0
+  29.98 containermanagerd[62] L Checking for invalidation: identifier = com.apple.DiagnosticsService.SystemReport-AirPods, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlu
++ gIn = 1, hasParent = 1
+  29.98 containermanagerd[62] L Checking for invalidation: identifier = com.apple.DiagnosticsService.Diagnostic-4005, codeSigningEntry = <0x101498420>, isRegisteredByCaller = 0, isPlugIn =
++  1, hasParent = 1
+  29.99 containermanagerd[62] L Checking for invalidation: identifier = com.apple.DiagnosticsService.Diagnostic-8381, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlugIn =
++  1, hasParent = 1
+  29.99 runningboardd[26] L PERF: Received request from [osservice<com.apple.UserEventAgent-System>:24] (euid 0, auid 0) (persona (null)): statesForPredicate:descriptor:error:
+  29.99 containermanagerd[62] L Checking for invalidation: identifier = com.apple.AssetViewer.ASVAssetViewer, codeSigningEntry = <0x101498420>, isRegisteredByCaller = 0, isPlugIn = 1, hasP
++ arent = 0
+  29.99 containermanagerd[62] L Checking for invalidation: identifier = com.apple.CryptoTokenKit.secelemtoken, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlugIn = 1, has
++ Parent = 0
+  30.00 containermanagerd[62] L Checking for invalidation: identifier = com.apple.SoundScapesUtility.ViewServices, codeSigningEntry = <0x101498600>, isRegisteredByCaller = 0, isPlugIn = 1,
++  hasParent = 0
+  30.00 containermanagerd[62] L Checking for invalidation: identifier = <private>, codeSigningEntry = <0x101498420>, isRegisteredByCaller = 0, isPlugIn = 1, hasParent = 1
+  30.00 containermanagerd[62] L Checking for invalidation: identifier = com.apple.FCAuthenticationUI, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlugIn = 0, hasParent = 
++ 0
+  30.00 containermanagerd[62] L Checking for invalidation: identifier = com.apple.family.FAFollowupExtension, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlugIn = 1, hasP
++ arent = 1
+  30.00 containermanagerd[62] L Checking for invalidation: identifier = com.apple.weather.poster, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlugIn = 1, hasParent = 1
+  30.01 containermanagerd[62] L Checking for invalidation: identifier = com.apple.AppleMediaServicesUI.AMSProductPageExtension, codeSigningEntry = <0x101498420>, isRegisteredByCaller = 0, 
++ isPlugIn = 1, hasParent = 0
+  30.01 containermanagerd[62] L Checking for invalidation: identifier = com.apple.WorkflowKit.ShortcutsIntents, codeSigningEntry = <0x1014988d0>, isRegisteredByCaller = 0, isPlugIn = 1, ha
++ sParent = 0
+  30.01 containermanagerd[62] L Checking for invalidation: identifier = com.apple.findmy.remoteuiservice, codeSigningEntry = <0x101498570>, isRegisteredByCaller = 0, isPlugIn = 0, hasParen
++ t = 0
+  30.01 containermanagerd[62] L Checking for invalidation: identifier = com.apple.news.openinnews, codeSigningEntry = <0x101498570>, isRegisteredByCaller = 0, isPlugIn = 1, hasParent = 1
+  30.01 lsd[91] L [0x10191b200] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[149].0x10191b200
+  30.01 lsd[91] L [0x101918dc0] Channel could not return listener port.
+  30.02 lsd[91] L [0x10191b340] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[149].0x10191b340
+  30.02 containermanagerd[62] L Checking for invalidation: identifier = com.apple.BarcodeScanner, codeSigningEntry = <0x101498a20>, isRegisteredByCaller = 0, isPlugIn = 0, hasParent = 0
+  30.02 containermanagerd[62] L Checking for invalidation: identifier = com.apple.PeopleMessageService.ScreenTime, codeSigningEntry = <0x101498030>, isRegisteredByCaller = 0, isPlugIn = 1,
++  hasParent = 1
+  30.02 runningboardd[26] L PERF: Received request from [osservice<com.apple.UserEventAgent-System>:24] (euid 0, auid 0) (persona (null)): statesForPredicate:descriptor:error:
+  30.02 containermanagerd[62] L Invalidating: identifier = com.apple.livetranscriptionui, isPlugin = 0
+  30.04 lsd[91] L container_invalidate_code_signing_cache: success
+  30.05 lsd[91] L [0x10191b480] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[106].0x10191b480
+  30.06 lsd[91] L [0x101918dc0] Channel could not return listener port.
+  30.07 lsd[91] L [0x10191b5c0] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[106].0x10191b5c0
+  30.08 lsd[91] L 0x16f631000 -[MIDaemonConfiguration codeSigningEnforcementIsDisabled]_block_invoke: amfi_interface_query_bootarg_state returned error Function not implemented
+  30.09 lsd[91] L [0x10191b840] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[148].0x10191b840
+  30.30 lsd[91] L Performing warning lookup for bundle: <private>
+  30.35 lsd[91] L [0x10185cd00] activating connection: mach=true listener=false peer=false name=com.apple.online-auth-agent.xpc
+  30.48 runningboardd[26] L Received handshake request from 128 with 0 assertion descriptors
+  30.48 runningboardd[26] L PERF: Received request from [osservice<com.apple.akd>:128] (euid 501, auid 501) (persona (null)): acquireAssertionWithDescriptor:error:
+  30.48 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.akd>:128] from originator [osservice<com.apple.akd>:128] with description <RBSAssertionDescriptor| "com.apple
++ .CFNetwork.StorageDB" ID:26-128-7 target:128 attributes:[  <RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskUninterruptable" sourceEnvironment:"(null)">,  <RBSAcquisitionCo
++ mpletionAttribute| policy:AfterApplication>  ]>
+  30.51 lsd[91] L [0x10191bac0] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[153].0x10191bac0
+  30.54 lsd[91] L [0x10185cd00] invalidated after the last release of the connection object
+  30.55 lsd[91] L [0x10191bd40] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[158].0x10191bd40
+  30.56 lsd[91] L container_set_code_signing_info_for_identifier: success
+  30.56 lsd[91] L [0x10191be80] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[158].0x10191be80
+  30.57 lsd[91] L elided platform fast path for key: re6Zb+zwFKJNlkQTUeT+/w
+  30.57 lsd[91] L elided platform fast path for key: nFRqKto/RuQAV1P+0/qkBA
+  30.57 lsd[91] L [0x105664000] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  30.57 lsd[91] L [0x105664000] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  30.60 lsd[91] L [0x105664000] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  30.62 lsd[91] L [0x105664000] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  30.62 lsd[91] L <private>
+  30.62 lsd[91] L no access to 9/J7LY7zuYSGW1BcSTRpOw (see <rdar://problem/11744455>)
+  30.62 lsd[91] L Failed to copy the SysCfgDict MG key with error: 9
+  30.62 lsd[91] L Could not get wifi address
+  30.63 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:13:1:1:begin inspect System
+  30.63 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:4:1:1:registering app bundle
+  30.63 lsd[91] L Updating state of volume 8 <private> to mounted with volume ID 788529153
+  30.63 runningboardd[26] L Received handshake request from 163 with 0 assertion descriptors
+  30.64 lsd[91] L LSStringLocalizer development region English not found in localizations available for bundle <private>
+  30.65 lsd[91] L - Got personas (     "<_LSPersonaWithAttributes: 33F9977B-F9A1-465C-A23F-71BB8BEB6068 (type 1)>" ) for application at file:///Applications/Photo%20Booth.app//com.apple.Ph
++ oto-Booth
+  30.65 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:5:1:1:Building bundle record for app
+  30.65 lsd[91] L No bundles to remove for com.apple.Photo-Booth
+  30.65 lsd[91] L Placeholder detected - Flagging bundle com.apple.Photo-Booth incomplete
+  30.65 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:5:2:1:Built bundle record for app
+  30.66 lsd[91] L Cache clear started.
+  30.67 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.Photo-Booth
+  30.67 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:4:2:1:Registered bundle status = success
+  30.67 lsd[91] L [0x105664000] activating connection: mach=true listener=false peer=false name=com.apple.lsd.advertisingidentifiers
+  30.67 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:4:2:1:registered app bundle
+  30.67 lsd[91] L com.apple.Photo-Booth/Unknown Persona:5:13:2:1:end inspect System
+  30.67 lsd[91] L [0x105664140] activating connection: mach=false listener=false peer=true name=com.apple.lsd.advertisingidentifiers.peer[91].0x105664140
+  30.67 lsd[91] L Generating identifiers for vendor Apple Inc.
+  30.67 lsd[91] L Requesting container lookup; class = 13, identifier = <private>, group_identifier = <private>, create = 1, temp = 0, euid = 501, uid = 501
+  30.68 lsd[91] L Query; euid = 501, uid = 501, class = 13, identifier = [(null)](0), flags = 900000003
+  30.73 lsd[91] L container_query_get_single_result: success
+  30.73 lsd[91] L Consumed sandbox extension; path = [<private>], handle = 0
+  30.73 lsd[91] L container_system_group_path_for_identifier: success
+  30.77 lsd[91] L Error Domain=com.apple.MobileActivation.ErrorDomain Code=-1 "Failed to copy activation record." UserInfo={FunctionName=-[MobileActivationDaemon copyActivationRecordWithCo
++ mpletionBlock:], SourceLine=1272, NSLocalizedDescription=Failed to copy activation record.}
+  30.77 lsd[91] L Failed to copy activation record. Error: Error Domain=com.apple.MobileActivation.ErrorDomain Code=-1 "Failed to copy activation record." UserInfo={FunctionName=-[MobileAc
++ tivationDaemon copyActivationRecordWithCompletionBlock:], SourceLine=1272, NSLocalizedDescription=Failed to copy activation record.}
+  30.77 lsd[91] L Performing warning lookup for bundle: <private>
+  30.77 lsd[91] L [0x10185cf00] activating connection: mach=true listener=false peer=false name=com.apple.online-auth-agent.xpc
+  30.78 lsd[91] L [0x10185cf00] invalidated after the last release of the connection object
+  30.78 lsd[91] L [0x1056643c0] activating connection: mach=true listener=false peer=false name=com.apple.mobile.usermanagerd.xpc
+  30.78 lsd[91] L [0x1056643c0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  30.78 lsd[91] L [0x1056643c0] activating connection: mach=true listener=false peer=false name=com.apple.mobile.usermanagerd.xpc
+  30.78 lsd[91] L [0x1056643c0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  30.78 lsd[91] L [0x105664280] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[155].0x105664280
+  30.79 lsd[91] L [0x105664640] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[155].0x105664640
+  30.82 lsd[91] L Query; personaid = 200, type = SYSTEM_PROXY, name = 6ADCCA58-42DB-49A0-BE18-C80F0666B33F, origin [pid = 0, personaid = 0], proximate [pid = 0, personaid = 0], euid = 501,
++  uid = 501, class = 2, identifier = [<private>](1), flags = 300000003
+  30.85 lsd[91] L container_query_get_single_result: success
+  30.85 lsd[91] L container_recreate_structure: success
+  30.85 lsd[91] L container_set_code_signing_info_for_identifier: success
+  30.85 lsd[91] L Query; personaid = 200, type = SYSTEM_PROXY, name = 6ADCCA58-42DB-49A0-BE18-C80F0666B33F, origin [pid = 0, personaid = 0], proximate [pid = 0, personaid = 0], euid = 501,
++  uid = 501, class = 7, identifier = [<private>](1), flags = 300000001
+  30.85 lsd[91] L container_query_iterate_results_sync: success
+  30.85 lsd[91] L elided platform fast path for key: re6Zb+zwFKJNlkQTUeT+/w
+  30.85 lsd[91] L elided platform fast path for key: nFRqKto/RuQAV1P+0/qkBA
+  30.86 lsd[91] L <private>
+  30.86 lsd[91] L no access to 9/J7LY7zuYSGW1BcSTRpOw (see <rdar://problem/11744455>)
+  30.86 lsd[91] L Failed to copy the SysCfgDict MG key with error: 9
+  30.86 lsd[91] L Could not get wifi address
+  30.86 lsd[91] L com.apple.Health/Unknown Persona:5:13:1:1:begin inspect System
+  30.86 lsd[91] L com.apple.Health/Unknown Persona:5:4:1:1:registering app bundle
+  30.86 lsd[91] L [0x1056643c0] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[159].0x1056643c0
+  30.86 runningboardd[26] L PERF: Received request from [osservice<com.apple.ind>:151] (euid 501, auid 501) (persona (null)): acquireAssertionWithDescriptor:error:
+  30.86 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.ind>:151] from originator [osservice<com.apple.ind>:151] with description <RBSAssertionDescriptor| "com.apple
++ .CFNetwork.StorageDB" ID:26-151-8 target:151 attributes:[  <RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskUninterruptable" sourceEnvironment:"(null)">,  <RBSAcquisitionCo
++ mpletionAttribute| policy:AfterApplication>  ]>
+  31.10 lsd[91] L [0x1056648c0] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[166].0x1056648c0
+  31.23 lsd[91] L [0x105664a00] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[30].0x105664a00
+  31.64 lsd[91] L - Got personas (     "<_LSPersonaWithAttributes: 33F9977B-F9A1-465C-A23F-71BB8BEB6068 (type 1)>" ) for application at file:///Applications/Health.app//com.apple.Health
+  31.64 lsd[91] L com.apple.Health/Unknown Persona:5:5:1:1:Building bundle record for app
+  31.64 lsd[91] L No bundles to remove for com.apple.Health
+  31.64 lsd[91] L Placeholder detected - Flagging bundle com.apple.Health incomplete
+  31.64 lsd[91] L com.apple.Health/Unknown Persona:5:5:2:1:Built bundle record for app
+  31.66 lsd[91] L Cache clear started.
+  31.67 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.Health
+  31.67 lsd[91] L com.apple.Health/Unknown Persona:5:4:2:1:Registered bundle status = success
+  31.67 lsd[91] L com.apple.Health/Unknown Persona:5:4:2:1:registered app bundle
+  31.69 lsd[91] L com.apple.Health/Unknown Persona:5:13:2:1:end inspect System
+  31.70 lsd[91] L Generating identifiers for vendor Apple Inc.
+  31.70 lsd[91] L [0x105664f00] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[159].0x105664f00
+  31.70 lsd[91] L [0x105665180] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[33].0x105665180
+  31.70 lsd[91] L Error Domain=com.apple.MobileActivation.ErrorDomain Code=-1 "Failed to copy activation record." UserInfo={FunctionName=-[MobileActivationDaemon copyActivationRecordWithCo
++ mpletionBlock:], SourceLine=1272, NSLocalizedDescription=Failed to copy activation record.}
+  31.70 lsd[91] L Failed to copy activation record. Error: Error Domain=com.apple.MobileActivation.ErrorDomain Code=-1 "Failed to copy activation record." UserInfo={FunctionName=-[MobileAc
++ tivationDaemon copyActivationRecordWithCompletionBlock:], SourceLine=1272, NSLocalizedDescription=Failed to copy activation record.}
+  31.71 lsd[91] L cdhash: <private> is trusted
+  31.76 lsd[91] L Got bundle for <private> -> <private>
+  31.76 lsd[91] L Ours: <private>
+  31.76 lsd[91] L Bundle: <private>
+  31.77 lsd[91] L Is main executable: 0
+  31.77 lsd[91] L DER policy skipped as we're not validating a main executable
+  31.77 lsd[91] L [0x10185cd00] activating connection: mach=true listener=false peer=false name=com.apple.online-auth-agent.xpc
+  31.77 lsd[91] L [0x10185cd00] invalidated after the last release of the connection object
+  31.78 lsd[91] L container_recreate_structure: success
+  31.78 lsd[91] L container_query_iterate_results_sync: success
+  31.86 lsd[91] L Got bundle for <private> -> <private>
+  31.86 lsd[91] L Ours: <private>
+  31.86 lsd[91] L Bundle: <private>
+  31.86 lsd[91] L Is main executable: 0
+  31.86 lsd[91] L DER policy skipped as we're not validating a main executable
+  31.87 lsd[91] L [0x10185cf00] activating connection: mach=true listener=false peer=false name=com.apple.online-auth-agent.xpc
+  31.87 lsd[91] L [0x10185cf00] invalidated after the last release of the connection object
+  31.87 runningboardd[26] L PERF: Received request from [osservice<com.apple.coreidvd>:152] (euid 501, auid 501) (persona (null)): acquireAssertionWithDescriptor:error:
+  31.87 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.coreidvd>:152] from originator [osservice<com.apple.coreidvd>:152] with description <RBSAssertionDescriptor| 
++ "com.apple.CFNetwork.StorageDB" ID:26-152-9 target:152 attributes:[  <RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskUninterruptable" sourceEnvironment:"(null)">,  <RBSAcq
++ uisitionCompletionAttribute| policy:AfterApplication>  ]>
+  31.88 lsd[91] L [0x105665a40] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[167].0x105665a40
+  31.95 lsd[91] L [0x10185d000] activating connection: mach=true listener=false peer=false name=com.apple.online-auth-agent.xpc
+  31.95 lsd[91] L [0x10185d000] invalidated after the last release of the connection object
+  32.03 lsd[91] L [0x1056652c0] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x101918dc0.peer[39].0x1056652c0
+  32.08 lsd[91] L com.apple.MobileStore/Unknown Persona:5:13:1:1:begin inspect System
+  32.08 lsd[91] L com.apple.MobileStore/Unknown Persona:5:4:1:1:registering app bundle
+  32.11 lsd[91] L com.apple.MobileStore/Unknown Persona:5:5:1:1:Building bundle record for app
+  32.11 lsd[91] L No bundles to remove for com.apple.MobileStore
+  32.11 lsd[91] L Placeholder detected - Flagging bundle com.apple.MobileStore incomplete
+  32.11 lsd[91] L com.apple.MobileStore/Unknown Persona:5:5:2:1:Built bundle record for app
+  32.12 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.MobileStore
+  32.12 lsd[91] L com.apple.MobileStore/Unknown Persona:5:4:2:1:Registered bundle status = success
+  32.12 lsd[91] L com.apple.MobileStore/Unknown Persona:5:4:2:1:registered app bundle
+  32.12 lsd[91] L com.apple.MobileStore/Unknown Persona:5:13:2:1:end inspect System
+  32.22 lsd[91] L [0x105665cc0] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  32.23 lsd[91] L [0x105665cc0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  32.23 lsd[91] L [0x105665cc0] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  32.23 lsd[91] L [0x105665cc0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  32.24 lsd[91] L com.apple.news/Unknown Persona:5:13:1:1:begin inspect System
+  32.24 lsd[91] L com.apple.news/Unknown Persona:5:4:1:1:registering app bundle
+  32.27 lsd[91] L com.apple.news/Unknown Persona:5:5:1:1:Building bundle record for app
+  32.27 lsd[91] L No bundles to remove for com.apple.news
+  32.27 lsd[91] L Placeholder detected - Flagging bundle com.apple.news incomplete
+  32.27 lsd[91] L com.apple.news/Unknown Persona:5:5:2:1:Built bundle record for app
+  32.27 runningboardd[26] L PERF: Received request from [osservice<com.apple.mediaremoted>:33] (euid 501, auid 501) (persona (null)): acquireAssertionWithDescriptor:error:
+  32.27 lsd[91] L Scheme mapping file does not exist, creating file.
+  32.27 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.mediaremoted>:33] from originator [osservice<com.apple.mediaremoted>:33] with description <RBSAssertionDescri
++ ptor| "MediaRemoteLocalGroupSessionEligibilityStatusChanged" ID:26-33-10 target:33 attributes:[  <RBSDomainAttribute| domain:"com.apple.mediaremote" name:"Query" sourceEnvironment:"(null
+  32.27 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.news
+  32.28 lsd[91] L com.apple.news/Unknown Persona:5:4:2:1:Registered bundle status = success
+  32.28 lsd[91] L com.apple.news/Unknown Persona:5:4:2:1:registered app bundle
+  32.28 lsd[91] L com.apple.news/Unknown Persona:5:13:2:1:end inspect System
+  32.58 lsd[91] L [0x10185d000] activating connection: mach=true listener=false peer=false name=com.apple.online-auth-agent.xpc
+  32.58 lsd[91] L [0x10185d000] invalidated after the last release of the connection object
+  32.70 lsd[91] L LSStringLocalizer development region en not found in localizations available for bundle <private>
+  32.98 lsd[91] L com.apple.shortcuts/Unknown Persona:5:13:1:1:begin inspect System
+  32.99 lsd[91] L com.apple.shortcuts/Unknown Persona:5:4:1:1:registering app bundle
+  33.03 lsd[91] L com.apple.shortcuts/Unknown Persona:5:5:1:1:Building bundle record for app
+  33.03 lsd[91] L No bundles to remove for com.apple.shortcuts
+  33.03 lsd[91] L Placeholder detected - Flagging bundle com.apple.shortcuts incomplete
+  33.03 lsd[91] L com.apple.shortcuts/Unknown Persona:5:5:2:1:Built bundle record for app
+  33.04 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.shortcuts
+  33.04 lsd[91] L com.apple.shortcuts/Unknown Persona:5:4:2:1:Registered bundle status = success
+  33.04 lsd[91] L com.apple.shortcuts/Unknown Persona:5:4:2:1:registered app bundle
+  33.04 lsd[91] L com.apple.shortcuts/Unknown Persona:5:13:2:1:end inspect System
+  33.05 lsd[91] L Reading from private effective user settings.
+  33.32 lsd[91] L [0x105665e00] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  33.33 lsd[91] L [0x105665e00] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  33.33 lsd[91] L [0x105665e00] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  33.33 lsd[91] L [0x105665e00] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  33.33 lsd[91] L com.apple.stocks/Unknown Persona:5:13:1:1:begin inspect System
+  33.33 lsd[91] L com.apple.stocks/Unknown Persona:5:4:1:1:registering app bundle
+  33.35 lsd[91] L com.apple.stocks/Unknown Persona:5:5:1:1:Building bundle record for app
+  33.35 lsd[91] L No bundles to remove for com.apple.stocks
+  33.35 lsd[91] L Placeholder detected - Flagging bundle com.apple.stocks incomplete
+  33.35 lsd[91] L com.apple.stocks/Unknown Persona:5:5:2:1:Built bundle record for app
+  33.35 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.stocks
+  33.35 lsd[91] L com.apple.stocks/Unknown Persona:5:4:2:1:Registered bundle status = success
+  33.35 lsd[91] L com.apple.stocks/Unknown Persona:5:4:2:1:registered app bundle
+  33.35 lsd[91] L com.apple.stocks/Unknown Persona:5:13:2:1:end inspect System
+  33.51 lsd[91] L com.apple.podcasts/Unknown Persona:5:13:1:1:begin inspect System
+  33.51 lsd[91] L com.apple.podcasts/Unknown Persona:5:4:1:1:registering app bundle
+  33.53 lsd[91] L com.apple.podcasts/Unknown Persona:5:5:1:1:Building bundle record for app
+  33.53 lsd[91] L No bundles to remove for com.apple.podcasts
+  33.53 lsd[91] L Placeholder detected - Flagging bundle com.apple.podcasts incomplete
+  33.53 lsd[91] L com.apple.podcasts/Unknown Persona:5:5:2:1:Built bundle record for app
+  33.53 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.podcasts
+  33.54 lsd[91] L com.apple.podcasts/Unknown Persona:5:4:2:1:Registered bundle status = success
+  33.54 lsd[91] L com.apple.podcasts/Unknown Persona:5:4:2:1:registered app bundle
+  33.54 lsd[91] L com.apple.podcasts/Unknown Persona:5:13:2:1:end inspect System
+  33.62 chronod[123] L [0x101d757c0] activating connection: mach=false listener=false peer=true name=com.apple.chronoservices.peer[143].0x101d757c0
+  33.64 lsd[91] L LSStringLocalizer development region English not found in localizations available for bundle <private>
+  33.84 runningboardd[26] L PERF: Received request from [osservice<com.apple.audiomxd>:95] (euid 501, auid 501) (persona (null)): statesForPredicate:descriptor:error:
+  33.88 lsd[91] L com.apple.reminders/Unknown Persona:5:13:1:1:begin inspect System
+  33.88 lsd[91] L com.apple.reminders/Unknown Persona:5:4:1:1:registering app bundle
+  33.89 lsd[91] L com.apple.reminders/Unknown Persona:5:5:1:1:Building bundle record for app
+  33.89 lsd[91] L No bundles to remove for com.apple.reminders
+  33.89 lsd[91] L Placeholder detected - Flagging bundle com.apple.reminders incomplete
+  33.89 lsd[91] L com.apple.reminders/Unknown Persona:5:5:2:1:Built bundle record for app
+  33.90 lsd[91] L clearAlternateNameForBundleIdentifier: won't clear for com.apple.reminders
+  33.90 lsd[91] L com.apple.reminders/Unknown Persona:5:4:2:1:Registered bundle status = success
+  33.90 lsd[91] L com.apple.reminders/Unknown Persona:5:4:2:1:registered app bundle
+  33.90 lsd[91] L com.apple.reminders/Unknown Persona:5:13:2:1:end inspect System
+  34.10 lsd[91] L [0x105665b80] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  34.10 lsd[91] L [0x105665b80] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  34.10 lsd[91] L [0x105665b80] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  34.10 lsd[91] L [0x105665b80] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  34.10 lsd[91] L com.apple.measure/Unknown Persona:5:13:1:1:begin inspect System
+  35.35 runningboardd[26] L PERF: Received request from [osservice<com.apple.audiomxd>:95] (euid 501, auid 501) (persona (null)): statesForPredicate:descriptor:error:
+  48.61 chronod[123] L Removed: <private>
+  49.31 pkd[189] L LSApplicationWorkspace: adding observer PKDServer @ 0x100ddea30
+  49.31 pkd[189] L registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+  49.31 pkd[189] L [0x100de2b50] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@1v3
+  49.31 pkd[189] L registering for distributed notification com.apple.LaunchServices.pluginswillberemoved in this process
+  49.32 pkd[189] L Establishing xpc connection to lsd
+  49.32 pkd[189] L [0x100de4600] activating connection: mach=true listener=false peer=false name=com.apple.lsd.xpc
+  49.33 pkd[189] L [0x100de02d0] activating connection: mach=true listener=true peer=false name=com.apple.pluginkit.pkd
+  49.33 pkd[189] L <PKDXpcClient: 0x100de8c60> new client pid 178 [/System/Library/PrivateFrameworks/Search.framework/searchd]
+  49.33 pkd[189] L [0x100de8a80] activating connection: mach=false listener=false peer=true name=com.apple.pluginkit.pkd.peer[178].0x100de8a80
+  49.33 pkd[189] L [0x110040100] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+  49.33 pkd[189] L got simple query: <private>
+  49.34 pkd[189] L [0x1100b8000] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+  49.35 pkd[189] L Database was seeding; client will retry and block. This is not an error.
+  49.35 pkd[189] L [0x1100b8140] activating connection: mach=false listener=false peer=false name=(anonymous)
+  60.54 chronod[123] L [0x101d75680] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  60.55 chronod[123] L Extension point com.apple.widgetkit-extension not in the binding map, scanning all extension points
+  60.55 chronod[123] L Ignoring restricted extension com.apple.weather.widget
+  60.55 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.weather::com.apple.weather.widget
+  60.55 chronod[123] L Extension point com.apple.widgetkit-extension not in the binding map, scanning all extension points
+  60.55 chronod[123] L Ignoring restricted extension com.apple.reminders.WidgetExtension
+  60.55 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.reminders::com.apple.reminders.WidgetExtension
+  60.55 pkd[189] L <PKDXpcClient: 0x100de3290> new client pid 123 [/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod]
+  60.55 pkd[189] L [0x1100b8280] activating connection: mach=false listener=false peer=true name=com.apple.pluginkit.pkd.peer[123].0x1100b8280
+  60.55 chronod[123] L Could not retrieve region info
+  60.56 chronod[123] L Unable to find com.apple.mobileslideshow.PhotosReliveWidget cached, attempting to locate directly.
+  60.56 chronod[123] L Class EXGetExtensionClass(void) returning EXConcreteExtension
+  60.56 chronod[123] L [0x101cf4d00] activating connection: mach=true listener=false peer=false name=com.apple.pluginkit.pkd
+  60.56 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Beginning discovery for flags: 1024, point: multiple
+  60.56 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Query: {     NSExtensionIdentifier = "com.apple.mobileslideshow.PhotosReliveWidget";     NSExtensionPointName =     (         "com
++ .apple.widgetkit-extension"     ); }
+  60.56 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Completed discovery. Final # of matches: 0
+  60.56 chronod[123] L Unable to find com.apple.mobileslideshow.PhotosReliveWidget extension directly.
+  60.56 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget
+  60.56 chronod[123] L Ignoring restricted extension com.apple.news.widget
+  60.56 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.news.widget::com.apple.news.widget
+  60.56 chronod[123] L Ignoring restricted extension com.apple.Maps.GeneralMapsWidget
+  60.56 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget
+  60.56 chronod[123] L Ignoring restricted extension com.apple.mobilecal.CalendarWidgetExtension
+  60.56 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension
+  60.56 chronod[123] L Ignoring restricted extension com.apple.mobiletimer.WorldClockWidget
+  60.56 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget
+  60.56 chronod[123] L Ignoring restricted extension com.apple.mobilecal.CalendarWidgetExtension
+  60.56 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.mobilecal.CalendarWidgetExtension
+  60.56 chronod[123] L Ignoring restricted extension com.apple.weather.widget
+  60.57 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.weather.widget
+  60.57 chronod[123] L Ignoring restricted extension com.apple.news.widget
+  60.57 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.news.widget
+  60.57 chronod[123] L Ignoring restricted extension com.apple.Maps.GeneralMapsWidget
+  60.57 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.Maps.GeneralMapsWidget
+  60.57 pkd[189] L got simple query: <private>
+  60.57 pkd[189] L [0x1100b8140] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  60.57 pkd[189] L [d <private>] [u 280EDCAC-ED87-4C65-8D95-E212B7563522] [com.apple.mobileslideshow.PhotosReliveWidget(<private>)] rejecting; Ignoring mis-configured plugin at [/Applicati
++ ons/MobileSlideShow.app/PlugIns/PhotosReliveWidget.appex]: plug-ins outside containing apps must be in /System.
+  60.57 pkd[189] L [d <private>] [u (null)] [(null)((null))] Created plugin
+  60.57 pkd[189] L [d <private>] (null)
+  60.57 pkd[189] L [d <private>] Candidate plugin count from LaunchServices: 0
+  60.57 chronod[123] L Ignoring restricted extension com.apple.tips.TipsSwift
+  60.57 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.tips.TipsSwift
+  60.57 chronod[123] L Unable to find com.apple.Batteries.BatteriesAvocadoWidgetExtension cached, attempting to locate directly.
+  60.58 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Beginning discovery for flags: 1024, point: multiple
+  60.58 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Query: {     NSExtensionIdentifier = "com.apple.Batteries.BatteriesAvocadoWidgetExtension";     NSExtensionPointName =     (      
++    "com.apple.widgetkit-extension"     ); }
+  60.58 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Completed discovery. Final # of matches: 0
+  60.58 chronod[123] L Unable to find com.apple.Batteries.BatteriesAvocadoWidgetExtension extension directly.
+  60.58 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension
+  60.58 pkd[189] L [d <private>] Final plugin count: 0
+  60.58 pkd[189] L [d <private>] [u B27F2E1C-1640-4467-9B78-34DE7B0D7C81] [<private>(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/Batteries.app/PlugIns/Batteries
++ AvocadoWidgetExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.58 pkd[189] L [d <private>] [u (null)] [(null)((null))] Created plugin
+  60.58 pkd[189] L [d <private>] (null)
+  60.58 pkd[189] L [d <private>] Candidate plugin count from LaunchServices: 0
+  60.58 chronod[123] L Ignoring restricted extension com.apple.stocks.widget
+  60.58 pkd[189] L [d <private>] Final plugin count: 0
+  60.58 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.stocks.widget
+  60.58 chronod[123] L Unable to find com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension cached, attempting to locate directly.
+  60.58 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Query: {     NSExtensionIdentifier = "com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension";     NSExtensionPointName =
++      (         "com.apple.widgetkit-extension"     ); }
+  60.58 chronod[123] L Unable to find com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension extension directly.
+  60.59 chronod[123] L Ignoring configured widget descriptor for unknown extension: com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension
+  60.59 chronod[123] L Creating a process monitor for bundle identifiers: []
+  60.59 chronod[123] L Updating configuration of monitor M123-1
+  60.59 chronod[123] L [0x101cf4e00] activating connection: mach=true listener=false peer=false name=com.apple.commcenter.xpc
+  60.59 chronod[123] L [0x101cf4e00] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+  60.59 chronod[123] L [0x101cf4e00] invalidated after a failed init
+  60.60 chronod[123] L Replication type is host
+  60.61 chronod[123] L Created XPC service with name: <private>  (Connection: 0x101d75b80)
+  60.62 chronod[123] L Client setup service -- checked in {service: <private>}
+  60.62 chronod[123] L [0x101d75b80] activating connection: mach=true listener=true peer=false name=com.apple.private.alloy.widgets-idswake
+  60.62 chronod[123] L [0x101cf5000] activating connection: mach=true listener=true peer=false name=com.apple.rapport.matching
+  60.62 chronod[123] L Replication type is host
+  60.62 chronod[123] L Replicator is not enabled on this device
+  60.62 chronod[123] L Started task queue observer with timeout 120000000000s
+  60.63 chronod[123] L Data protection level changed to ClassA available
+  60.63 chronod[123] L Removing pre-caching startup reason: metricsChanged
+  60.63 chronod[123] L Still waiting on other events before pre-caching.
+  60.63 chronod[123] L networkd_settings_read_from_file initialized networkd settings by reading plist directly
+  60.63 runningboardd[26] L PERF: Received request from [osservice<com.apple.chronod>:123] (euid 501, auid 501) (persona (null)): void_subscribeToProcessStateChangesWithConfiguration:error
++ :
+  60.63 chronod[123] L networkd_settings_read_from_file initialized networkd settings by reading plist directly
+  60.63 chronod[123] L nw_path_evaluator_start [E91FBBCB-7678-43DF-8CA2-3218906D70EB <NULL> generic, multipath service: 1, attribution: developer]  path: unsatisfied (No network route)
+  60.63 chronod[123] L nw_path_evaluator_call_update_handler [E91FBBCB-7678-43DF-8CA2-3218906D70EB] scheduling update
+  60.63 chronod[123] L [0x101cf4f00] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@1v3
+  60.63 chronod[123] L Data protection level changed to ClassA available
+  60.63 chronod[123] L Initialized with hosts:   <private>
+  60.73 runningboardd[26] L PERF: Received request from [osservice<com.apple.SpringBoard>:27] (euid 501, auid 501) (persona (null)): statesForPredicate:descriptor:error:
+  60.73 runningboardd[26] L PERF: Received request from [osservice<com.apple.SpringBoard>:27] (euid 501, auid 501) (persona (null)): acquireAssertionWithDescriptor:error:
+  60.74 chronod[123] L [0x101d75e00] activating connection: mach=false listener=false peer=false name=(anonymous)
+  60.74 chronod[123] L Activated ActivityPushTokenClient connection
+  60.74 pkd[189] L [d <private>] [u 2A273B47-63BF-4101-BAEC-BA161AD78E53] [com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension(<private>)] rejecting; Ignoring mis-configured pl
++ ugin at [/Applications/Screen Time.app/PlugIns/ScreenTimeWidgetExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.75 chronod[123] L Activated ActivityOutputClient connection
+  60.75 chronod[123] L Activated ActivityClient connection
+  60.75 SpringBoard[27] L Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.apple.springboard" ID:(null) target:27>
+  60.75 chronod[123] L nw_path_evaluator_call_update_handler_block_invoke [E91FBBCB-7678-43DF-8CA2-3218906D70EB] delivering update
+  60.75 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.SpringBoard>:27] from originator [osservice<com.apple.SpringBoard>:27] with description <RBSAssertionDescript
++ or| "Shared Background Assertion 0 for com.apple.springboard" ID:26-27-11 target:27 attributes:[  <RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSus
++ pend )>,  <RBSAcquisitionCompletionAttribute| policy:AfterValidation>  ]>
+  60.75 chronod[123] L Activated
+  60.75 chronod[123] L _IDSService - initing {self: 0x101f680c0, service: <private>, commands: (null), manualAck: NO}
+  60.75 chronod[123] L ActivityClient Service: Activated
+  60.75 chronod[123] L Frequent updates observation service: activated
+  60.75 chronod[123] L Attempting to observe states
+  60.75 chronod[123] L Client 1 subscribing with options: includePayloads: false
+  60.75 chronod[123] L failure to find bundle record for our audit token: Error Domain=NSOSStatusErrorDomain Code=-50 "This process is not the executable of a bundle." UserInfo={NSDebugDes
++ cription=This process is not the executable of a bundle., _LSLine=364, _LSFunction=<private>}
+  60.75 chronod[123] L Activities changed: []
+  60.75 chronod[123] L AMSProcessInfo: Failed to fetch bundle record, error: (null)
+  60.75 chronod[123] L AMSMappedBundleInfo: _accountMediaTypeForClientName:bundleID: -> com.apple.chronod (com.apple.chronod) = com.apple.AppleMediaServices.accountmediatype.production
+  60.75 SpringBoard[27] L Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+  60.75 chronod[123] L Sending activity changes: [:]
+  60.75 chronod[123] L Subscribed to announcement feed
+  60.75 chronod[123] L [0x101d75680] activating connection: mach=true listener=false peer=false name=com.apple.accountsd.accountmanager
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: ExtensionManager
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: ExtensionManager, identifier: extensionManager
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: DescriptorService
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: DescriptorService, identifier: descriptorService
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: WidgetHostService
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: WidgetHostService, identifier: hostService
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: TaskService<ExtensionManager>
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: TaskService<ExtensionManager>, identifier: taskService
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: LocationService
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: LocationService, identifier: locationService
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: MobileTimelineService
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: MobileTimelineService, identifier: timelineService
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: MobileSnapshotService
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: MobileSnapshotService, identifier: snapshotService
+  60.75 chronod[123] L [state-capture] StateCaptureEntry created with title: MobilePlaceholderService
+  60.75 chronod[123] L [state-capture] added StateCaptureItem with title: MobilePlaceholderService, identifier: placeholderService
+  60.76 chronod[123] L [state-capture] StateCaptureEntry created with title: ChronoMetadataStore
+  60.76 chronod[123] L [state-capture] added StateCaptureItem with title: ChronoMetadataStore, identifier: chronoMetadataStore
+  60.76 chronod[123] L [state-capture] StateCaptureEntry created with title: MobileActivityService
+  60.76 chronod[123] L [state-capture] added StateCaptureItem with title: MobileActivityService, identifier: activityService
+  60.76 chronod[123] L Waiting for data migration to complete.
+  60.76 chronod[123] L Dispatch registration success {name: com.apple.mobile.data_eschaton}
+  60.76 chronod[123] L Added: <private>
+  60.76 chronod[123] L Skipping next scheduled wake task - next date is distant future.
+  60.76 chronod[123] L [0x101cf5300] activating connection: mach=true listener=true peer=false name=com.apple.distnoted.matching
+  60.76 chronod[123] L Removed: <private>
+  60.76 chronod[123] L [0x101cf5500] activating connection: mach=true listener=true peer=false name=com.apple.notifyd.matching
+  60.76 chronod[123] L Start
+  60.76 chronod[123] L LSApplicationWorkspace: adding observer ChronoKit.ExtensionManager @ 0x101cf4500
+  60.76 chronod[123] L registering for distributed notification com.apple.LaunchServices.pluginsunregistered in this process
+  60.76 chronod[123] L [0x101cf5600] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@1v3
+  60.76 pkd[189] L [d <private>] [u A5685466-56B2-4D27-80FD-C882C4FF1532] [com.apple.Batteries.BatteriesWidget(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/Batte
++ ries.app/PlugIns/BatteriesWidgetExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.76 pkd[189] L [d <private>] [u 85BB810F-4F7C-43AB-8C20-8331B5993308] [com.apple.Health.Sleep.SleepWidgetExtension(<private>)] rejecting; Ignoring mis-configured plugin at [/Applicatio
++ ns/SleepWidgetContainer.app/PlugIns/SleepWidgetExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.76 pkd[189] L [d <private>] [u 5483B0F2-BD67-4385-829B-87211241A889] [com.apple.gamecenter.widgets.extension(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/Ga
++ meCenterWidgets.app/PlugIns/GCWidgets.appex]: plug-ins outside containing apps must be in /System.
+  60.76 pkd[189] L [d <private>] [u 884EB71C-82B1-42BB-BD5B-275362DE3281] [com.apple.PeopleViewService.PeopleWidget-iOS(<private>)] rejecting; Ignoring mis-configured plugin at [/Applicati
++ ons/PeopleViewService.app/PlugIns/PeopleWidget_iOSExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.76 pkd[189] L [d <private>] [u AF41209D-17EF-4E7B-9354-AFD096A465AF] [<private>(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/MobileSafari.app/PlugIns/Safari
++ WidgetExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.77 pkd[189] L [d <private>] [u 75E000D2-AA6C-4AF0-924F-E32989B5410A] [<private>(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/PassbookStub.app/PlugIns/Passbo
++ okWidgetsExtension-iPad.appex]: plug-ins outside containing apps must be in /System.
+  60.77 pkd[189] L [d <private>] [u 8FA7068B-7471-4B12-AC52-16B6963A8A09] [com.apple.FileProvider.FPSpotlightIndexer(<private>)] Created plugin
+  60.77 pkd[189] L [d <private>] [u BE2DA34B-812C-42A7-BDB4-3B59B7DD44B9] [com.apple.AppStore.Widgets(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/AppStore.app/P
++ lugIns/AppStoreWidgetsExtension.appex]: plug-ins outside containing apps must be in /System.
+  60.77 pkd[189] L [d <private>] <private>
+  60.77 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Query: {     NSExtensionPointName =     (         "com.apple.widgetkit-extension"     ); }
+  60.77 chronod[123] L Received new extension list.
+  60.77 chronod[123] L <PKDiscoveryDriver:0x101ced920> created discovery driver
+  60.77 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Query: {     NSExtensionPointName =     (         "com.apple.widgetkit-extension"     ); }
+  60.77 chronod[123] L Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+  60.77 chronod[123] L Event Timing Profile for Touch: ok, path="/System/Library/EventTimingProfiles/J120.Touch.plist"
+  60.77 chronod[123] L Event Timing Profile for Pencil: ok, path="/System/Library/EventTimingProfiles/J120.Pencil.plist"
+  60.77 chronod[123] L Selected display: name=LCD (primary), id=1
+  60.77 chronod[123] L automatic bootstrap completion has been extended
+  60.78 chronod[123] L Environment value changed [colorScheme]: light
+  60.78 chronod[123] L Sending down new services <private> commands <private> capabilities 0
+  60.78 chronod[123] L [0x101d74a00] activating connection: mach=false listener=false peer=true name=com.apple.notifyd.matching.peer[81].0x101d74a00
+  60.78 chronod[123] L DMXPCConnection created connection 0x101cf5200
+  60.78 chronod[123] L Completed start.
+  60.78 chronod[123] L Suspend at connect 0x101f65a80
+  60.78 chronod[123] L Placeholder environment ignoring redaction reason change.
+  60.78 chronod[123] L Update on AX Enabled Notification, App Notification: 0, AX Enabled: 0, AX App Enabled: 0
+  60.78 chronod[123] L No migration required.
+  60.78 chronod[123] L Requesting connectionID 1 usingSync YES
+  60.78 chronod[123] L Start
+  60.78 chronod[123] L targeting foreground user session for uid 501
+  60.78 chronod[123] L elided platform fast path for key: VasUgeSzVyHdB27g2XpN0g
+  60.78 chronod[123] L [0x101cf5200] activating connection: mach=true listener=false peer=false name=com.apple.datamigrator
+  60.78 chronod[123] L [0x101d74f00] activating connection: mach=true listener=false peer=false name=com.apple.mobilegestalt.xpc
+  60.78 chronod[123] L [0x101d74f00] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  60.78 chronod[123] L Couldn't find existing IDSAccountController adding new one <private>
+  60.78 chronod[123] L <private>
+  60.78 chronod[123] L no access to SerialNumber (see <rdar://problem/11744455>)
+  60.78 chronod[123] L     <private> -> 0x101e3cdd0
+  60.78 chronod[123] L Request to block until connected
+  60.78 chronod[123] L Created connection to com.apple.identityservicesd.embedded.auth service: 0x101cf5700
+  60.78 chronod[123] L [0x101cf5800] activating connection: mach=true listener=true peer=false name=com.apple.healthd.authorization_events
+  60.78 chronod[123] L [0x101cf5a00] activating connection: mach=true listener=true peer=false name=com.apple.tccd.events
+  60.78 chronod[123] L [0x101cf5b00] activating connection: mach=true listener=true peer=false name=com.apple.donotdisturbd.focus_configuration_events
+  60.78 chronod[123] L DMConnection did init <DMConnection: 0x101e3ce70>
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather]:[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(nul
++ l)] on no host assertion: acquired (1)
+  60.78 chronod[123] L [ext:<private>] started tracking
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather]:[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(nul
++ l)] on no host Creating entry
+  60.78 chronod[123] L Extension not found for com.apple.weather::com.apple.weather.widget
+  60.78 chronod[123] L [0x101d74f00] activating connection: mach=true listener=false peer=false name=com.apple.localizationswitcherd
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather] Initial reload state reload
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather] Reload with configuration [initial-immediate-free-1]
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather] Reload state reload -> reload
+  60.78 chronod[123] L record reload: <private> = <private>
+  60.78 chronod[123] L Task [0] [com.apple.weather::com.apple.weather.widget:com.apple.weather] Preparing reload
+  60.78 chronod[123] L Task [0] [com.apple.weather::com.apple.weather.widget:com.apple.weather] Dispatching new task
+  60.78 chronod[123] L Task [0] [com.apple.weather::com.apple.weather.widget:com.apple.weather] Scheduling reload with configuration: [initial-immediate-free-1]
+  60.78 chronod[123] L [0x101cf5700] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+  60.78 chronod[123] L [0x101cf5700] invalidated after a failed init
+  60.78 chronod[123] L [com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.widget]:[com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.w
++ idget:systemMedium::305.50/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather] Trying cache
+  60.78 chronod[123] L [ext:<private>] started tracking
+  60.78 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather] Checking cache because state is initial
+  60.78 chronod[123] L Ignoring restricted extension com.apple.reminders.WidgetExtension
+  60.79 chronod[123] L [com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.widget]:[com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.w
++ idget:systemMedium::305.50/141.00/19.27:(null)] on no host Creating entry
+  60.79 chronod[123] L Extension not found for com.apple.reminders::com.apple.reminders.WidgetExtension
+  60.79 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)] on no host Cache miss: ChronoKit.WidgetCacheManager.CacheMan
++ agementError.extensionNotFound(com.apple.weather::com.apple.weather.widget)
+  60.79 chronod[123] L [com.apple.weather::com.apple.weather.widget:com.apple.weather] scheduled <private>
+  60.79 chronod[123] L [343829AB]: task submitted timeline<com.apple.chronod.timeline-host::[com.apple.weather::com.apple.weather.widget:com.apple.weather]>.343829AB
+  60.79 chronod[123] L record reload: <private> = <private>
+  60.79 chronod[123] L Task [1] [com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.widget] Preparing reload
+  60.79 chronod[123] L Task [1] [com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.widget] Dispatching new task
+  60.79 chronod[123] L [com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget]:[com.apple.mobileslideshow.
++ PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget:systemMedium::305.50/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.79 chronod[123] L [343829AB]: timeline<com.apple.chronod.timeline-host::[com.apple.weather::com.apple.weather.widget:com.apple.weather]>.343829AB overridden for budget exempt reason: 
++ free
+  60.79 chronod[123] L Unable to find com.apple.mobileslideshow.PhotosReliveWidget cached, attempting to locate directly.
+  60.79 pkd[189] L [d <private>] [u 00DAE2F9-3178-4BD4-A835-F4EE05ECA16D] [com.apple.PassKit.PassKitSpotlightIndexExtension(<private>)] Created plugin
+  60.79 pkd[189] L [d <private>] <private>
+  60.79 pkd[189] L [d <private>] [u 759E027E-3ABD-4420-B824-170C71934E69] [com.apple.MobileSMS.spotlight(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/MobileSMS.a
++ pp/PlugIns/MobileSMSSpotlightImporter.appex]: plug-ins outside containing apps must be in /System.
+  60.79 chronod[123] L peer(0) received XPC_ERROR_CONNECTION_INVALID
+  60.79 pkd[189] L [d <private>] [u B0BE8AD0-B541-431D-BC67-B72A4BDD4622] [com.apple.contacts.ContactsCoreSpotlightExtension(<private>)] Created plugin
+  60.79 chronod[123] L [343829AB]: required data protection level: <private>
+  60.79 chronod[123] L [d <private>] <PKHost:0x101cfbb00> Query: {     NSExtensionIdentifier = "com.apple.mobileslideshow.PhotosReliveWidget";     NSExtensionPointName =     (         "com
++ .apple.widgetkit-extension"     ); }
+  60.79 chronod[123] L Received Connection Invalid
+  60.79 chronod[123] L [343829AB]: Scheduled DAS standard refresh; name: timeline<com.apple.chronod.timeline-host::[com.apple.weather::com.apple.weather.widget:com.apple.weather]>
+  60.79 chronod[123] L [343829AB]: activity added
+  60.80 chronod[123] L Completed connection {connectionID 1, fatalError YES, relevantConnection: YES, localObject: <private>, acquiringDaemonConnection: YES}
+  60.80 chronod[123] L [343829AB]: queued waiting for migration
+  60.80 chronod[123] L Unable to find com.apple.mobileslideshow.PhotosReliveWidget extension directly.
+  60.80 chronod[123] L Task [0] [com.apple.weather::com.apple.weather.widget:com.apple.weather] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 343829AB>]
+  60.80 chronod[123] L [com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget]:[com.apple.mobileslideshow.
++ PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget:systemMedium::305.50/141.00/19.27:(null)] on no host Creating entry
+  60.80 pkd[189] L [d <private>] [u 8095D16D-AD25-4BE8-B8D2-BE1B7A47603A] [com.apple.FileProvider.LocalStorage(<private>)] Created plugin
+  60.80 chronod[123] L Extension not found for com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget
+  60.80 chronod[123] L [BD2FCDD1]: task submitted timeline<com.apple.chronod.timeline-host::[com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.widget]>.BD2FCDD1
+  60.80 chronod[123] L   Failed to build remote object for listener: com.apple.chronod
+  60.80 chronod[123] L [BD2FCDD1]: timeline<com.apple.chronod.timeline-host::[com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.reminders.widget]>.BD2FCDD1 overridden for 
++ budget exempt reason: free
+  60.80 chronod[123] L Resume due to connect completion 0x101f65a80
+  60.80 chronod[123] L <PKDiscoveryDriver:0x101ced920> delivering update to host (0 plugins)
+  60.80 chronod[123] L [BD2FCDD1]: required data protection level: <private>
+  60.80 chronod[123] L discovered extensions: attributes <private>, extensionSet {( )}
+  60.80 chronod[123] L [BD2FCDD1]: Scheduled DAS standard refresh; name: timeline<com.apple.chronod.timeline-host::[com.apple.reminders::com.apple.reminders.WidgetExtension:com.apple.remin
++ ders.widget]>
+  60.80 chronod[123] L Received new extension list.
+  60.80 chronod[123] L [BD2FCDD1]: activity added
+  60.80 chronod[123] L [BD2FCDD1]: queued waiting for migration
+  60.80 chronod[123] L  ... disconnection from agent (remote) being handled by ivarQueue
+  60.80 chronod[123] L XPC has informed us that a fatal error has occured, we will not be attempting to reconnect any further
+  60.81 chronod[123] L Task [2] [com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Preparing reload
+  60.81 chronod[123] L Task [2] [com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Dispatching new ta
++ sk
+  60.81 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today]:[com.apple.news.widget::com.apple.news.widget:today:systemMedium::305.50/141.00/19.27:(null)] on no host asserti
++ on: acquired (1)
+  60.81 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today]:[com.apple.news.widget::com.apple.news.widget:today:systemMedium::305.50/141.00/19.27:(null)] on no host Creatin
++ g entry
+  60.81 chronod[123] L Extension not found for com.apple.news.widget::com.apple.news.widget
+  60.81 chronod[123] L <PKDiscoveryDriver:0x101ced920> installing watchers for continuous discovery
+  60.81 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today] Initial reload state reload
+  60.81 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today] Reload with configuration [initial-immediate-free-1]
+  60.81 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today] Reload state reload -> reload
+  60.81 chronod[123] L Task [3] [com.apple.news.widget::com.apple.news.widget:today] Preparing reload
+  60.81 chronod[123] L Task [3] [com.apple.news.widget::com.apple.news.widget:today] Dispatching new task
+  60.81 chronod[123] L Task [3] [com.apple.news.widget::com.apple.news.widget:today] Scheduling reload with configuration: [initial-immediate-free-1]
+  60.81 chronod[123] L [com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Maps]:[com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Map
++ s:systemMedium::305.50/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.81 chronod[123] L [com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Maps]:[com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Map
++ s:systemMedium::305.50/141.00/19.27:(null)] on no host Creating entry
+  60.81 chronod[123] L Extension not found for com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget
+  60.81 chronod[123] L [80EF1C3C]: task submitted timeline<com.apple.chronod.timeline-host::[com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.
++ apple.mobileslideshow.PhotosReliveWidget]>.80EF1C3C
+  60.82 pkd[189] L [d <private>] [u D948C705-35E4-4737-8F1E-AC8D8E9C959B] [com.apple.CloudDocs.MobileDocumentsFileProviderManaged(<private>)] Created plugin
+  60.82 chronod[123] L Task [4] [com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Preparing reload
+  60.82 chronod[123] L Task [4] [com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Dispatching new task
+  60.82 chronod[123] L [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget]:[com.apple.mobilecal::com.apple.mobilecal.CalendarWi
++ dgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall::141.00/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.82 chronod[123] L [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget]:[com.apple.mobilecal::com.apple.mobilecal.CalendarWi
++ dgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall::141.00/141.00/19.27:(null)] on no host Creating entry
+  60.82 chronod[123] L Extension not found for com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension
+  60.82 chronod[123] L [80EF1C3C]: timeline<com.apple.chronod.timeline-host::[com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobilesli
++ deshow.PhotosReliveWidget]>.80EF1C3C overridden for budget exempt reason: free
+  60.82 chronod[123] L [80EF1C3C]: required data protection level: <private>
+  60.82 chronod[123] L [80EF1C3C]: Scheduled DAS standard refresh; name: timeline<com.apple.chronod.timeline-host::[com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.
++ PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget]>
+  60.82 chronod[123] L [80EF1C3C]: activity added
+  60.82 chronod[123] L [80EF1C3C]: queued waiting for migration
+  60.82 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today] Trying cache
+  60.82 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today] Checking cache because state is initial
+  60.83 chronod[123] L Task [5] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget] Preparing reload
+  60.83 chronod[123] L Task [5] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget] Dispatching new task
+  60.83 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today:systemMedium::305.50/141.00/19.27:(null)] on no host Cache miss: ChronoKit.WidgetCacheManager.CacheManagementErro
++ r.extensionNotFound(com.apple.news.widget::com.apple.news.widget)
+  60.83 chronod[123] L [com.apple.news.widget::com.apple.news.widget:today] scheduled <private>
+  60.83 chronod[123] L [com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget:com.apple.mobiletimer.datetime]:[com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget:com.app
++ le.mobiletimer.datetime:systemSmall::141.00/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.83 chronod[123] L [CBEB41C4]: task submitted timeline<com.apple.chronod.timeline-host::[com.apple.news.widget::com.apple.news.widget:today]>.CBEB41C4
+  60.83 chronod[123] L Ignoring restricted extension com.apple.mobiletimer.WorldClockWidget
+  60.83 chronod[123] L [com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget:com.apple.mobiletimer.datetime]:[com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget:com.app
++ le.mobiletimer.datetime:systemSmall::141.00/141.00/19.27:(null)] on no host Creating entry
+  60.83 chronod[123] L Extension not found for com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget
+  60.83 chronod[123] L [CBEB41C4]: timeline<com.apple.chronod.timeline-host::[com.apple.news.widget::com.apple.news.widget:today]>.CBEB41C4 overridden for budget exempt reason: free
+  60.83 chronod[123] L LSApplicationWorkspace: adding observer PKDiscoveryLSWatcher @ 0x101ff10e0
+  60.83 chronod[123] L registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+  60.83 chronod[123] L [CBEB41C4]: required data protection level: <private>
+  60.83 chronod[123] L [CBEB41C4]: Scheduled DAS standard refresh; name: timeline<com.apple.chronod.timeline-host::[com.apple.news.widget::com.apple.news.widget:today]>
+  60.83 chronod[123] L [CBEB41C4]: activity added
+  60.83 chronod[123] L Finished blocking for daemon connection
+  60.83 chronod[123] L [CBEB41C4]: queued waiting for migration
+  60.83 chronod[123] L Task [3] [com.apple.news.widget::com.apple.news.widget:today] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: CBEB41C4>]
+  60.83 chronod[123] L Re-loading cached accounts for service: <private> with dictionaries (null)
+  60.83 chronod[123] L <private> enabledAccountsForService <private>
+  60.83 chronod[123] L Task [6] [com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget:com.apple.mobiletimer.datetime] Preparing reload
+  60.83 chronod[123] L Updating delegates of account changes
+  60.83 chronod[123] L Task [6] [com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget:com.apple.mobiletimer.datetime] Dispatching new task
+  60.83 chronod[123] L [613A6900]: task submitted timeline<com.apple.chronod.timeline-host::[com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Maps]>.613A6900
+  60.83 chronod[123] L [com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget]:[com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.Cal
++ endarUpNextWidget:systemSmall::141.00/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.83 chronod[123] L Finished processing accounts set.
+  60.83 chronod[123] L [com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget]:[com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.Cal
++ endarUpNextWidget:systemSmall::141.00/141.00/19.27:(null)] on no host Creating entry
+  60.83 chronod[123] L Extension not found for com.apple.mobilecal.CalendarWidgetExtension
+  60.83 chronod[123] L [613A6900]: timeline<com.apple.chronod.timeline-host::[com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.apple.Maps]>.613A6900 overridden for bu
++ dget exempt reason: free
+  60.83 chronod[123] L [613A6900]: required data protection level: <private>
+  60.83 chronod[123] L [613A6900]: Scheduled DAS standard refresh; name: timeline<com.apple.chronod.timeline-host::[com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget:com.a
++ pple.Maps]>
+  60.83 chronod[123] L [613A6900]: activity added
+  60.83 chronod[123] L Connection map:
+  60.84 chronod[123] L [613A6900]: queued waiting for migration
+  60.84 chronod[123] L Task [7] [com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget] Preparing reload
+  60.84 chronod[123] L Task [7] [com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget] Dispatching new task
+  60.84 chronod[123] L [com.apple.weather.widget:com.apple.weather]:[com.apple.weather.widget:com.apple.weather:systemSmall::141.00/141.00/19.27:(null)] on no host assertion: acquired (1)
+  60.84 chronod[123] L [com.apple.weather.widget:com.apple.weather]:[com.apple.weather.widget:com.apple.weather:systemSmall::141.00/141.00/19.27:(null)] on no host Creating entry
+  60.84 chronod[123] L Extension not found for com.apple.weather.widget
+  60.84 chronod[123] L _IDSService - added delegate {self: 0x101f680c0, serviceName com.apple.private.alloy.widgets, listenerCaps <private>, delegates: 1, wantsPseudonymUpdates: NO}
+  60.84 chronod[123] L [com.apple.weather.widget:com.apple.weather] Initial reload state reload
+  60.84 chronod[123] L [com.apple.weather.widget:com.apple.weather] Reload with configuration [initial-immediate-free-1]
+  60.84 chronod[123] L [com.apple.weather.widget:com.apple.weather] Reload state reload -> reload
+  60.84 chronod[123] L Task [8] [com.apple.weather.widget:com.apple.weather] Preparing reload
+  60.84 chronod[123] L Task [8] [com.apple.weather.widget:com.apple.weather] Dispatching new task
+  60.84 chronod[123] L Task [8] [com.apple.weather.widget:com.apple.weather] Scheduling reload with configuration: [initial-immediate-free-1]
+  60.84 chronod[123] L [com.apple.news.widget:today]:[com.apple.news.widget:today:newsLargeTall::305.50/470.00/19.27:(null)] on no host assertion: acquired (1)
+  60.84 chronod[123] L [com.apple.news.widget:today]:[com.apple.news.widget:today:newsLargeTall::305.50/470.00/19.27:(null)] on no host Creating entry
+  60.85 SpringBoard[27] L use_synchronous_remote=1
+  60.86 pkd[189] L [d <private>] [u FADD7887-E4C8-404C-9B84-BD9712AC6F53] [com.apple.mobileslideshow.PhotosFileProvider(<private>)] rejecting; Ignoring mis-configured plugin at [/Applicati
++ ons/MobileSlideShow.app/PlugIns/PhotosFileProvider.appex]: plug-ins outside containing apps must be in /System.
+  60.87 pkd[189] L [d <private>] [u 9472D888-C12D-4796-892C-D9D998B6AADD] [com.apple.filesystems.UserFS.FileProvider(<private>)] Created plugin
+  60.88 pkd[189] L [d <private>] [u CA2A55C4-D040-49B2-9BDD-76FBDB7CAEE5] [com.apple.SMBClientProvider.FileProvider(<private>)] Created plugin
+  60.91 pkd[189] L [d <private>] [u 70D83792-9508-4336-99A6-235C3F890C3C] [com.apple.CloudDocs.iCloudDriveFileProvider(<private>)] Created plugin
+  60.92 SpringBoard[27] L chrono widget service (service-side) connection activated
+  60.94 SpringBoard[27] L [extensions] Resubscribing to server if necessary
+  60.94 SpringBoard[27] L [extensions] No server subscription necessary.
+  60.94 SpringBoard[27] L use_synchronous_remote=1
+  60.98 SpringBoard[27] L 0x3027a3840 will acquire assertion:<BLSAssertion: 0x3020a7660; isAcquired: NO; isPaused: NO; descriptor: <BLSAssertionDescriptor: 0x3003eede0; explanation: "Preve
++ nt watchdog during startup"> attributes = {     <BLSIgnoreWhenBacklightInactivatesAttribute: 0x3001b9090>;     <BLSDisableBacklightWatchdogsAttribute: 0x3001b90b0>; }; identifier: <BLSAs
++ sertionIdentifier: 0x3003ea000; clientPid: 27; hostPid: 27; count: 1>; service: 0x3027a3840; observerCount: 0>
+  60.98 SpringBoard[27] L 0x3020a7660 did acquire assertion <BLSAssertion: 0x3020a7660; isAcquired: YES; acquiredTimestamp: "1181472927 approx:16:01:30.883"; acquiredDuration: 0s 1ms; isPa
++ used: NO; descriptor: <BLSAssertionDescriptor: 0x3003eede0; explanation: "Prevent watchdog during startup"> attributes = {     <BLSIgnoreWhenBacklightInactivatesAttribute: 0x3001b9090>; 
++     <BLSDisableBacklightWatchdogsAttribute: 0x3001b90b0>; }; identifier: <BLSAssertionIdentifier: 0x3003ea000; clientPid: 27; hostPid: 27; count: 1>; service: 0x3027a3840; observerCount:
+  61.00 pkd[189] L NotifyToken::RegisterDispatch(com.apple.LaunchServices.database) fired for session key <private>
+  61.01 SpringBoard[27] L 0x3027a3840 already cancelled assertion <BLSAssertion: 0x3020b7660; isAcquired: NO; isPaused: NO; descriptor: <BLSAssertionDescriptor: 0x3003e02a0; explanation: "
++ Low Power Mode"> attributes = {     <AMAllowAmbientIdleTimerAttribute: 0x3001a5c90>;     <BLSDisableAlwaysOnAttribute: 0x3001a5ca0>; }; service: 0x3027a3840; observerCount: 0>
+  61.07 SpringBoard[27] L Received current state with calls for asynchronousServer: <private>
+  61.07 runningboardd[26] L PERF: Received request from [osservice<com.apple.mobileassetd>:107] (euid 0, auid 0) (persona (null)): acquireAssertionWithDescriptor:error:
+  61.07 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.mobileassetd>:107] from originator [osservice<com.apple.mobileassetd>:107] with description <RBSAssertionDesc
++ riptor| "com.apple.CFNetwork.StorageDB" ID:26-107-12 target:107 attributes:[  <RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskUninterruptable" sourceEnvironment:"(null)">,
++   <RBSAcquisitionCompletionAttribute| policy:AfterApplication>  ]>
+  61.12 SpringBoard[27] L Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+  61.12 SpringBoard[27] L Acquiring assertion: <RBSAssertionDescriptor| "creating 27<UIRootWindow:0x100d0faa0> visibility" ID:(null) target:27<UIRootWindow:0x100d0faa0>>
+  61.12 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.SpringBoard>:27](UIRootWindow:0x100d0faa0) from originator [osservice<com.apple.SpringBoard>:27] with descrip
++ tion <RBSAssertionDescriptor| "creating 27<UIRootWindow:0x100d0faa0> visibility" ID:26-27-13 target:27<UIRootWindow:0x100d0faa0> attributes:[  <RBSEndowmentGrant| namespace:com.apple.fro
++ ntboard.visibility hasEndowment>  ]>
+  61.16 SpringBoard[27] L LocalSynchronousSceneClientProvider received workspace creation.
+  61.16 SpringBoard[27] L [<private>] Adding extension: "SBEXBExternalDisplayServiceParticipantSceneExtension"
+  61.16 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.SpringBoard>:27](UIRootWindow:0x100e0b090) from originator [osservice<com.apple.SpringBoard>:27] with descrip
++ tion <RBSAssertionDescriptor| "creating 27<UIRootWindow:0x100e0b090> visibility" ID:26-27-14 target:27<UIRootWindow:0x100e0b090> attributes:[  <RBSEndowmentGrant| namespace:com.apple.fro
++ ntboard.visibility hasEndowment>  ]>
+  61.16 runningboardd[26] L Acquiring assertion targeting [osservice<com.apple.SpringBoard>:27](UIScene:@com.apple.frontboard.systemappservices/FBSceneManager:com.apple.springboard) from o
++ riginator [osservice<com.apple.SpringBoard>:27] with description <RBSAssertionDescriptor| "injecting inherited from "UIRootWindow:0x100e0b090" to 27<UIScene:@com.apple.frontboard.systema
++ ppservices/FBSceneManager:com.apple.springboard>" ID:26-27-15 target:27<UIScene:@com.apple.frontboard.systemappservices/FBSceneManager:com.apple.springboard> attributes:[  <RBSHereditary
+  61.16 SpringBoard[27] L Acquiring assertion: <RBSAssertionDescriptor| "creating 27<UIRootWindow:0x100e0b090> visibility" ID:(null) target:27<UIRootWindow:0x100e0b090>>
+  61.16 SpringBoard[27] L Acquiring assertion: <RBSAssertionDescriptor| "injecting inherited from "UIRootWindow:0x100e0b090" to 27<UIScene:@com.apple.frontboard.systemappservices/FBSceneMa
++ nager:com.apple.springboard>" ID:(null) target:27<UIScene:@com.apple.frontboard.systemappservices/FBSceneManager:com.apple.springboard>>
+  62.82 SpringBoard[27] L Realizing settings extension <EXBDisplayEndpointSettings> on FBSSceneSettings
+  62.82 SpringBoard[27] L Realizing settings extension <EXBDisplayEndpointClientSettings> on FBSSceneClientSettings
+  63.25 pkd[189] L Received <private>, xpc connection established
+  63.27 pkd[189] L [d <private>] [u CBA2C59F-BC46-4B11-A6D8-1A9ED94D533A] [com.apple.CloudDocs.iCloudDriveFileProviderManaged(<private>)] Created plugin
+  63.30 pkd[189] L <PKDXpcClient: 0x100de35f0> new client pid 59 [/usr/libexec/sharingd]
+  63.30 pkd[189] L [0x1100b9180] activating connection: mach=false listener=false peer=true name=com.apple.pluginkit.pkd.peer[59].0x1100b9180
+  63.31 pkd[189] L [d <private>] [u D12C1EFD-B0C5-427D-9C90-E015D95FE1A9] [com.apple.CloudDocs.MobileDocumentsFileProvider(<private>)] Created plugin
+  63.31 pkd[189] L <PKDXpcClient: 0x100de3300> new client pid 165 [/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored]
+  63.33 pkd[189] L [d <private>] [u E225CA76-52C7-441A-BCA3-A68640361945] [com.apple.DocumentCamera.ViewService(<private>)] Created plugin
+  63.38 pkd[189] L No plugins found to match query <private>
+  63.43 SpringBoard[27] L Fetching temporary intent for widget unique identifier 'B072877E-D319-48C7-BA67-416C26548E91' / <private>; has data? NIL INTENT
+  63.43 SpringBoard[27] L configurationStorageIdentifier for dataSource 'com.apple.mobileslideshow.PhotosReliveWidget' is
+  63.44 SpringBoard[27] L com.apple.mobileslideshow.PhotosReliveWidget: fetched config data for key: icon-config:B072877E-D319-48C7-BA67-416C26548E91, result: 0 bytes with keybag state: <S
++ BFMobileKeyBagState: 0x30019a540; lockState: Disabled; isEffectivelyLocked: NO; permanentlyBlocked: NO; shouldWipe: NO; recoveryRequired: NO; recoveryPossible: YES; backOffTime: 0; faile
++ dAttemptCount: 0; escrowCount: 0>.
+  63.44 SpringBoard[27] L Archived widget intent data not found for icon: <SBWidgetIcon: 0x303187960; nodeID: 38BCD08C-62C9-4FEC-B547-233C40C74BED; gridSizeClass: medium; widget: com.apple
++ .mobileslideshow.PhotosReliveWidget>, bundleID=(null), storageIdentifier: com.apple.mobileslideshow.PhotosReliveWidget, dataSourceUniqueIdentifier: B072877E-D319-48C7-BA67-416C26548E91
+  63.44 SpringBoard[27] L Replacing widget icon's intent configuration data with default intent because the archived intent could not be found: <SBWidgetIcon: 0x303187960; nodeID: 38BCD08C
++ -62C9-4FEC-B547-233C40C74BED; gridSizeClass: medium; widget: com.apple.mobileslideshow.PhotosReliveWidget>, bundleID=(null),  dataSourceStorageIdentifier: com.apple.mobileslideshow.Photo
+  63.44 SpringBoard[27] L Fetching temporary intent for widget unique identifier '48F419CD-2E37-417E-87BA-C1E949821098' / <private>; has data? NIL INTENT
+  63.44 SpringBoard[27] L configurationStorageIdentifier for dataSource 'com.apple.news.widget' is
+  63.44 SpringBoard[27] L com.apple.news.widget: fetched config data for key: icon-config:48F419CD-2E37-417E-87BA-C1E949821098, result: 0 bytes with keybag state: <SBFMobileKeyBagState: 0x
++ 3001870c0; lockState: Disabled; isEffectivelyLocked: NO; permanentlyBlocked: NO; shouldWipe: NO; recoveryRequired: NO; recoveryPossible: YES; backOffTime: 0; failedAttemptCount: 0; escro
+  63.44 SpringBoard[27] L Archived widget intent data not found for icon: <SBWidgetIcon: 0x303187960; nodeID: 38BCD08C-62C9-4FEC-B547-233C40C74BED; gridSizeClass: medium; widget: com.apple
++ .mobileslideshow.PhotosReliveWidget>, bundleID=(null), storageIdentifier: com.apple.mobileslideshow.PhotosReliveWidget, dataSourceUniqueIdentifier: B072877E-D319-48C7-BA67-416C26548E91
+  63.44 SpringBoard[27] L Replacing widget icon's intent configuration data with default intent because the archived intent could not be found: <SBWidgetIcon: 0x303187960; nodeID: 38BCD08C
++ -62C9-4FEC-B547-233C40C74BED; gridSizeClass: medium; widget: com.apple.mobileslideshow.PhotosReliveWidget>, bundleID=(null),  dataSourceStorageIdentifier: com.apple.mobileslideshow.Photo
+  63.44 SpringBoard[27] L Fetching temporary intent for widget unique identifier 'E9C34B9A-FBE4-4A57-BE90-B90CACB3E46B' / <private>; has data? NIL INTENT
+  63.44 SpringBoard[27] L configurationStorageIdentifier for dataSource 'com.apple.Maps.GeneralMapsWidget' is
+  63.44 SpringBoard[27] L com.apple.Maps.GeneralMapsWidget: fetched config data for key: icon-config:E9C34B9A-FBE4-4A57-BE90-B90CACB3E46B, result: 0 bytes with keybag state: <SBFMobileKeyB
++ agState: 0x3001870c0; lockState: Disabled; isEffectivelyLocked: NO; permanentlyBlocked: NO; shouldWipe: NO; recoveryRequired: NO; recoveryPossible: YES; backOffTime: 0; failedAttemptCoun
+  63.44 SpringBoard[27] L Fetching temporary intent for widget unique identifier '7237F0B5-63BB-46CF-9F09-1C7DBBAF816A' / <private>; has data? NIL INTENT
+  63.44 SpringBoard[27] L Archived widget intent data not found for icon: <SBWidgetIcon: 0x30319d9e0; nodeID: E9C407D8-5631-46AE-A498-33FAE0F53718; gridSizeClass: small; widget: com.apple.
++ mobilecal.CalendarWidgetExtension>, bundleID=(null), storageIdentifier: com.apple.mobilecal, dataSourceUniqueIdentifier: 7237F0B5-63BB-46CF-9F09-1C7DBBAF816A
+  63.44 SpringBoard[27] L Fetching temporary intent for widget unique identifier '8B5886D0-00F4-42B9-8B94-B2C5FD0D12CF' / <private>; has data? NIL INTENT
+  63.44 SpringBoard[27] L Archived widget intent data not found for icon: <SBWidgetIcon: 0x30319da70; nodeID: 2EDA8CCC-8BB9-4999-BF06-154EBB10CA62; gridSizeClass: small; widget: com.apple.
++ mobiletimer.WorldClockWidget>, bundleID=(null), storageIdentifier: com.apple.mobiletimer, dataSourceUniqueIdentifier: 8B5886D0-00F4-42B9-8B94-B2C5FD0D12CF
+  63.48 SpringBoard[27] L Fetching temporary intent for widget unique identifier 'CA761C6C-588C-42A5-B602-A763F8860CCE' / <private>; has data? NIL INTENT
+  63.48 SpringBoard[27] L Extension point com.apple.widgetkit-extension not in the binding map, scanning all extension points
+  63.48 SpringBoard[27] L Archived widget intent data not found for icon: <SBWidgetIcon: 0x303195f80; nodeID: 2CDD719E-5131-4EF0-BD83-B257C4CC4549; gridSizeClass: small; widget: com.apple.
++ mobilecal.CalendarWidgetExtension>, bundleID=(null), storageIdentifier: (null), dataSourceUniqueIdentifier: CA761C6C-588C-42A5-B602-A763F8860CCE
+  63.49 SpringBoard[27] L Fetching temporary intent for widget unique identifier '3EDA2F60-67D3-4309-A77B-E73E9A05EA88' / <private>; has data? NIL INTENT
+  63.49 SpringBoard[27] L Fetching temporary intent for widget unique identifier '535009F9-AEBD-47F0-8BBD-0436D3116E5E' / <private>; has data? NIL INTENT
+  63.68 runningboardd[26] L Acquiring assertion targeting osservice<com.apple.PosterBoard> from originator [osservice<com.apple.SpringBoard>:27] with description <RBSAssertionDescriptor| "
++ initializing PRSWallpaperObserver-CoverSheet" ID:26-27-34 target:osservice<com.apple.PosterBoard> attributes:[  <RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" source
+  63.68 runningboardd[26] L setting abstract target for <RBSAssertionDescriptor| "initializing PRSWallpaperObserver-CoverSheet" ID:26-27-34 target:osservice<com.apple.PosterBoard> attribut
++ es:[  <RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">  ]> to [osservice<com.apple.PosterBoard>:205]
+  63.86 runningboardd[26] L PERF: Received request from [osservice<com.apple.telephonyutilities.callservicesd>:106] (euid 501, auid 501) (persona (null)): statesForPredicate:descriptor:err
++ or:
+  63.88 runningboardd[26] L PERF: Received request from [osservice<com.apple.telephonyutilities.callservicesd>:106] (euid 501, auid 501) (persona (null)): statesForPredicate:descriptor:err
++ or:
+  64.06 pkd[189] L [d <private>] [u 3F9F88F2-9F42-4D37-A194-39342D3298A9] [com.apple.SleepHealthUI.SleepNotificationContentExtension(<private>)] Created plugin
+  64.06 pkd[189] L [d <private>] [u 75C63081-DBBE-4D52-90C8-78EDB680A231] [com.apple.CalendarNotification.CalendarContentExtension(<private>)] Created plugin
+  64.06 pkd[189] L [d <private>] [u 1AF1AB9A-B998-4B3F-ADE6-DE1F60500C11] [com.apple.mobileslideshow.photosnotifications-updates(<private>)] rejecting; Ignoring mis-configured plugin at [/
++ Applications/MobileSlideShow.app/PlugIns/PhotosNotificationsUpdates.appex]: plug-ins outside containing apps must be in /System.
+  64.06 pkd[189] L [d <private>] [u 341E73CC-7909-4D00-8ACB-E1C0B4D1BBE9] [<private>(<private>)] Created plugin
+  64.07 pkd[189] L [d <private>] [u 5C3B5032-F45C-49A5-8A03-A2CB961752A2] [com.apple.ScreenTimeUI.ScreenTimeNotificationContentExtension(<private>)] Created plugin
+  64.07 pkd[189] L [d <private>] [u B8FA3686-5F3A-445D-AD5E-8025EC29908D] [com.apple.BarcodeSupport.BarcodeNotificationExtension2(<private>)] Created plugin
+  64.08 pkd[189] L [d <private>] [u C5A00615-E139-4201-8A2A-8A06A05649FF] [com.apple.reminderkit.NotificationContentExtension(<private>)] Created plugin
+  64.08 pkd[189] L [d <private>] [u 437F2D77-29E4-4C39-BFAD-F642ABA9918F] [com.apple.ShazamKit.ShazamNotificationContentExtension(<private>)] Created plugin
+  64.08 pkd[189] L [d <private>] [u 70FDEE39-E271-463D-8D65-7CD6A3A9F1F6] [<private>(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/MobileSMS.app/PlugIns/MessagesP
++ luginNotificationExtension.appex]: plug-ins outside containing apps must be in /System.
+  64.08 pkd[189] L [d <private>] [u 14A7B96E-3D04-4D9A-9EF2-DE52A165E7D6] [com.apple.MobileSMS.MessagesNotificationExtension(<private>)] rejecting; Ignoring mis-configured plugin at [/Appl
++ ications/MobileSMS.app/PlugIns/MessagesNotificationExtension.appex]: plug-ins outside containing apps must be in /System.
+  64.08 pkd[189] L [d <private>] [u D42E8D96-2384-432E-A200-31A33E5593C7] [com.apple.coreaudio.haenotifications.HAENotificationContentExtension(<private>)] Created plugin
+  64.09 pkd[189] L [d <private>] [u 78F28988-1FA9-4F71-A04E-0A8924A4FB70] [com.apple.HealthMenstrualCyclesUI.NotificationContentExtension(<private>)] Created plugin
+  64.09 pkd[189] L [d <private>] [u FDB0D4C6-83EE-4826-9FDA-3B22C84DAFE3] [com.apple.AppStoreDaemon.ASDUserNotificationExtension(<private>)] Created plugin
+  64.09 pkd[189] L [d <private>] [u 9F59D076-01A4-4BA4-BF7A-242CB3BD88A3] [com.apple.AppleMediaServicesUI.AMSEngagementNotificationsExtension(<private>)] Created plugin
+  64.09 pkd[189] L [d <private>] [u 4C595D0A-248D-41DC-94EF-40801539AC55] [com.apple.mobileslideshow.photosmemoriesnotificationupdates(<private>)] rejecting; Ignoring mis-configured plugin
++  at [/Applications/MobileSlideShow.app/PlugIns/PhotosMemoriesNotificationUpdates.appex]: plug-ins outside containing apps must be in /System.
+  64.09 pkd[189] L [d <private>] [u BA7EE171-995F-48E3-90C3-35CEEF8B573E] [com.apple.EmergencyAlerts.EmergencyAlertsUIExtension(<private>)] Created plugin
+  64.09 pkd[189] L [d <private>] [u E8F04158-73E7-42DE-81F7-AFE14B8054BD] [com.apple.SeymourServices.SeymourNotifications(<private>)] Created plugin
+  64.10 pkd[189] L [d <private>] [u F6750B65-2A4C-48D2-8999-8AFB7A330FA8] [com.apple.UserNotificationsUIKit.DefaultUIExtension(<private>)] Created plugin
+  64.10 pkd[189] L [d <private>] [u 780BD327-C311-4807-85E2-99DF560B8ECA] [com.apple.Sharing.continuityRemote(<private>)] Created plugin
+  64.10 pkd[189] L [d <private>] [u C15F0BFD-8218-4E82-828F-9B2EE055CE61] [com.apple.BarcodeSupport.BarcodeNotificationExtension(<private>)] Created plugin
+  64.11 pkd[189] L [d <private>] [u 8CA65087-5884-4D1A-AC12-CD5ABD6520C2] [com.apple.accessibility.RTTUI.RTTNotifications(<private>)] Created plugin
+  64.13 pkd[189] L [d <private>] [u FAA7434A-C24B-470C-88C0-ED0B94B04DDE] [com.apple.mobiletimer-framework.MobileTimerNotificationExtension(<private>)] Created plugin
+  64.17 pkd[189] L [d <private>] Matches: <private>
+  64.98 runningboardd[26] L Acquiring assertion targeting app<com.apple.chrono.WidgetRenderer-Default((null))> from originator [osservice<com.apple.SpringBoard>:27] with description <RBSAs
++ sertionDescriptor| "FBApplicationProcess" ID:26-27-35 target:app<com.apple.chrono.WidgetRenderer-Default((null))> attributes:[  <RBSDomainAttribute| domain:"com.apple.frontboard" name:"B
++ ootstrap-Foreground" sourceEnvironment:"(null)">,  <RBSDomainAttribute| domain:"com.apple.frontboard" name:"Visibility" sourceEnvironment:"(null)">  ]>
+  64.98 runningboardd[26] L Assertion 26-27-35 (target:app<com.apple.chrono.WidgetRenderer-Default((null))>) will be created as active
+  64.98 runningboardd[26] L app<com.apple.chrono.WidgetRenderer-Default((null))> is now targeted by 1 assertions
+  64.98 runningboardd[26] L Executing launch request for app<com.apple.chrono.WidgetRenderer-Default((null))> (FBApplicationProcess)
+  64.98 runningboardd[26] L _checkForSuspendableAssertionCycle for app<com.apple.chrono.WidgetRenderer-Default((null))> bailing out since it's not managed
+  64.98 runningboardd[26] L Finished acquiring assertion 26-27-35 (target:app<com.apple.chrono.WidgetRenderer-Default((null))>)
+  64.98 runningboardd[26] L Ignoring insignificant state update for app<com.apple.chrono.WidgetRenderer-Default((null))>
+  64.99 runningboardd[26] L Creating and launching job for: app<com.apple.chrono.WidgetRenderer-Default((null))>
+  64.99 runningboardd[26] L _mutateContextIfNeeded called for com.apple.chrono.WidgetRenderer-Default
+  65.02 WidgetRenderer_Default[218] L Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.apple.chrono.WidgetRenderer-Default" ID:(null) target:218>
+  65.02 WidgetRenderer_Default[218] L Identity resolved as app<com.apple.chrono.WidgetRenderer-Default((null))>
+  65.03 WidgetRenderer_Default[218] L Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+  65.03 WidgetRenderer_Default[218] L Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+  65.03 WidgetRenderer_Default[218] L Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+  65.03 WidgetRenderer_Default[218] L [FBSScene] [com.apple.chrono:scene::31082CD6-D3EA-4E40-B4B2-DB467BDAB332::0x1028d4e00] Created client agent: <UIApplicationSceneClientAgent: 0x303fb83
++ 20>
+  65.24 WidgetRenderer_Default[218] L didChangeInheritances: <RBSInheritanceChangeSet| gained:{(     <RBSInheritance| environment:UIScene:@com.apple.frontboard.systemappservices/com.apple.
++ chrono:scene%3A%3A31082CD6-D3EA-4E40-B4B2-DB467BDAB332%3A%3A0x1028d4e00 name:com.apple.frontboard.visibility origID:26-27-41 payload 9412646799807209241> )} lost:(null)>
+  65.24 WidgetRenderer_Default[218] L Gained inheritances: {(     <RBSInheritance| environment:UIScene:@com.apple.frontboard.systemappservices/com.apple.chrono:scene%3A%3A31082CD6-D3EA-4E4
++ 0-B4B2-DB467BDAB332%3A%3A0x1028d4e00 name:com.apple.frontboard.visibility origID:26-27-41 payload 9412646799807209241> )}
+  65.24 WidgetRenderer_Default[218] L Received inheritances: {(     <RBSInheritance| environment:UIScene:@com.apple.frontboard.systemappservices/com.apple.chrono:scene%3A%3A31082CD6-D3EA-4
++ E40-B4B2-DB467BDAB332%3A%3A0x1028d4e00 name:com.apple.frontboard.visibility origID:26-27-41 payload 9412646799807209241> )}
+  65.46 WidgetRenderer_Default[218] L Info.plist contained no UIScene configuration dictionary (looking for configuration named "WidgetSceneConfiguration")
+  65.46 WidgetRenderer_Default[218] L Should send trait collection or coordinate space update, interface style 1 -> 1, <CHUISWidgetScene: 0x13da05560> (scene::31082CD6-D3EA-4E40-B4B2-DB467
++ BDAB332::0x1028d4e00)
+  65.46 WidgetRenderer_Default[218] L Not push traits update to screen for new style 0, <CHUISWidgetScene: 0x13da05560> (scene::31082CD6-D3EA-4E40-B4B2-DB467BDAB332::0x1028d4e00)
+  65.46 WidgetRenderer_Default[218] L [0x3016a5a40] Initialized with scene: <CHUISWidgetScene: 0x13da05560>; behavior: <_UIEventDeferringBehavior_iOS: 0x303da6840>; systemShellManagesKeybo
++ ardFocus: 1
+  65.46 WidgetRenderer_Default[218] L Not push traits update to screen for new style 0, <CHUISWidgetScene: 0x13da05560> (scene::31082CD6-D3EA-4E40-B4B2-DB467BDAB332::0x1028d4e00)
+  65.47 WidgetRenderer_Default[218] L CHUISWidgetScene: 0x13da05560: Window became key in scene: WidgetRenderer.WidgetWindow: 0x139d083b0; contextId: 0xF53B6597: reason: CHUISWidgetScene: 
++ 0x13da05560: Window requested to become key in scene: 0x139d083b0
+  65.47 WidgetRenderer_Default[218] L Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x13da05560; currentApplicationKeyWindow: 0x0; evaluatedApplicationKe
++ yWindow: 0x139d083b0; reason: CHUISWidgetScene: 0x13da05560: Window requested to become key in scene: 0x139d083b0
+  65.47 WidgetRenderer_Default[218] L Window did become application key: WidgetRenderer.WidgetWindow: 0x139d083b0; contextId: 0xF53B6597; scene identity: @com.apple.frontboard.systemappser
++ vices/com.apple.chrono:scene%3A%3A31082CD6-D3EA-4E40-B4B2-DB467BDAB332%3A%3A0x1028d4e00
+  65.47 WidgetRenderer_Default[218] L [0x3016a5a40] Begin local event deferring requested for token: 0x301ea5f90; environments: 1; reason: CHUISWidgetScene: 0x13da05560: Begin event deferr
++ ing in keyboardFocus for window: 0x139d083b0
+  65.47 WidgetRenderer_Default[218] L [timeline[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)]--DB467BDAB332::0x1028d4e00)] Connect
+  65.47 WidgetRenderer_Default[218] L [timeline[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)]--DB467BDAB332::0x1028d4e00)] Will fo
++ reground
+  65.48 WidgetRenderer_Default[218] L [Timeline[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)]--DB467BDAB332::0x1028d4e00)] Created
+  65.48 WidgetRenderer_Default[218] L [Timeline[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)]--DB467BDAB332::0x1028d4e00)] Task pr
++ iority did change: foregroundUserInteractive
+  65.48 WidgetRenderer_Default[218] L Extension point com.apple.widgetkit-extension not in the binding map, scanning all extension points
+  65.48 WidgetRenderer_Default[218] L Extension not found for com.apple.weather::com.apple.weather.widget
+  65.49 WidgetRenderer_Default[218] L Extension point com.apple.widgetkit-extension not in the binding map, scanning all extension points
+  65.49 WidgetRenderer_Default[218] L Content load failed: initial search for an existing archive was not found; session will be creating the content on demand: [com.apple.weather::com.app
++ le.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)] on no host: **couldn't obtain URL** extensionNotFound(com.apple.weather::com.apple.weather.widget) ... Chron
++ oKit.WidgetCacheManager.CacheManagementError.extensionNotFound(com.apple.weather::com.apple.weather.widget)
+  65.49 WidgetRenderer_Default[218] L Content load failed: initial search for an existing archive was not found; session will be creating the content on demand: [com.apple.weather::com.app
++ le.weather.widget:com.apple.weather:systemMedium::305.50/141.00/19.27:(null)] on no host: **couldn't obtain URL** extensionNotFound(com.apple.weather::com.apple.weather.widget) ... Chron
++ oKit.WidgetCacheManager.CacheManagementError.extensionNotFound(com.apple.weather::com.apple.weather.widget)
+  65.49 WidgetRenderer_Default[218] L [[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::(null)]] Ignored view update for reason: [initial], (content paused: fal
++ se, foreground: false)
+  65.49 WidgetRenderer_Default[218] L [[com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::(null)]] Ignored view update for reason: [newEnvironment], (content paus
++ ed: false, foreground: false)
+  65.50 WidgetRenderer_Default[218] L [com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::(null)] currentViewableEntry: No content<private>, (entry protected by: <
++ private>)
+  65.50 WidgetRenderer_Default[218] L [com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::(null)] placeholder reload: No content - failed to load - before inital l
++ ookup performed: **couldn't obtain URL** extensionNotFound(com.apple.weather::com.apple.weather.widget) ... ChronoKit.WidgetCacheManager.CacheManagementError.extensionNotFound(com.apple.
++ weather::com.apple.weather.widget), (entry protected by: <private>)
+  65.53 WidgetRenderer_Default[218] L Content load failed: unable to find or unarchive file for key: [com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141
++ .00/19.27:(null)] on no host. The session may still produce one shortly. Error: **couldn't obtain URL** extensionNotFound(com.apple.weather::com.apple.weather.widget) ... ChronoKit.Widge
++ tCacheManager.CacheManagementError.extensionNotFound(com.apple.weather::com.apple.weather.widget)
+  65.53 WidgetRenderer_Default[218] L Extension not found for com.apple.reminders::com.apple.reminders.WidgetExtension
+  65.55 WidgetRenderer_Default[218] L Content load failed: unable to find or unarchive file for key: [com.apple.weather::com.apple.weather.widget:com.apple.weather:systemMedium::305.50/141
++ .00/19.27:(null)] on no host. The session may still produce one shortly. Error: **couldn't obtain URL** extensionNotFound(com.apple.weather::com.apple.weather.widget) ... ChronoKit.Widge
++ tCacheManager.CacheManagementError.extensionNotFound(com.apple.weather::com.apple.weather.widget)
+  65.55 WidgetRenderer_Default[218] L Extension not found for com.apple.news.widget::com.apple.news.widget
+  65.55 WidgetRenderer_Default[218] L Acquiring assertion: <RBSAssertionDescriptor| "Timeline archive file reading" ID:(null) target:218>
+  65.55 WidgetRenderer_Default[218] L Extension not found for com.apple.Maps.GeneralMapsWidget::com.apple.Maps.GeneralMapsWidget
+  65.56 WidgetRenderer_Default[218] L Extension not found for com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension
+  65.56 WidgetRenderer_Default[218] L Extension not found for com.apple.mobiletimer::com.apple.mobiletimer.WorldClockWidget
+  65.56 WidgetRenderer_Default[218] L Extension not found for com.apple.mobilecal.CalendarWidgetExtension
+  65.57 WidgetRenderer_Default[218] L Extension not found for com.apple.weather.widget
+  65.57 WidgetRenderer_Default[218] L Acquired runtime assertion for WidgetArchiver.unarchive
+  65.57 WidgetRenderer_Default[218] L Extension not found for com.apple.news.widget
+  65.57 WidgetRenderer_Default[218] L Extension not found for com.apple.Maps.GeneralMapsWidget
+  65.58 WidgetRenderer_Default[218] L Extension not found for com.apple.tips.TipsSwift
+  65.62 WidgetRenderer_Default[218] L Extension not found for com.apple.stocks.widget
+  65.62 WidgetRenderer_Default[218] L Acquired 30 timeline and placeholder assertions.
+  65.89 WidgetRenderer_Default[218] L Hit the server for a process handle d7c5232000000da that resolved to: [app<com.apple.chrono.WidgetRenderer-Default((null))>:218]
+  65.89 WidgetRenderer_Default[218] L Received state update for 218 (app<com.apple.chrono.WidgetRenderer-Default((null))>, unknown-NotVisible
+  65.89 WidgetRenderer_Default[218] L Update delivered for [app<com.apple.chrono.WidgetRenderer-Default((null))>:218] with taskState 0
+  65.90 WidgetRenderer_Default[218] L Realizing settings extension <_UIApplicationSceneKeyboardSettings> on FBSSceneSettings
+  66.02 WidgetRenderer_Default[218] L Received state update for 218 (app<com.apple.chrono.WidgetRenderer-Default((null))>, unknown-NotVisible
+  66.02 WidgetRenderer_Default[218] L Update skipped for [app<com.apple.chrono.WidgetRenderer-Default((null))>:218]
+  66.12 WidgetRenderer_Default[218] L Recorded duet widget view for: 31082CD6-D3EA-4E40-B4B2-DB467BDAB332::com.apple.weather.widget::com.apple.weather
+  67.05 WidgetRenderer_Default[218] L Update skipped for [app<com.apple.chrono.WidgetRenderer-Default((null))>:218]
+  67.43 extensionkitservice[223] L Initializing connection
+  67.43 extensionkitservice[223] L Removing all cached process handles
+  67.43 extensionkitservice[223] L initializing domain XPCService
+  67.43 extensionkitservice[223] L Sending handshake request attempt #1 to server
+  67.43 extensionkitservice[223] L Creating connection to com.apple.runningboard
+  67.43 extensionkitservice[223] L [0x100baf6a0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+  67.43 extensionkitservice[223] L automatic bootstrapping is complete
+  67.43 extensionkitservice[223] L [0x100bae6a0] activating connection: mach=false listener=true peer=false name=com.apple.extensionkitservice
+  67.43 extensionkitservice[223] L [0x100baa160] activating connection: mach=false listener=false peer=true name=com.apple.extensionkitservice.peer[222].0x100baa160
+  67.44 extensionkitservice[223] L Starting XPC listener for connection request from '222'
+  67.44 extensionkitservice[223] L [0x100bb3190] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+  67.44 extensionkitservice[223] L [0x1014c4200] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon.system
+  67.44 extensionkitservice[223] L [0x1014c4000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+  67.44 extensionkitservice[223] L Handshake succeeded
+  67.44 extensionkitservice[223] L Identity resolved as xpcservice<com.apple.extensionkitservice([osservice<com.apple.linkd>:222])>{vt hash: 0}:223
+  67.44 extensionkitservice[223] L Configuring RBSLaunchContext for extension: `<private>`
+  67.44 extensionkitservice[223] L Sending launch request: <RBSLaunchRequest| xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:222])>{vt hash: 25
++ 8932905}; "Launching extension com.apple.ShortcutsActions.ShortcutsTopHitsExtension(7F2B3519-5903-40EB-811D-5EEC9F06A078 for host 222">
+  67.45 extensionkitservice[223] L Received launch request response: <No Error>
+  67.45 extensionkitservice[223] L Starting death monitoring for handle <private>
+  67.46 extensionkitservice[223] L Subscribing to death of process 224
+  67.46 extensionkitservice[223] L Acquiring assertion: <RBSAssertionDescriptor| "Taking assertion for pid 224" ID:(null) target:224>
+  67.50 ShortcutsTopHitsExtensio[224] L Extension `/System/Library/CoreServices/ShortcutsActions.app/Extensions/ShortcutsTopHitsExtension.appex/ShortcutsTopHitsExtension` of type: `1` laun
++ ched.
+  67.51 ShortcutsTopHitsExtensio[224] L Identity resolved as xpcservice<com.apple.ShortcutsActions.ShortcutsTopHitsExtension([osservice<com.apple.linkd>:222])>{vt hash: 258932905}
+  67.58 ShortcutsTopHitsExtensio[224] L [0x1006b4ff0] activating connection: mach=false listener=true peer=false name=com.apple.ShortcutsActions.ShortcutsTopHitsExtension
+  67.59 ShortcutsTopHitsExtensio[224] L [0x1006b5130] activating connection: mach=false listener=false peer=true name=com.apple.ShortcutsActions.ShortcutsTopHitsExtension.peer[222].0x1006b
++ 5130
+  69.99 pkd[189] L Ready plugins received as euid = 0, uid = 0, personaid = 200, type = SYSTEM_PROXY, name = <private>
+  70.02 pkd[189] L <PKDXpcClient: 0x100df09e0> new client pid 211 [<private>]
+  70.02 pkd[189] L [0x110278dc0] activating connection: mach=false listener=false peer=true name=com.apple.pluginkit.pkd.peer[211].0x110278dc0
+  70.09 pkd[189] L [d <private>] [u 8D74832D-E942-4595-99EB-CC90900B796E] [com.apple.quicklook.extension.previewUI(<private>)] Created plugin
+  70.10 pkd[189] L [u 00DAE2F9-3178-4BD4-A835-F4EE05ECA16D] [com.apple.PassKit.PassKitSpotlightIndexExtension(<private>)] assigning plug-in to [plugin] sandbox
+  70.10 pkd[189] L vproc manager: [(null)], in special session: 0
+  70.11 pkd[189] L [d <private>] [u 7CB85086-0337-41A4-9792-7E396C6647E9] [com.apple.NetworkExtension.IKEv2Provider(<private>)] Created plugin
+  70.14 pkd[189] L Cache loaded with 5688 pre-cached in CacheData and 37 items in CacheExtra.
+  70.15 pkd[189] L personas supported: 1
+  70.20 pkd[189] L [d <private>] [u EFE93462-F4F9-4348-AA56-1DA1DCA9F28F] [<private>(<private>)] Created plugin
+  70.24 pkd[189] L [d <private>] [u 7BB2BD2B-B19B-441C-803D-4AD330DC07AB] [com.apple.mobileslideshow.photo-picker(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/Mo
++ bileSlideShow.app/PlugIns/PhotoPicker.appex]: plug-ins outside containing apps must be in /System.
+  70.26 pkd[189] L [d <private>] [u 0295016F-38DF-4A9C-A9A4-579599141E36] [com.apple.mobileslideshow.photospicker(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/Mo
++ bileSlideShow.app/PlugIns/PhotosPicker.appex]: plug-ins outside containing apps must be in /System.
+  70.28 pkd[189] L [d <private>] [u AE174F53-9216-4B27-A4BA-679717EFD68B] [com.apple.HomeAI.HomeAIDESExtension(<private>)] Created plugin
+  70.30 pkd[189] L got new generation ID: 1, flushing cache
+  70.31 pkd[189] L [0x110279680] activating connection: mach=true listener=false peer=false name=com.apple.mobile.keybagd.UserManager.xpc
+  70.33 pkd[189] L [d <private>] [u 303B8B13-E4B3-42D0-B69D-B909D97F4A46] [com.apple.NLPLearner.QuickTypePFLExtension(<private>)] Created plugin
+  70.33 pkd[189] L [0x1102797c0] activating connection: mach=true listener=false peer=false name=com.apple.mobile.usermanagerd.xpc
+  70.34 pkd[189] L [d <private>] [u 21041C1F-BCBC-47D8-ADFD-8DC2EECF09E0] [com.apple.MarkupUI.MarkupPrivateExtension(<private>)] Created plugin
+  70.36 pkd[189] L [d <private>] [u 4FB34F14-824A-4140-877B-FC723B2491CA] [<private>(<private>)] Created plugin
+  70.37 pkd[189] L [d <private>] [u 640DED46-430C-4840-8A94-575E6ABB2EE5] [com.apple.AuthKitUI.AKSecondFactorEntryAlert(<private>)] Created plugin
+  70.38 pkd[189] L [d <private>] [u ADCF0C62-C1C2-41C6-B69C-8AF45D408965] [com.apple.FocusSettingsUI.UserNotificationExtension(<private>)] Created plugin
+  70.38 pkd[189] L [d <private>] [u 9BC91544-21EB-4866-9BDC-36DC01511A0D] [<private>(<private>)] Created plugin
+  70.38 pkd[189] L [d <private>] [u 5482DEA3-D5CD-4D1E-BCDC-00B9DAACCDDF] [com.apple.Sharing.AirDropAlertUI(<private>)] Created plugin
+  70.38 pkd[189] L [d <private>] [u 5E074F4F-6768-4E4B-8991-1B1B87370488] [com.apple.corelocation.CoreLocationRepromptAlwaysAuthPromptPlugin(<private>)] Created plugin
+  70.40 pkd[189] L [0x1102797c0] invalidated because the current process cancelled the connecl0 èÅÅ/k¸â;-TENS	   121035042 ÿÿÿÿ    l0 èÇÇ/kF{L.TENS	   121035042 ÿÿÿÿ    l0   ll2kýã!TENS	   200284993 ÿÿÿÿ    
+  70.46 pkd[189] L [d <private>] [u C3F982A3-62EB-41E4-92A9-922998EF4971] [com.apple.corelocation.CoreLocationVanillaWhenInUseAuthPromptPlugin(<private>)] Created plugin
+  70.48 pkd[189] L [d <private>] [u 0A80BFD2-4178-48E0-A92A-FA4EF1DBED30] [com.apple.corelocation.CoreLocationTemporaryPreciseAuthPromptPlugin(<private>)] Created plugin
+  70.50 pkd[189] L [d <private>] [u 78A55F73-28A1-4EEF-A763-99E536AC14B4] [com.apple.AuthKitUI.AKLocationSignInAlert(<private>)] Created plugin
+  70.52 pkd[189] L [d <private>] [u A4BC4438-6B94-4C61-B600-B0F2300030AA] [com.apple.mobileslideshow.DestructiveChangeConfirmation(<private>)] rejecting; Ignoring mis-configured plugin at 
++ [/Applications/MobileSlideShow.app/PlugIns/PhotosDestructiveChangeConfirmation.appex]: plug-ins outside containing apps must be in /System.
+  70.53 pkd[189] L [d <private>] [u 7228A98B-7F21-4843-9B45-EA65E74B8F5B] [com.apple.AuthKitUI.AKSecondFactorAlert(<private>)] Created plugin
+  70.53 pkd[189] L [0x11027a440] activating connection: mach=true listener=false peer=false name=com.apple.mobile.usermanagerd.xpc
+  70.54 pkd[189] L [d <private>] [u 52902A67-A62F-44A5-9708-55D912E685D6] [com.apple.susuiservice.SUSUInstallAlertCFUserNotificationUIExtension(<private>)] rejecting; Ignoring mis-configur
++ ed plugin at [/Applications/SoftwareUpdateUIService.app/PlugIns/SUSUInstallAlertCFUserNotificationUIExtension.appex]: plug-ins outside containing apps must be in /System.
+  70.54 pkd[189] L [d <private>] [u E9C5EB91-9F7D-4C98-8B59-C67632B8F102] [<private>(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications/MobileSlideShow.app/PlugIns/Pho
++ tosTCCNotificationExtension.appex]: plug-ins outside containing apps must be in /System.
+  70.55 pkd[189] L [d <private>] [u 68E47379-52D2-47E2-BAE9-E873730529C1] [com.apple.susuiservice.SUSUIVerifyingAlertCFUserNotificationUIExtension(<private>)] rejecting; Ignoring mis-confi
++ gured plugin at [/Applications/SoftwareUpdateUIService.app/PlugIns/SUSUIVerifyingAlertCFUserNotificationUIExtension.appex]: plug-ins outside containing apps must be in /System.
+  70.56 pkd[189] L [d <private>] [u 27469289-4A53-4542-9EF3-7094BD730459] [com.apple.UserActivity.UASharedPasteboardiOSUI(<private>)] Created plugin
+  70.56 pkd[189] L [d <private>] [u B3B61D66-2CE7-436A-9F8B-6881343CE299] [com.apple.IOAccessoryManagerFramework.WetNotification(<private>)] Created plugin
+  70.62 pkd[189] L [d <private>] [u 279DF571-C975-4EF1-B071-E05AE70DC6E0] [com.apple.siri.InferredHelpfulness.SiriInferredHelpfulnessPlugin(<private>)] Created plugin
+  70.65 pkd[189] L [0x11027a440] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  70.65 pkd[189] L [d <private>] [u 7A0AE5BB-5209-46DA-8139-7122B2939E76] [<private>(<private>)] Created plugin
+  70.96 pkd[189] L [0x11027abc0] activating connection: mach=true listener=false peer=false name=com.apple.mobile.usermanagerd.xpc
+  71.14 pkd[189] L [0x11027abc0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  71.17 pkd[189] L [d <private>] [u 33150EC9-E961-4604-866A-EA99245DCC7F] [com.apple.CoreCDPUI.localSecretPrompt(<private>)] Created plugin
+  71.18 pkd[189] L [d <private>] [u 77D0F74F-3E89-4D34-A1FA-64D8C322786F] [com.apple.CloudDocsUI.DocumentPicker(<private>)] Created plugin
+  71.21 pkd[189] L [d <private>] [u BEA8625D-5DA6-4E1D-B19F-BB939E23CDE8] [com.apple.awd.AWDDiagnosticExtension(<private>)] Created plugin
+  71.21 pkd[189] L [d <private>] [u B5FBAC69-7BC7-4F80-8541-56AFF8E31681] [com.apple.AuthKit.AKDiagnosticExtension(<private>)] Created plugin
+  71.22 pkd[189] L [d <private>] [u AC04BB1B-7888-446B-B753-588E6DFEE798] [com.apple.HealthAlgorithms.CycleTrackingDiagnosticExtension(<private>)] Created plugin
+  71.22 pkd[189] L [0x11027abc0] activating connection: mach=true listener=false peer=false name=com.apple.mobile.usermanagerd.xpc
+  71.22 pkd[189] L [d <private>] [u 8439D2B0-E8EB-448A-9874-ADF3958A710E] [<private>(<private>)] Created plugin
+  71.23 pkd[189] L [d <private>] [u 27286C11-936D-4BA7-BE71-8230E7798075] [com.apple.CFNetwork.DiagnosticExtension(<private>)] Created plugin
+  71.24 pkd[189] L [d <private>] [u A286C1C4-5184-4216-9C00-A15D7A2D3A24] [com.apple.BacklightServices.BacklightDiagnostics(<private>)] Created plugin
+  71.24 pkd[189] L [d <private>] [u 06AED710-2A2D-4317-A0DB-55AC27831041] [com.apple.BiometricKit.BioLogDiagnostic(<private>)] Created plugin
+  71.27 pkd[189] L [d <private>] [u 47ECFF52-C4CB-4252-935D-1E16C60EA921] [com.apple.DiagnosticExtensions.DataAccess(<private>)] Created plugin
+  71.27 pkd[189] L [d <private>] [u E5D852EE-61A0-48B1-BA7D-732983C55564] [com.apple.DiagnosticExtensions.Keyboard(<private>)] Created plugin
+  71.28 pkd[189] L [d <private>] [u 3CD20CCE-ABBA-43B1-AD51-80B7C74A59B6] [com.apple.DiagnosticExtensions.CrashLogs(<private>)] Created plugin
+  71.29 pkd[189] L [d <private>] [u 4EDD5352-462B-4FA1-A679-137C04ACB2A0] [com.apple.Diagnostics.diagnosticextension(<private>)] rejecting; Ignoring mis-configured plugin at [/Applications
++ /Diagnostics.app/PlugIns/com.apple.Diagnostics.diagnosticextension.appex]: plug-ins outside containing apps must be in /System.
+  71.31 pkd[189] L [d <private>] [u 994E3375-7133-4C97-A1E9-E0D059D61B67] [com.apple.DiagnosticExtensions.VisualVoiceMail(<private>)] Created plugin
+  71.31 pkd[189] L [0x11027abc0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+  71.31 pkd[189] L [d <private>] [u F346BE9B-DDB7-4282-A7BC-81C88CB09802] [com.apple.PowerlogCore.DEPowerlogEPL(<private>)] Created plugin
+  71.32 pkd[189] L [d <private>] [u EB2FE4F2-E9C6-41DF-A549-46512B884F1E] [com.apple.DiagnosticExtensions.CoreLocation(<private>)] Created plugin
+  71.33 pkd[189] L [d <private>] [u C4315A67-9B3E-4695-ADE7-FDB6AF7FAB2E] [<private>(<private>)] Created plugin
+  71.34 pkd[189] L [d <private>] [u E9F2E65B-AF20-43C2-9AD4-50AD74F102BF] [com.apple.DiagnosticExtensions.audio(<private>)] Created plugin
+  71.34 pkd[189] L [d <private>] [u 559F6E1E-3D12-4B82-A89E-8B0EE3C72C7E] [<private>(<private>)] Created plugin
+  71.35 pkd[189] L [d <private>] [u 3C96A723-A99C-44C5-A533-E8774EA3845B] [com.apple.DiagnosticExtensions.shortcuts(<private>)] Created plugin
+  71.35 pkd[189] L [d <private>] [u 61B3E2E5-F50C-4854-9784-C42084398E1F] [<private>(<private>)] Created plugin
+  71.36 pkd[189] L [d <private>] [u BF70DD8A-1338-4F2A-AADB-8E02FFC5639F] [<private>(<private>)] Created plugin
+  71.36 pkd[189] L [d <private>] [u A59CBA95-03E9-4FB5-AE7A-D1680F3FC0CC] [com.apple.DiagnosticExtensions.TypologyDiagnosticExtension(<private>)] Created plugin
+  71.36 pkd[189] L [d <private>] [u 7DFF6401-22DC-43C6-98AB-8147E990E3BE] [com.apple.HealthKit.HealthDiagnosticExtension(<private>)] Created plugin
+  71.37 pkd[189] L [d <private>] [u BB15D9B9-BC9F-4E65-B7C3-01113D351BDD] [com.apple.ClassKit.diagnosticextension(<private>)] Created plugin
+  71.38 pkd[189] L [d <private>] [u E2D45D45-43E2-4FAD-B9E3-0FE090C48B59] [com.apple.DiagnosticExtensions.BluetoothABCDE(<private>)] Created plugin
+  71.38 pkd[189] L [d <private>] [u F848F715-7ADB-4BF4-9462-A1C39A318623] [<private>(<private>)] Created plugin
+  71.39 pkd[189] L [d <private>] [u C8BA115F-35A2-48F1-916F-E451BBD9971C] [com.apple.DiagnosticExtensions.BluetoothHeadset(<private>)] Created plugin
+  71.39 pkd[189] L Got userPersonaAttributes: <private>
+  71.39 pkd[189] L Created system persona: <private>
+  71.39 pkd[189] L Created personal persona: <private>
+  71.39 pkd[189] L Fetched bundle ID list for <E1666F6E-6DB3-480C-9A13-B55E5AE9D2C5>: (     "com.apple.mobilenotes",     "com.apple.Preferences",     "com.apple.siri",     "com.apple.mobil
++ email",     "com.apple.DocumentsApp",     "com.apple.CloudKit.ShareBear" )
+  71.39 pkd[189] L Fetched bundle ID list for <(null)>: (     "com.apple.mobilenotes",     "com.apple.mobilecal" )
+  71.39 pkd[189] L [u 00DAE2F9-3178-4BD4-A835-F4EE05ECA16D] [com.apple.PassKit.PassKitSpotlightIndexExtension(<private>)] assigning to persona ID 1000 since it has no containing bundle
+  71.39 pkd[189] L [d <private>] [u 8B916C6C-6081-41C2-928B-88CB01AF010F] [com.apple.DiagnosticExtensions.Sandbox(<private>)] Created plugin
+  71.39 pkd[189] L [d <private>] [u E7111B92-EBF4-4DED-B6C2-B3BD2B67C07D] [com.apple.DiagnosticExtensions.Nearbyd(<private>)] Created plugin
+  71.40 pkd[189] L [d <private>] [u 9EB689C4-249F-4DC5-8207-AEE675140D18] [com.apple.DiagnosticExtensions.Cellular(<private>)] Created plugin
+  71.40 pkd[189] L [d <private>] [u 1D62AAAD-F285-471E-B865-B3A5478F2171] [com.apple.MobileBackup.framework.DiagnosticExtension(<private>)] Created plugin
+  71.40 pkd[189] L [d <private>] [u 3C42950A-44E6-46A1-941B-A7B8D37F5606] [<private>(<private>)] Created plugin
+  71.41 pkd[189] L [d <private>] [u 63E1FB31-E25F-4AEC-BE6F-522E2C05324B] [com.apple.DiagnosticExtensions.Telephony(<private>)] Created plugin
+  71.41 pkd[189] L [d <private>] [u D1B38590-C958-427B-8D7B-D39010A6D945] [com.apple.DiagnosticExtensions.tailspin(<private>)] Created plugin
+  71.42 pkd[189] L Initializing connection
+  71.42 pkd[189] L Removing all cached process handles
+  71.42 pkd[189] L Sending handshake request attempt #1 to server
+  71.42 pkd[189] L Creating connection to com.apple.runningboard
+  71.42 pkd[189] L [0x110040400] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+  71.44 pkd[189] L [d <private>] [u B03CDC8D-C5CF-4BB4-BBDC-E30DE1B8276A] [<private>(<private>)] Created plugin
+  71.46 pkd[189] L [d <private>] [u 9460AF42-1308-4804-AC83-36A0D4B84A62] [com.apple.DiagnosticExtensions.sysdiagnose(<private>)] Created plugin
+  72.66 PassKitSpotlightIndexExt[244] L Extension `/System/Library/Frameworks/PassKit.framework/PlugIns/PassKitSpotlightIndexExtension.appex/PassKitSpotlightIndexExtension` of type: `(null
++ )` launched.
+  72.66 PassKitSpotlightIndexExt[244] L setting extensionPointPlatform: 2
+  72.68 PassKitSpotlightIndexExt[244] L Identity resolved as xpcservice<com.apple.PassKit.PassKitSpotlightIndexExtension([osservice<com.apple.searchd>:178])>{vt hash: 0}
+  72.68 PassKitSpotlightIndexExt[244] L Bootstrapping; external subsystem [CSExtension_PKSubsystem] initializing
+  72.68 PassKitSpotlightIndexExt[244] L [0x1018e0000] activating connection: mach=false listener=true peer=false name=com.apple.PassKit.PassKitSpotlightIndexExtension
+  73.47 PassKitSpotlightIndexExt[244] L [0x1018e0140] activating connection: mach=false listener=false peer=true name=com.apple.PassKit.PassKitSpotlightIndexExtension.peer[178].0x1018e0140
+  73.47 PassKitSpotlightIndexExt[244] L com.apple.PassKit.PassKitSpotlightIndexExtension: will be managed by runningboard
+  73.50 PassKitSpotlightIndexExt[244] L [u FDB09085-EAC4-43D1-9721-E178078719CC] [com.apple.PassKit.PassKitSpotlightIndexExtension(<private>)] Set sole personality.
+  73.50 PassKitSpotlightIndexExt[244] L Class EXGetExtensionContextVendorClass(void) returning EXConcreteExtensionContextVendor
+  73.53 PassKitSpotlightIndexExt[244] L [0x1018e03c0] activating connection: mach=true listener=true peer=false name=com.apple.PassKit.PassKitSpotlightIndexExtension.apple-extension-servic
++ e
+  73.57 PassKitSpotlightIndexExt[244] L Class EXGetExtensionClass(void) returning EXConcreteExtension
+  73.60 PassKitSpotlightIndexExt[244] L [u FDB09085-EAC4-43D1-9721-E178078719CC] [com.apple.PassKit.PassKitSpotlightIndexExtension(<private>)] Begin using received as euid = 501, uid = 501
++ , personaid = 1000, type = DEFAULT, name = <private>
+  73.78 PassKitSpotlightIndexExt[244] L [0x100e5d040] activating connection: mach=false listener=false peer=true name=com.apple.PassKit.PassKitSpotlightIndexExtension.apple-extension-servi
++ ce.peer[178].0x100e5d040
+  73.80 PassKitSpotlightIndexExt[244] L Class EXGetExtensionContextInternalClass(void) returning EXExtensionContextImplementation
+  73.93 PassKitSpotlightIndexExt[244] L [CSJob] Extension will perform job: <private>, index: <private>, handler: <private>
+  83.01 diagnosticextensionsd[246] L   Failed to build remote object for listener: com.apple.diagnosticextensionsd
+rows full
+stream: callbacks 168273 errors 1 logs 157451 matched 22361 kept 845 capped 4684 repeats 16831 rows 999
+MG arm64: bool 1 copy 1
+MG trying ProductType (bool)

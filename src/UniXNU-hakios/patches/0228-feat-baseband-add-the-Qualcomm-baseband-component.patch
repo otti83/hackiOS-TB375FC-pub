@@ -1,0 +1,76 @@
+From c315cf509f66d7c2ed72398af1b8faac3edd8bea Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Tue, 3 Nov 2026 03:25:24 +0800
+Subject: [PATCH 228/319] feat(baseband): add the Qualcomm baseband component
+
+---
+ .gitmodules                    |  3 +++
+ components.toml                | 20 ++++++++++++++++++++
+ drivers/QcomBaseband           |  1 +
+ scripts/build-qcom-baseband.py |  7 +++++++
+ 4 files changed, 31 insertions(+)
+ create mode 160000 drivers/QcomBaseband
+ create mode 100644 scripts/build-qcom-baseband.py
+
+diff --git a/.gitmodules b/.gitmodules
+index dff2ced..4ae1ae6 100644
+--- a/.gitmodules
++++ b/.gitmodules
+@@ -55,3 +55,6 @@
+ [submodule "kits/VerifiedRoot"]
+ 	path = kits/VerifiedRoot
+ 	url = https://github.com/UniXNU/VerifiedRoot.git
++[submodule "drivers/QcomBaseband"]
++	path = drivers/QcomBaseband
++	url = https://github.com/UniXNU/QcomBaseband.git
+diff --git a/components.toml b/components.toml
+index 04aa89b..461700c 100644
+--- a/components.toml
++++ b/components.toml
+@@ -510,3 +510,23 @@ runtime_identifiers = ["ShengPreflight"]
+ build_stage = "firmware"
+ build = []
+ outputs = []
++
++component
++id = "QcomBaseband"
++repository_id = 1443386546
++kind = "driver"
++function = "Qualcomm baseband IOKit bridge, QMUX/QRTR and IPA v4.2"
++scope = "modem"
++repository = "https://github.com/UniXNU/QcomBaseband.git"
++revision = "ca1d7998706f8738c2cf49d4e1e5b73e316fd2b0"
++path = "drivers/QcomBaseband"
++hardware = ["Qualcomm QMI over QRTR", "SC7180 IPA v4.2 reference"]
++os_abi = ["ipados-17.7.11-21H461 AppleBaseband IOUserClient"]
++board_dependencies = ["modem power and firmware boot", "GLINK/QRTR transport and rmtfs", "DMA and EFS/NV storage", "cellular ADT and firmware packaging"]
++verified_devices = []
++dependencies = []
++source_files = ["baseband/coachz_baseband.cpp", "baseband/QcomBaseband.h", "ipa/coachz_ipa_kernel.h", "platform/coachz/coachz_modem.c"]
++runtime_identifiers = ["AppleBaseband", "AppleBasebandPCIControl", "AppleBasebandPCIInterface", "AppleIPAppender", "AppleBasebandPCIMAVPDPManager", "coachz_baseband_configure", "coachz_modem_configure"]
++build_stage = "kernel"
++build = ["build-qcom-baseband.py"]
++outputs = ["build/qcom-baseband/libQcomBaseband.a"]
+diff --git a/drivers/QcomBaseband b/drivers/QcomBaseband
+new file mode 160000
+index 0000000..ca1d799
+--- /dev/null
++++ b/drivers/QcomBaseband
+@@ -0,0 +1 @@
++Subproject commit ca1d7998706f8738c2cf49d4e1e5b73e316fd2b0
+diff --git a/scripts/build-qcom-baseband.py b/scripts/build-qcom-baseband.py
+new file mode 100644
+index 0000000..92a1c8c
+--- /dev/null
++++ b/scripts/build-qcom-baseband.py
+@@ -0,0 +1,7 @@
++#!/usr/bin/env python3
++"""Build the selected Qualcomm baseband component with the target XNU records."""
++from pathlib import Path
++import subprocess
++import sys
++ROOT = Path(__file__).resolve().parents[1]
++raise SystemExit(subprocess.call([sys.executable, str(ROOT / 'drivers/QcomBaseband/scripts/build.py'), '--tree', str(ROOT), *sys.argv[1:]]))
+-- 
+2.43.0
+

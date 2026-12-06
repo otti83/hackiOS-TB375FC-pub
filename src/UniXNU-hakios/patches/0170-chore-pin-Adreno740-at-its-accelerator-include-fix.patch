@@ -1,0 +1,19 @@
+From e95ec554ac875dedd2863a26058740686aa09789 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 10:11:18 +0800
+Subject: [PATCH 170/319] chore: pin Adreno740 at its accelerator include fix
+
+---
+ drivers/Adreno740 | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index 149ef6d..a9a2cbb 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit 149ef6d8ac1ea050918c42eb030024a5d623c9fd
++Subproject commit a9a2cbb43b89d672e2921e19721a6438b738b17f
+-- 
+2.43.0
+

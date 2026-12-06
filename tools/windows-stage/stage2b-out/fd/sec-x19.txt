@@ -1,0 +1,121 @@
+== FD /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/SILICIUM_UEFI-2b-alpha.fd; SEC .text RVA 0x1000..0xa0e8 = FD offsets (TE, base 0x40000000); 193 symbols from the map
+== Sec.efi .text (RVA 0x1000, 37096 bytes) vs the FD at the same offsets: 1 words differ (relocated absolute addresses: the FD is rebased to 0x40000000)
+PASS FD offset 0 is "b 0xa038" = _ModuleEntryPoint (the loader enters the FD at 0x40000000 with x0 = the tree)
+== functions that write x19: 39 of 176
+   SecEntry                                 writes 31, saves 2 (first 0x40001050 < first write 0x40001074: True), restores before every ret: True -> AAPCS-clean
+   CacheRangeOperation                      writes 1, saves 1 (first 0x40002b34 < first write 0x40002b48: True), restores before every ret: True -> AAPCS-clean
+   InvalidateDataCacheRange                 writes 1, saves 1 (first 0x40002b80 < first write 0x40002b8c: True), restores before every ret: True -> AAPCS-clean
+   SecLogOverlay                            writes 1, saves 1 (first 0x40002cd8 < first write 0x40002cf8: True), restores before every ret: True -> AAPCS-clean
+   RamoopsAppend                            writes 2, saves 1 (first 0x40003134 < first write 0x40003158: True), restores before every ret: True -> AAPCS-clean
+   CreateHob                                writes 1, saves 1 (first 0x40003204 < first write 0x40003214: True), restores before every ret: True -> AAPCS-clean
+   BuildFvHob                               writes 1, saves 1 (first 0x40003270 < first write 0x4000327c: True), restores before every ret: True -> AAPCS-clean
+   GetFirstGuidHob                          writes 1, saves 1 (first 0x40003320 < first write 0x4000332c: True), restores before every ret: True -> AAPCS-clean
+   BuildGuidDataHob                         writes 1, saves 1 (first 0x40003378 < first write 0x4000338c: True), restores before every ret: True -> AAPCS-clean
+   BuildMemoryAllocationHob                 writes 1, saves 1 (first 0x40003408 < first write 0x40003418: True), restores before every ret: True -> AAPCS-clean
+   LocateMemoryRegionByName                 writes 4, saves 1 (first 0x400034a4 < first write 0x400034c0: True), restores before every ret: True -> AAPCS-clean
+   AsciiStrCmp                              writes 2, saves 1 (first 0x40003760 < first write 0x4000376c: True), restores before every ret: True -> AAPCS-clean
+   CopyGuid                                 writes 1, saves 1 (first 0x400038b8 < first write 0x400038cc: True), restores before every ret: True -> AAPCS-clean
+   CompareGuid                              writes 1, saves 1 (first 0x40003904 < first write 0x40003914: True), restores before every ret: True -> AAPCS-clean
+   PeCoffLoaderGetImageInfo                 writes 1, saves 1 (first 0x40003b64 < first write 0x40003b88: True), restores before every ret: True -> AAPCS-clean
+   ArmLpa2Enabled                           writes 1, saves 1 (first 0x40004478 < first write 0x40004488: True), restores before every ret: True -> AAPCS-clean
+   UpdateRegionMappingRecursive             writes 1, saves 1 (first 0x400044e0 < first write 0x4000451c: True), restores before every ret: True -> AAPCS-clean
+   FreePageTablesRecursive                  writes 1, saves 1 (first 0x40004810 < first write 0x4000484c: True), restores before every ret: True -> AAPCS-clean
+   LzmaGuidedSectionGetInfo                 writes 1, saves 1 (first 0x400048f4 < first write 0x40004910: True), restores before every ret: True -> AAPCS-clean
+   LzmaGuidedSectionExtraction              writes 1, saves 1 (first 0x40004aac < first write 0x40004ad4: True), restores before every ret: True -> AAPCS-clean
+   FfsProcessSection                        writes 1, saves 1 (first 0x40004c1c < first write 0x40004c40: True), restores before every ret: True -> AAPCS-clean
+   FfsGetVolumeInfo                         writes 1, saves 1 (first 0x40005480 < first write 0x400054a0: True), restores before every ret: True -> AAPCS-clean
+   FfsAnyFvFindFirstFile                    writes 1, saves 1 (first 0x40005530 < first write 0x4000554c: True), restores before every ret: True -> AAPCS-clean
+   AllocatePages                            writes 1, saves 1 (first 0x40005768 < first write 0x40005780: True), restores before every ret: True -> AAPCS-clean
+   AllocatePool                             writes 1, saves 1 (first 0x400057c0 < first write 0x400057cc: True), restores before every ret: True -> AAPCS-clean
+   GetMemoryMap                             writes 1, saves 1 (first 0x400057f0 < first write 0x40005840: True), restores before every ret: True -> AAPCS-clean
+   BasePrintLibSPrintMarker                 writes 25, saves 1 (first 0x40005904 < first write 0x40005938: True), restores before every ret: True -> AAPCS-clean
+   ReadUnaligned32                          writes 1, saves 1 (first 0x40006684 < first write 0x40006694: True), restores before every ret: True -> AAPCS-clean
+   WriteUnaligned32                         writes 1, saves 1 (first 0x400066d8 < first write 0x400066e8: True), restores before every ret: True -> AAPCS-clean
+   ReadUnaligned64                          writes 1, saves 1 (first 0x40006730 < first write 0x40006740: True), restores before every ret: True -> AAPCS-clean
+   WriteUnaligned64                         writes 1, saves 1 (first 0x40006784 < first write 0x40006798: True), restores before every ret: True -> AAPCS-clean
+   LzmaUefiDecompress                       writes 4, saves 1 (first 0x400068a8 < first write 0x400068d8: True), restores before every ret: True -> AAPCS-clean
+   FillBuf                                  writes 1, saves 1 (first 0x40006c30 < first write 0x40006c3c: True), restores before every ret: True -> AAPCS-clean
+   GetBits                                  writes 1, saves 1 (first 0x40006cd8 < first write 0x40006cf0: True), restores before every ret: True -> AAPCS-clean
+   MakeTable                                writes 1, saves 1 (first 0x40006d08 < first write 0x40006d30: True), restores before every ret: True -> AAPCS-clean
+   ReadPTLen                                writes 1, saves 1 (first 0x40006fcc < first write 0x40006fe8: True), restores before every ret: True -> AAPCS-clean
+   QuickSort                                writes 1, saves 1 (first 0x40007174 < first write 0x40007190: True), restores before every ret: True -> AAPCS-clean
+   LzmaDec_DecodeReal2                      writes 1, saves 1 (first 0x40007988 < first write 0x400079b0: True), restores before every ret: True -> AAPCS-clean
+   _ModuleEntryPoint                        writes 1, saves 0 (first 0x0 < first write 0x4000a038: False), restores before every ret: True -> NOT CLEAN
+== _ModuleEntryPoint and MainEntryPoint (its tail, up to "blr x9" = SecEntry) as they are in the FD:
+   0x4000a038: mov x19, x0
+   0x4000a03c: bl 0x40008f78 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x7f78>
+   0x4000a040: mrs x0, CurrentEL
+   0x4000a044: cmp x0, #0x8
+   0x4000a048: b.gt 0x4000a048 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9048>
+   0x4000a04c: b.eq 0x4000a064 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9064>
+   0x4000a050: cbnz x0, 0x4000a058 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9058>
+   0x4000a054: b 0x4000a054 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9054>
+   0x4000a058: mrs x0, SCTLR_EL1
+   0x4000a05c: orr x0, x0, #0x800000
+   0x4000a060: msr SCTLR_EL1, x0
+   0x4000a064: nop 
+   0x4000a068: bl 0x400088f0 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x78f0>
+   0x4000a06c: mrs x0, CurrentEL
+   0x4000a070: cmp x0, #0x8
+   0x4000a074: b.gt 0x4000a074 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9074>
+   0x4000a078: b.eq 0x4000a08c <_binary__tmp_tmpfgscqfb4_s_bin_start+0x908c>
+   0x4000a07c: cbnz x0, 0x4000a084 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9084>
+   0x4000a080: b 0x4000a080 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9080>
+   0x4000a084: bl 0x4000a000 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9000>
+   0x4000a088: b 0x4000a094 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9094>
+   0x4000a08c: bl 0x4000a008 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9008>
+   0x4000a090: b 0x4000a094 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x9094>
+   0x4000a094: movz x3, #0x0, lsl #48
+   0x4000a098: movk x3, #0x0, lsl #32
+   0x4000a09c: movk x3, #0x4080, lsl #16
+   0x4000a0a0: movk x3, #0x0
+   0x4000a0a4: mov x4, #0x40000
+   0x4000a0a8: movk x4, #0x0
+   0x4000a0ac: add x5, x3, x4
+   0x4000a0b0: mov sp, x5
+   0x4000a0b4: mov x6, xzr
+   0x4000a0b8: stp x6, x6, [x3], #0x10
+   0x4000a0bc: cmp x3, x5
+   0x4000a0c0: b.lt 0x4000a0b8 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x90b8>
+   0x4000a0c4: mov x0, x3
+   0x4000a0c8: mov x1, x4
+   0x4000a0cc: mov x2, x19
+   0x4000a0d0: ldr x9, 0x4000a0e0 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x90e0>
+   0x4000a0d4: mov x29, xzr
+   0x4000a0d8: blr x9
+   0x4000a0dc: udf #0x0
+   0x4000a0e0: <unknown> 
+   0x4000a0e4: udf #0x0
+PASS the first instruction of SEC is "mov x19, x0"
+PASS x19 goes to x2 (SecEntry's third argument) before "blr x9" at 0x4000a0d8
+== reached from _ModuleEntryPoint before SecEntry (bl/b): SetupExceptionLevel2, SetupExceptionLevel1, ArmWriteCpacr, ArmEnableVFP, PlatformAssemblyInitialize
+PASS MainEntryPoint does not touch x19 (21 instructions)
+PASS SetupExceptionLevel2 does not touch x19 (12 instructions)
+PASS SetupExceptionLevel1 does not touch x19 (2 instructions)
+PASS ArmWriteCpacr does not touch x19 (2 instructions)
+PASS ArmEnableVFP does not touch x19 (15 instructions)
+PASS PlatformAssemblyInitialize does not touch x19 (42 instructions)
+PASS _ModuleEntryPoint writes x19 only with its first instruction
+PASS SecEntry keeps EntryArg (x2) in x19: ['0x40001074']
+   BuildGuidDataHob call at 0x40001894: x1 = sp + [], w2 = 8: False, x0 from []
+   BuildGuidDataHob call at 0x40001964: x1 = sp + ['0x20'], w2 = 8: True, x0 from ['x23']
+   BuildGuidDataHob call at 0x40001a50: x1 = sp + ['0x28'], w2 = 8: False, x0 from []
+PASS exactly one BuildGuidDataHob(GUID, sp + K, 8) in SecEntry: [('0x40001964', '0x20')]
+   x23 set at 0x40001918/0x4000191c; other writes to it before the call: []
+PASS x23 = 0x4000e140: the GUID DAEE82E6-8090-4E72-BFB9-78C13CD4E359 (gSiliciumEntryArgHobGuid) in the FD
+   stores to [sp, #0x20] after the frame is set up: [('0x40001214', 'str', 'x19, [sp, #0x20]')]
+PASS the slot is written once, from x19, at 0x40001214, between "mov x19, x2" and the call
+PASS no instruction between 0x40001074 and the store writes x19 (calls there are AAPCS-clean, below)
+   addresses of stack objects at or below sp + 0x20 taken in SecEntry: [(1073748312, 'x1, sp, #0x20')]
+PASS no other stack object at or below sp + 0x20 has its address taken (nothing else can write the slot)
+   0x40001954: bl 0x40002bc0 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x1bc0>
+   0x40001958: add x1, sp, #0x20
+   0x4000195c: mov x0, x23
+   0x40001960: mov w2, #0x8
+   0x40001964: bl 0x40003378 <_binary__tmp_tmpfgscqfb4_s_bin_start+0x2378>
+   0x40001968: ldr x2, [sp, #0x20]
+   0x4000196c: adrp x1, 0x4000c000 <_binary__tmp_tmpfgscqfb4_s_bin_end+0x1f18>
+== functions reachable (bl/b) from SecEntry before the HOB: 69; with an indirect call (blr): CacheRangeOperation
+PASS every one of them is AAPCS-clean for x19 (saves before writing, restores before ret)
+PASS every function in SEC is AAPCS-clean for x19 (so indirect calls are covered too)
+== ALL PASSED

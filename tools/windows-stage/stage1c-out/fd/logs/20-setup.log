@@ -1,0 +1,21 @@
+patched Mu-Silicium/Platforms/Lenovo/tb375fcPkg/tb375fc.dsc
+appended SerialPortLib mapping to tb375fc.dsc
+patched Mu-Silicium/Platforms/Lenovo/tb375fcPkg/Library/MemoryMapLib/MemoryMapLib.c
+patched Mu-Silicium/Platforms/Lenovo/tb375fcPkg/Library/MemoryMapLib/MemoryMapLib.c
+patched Mu-Silicium/Silicon/MediaTek/MT6897Pkg/Library/PlatformSecLib/PlatformSecLib.inf
+patched Mu-Silicium/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+patched Mu-Silicium/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+patched Mu-Silicium/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+patched Mu-Silicium/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+patched tree/package/UniXNUPkg/Library/UniXNULib/Config.c
+patched tree/package/UniXNUPkg/Library/UniXNULib/Main.c
+== Sec.inf overrides in SiliciumPkg.dsc.inc (must not pin SerialPortLib):
+383:  SiliciumPkg/Sec/Sec.inf {
+384-    <LibraryClasses>
+385-      NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
+386-  }
+387-
+388-  #
+389-  # DXE Core
+/root/stage1c/work/Mu-Silicium/Mu_Basecore/MdePkg/Include/AArch64/AsmMacroLib.h:46:#define MOV32(Reg, Val)                             \
+/root/stage1c/work/Mu-Silicium/Mu_Basecore/MdePkg/Include/AArch64/AsmMacroLib.h:50:#define MOV64(Reg, Val)                             \

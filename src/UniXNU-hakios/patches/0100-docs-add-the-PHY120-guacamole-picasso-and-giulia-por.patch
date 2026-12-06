@@ -1,0 +1,381 @@
+From d9460ebbbf43dd7f21b0ef3f62e9437c35b2315c Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 03:36:31 +0800
+Subject: [PATCH 100/319] docs: add the PHY120, guacamole, picasso and giulia
+ ports
+
+---
+ docs/.vitepress/config.mts   |  8 +++++++
+ docs/devices/giulia.md       | 28 +++++++++++++++++++++++
+ docs/devices/guacamole.md    | 44 ++++++++++++++++++++++++++++++++++++
+ docs/devices/index.md        |  4 ++++
+ docs/devices/phy120.md       | 36 +++++++++++++++++++++++++++++
+ docs/devices/picasso.md      | 15 ++++++++++++
+ docs/zh/devices/giulia.md    | 28 +++++++++++++++++++++++
+ docs/zh/devices/guacamole.md | 44 ++++++++++++++++++++++++++++++++++++
+ docs/zh/devices/index.md     |  4 ++++
+ docs/zh/devices/phy120.md    | 36 +++++++++++++++++++++++++++++
+ docs/zh/devices/picasso.md   | 15 ++++++++++++
+ 11 files changed, 262 insertions(+)
+ create mode 100644 docs/devices/giulia.md
+ create mode 100644 docs/devices/guacamole.md
+ create mode 100644 docs/devices/phy120.md
+ create mode 100644 docs/devices/picasso.md
+ create mode 100644 docs/zh/devices/giulia.md
+ create mode 100644 docs/zh/devices/guacamole.md
+ create mode 100644 docs/zh/devices/phy120.md
+ create mode 100644 docs/zh/devices/picasso.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 26f9a2d..6af746c 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -136,6 +136,10 @@ export default withMermaid(defineConfig({
+                     { text: '小米平板 5（nabu）', link: '/zh/devices/nabu' },
+                     { text: 'Galaxy Tab A7 10.4（gta4l）', link: '/zh/devices/gta4l' },
+                     { text: '一加 13T（oneplus13t）', link: '/zh/devices/oneplus13t' },
++                    { text: 'OPPO Find X7 Ultra（PHY120）', link: '/zh/devices/phy120' },
++                    { text: '一加 7 Pro（guacamole）', link: '/zh/devices/guacamole' },
++                    { text: 'Redmi K30 5G（picasso）', link: '/zh/devices/picasso' },
++                    { text: '一加 Ace 5（giulia）', link: '/zh/devices/giulia' },
+                   ],
+                 },
+               ],
+@@ -312,6 +316,10 @@ export default withMermaid(defineConfig({
+                 { text: 'Xiaomi Pad 5 (nabu)', link: '/devices/nabu' },
+                 { text: 'Galaxy Tab A7 10.4 (gta4l)', link: '/devices/gta4l' },
+                 { text: 'OnePlus 13T (oneplus13t)', link: '/devices/oneplus13t' },
++                { text: 'OPPO Find X7 Ultra (PHY120)', link: '/devices/phy120' },
++                { text: 'OnePlus 7 Pro (guacamole)', link: '/devices/guacamole' },
++                { text: 'Redmi K30 5G (picasso)', link: '/devices/picasso' },
++                { text: 'OnePlus Ace 5 (giulia)', link: '/devices/giulia' },
+               ],
+             },
+           ],
+diff --git a/docs/devices/giulia.md b/docs/devices/giulia.md
+new file mode 100644
+index 0000000..53de6bb
+--- /dev/null
++++ b/docs/devices/giulia.md
+@@ -0,0 +1,28 @@
++# OnePlus Ace 5 (giulia)
++
++giulia is the OnePlus Ace 5 (PKG110) with the SM8650 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The kernel is a Darwin 22.6 / iOS 16 build.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-giulia](https://github.com/jasper2863/UniXNU-giulia) | [jasper2863](https://github.com/jasper2863) | GUI progress bar reached; installation service blocked |
++
++## State
++
++| Area | State |
++| --- | --- |
++| UEFI handoff and XNU memory initialization | works |
++| Platform drivers, CPU0 and SGI1 | works |
++| Native UFS read | works |
++| USB CDC debug serial | works |
++| HFSX root volume | read and write mount works |
++| `launchd` and system services | start |
++| GUI kernel | Apple logo and progress bar; about 77,000 frame submissions logged; no SpringBoard or backboardd crash observed |
++| Usable UI | not reached; the installation service is blocked |
++| Touch | controller identity and packets verified; physical touch not usable |
++| Baseband, audio, GPU and DRM | not implemented |
++
++The repository keeps the full boot logs, host checks and image hashes. The current blocker is the system app installation and migration path.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/guacamole.md b/docs/devices/guacamole.md
+new file mode 100644
+index 0000000..45a34c2
+--- /dev/null
++++ b/docs/devices/guacamole.md
+@@ -0,0 +1,44 @@
++# OnePlus 7 Pro (guacamole)
++
++guacamole is the OnePlus 7 Pro (GM1910) with the SM8150 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The kernel and root file system come from the ios-sweet guacamole work; UniXNU and DarwinBoot provide the boot chain.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-guacamole](https://github.com/wochgn/UniXNU-guacamole) | [wochgn](https://github.com/wochgn) | iOS 16.7.16 userland reached on hardware |
++
++## State
++
++| Stage | State |
++| --- | --- |
++| UEFI firmware and UniXNU menu | works; the menu lists `OnePlus 7 Pro - XNU` |
++| Payload volume | the 64 MiB `GUACESP` FAT32 volume is mounted and read |
++| DarwinBoot | validates `kernel.macho` and `.adt` and hands off |
++| XNU and iOS userland | r15 reaches the iOS userland on the panel |
++| GPU and GMU | blocked in the ios-sweet tree |
++
++The r15 image requests a 3 GiB Darwin window and reaches the iOS userland. `fastboot boot` is temporary and leaves Android and every partition unchanged.
++
++## Build
++
++The build needs the ios-sweet kernel and ADT, a UniXNU checkout at `b6ae99c`, and a Project Aloha checkout at `0b798128`. Apply the three patches listed in the repository. Then:
++
++```sh
++python3 scripts/build-firmware.py
++python3 scripts/build-payload.py
++python3 scripts/build-bootimg.py \
++  --fd uefi/Build/SurfaceDuo1Pkg/DEBUG_CLANGPDB/FV/SM8150_EFI.fd \
++  --dtb inputs/uefi-prebuilt/guacamole.dtb \
++  -o out/guacamole/boot/boot-32-r15.img
++```
++
++Boot:
++
++```sh
++fastboot boot out/guacamole/boot/boot-32-r15.img
++```
++
++The kernel, ADT, DTB and firmware volume are external inputs and are not stored in the repository.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 9c33d50..9935f77 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -30,6 +30,10 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
+ | [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
+ | [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | UEFI menu and DarwinBoot handoff; no XNU entry | IssacL04 |
++| [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; payload and XNU pending | peiyuesheng666 |
++| [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
++| [Redmi K30 5G (picasso)](/devices/picasso) | SM7250 | Early skeleton; firmware not built | YinCQL |
++| [OnePlus Ace 5 (giulia)](/devices/giulia) | SM8650 | GUI progress bar reached; installation service blocked | jasper2863 |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/phy120.md b/docs/devices/phy120.md
+new file mode 100644
+index 0000000..52d720f
+--- /dev/null
++++ b/docs/devices/phy120.md
+@@ -0,0 +1,36 @@
++# OPPO Find X7 Ultra (PHY120)
++
++PHY120 is the OPPO Find X7 Ultra with the SM8650 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-PHY120](https://github.com/peiyuesheng666/UniXNU-PHY120) | [peiyuesheng666](https://github.com/peiyuesheng666) | Boot manager menu works; payload and XNU pending |
++
++## State
++
++| Area | State |
++| --- | --- |
++| UEFI firmware and menu | works; 1440x3168 panel |
++| Payload volume | not discovered |
++| Vendor DXE stack | stops at `EnvDxeEnhanced`, `SmemDxe`, `DALSYSDxe` or `RamManagerDxe` |
++| `kernel.macho` | not built; needs macOS and Xcode |
++| userdata geometry | `first_lba` measured; `last_lba` still 0 |
++| defconfig | derived from sheng; PHY120 values pending |
++
++The repository records the boot image layout, the UEFI load address, the device tree extracted from `vendor_boot.img`, and the DXE extraction path.
++
++## Build
++
++```sh
++git clone https://github.com/peiyuesheng666/UniXNU-PHY120
++cd UniXNU-PHY120
++./setup.sh /path/to/PHY120domestic_11_16.0.7.200CN01_*/IMAGES/uefi.elf
++```
++
++`setup.sh` clones the firmware tree, imports the phone's own DXE drivers from `uefi.elf`, builds the firmware and packs the boot images. Vendor binaries are regenerated from the user's firmware image and are not stored in the repository.
++
++The device has `fastboot` disabled. The repository records the EDL partition table.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/picasso.md b/docs/devices/picasso.md
+new file mode 100644
+index 0000000..241b34e
+--- /dev/null
++++ b/docs/devices/picasso.md
+@@ -0,0 +1,15 @@
++# Redmi K30 5G (picasso)
++
++picasso is the Redmi K30 5G with the SM7250 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-picasso](https://github.com/YinCQL/UniXNU-picasso) | [YinCQL](https://github.com/YinCQL) | Early skeleton; firmware not built |
++
++## State
++
++The repository holds the board description, kernel defconfig, ADT generator and package hooks. The firmware build has not completed. The kernel, IPSW and userdata sections are placeholders to be filled during bring-up. The repository asks readers to expect breakage.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/zh/devices/giulia.md b/docs/zh/devices/giulia.md
+new file mode 100644
+index 0000000..7145146
+--- /dev/null
++++ b/docs/zh/devices/giulia.md
+@@ -0,0 +1,28 @@
++# 一加 Ace 5（giulia）
++
++giulia 是搭载 SM8650 的一加 Ace 5（PKG110）。下面的移植是独立的社区项目，UniXNU 组织不维护它。内核为 Darwin 22.6 / iOS 16 构建。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-giulia](https://github.com/jasper2863/UniXNU-giulia) | [jasper2863](https://github.com/jasper2863) | 已到 GUI 进度条，安装服务受阻 |
++
++## 状态
++
++| 区域 | 状态 |
++| --- | --- |
++| UEFI 交接和 XNU 内存初始化 | 工作 |
++| 平台驱动、CPU0 和 SGI1 | 工作 |
++| 原生 UFS 读取 | 工作 |
++| USB CDC 调试串口 | 工作 |
++| HFSX 根卷 | 读写挂载工作 |
++| `launchd` 和系统服务 | 启动 |
++| GUI 内核 | 苹果标志和进度条，记录约 77,000 次画面提交，未观察到 SpringBoard 或 backboardd 崩溃 |
++| 可操作界面 | 未到达，安装服务受阻 |
++| 触控 | 控制器身份和报文已验证，物理触控不可用 |
++| 基带、音频、GPU 和 DRM | 未实现 |
++
++仓库保留了完整启动日志、主机检查和镜像哈希。当前阻塞点是系统应用安装和迁移路径。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/guacamole.md b/docs/zh/devices/guacamole.md
+new file mode 100644
+index 0000000..30d643a
+--- /dev/null
++++ b/docs/zh/devices/guacamole.md
+@@ -0,0 +1,44 @@
++# OnePlus 7 Pro（guacamole）
++
++guacamole 是搭载 SM8150 的一加 7 Pro（GM1910）。下面的移植是独立的社区项目，UniXNU 组织不维护它。内核和根文件系统来自 ios-sweet 的 guacamole 工作，UniXNU 和 DarwinBoot 提供启动链。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-guacamole](https://github.com/wochgn/UniXNU-guacamole) | [wochgn](https://github.com/wochgn) | 已在真机到达 iOS 16.7.16 用户态 |
++
++## 状态
++
++| 阶段 | 状态 |
++| --- | --- |
++| UEFI 固件和 UniXNU 菜单 | 工作，菜单显示 `OnePlus 7 Pro - XNU` |
++| 负载卷 | 64 MiB 的 `GUACESP` FAT32 卷可挂载和读取 |
++| DarwinBoot | 校验 `kernel.macho` 和 `.adt` 并交接 |
++| XNU 和 iOS 用户态 | r15 在屏幕上到达 iOS 用户态 |
++| GPU 和 GMU | 在 ios-sweet 树中受阻 |
++
++r15 镜像请求 3 GiB Darwin 窗口并到达 iOS 用户态。`fastboot boot` 是临时启动，不修改 Android 和任何分区。
++
++## 构建
++
++构建需要 ios-sweet 的内核和 ADT，`b6ae99c` 的 UniXNU 检出，以及 `0b798128` 的 Project Aloha 检出。应用仓库列出的三个补丁，然后运行：
++
++```sh
++python3 scripts/build-firmware.py
++python3 scripts/build-payload.py
++python3 scripts/build-bootimg.py \
++  --fd uefi/Build/SurfaceDuo1Pkg/DEBUG_CLANGPDB/FV/SM8150_EFI.fd \
++  --dtb inputs/uefi-prebuilt/guacamole.dtb \
++  -o out/guacamole/boot/boot-32-r15.img
++```
++
++启动：
++
++```sh
++fastboot boot out/guacamole/boot/boot-32-r15.img
++```
++
++内核、ADT、DTB 和固件卷是外部输入，不存放在仓库中。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 7e0f300..86af811 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -30,6 +30,10 @@
+ | [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
+ | [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
+ | [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | UEFI 菜单和 DarwinBoot 交接，尚未进入 XNU | IssacL04 |
++| [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，负载和 XNU 待完成 | peiyuesheng666 |
++| [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
++| [Redmi K30 5G（picasso）](/zh/devices/picasso) | SM7250 | 早期骨架，固件未构建 | YinCQL |
++| [一加 Ace 5（giulia）](/zh/devices/giulia) | SM8650 | 已到 GUI 进度条，安装服务受阻 | jasper2863 |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/phy120.md b/docs/zh/devices/phy120.md
+new file mode 100644
+index 0000000..1b60261
+--- /dev/null
++++ b/docs/zh/devices/phy120.md
+@@ -0,0 +1,36 @@
++# OPPO Find X7 Ultra（PHY120）
++
++PHY120 是搭载 SM8650 的 OPPO Find X7 Ultra。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-PHY120](https://github.com/peiyuesheng666/UniXNU-PHY120) | [peiyuesheng666](https://github.com/peiyuesheng666) | 启动管理器菜单工作，负载和 XNU 待完成 |
++
++## 状态
++
++| 区域 | 状态 |
++| --- | --- |
++| UEFI 固件和菜单 | 工作，1440x3168 面板 |
++| 负载卷 | 未被发现 |
++| 厂商 DXE 栈 | 停在 `EnvDxeEnhanced`、`SmemDxe`、`DALSYSDxe` 或 `RamManagerDxe` |
++| `kernel.macho` | 未构建，需要 macOS 和 Xcode |
++| userdata 几何 | 已测 `first_lba`，`last_lba` 仍为 0 |
++| defconfig | 从 sheng 派生，PHY120 数值待补 |
++
++仓库记录了启动镜像布局、UEFI 加载地址、从 `vendor_boot.img` 提取的设备树，以及 DXE 提取路径。
++
++## 构建
++
++```sh
++git clone https://github.com/peiyuesheng666/UniXNU-PHY120
++cd UniXNU-PHY120
++./setup.sh /path/to/PHY120domestic_11_16.0.7.200CN01_*/IMAGES/uefi.elf
++```
++
++`setup.sh` 克隆固件树，从 `uefi.elf` 导入手机自己的 DXE 驱动，构建固件并打包启动镜像。厂商二进制从用户自己的固件镜像重新生成，不存放在仓库中。
++
++设备的 `fastboot` 已禁用，仓库记录了 EDL 分区表。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/picasso.md b/docs/zh/devices/picasso.md
+new file mode 100644
+index 0000000..a55d509
+--- /dev/null
++++ b/docs/zh/devices/picasso.md
+@@ -0,0 +1,15 @@
++# Redmi K30 5G（picasso）
++
++picasso 是搭载 SM7250 的 Redmi K30 5G。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-picasso](https://github.com/YinCQL/UniXNU-picasso) | [YinCQL](https://github.com/YinCQL) | 早期骨架，固件未构建 |
++
++## 状态
++
++仓库包含板级描述、内核 defconfig、ADT 生成器和 package 钩子。固件构建尚未通过。内核、IPSW 和 userdata 章节是 bring-up 期间要填写的占位值。仓库说明可能出现故障。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+-- 
+2.43.0
+

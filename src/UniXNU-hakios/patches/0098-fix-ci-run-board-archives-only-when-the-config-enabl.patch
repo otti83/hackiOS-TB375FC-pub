@@ -1,0 +1,58 @@
+From 5e782ac28e8e5a3c87cd4d867d46b1d5c27c50a9 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 02:12:08 +0800
+Subject: [PATCH 098/319] fix(ci): run board archives only when the config
+ enables them
+
+---
+ docs/guide/build-kernel.md    | 2 +-
+ docs/zh/guide/build-kernel.md | 2 +-
+ scripts/unixnu/kernel.py      | 5 ++++-
+ 3 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/docs/guide/build-kernel.md b/docs/guide/build-kernel.md
+index 73297ee..bd30aab 100644
+--- a/docs/guide/build-kernel.md
++++ b/docs/guide/build-kernel.md
+@@ -90,7 +90,7 @@ archives = [
+ ]
+ ```
+ 
+-`unixnu build kernel` runs the builders after the compile records exist, then links. Entries run in order, so a builder that consumes another builder's output follows it. An archive that no builder makes must be supplied in the build tree.
++`unixnu build kernel` runs the builders after the compile records exist, then links. Entries run in order, so a builder that consumes another builder's output follows it. An archive that no builder makes must be supplied in the build tree. A configuration opts in with `CONFIG_XNU_BUILD_ARCHIVES=y`; the bootstrap pass and first-console configurations leave it unset.
+ 
+ The builders read symbol names through `scripts/xnu_symbols.py`. It uses the recorded checkpoint kernel, or the objects in `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/link.filelist` plus the aliases in `all-alias.exp`. A fresh tree therefore needs one kernel pass for the records, and the archive output cannot collide with a previously linked kernel.
+ 
+diff --git a/docs/zh/guide/build-kernel.md b/docs/zh/guide/build-kernel.md
+index eb24e72..e8b2a6f 100644
+--- a/docs/zh/guide/build-kernel.md
++++ b/docs/zh/guide/build-kernel.md
+@@ -90,7 +90,7 @@ archives = [
+ ]
+ ```
+ 
+-`unixnu build kernel` 在编译记录存在后运行这些脚本，然后链接内核。条目按顺序执行，依赖另一个脚本输出的条目排在它后面。没有脚本生成的静态库需要放入构建树。
++`unixnu build kernel` 在编译记录存在后运行这些脚本，然后链接内核。条目按顺序执行，依赖另一个脚本输出的条目排在它后面。没有脚本生成的静态库需要放入构建树。配置用 `CONFIG_XNU_BUILD_ARCHIVES=y` 选择运行；bootstrap pass 和 first-console 配置不设置该值。
+ 
+ 脚本通过 `scripts/xnu_symbols.py` 读取符号名。它使用已记录的 checkpoint 内核，或 `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/link.filelist` 中的目标文件以及 `all-alias.exp` 中的别名。新构建树因此只需要一轮生成编译记录的内核构建，静态库输出也不会与上一次链接的内核冲突。
+ 
+diff --git a/scripts/unixnu/kernel.py b/scripts/unixnu/kernel.py
+index b8aa18d..65e52bc 100644
+--- a/scripts/unixnu/kernel.py
++++ b/scripts/unixnu/kernel.py
+@@ -48,8 +48,11 @@ def build_archives(ctx, env):
+     """Run the board's archive builders ([kernel] archives of board.toml), in order, then check the prebuilt archives.
+ 
+     Each entry is a script of the build tree with its arguments. The kernel link needs their archives, and some of
+-    them read the compile records that an XNU pass leaves behind.
++    them read the compile records that an XNU pass leaves behind. A configuration opts in with
++    CONFIG_XNU_BUILD_ARCHIVES; the bootstrap pass and first-console configurations have no archives to build.
+     """
++    if not ctx.need_config().get('XNU_BUILD_ARCHIVES'):
++        return
+     entries = ctx.board.get('kernel', {}).get('archives', [])
+     env = dict(env, PATH=toolchain_path())
+     for index, entry in enumerate(entries, 1):
+-- 
+2.43.0
+

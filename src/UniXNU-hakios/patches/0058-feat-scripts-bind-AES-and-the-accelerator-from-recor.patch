@@ -1,0 +1,149 @@
+From ba3716a28cc81a29c59c420e2487aa2db477f871 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 00:33:18 +0800
+Subject: [PATCH 058/319] feat(scripts): bind AES and the accelerator from
+ recorded audit results
+
+Both audits need hardware and emulator evidence of the original kernelcache that is not in any repository. Their recorded results (AES method addresses, accelerator base class layout) ship with the scripts and are used when the evidence is absent. They belong to the kernelcache pinned in board.toml.
+---
+ scripts/build-native-adreno-accelerator.py  |  6 +++
+ scripts/build-native-aes-bindings.py        | 15 ++++++-
+ scripts/data/ioaccelerator-base-abi.json    | 31 +++++++++++++++
+ scripts/data/native-aes-original-bindings.S | 44 +++++++++++++++++++++
+ 4 files changed, 95 insertions(+), 1 deletion(-)
+ create mode 100644 scripts/data/ioaccelerator-base-abi.json
+ create mode 100644 scripts/data/native-aes-original-bindings.S
+
+diff --git a/scripts/build-native-adreno-accelerator.py b/scripts/build-native-adreno-accelerator.py
+index fc4ee25..5205a68 100644
+--- a/scripts/build-native-adreno-accelerator.py
++++ b/scripts/build-native-adreno-accelerator.py
+@@ -26,6 +26,12 @@ def sha(path):
+ 
+ 
+ plan_path = ROOT / 'build/gpu-analysis/ioaccelerator-base-abi.json'
++# The audit of the original base class needs the hardware-observed parent evidence of the audited kernel; its recorded result
++# ships with the scripts and seeds a fresh tree.
++recorded = ROOT / 'scripts/data/ioaccelerator-base-abi.json'
++if not plan_path.exists() and recorded.exists():
++    plan_path.parent.mkdir(parents=True, exist_ok=True)
++    plan_path.write_bytes(recorded.read_bytes())
+ if not plan_path.exists():
+     print(run(['python3', ROOT / 'scripts/audit-target-accelerator-base.py'], text=True), end='')
+ plan = json.loads(plan_path.read_text())
+diff --git a/scripts/build-native-aes-bindings.py b/scripts/build-native-aes-bindings.py
+index dada4a9..4b48c9b 100644
+--- a/scripts/build-native-aes-bindings.py
++++ b/scripts/build-native-aes-bindings.py
+@@ -16,7 +16,20 @@ parser = argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--objects-dir', type=Path, default=ROOT / 'build/native-aes')
+ args = parser.parse_args()
+ 
+-audit = json.loads((ROOT / 'build/image4-ignition/aes-interface-audit.json').read_text())
++audit_path = ROOT / 'build/image4-ignition/aes-interface-audit.json'
++recorded = ROOT / 'scripts/data/native-aes-original-bindings.S'
++if not audit_path.is_file() and recorded.is_file():
++    # Without the qualification evidence of the original kernelcache (kernel candidate, KDK annotations, live metadata),
++    # bind with the recorded result of that audit. The addresses belong to the kernelcache pinned in board.toml.
++    out = args.objects_dir
++    subprocess.run(['xcrun', 'clang', '-target', 'arm64-apple-ios17.0', '-Werror', '-Wno-incompatible-sysroot', '-c', recorded,
++                    '-o', out / 'original-bindings.o'], check=True)
++    archive = out / 'libNativeAES.a'
++    archive.unlink(missing_ok=True)
++    subprocess.run(['xcrun', 'ar', 'rcs', archive, out / 'NativeAES.o', out / 'original-bindings.o'], check=True)
++    print('PASS: native AES bound with the recorded original-kernelcache addresses')
++    raise SystemExit(0)
++audit = json.loads(audit_path.read_text())
+ obj_path = args.objects_dir / 'NativeAES.o'
+ obj = obj_path.read_bytes()
+ obj_image = np.macho(obj)
+diff --git a/scripts/data/ioaccelerator-base-abi.json b/scripts/data/ioaccelerator-base-abi.json
+new file mode 100644
+index 0000000..1a4ba16
+--- /dev/null
++++ b/scripts/data/ioaccelerator-base-abi.json
+@@ -0,0 +1,31 @@
++{
++  "candidate_sha256": "da6731011a791523b183f37593e40a70d2fab7a97f607ecfd788b3b925392e16",
++  "original_iogpu_text_sha256": "d372b021ff816aaf6f2e3ca991d0f88d2322af0e06e6bb739740f5d6d5f23b35",
++  "runtime_parent_evidence_sha256": "ad312c8d487a31062c5a704f461afc6d58048c194465c522c414843de0fd5ed3",
++  "metaclass": "0xfffffff006aeb688",
++  "instance_bytes": 136,
++  "vptr": "0xfffffff005d439a0",
++  "virtual_entries": 168,
++  "operational_overrides": [],
++  "metadata_overrides": [
++    0,
++    1,
++    7
++  ],
++  "protected_compatible_constructor_aliases": [
++    "0xfffffff004bd3b20",
++    "0xfffffff004bd3b40"
++  ],
++  "nondeleting_destructor": "0xfffffff004bd3b64",
++  "get_meta_class": "0xfffffff004bd3bac",
++  "original_entry_sha256": {
++    "0xfffffff004bd3b20": "9ed90924d429e607b964fdc110c4b6f7bedf6ade17ec2b021ed60279b42987ec",
++    "0xfffffff004bd3b40": "6c4f63d7df7483e04b14eb8ad158a18d4e3b450ea43fb407d3d43fae80a21662",
++    "0xfffffff004bd3b64": "456b2a9a418a432e7f58612f92318c20a88f5292ccbfe294a1f5f0404a300617",
++    "0xfffffff004bd3bac": "9daad2c67183fcc551bd461dac5b03fd1fc140c96995a09ec2a54d59532c0ce9"
++  },
++  "native_iogpu_instance_created": false,
++  "system_device_published": false,
++  "system_metal": false,
++  "original_desktop": false
++}
+diff --git a/scripts/data/native-aes-original-bindings.S b/scripts/data/native-aes-original-bindings.S
+new file mode 100644
+index 0000000..02ed680
+--- /dev/null
++++ b/scripts/data/native-aes-original-bindings.S
+@@ -0,0 +1,44 @@
++.globl __ZN16IOAESAccelerator10gMetaClassE
++.set __ZN16IOAESAccelerator10gMetaClassE, 0xfffffff006ae52d0
++.globl __ZN16IOAESAccelerator10performAESEP18IOMemoryDescriptorS1_yP7IOAESIV14IOAESOperationP12IOAESKeyDatayyPFvPviES7_
++.set __ZN16IOAESAccelerator10performAESEP18IOMemoryDescriptorS1_yP7IOAESIV14IOAESOperationP12IOAESKeyDatayyPFvPviES7_, 0xfffffff004a80c98
++.globl __ZN16IOAESAccelerator10performAESEPvS0_P4taskyP7IOAESIV14IOAESOperationP12IOAESKeyDataPFvS0_iES0_
++.set __ZN16IOAESAccelerator10performAESEPvS0_P4taskyP7IOAESIV14IOAESOperationP12IOAESKeyDataPFvS0_iES0_, 0xfffffff004a80a30
++.globl __ZN16IOAESAccelerator12_completeAESEP23IOAESAcceleratorCommand
++.set __ZN16IOAESAccelerator12_completeAESEP23IOAESAcceleratorCommand, 0xfffffff004a8136c
++.globl __ZN16IOAESAccelerator12_queueLockedEP23IOAESAcceleratorCommand
++.set __ZN16IOAESAccelerator12_queueLockedEP23IOAESAcceleratorCommand, 0xfffffff004a811ec
++.globl __ZN16IOAESAccelerator13_startCommandEv
++.set __ZN16IOAESAccelerator13_startCommandEv, 0xfffffff004a81304
++.globl __ZN16IOAESAccelerator14isKeySupportedEj
++.set __ZN16IOAESAccelerator14isKeySupportedEj, 0xfffffff004a811d0
++.globl __ZN16IOAESAccelerator16getAlgorithmNameEv
++.set __ZN16IOAESAccelerator16getAlgorithmNameEv, 0xfffffff004a803e0
++.globl __ZN16IOAESAccelerator17createSpecialKeysEv
++.set __ZN16IOAESAccelerator17createSpecialKeysEv, 0xfffffff004a814e0
++.globl __ZN16IOAESAccelerator17performAESQuantumEP23IOAESAcceleratorCommand
++.set __ZN16IOAESAccelerator17performAESQuantumEP23IOAESAcceleratorCommand, 0xfffffff004a8119c
++.globl __ZN16IOAESAccelerator18completeAESQuantumEP23IOAESAcceleratorCommand
++.set __ZN16IOAESAccelerator18completeAESQuantumEP23IOAESAcceleratorCommand, 0xfffffff004a8111c
++.globl __ZN16IOAESAccelerator18disableHardwareKeyEj
++.set __ZN16IOAESAccelerator18disableHardwareKeyEj, 0xfffffff004a811cc
++.globl __ZN16IOAESAccelerator19getSupportedOptionsEv
++.set __ZN16IOAESAccelerator19getSupportedOptionsEv, 0xfffffff004a811d8
++.globl __ZN16IOAESAccelerator19performImmediateAESEP23IOAESAcceleratorCommand
++.set __ZN16IOAESAccelerator19performImmediateAESEP23IOAESAcceleratorCommand, 0xfffffff004a811c0
++.globl __ZN16IOAESAccelerator20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_
++.set __ZN16IOAESAccelerator20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_, 0xfffffff004a8092c
++.globl __ZN16IOAESAccelerator5startEP9IOService
++.set __ZN16IOAESAccelerator5startEP9IOService, 0xfffffff004a803ec
++.globl __ZN16IOAESAcceleratorC2EPK11OSMetaClass
++.set __ZN16IOAESAcceleratorC2EPK11OSMetaClass, 0xfffffff004a80038
++.globl __ZN16IOAESAcceleratorD0Ev
++.set __ZN16IOAESAcceleratorD0Ev, 0xfffffff004a80080
++.globl __ZN16IOAESAcceleratorD1Ev
++.set __ZN16IOAESAcceleratorD1Ev, 0xfffffff004a8007c
++.globl __ZN16IOAESAcceleratorD2Ev
++.set __ZN16IOAESAcceleratorD2Ev, 0xfffffff004a80078
++.globl __ZNK16IOAESAccelerator11getWorkLoopEv
++.set __ZNK16IOAESAccelerator11getWorkLoopEv, 0xfffffff004a80a00
++.globl __ZNK16IOAESAccelerator12getMetaClassEv
++.set __ZNK16IOAESAccelerator12getMetaClassEv, 0xfffffff004a800c4
+-- 
+2.43.0
+

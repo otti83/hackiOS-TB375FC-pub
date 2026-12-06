@@ -1,0 +1,377 @@
+From fb2bb310564ce66779e472a021881cf7c5764919 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 03:43:17 +0800
+Subject: [PATCH 071/319] docs: document boot confirmation and Data seed growth
+
+---
+ docs/concepts/payload.md                |  2 ++
+ docs/concepts/userdata.md               |  6 ++++++
+ docs/devices/sheng.md                   |  2 ++
+ docs/guide/boot.md                      |  5 +++++
+ docs/guide/requirements.md              |  3 ++-
+ docs/guide/skip-setup.md                |  2 ++
+ docs/guide/userdata.md                  | 12 ++++++++++++
+ docs/reference/boot-configuration.md    | 10 ++++++++++
+ docs/reference/troubleshooting.md       |  1 +
+ docs/xnu/boot-arguments.md              |  3 +++
+ docs/zh/concepts/payload.md             |  2 ++
+ docs/zh/concepts/userdata.md            |  6 ++++++
+ docs/zh/devices/sheng.md                |  2 ++
+ docs/zh/guide/boot.md                   |  5 +++++
+ docs/zh/guide/requirements.md           |  3 ++-
+ docs/zh/guide/skip-setup.md             |  2 ++
+ docs/zh/guide/userdata.md               | 12 ++++++++++++
+ docs/zh/reference/boot-configuration.md | 10 ++++++++++
+ docs/zh/reference/troubleshooting.md    |  1 +
+ docs/zh/xnu/boot-arguments.md           |  3 +++
+ 20 files changed, 90 insertions(+), 2 deletions(-)
+
+diff --git a/docs/concepts/payload.md b/docs/concepts/payload.md
+index c8b96f0..3355c6c 100644
+--- a/docs/concepts/payload.md
++++ b/docs/concepts/payload.md
+@@ -106,6 +106,8 @@ A Data seed can be delivered in two forms:
+ 
+ The packed form carries a header with the magic `DBRDISK1`, version 1, the page size, the expanded size and an extent table of `(offset, length)` pairs. Omitted ranges are zeroed RAM.
+ 
++`scripts/seed-data-grow.py` grows a packed seed to the tablet's storage. The kernel accepts a Data disk of up to 1 TiB, and above 2 GiB the typed provider keeps only the nonzero pages of the seed.
++
+ ## Determinism
+ 
+ The boot image is deterministic for a given firmware volume, device tree and ramdisk. The ADT random seed makes each payload build differ. The payload report records the kernel, ADT, trust cache, Data seed and payload hashes.
+diff --git a/docs/concepts/userdata.md b/docs/concepts/userdata.md
+index e391fc2..89d6218 100644
+--- a/docs/concepts/userdata.md
++++ b/docs/concepts/userdata.md
+@@ -65,6 +65,12 @@ The UUID is the volume UUID of the OS window. The native block driver publishes
+ 
+ The writable Data volume is separate from the userdata image. It comes from the Data ramdisk seed in the payload. The seed is an input to the payload step, and the payload report records its hash.
+ 
++The kernel accepts a Data disk of up to 1 TiB. Above 2 GiB the typed block provider keeps only the seed's nonzero pages, so memory use follows the content rather than the disk size. The seed identity hashes the size and the nonzero pages with their index.
++
++The persistent store serves the disk from a window at the end of the userdata partition. Writes use forced unit access, so a page is on the medium when its command completes. The store stays clear of the root image and the log reserve. `sheng-log-reserve=<MiB>` sets that reserve, 1024 MiB by default. `sheng-data-persist=1` proves the window read-only, and `sheng-data-persist=2` opens it for writes.
++
++`scripts/seed-data-grow.py` grows the APFS container of a packed seed to a chosen size or to the tablet's userdata partition. The output keeps only the nonzero pages and the volume UUID. A different size starts the Data volume over. The kernel refuses a seed whose store window does not fit the real partition.
++
+ `--skip-setup` writes a copy of the seed with the Setup preferences marked as done. The copy is cached by the seed hash.
+ 
+ ## Report
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index ae53d30..12a2c0d 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -258,6 +258,8 @@ git submodule update --init --recursive
+ 
+ The platform seed, trust cache and Data seed are device inputs. The board reports the accepted trust cache hashes.
+ 
++To use the tablet's full storage, grow the Data seed with `python3 scripts/seed-data-grow.py --auto <seed>.dbr <output>.dbr`. With `sheng-data-persist=2`, the store writes through to the end of userdata, below the 1024 MiB log reserve.
++
+ ## Boot
+ 
+ ```sh
+diff --git a/docs/guide/boot.md b/docs/guide/boot.md
+index 1653224..8a10a3e 100644
+--- a/docs/guide/boot.md
++++ b/docs/guide/boot.md
+@@ -37,6 +37,11 @@ UniXNU prints its version and configuration summary to the serial port and draws
+ | Move the highlight | Up and Down |
+ | Boot the selected entry | Enter |
+ | Stop the countdown | Any key |
++| Confirm an entry | Enter |
++| Cancel a confirmation | Any key without choices, or Enter on Cancel |
++| Choose a confirmation option | Up and Down, then Enter |
++
++An entry with `confirm` shows a question before it boots. The countdown skips entries that require confirmation. With `confirm_titles`, Cancel is selected first and the chosen `confirm_args` entry is appended to the entry's arguments. See [Boot configuration](/reference/boot-configuration).
+ 
+ The menu entries come from `\EFI\UniXNU\unixnu.toml`. An entry can start an EFI image, a Linux image with an EFI stub, an action, or a Darwin kernel through the loader protocol.
+ 
+diff --git a/docs/guide/requirements.md b/docs/guide/requirements.md
+index 1204668..81805df 100644
+--- a/docs/guide/requirements.md
++++ b/docs/guide/requirements.md
+@@ -6,7 +6,7 @@ The build driver runs on macOS. The kernel step invokes `xcodebuild` with the `i
+ 
+ | Tool | Used by | Install |
+ | --- | --- | --- |
+-| macOS with Xcode | kernel, skip-setup | App Store or developer.apple.com |
++| macOS with Xcode | kernel, skip-setup, seed-data-grow | App Store or developer.apple.com |
+ | Python 3.11 or newer | every step | python.org or Homebrew |
+ | git, make | fetch, firmware | Xcode command line tools or Homebrew |
+ | cmake, ninja | kernel references | `brew install cmake ninja` |
+@@ -14,6 +14,7 @@ The build driver runs on macOS. The kernel step invokes `xcodebuild` with the `i
+ | LLVM with lld | kernel, firmware, boot image | `brew install llvm` |
+ | mtools | payload volume | `brew install mtools` |
+ | dtc | device tree properties | `brew install dtc` |
++| fastboot | seed-data-grow `--auto`, userdata flash | Android platform tools |
+ | QEMU and AAVMF | optional smoke tests | `brew install qemu` |
+ 
+ The driver finds the keg-only Homebrew LLVM at `/opt/homebrew/opt/llvm/bin` without `PATH` changes. Other tools must be on `PATH`.
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index fe3f62c..e1d8eb8 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -21,6 +21,8 @@ skip_setup_tool = "scripts/seed-data-skip-setup.py"
+ 
+ The original seed stays unchanged. The payload uses the edited copy as `Payloads/scratch-data.img`.
+ 
++Grow the seed first with `scripts/seed-data-grow.py` when the tablet's storage is larger than the seed. The payload edits the grown seed and keeps its size.
++
+ ## What the tool changes
+ 
+ `scripts/seed-data-skip-setup.py` expands the packed APFS Data seed, attaches it read-write, merges preferences into `/private/var/mobile/Library/Preferences`, and packs the result again.
+diff --git a/docs/guide/userdata.md b/docs/guide/userdata.md
+index a62ded2..0d425ff 100644
+--- a/docs/guide/userdata.md
++++ b/docs/guide/userdata.md
+@@ -85,6 +85,18 @@ The writable Data volume comes from the Data ramdisk seed in the payload. The se
+ ./unixnu build payload --data-ramdisk data.img
+ ```
+ 
++A seed can grow to the tablet's storage without mounting a volume:
++
++```sh
++python3 scripts/seed-data-grow.py --auto data.dbr data-grow.dbr
++```
++
++`--auto` reads `fastboot getvar partition-size:userdata`, subtracts the root image, a 4 MiB guard, the log reserve and the store header and bitmap, rounds down to a whole GiB and keeps 1 GiB free. It needs `build/userdata-root/userdata-root.json` from the userdata build and a tablet in fastboot, unless `--userdata-bytes` is given. `--gib N` sets the size directly, `--userdata-bytes BYTES` skips the fastboot query, and `--reserve-mib` overrides the 1024 MiB log reserve. The accepted range is 3 to 1024 GiB.
++
++The grown output keeps only the nonzero pages, so it is about as large as the input. The volume UUID is unchanged. The seed identity covers the size, so a different size starts the Data volume over. The kernel refuses a seed whose store window does not fit the real userdata partition.
++
++The kernel accepts a Data disk of up to 1 TiB. The typed block provider holds only the nonzero pages of the seed, and the persistent store writes changed pages through to the end of the userdata partition with forced unit access.
++
+ `--skip-setup` marks Setup as done in a copy of the seed. The payload report records the seed hash and the resulting image hash. See [Skip Setup](/guide/skip-setup) for the preference changes.
+ 
+ ## Next steps
+diff --git a/docs/reference/boot-configuration.md b/docs/reference/boot-configuration.md
+index 39df8ac..905b5e6 100644
+--- a/docs/reference/boot-configuration.md
++++ b/docs/reference/boot-configuration.md
+@@ -143,6 +143,9 @@ type = "xnu"
+ path = "Payloads/kernel.macho"
+ args = "-v serial=3"
+ initrd = "Payloads/scratch-data.img"
++confirm = "Boot the kernel?"
++confirm_titles = ["Normal", "Verbose"]
++confirm_args = ["", "debug=0x14e"]
+ enabled = true
+ ```
+ 
+@@ -155,9 +158,16 @@ enabled = true
+ | `args` | Load options or kernel command line |
+ | `dtb` | `firmware`, a file path, or absent |
+ | `initrd` | Initrd path |
++| `confirm` | Question shown before the entry boots. The entry never boots by countdown |
++| `confirm_titles` | Optional choice titles. Requires `confirm` and `confirm_args` |
++| `confirm_args` | One argument string per choice. The chosen string is appended to `args` |
+ | `action` | `reset`, `shutdown` or `exit` for `action` entries |
+ | `enabled` | `false` skips the entry |
+ 
++An entry with `confirm` boots only when Enter is pressed. Without choices, any other key cancels, and a machine without an input device cancels. With `confirm_titles`, Up and Down step through the choices and Cancel is selected first. The chosen `confirm_args` entry is appended to a copy of the entry's `args`.
++
++When the default entry requires confirmation, the countdown falls back to the first entry that does not.
++
+ The built-in configuration has `exit`, `reset` and `shutdown` entries. When no file is found, removable loaders are added in front of them.
+ 
+ ### [entry.chosen]
+diff --git a/docs/reference/troubleshooting.md b/docs/reference/troubleshooting.md
+index 0288b96..460b03f 100644
+--- a/docs/reference/troubleshooting.md
++++ b/docs/reference/troubleshooting.md
+@@ -48,6 +48,7 @@
+ | Kernel panics at entry | Page tables, kernel window, boot arguments | Use the QEMU fixture and the boot progress log |
+ | Panic names a provider | Device tree node or driver archive | Add the node or enable the driver |
+ | No root device | Userdata image, UUID, capacity | Flash the image, check the UUID and window offsets |
++| Data store window refused | Seed size, `sheng-log-reserve`, root image | Grow the seed to fit userdata or adjust `sheng-log-reserve` |
+ | Display assertion in userland | Display provider and boot arguments | Check the display driver and the focus arguments |
+ 
+ ## Logs
+diff --git a/docs/xnu/boot-arguments.md b/docs/xnu/boot-arguments.md
+index 6abbf5a..6b26e84 100644
+--- a/docs/xnu/boot-arguments.md
++++ b/docs/xnu/boot-arguments.md
+@@ -55,6 +55,9 @@ Use `amfi_get_out_of_my_way=1` only in a diagnostic boot. It changes the securit
+ | `sheng-gpu-power=<n>` | Selects the GPU power sequence |
+ | `sheng-gpu-metal=1` | Enables the Metal path |
+ | `sheng-gpu-addon=1` | Mounts the GPU addon content |
++| `sheng-data-persist=<n>` | 1 proves the Data store window read-only, 2 opens it for writes |
++| `sheng-data-reset=<n>` | 1 discards the Data overlay, 2 also asks for Setup |
++| `sheng-log-reserve=<mib>` | End-of-userdata reserve for the diagnostic log and export region, default 1024 |
+ | `sheng-disable-watchdogd=1` | Stops the watchdog daemon |
+ | `sheng-disable-jobs=<list>` | Skips the named launch jobs |
+ | `offline-legacy-*=1` | Enables the legacy display and input probes |
+diff --git a/docs/zh/concepts/payload.md b/docs/zh/concepts/payload.md
+index 71e1094..f10423b 100644
+--- a/docs/zh/concepts/payload.md
++++ b/docs/zh/concepts/payload.md
+@@ -106,6 +106,8 @@ Data 种子有两种交付形式：
+ 
+ Packed 形式包含 magic `DBRDISK1`、版本 1、页大小、展开大小和 `(offset, length)` extent 表。未列出的范围是零填充 RAM。
+ 
++`scripts/seed-data-grow.py` 把 packed 种子增长到平板的存储大小。内核接受最大 1 TiB 的 Data 磁盘，超过 2 GiB 时 typed provider 只保存种子的非零页。
++
+ ## 确定性
+ 
+ 给定固件卷、设备树和 ramdisk 时启动镜像确定。ADT 的随机种子使每次负载构建不同。负载报告记录内核、ADT、trust cache、Data 种子和负载哈希。
+diff --git a/docs/zh/concepts/userdata.md b/docs/zh/concepts/userdata.md
+index e36812c..17f1d2e 100644
+--- a/docs/zh/concepts/userdata.md
++++ b/docs/zh/concepts/userdata.md
+@@ -63,6 +63,12 @@ UUID 是 OS 窗口的卷 UUID。原生块驱动发布 userdata 分区，分区
+ 
+ 可写 Data 卷独立于 userdata 镜像，来自负载中的 Data ramdisk 种子。种子是负载步骤的输入，负载报告记录其哈希。
+ 
++内核接受最大 1 TiB 的 Data 磁盘。超过 2 GiB 时，typed block provider 只保存种子的非零页，内存占用随内容而不是磁盘大小增长。种子身份对大小和非零页及其索引做哈希。
++
++持久 store 从 userdata 分区末尾的窗口提供磁盘。写入使用 forced unit access，命令完成时页已写入介质。store 与根镜像和日志保留区保持距离。`sheng-log-reserve=<MiB>` 设置该保留区，默认 1024 MiB。`sheng-data-persist=1` 只验证窗口，`sheng-data-persist=2` 打开写窗口。
++
++`scripts/seed-data-grow.py` 把打包种子的 APFS 容器增长到指定大小或平板的 userdata 分区。输出只保留非零页，卷 UUID 不变。改变大小会重新开始 Data 卷。store 窗口不适合真实分区时，内核拒绝该种子。
++
+ `--skip-setup` 写出把 Setup 标记为完成的种子副本，副本按种子哈希缓存。
+ 
+ ## 报告
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index ba512be..18d666a 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -258,6 +258,8 @@ git submodule update --init --recursive
+ 
+ 平台种子、trust cache 和 Data 种子是设备输入。板级文件报告接受的 trust cache 哈希。
+ 
++要使用平板的全部存储，用 `python3 scripts/seed-data-grow.py --auto <seed>.dbr <output>.dbr` 增长 Data 种子。使用 `sheng-data-persist=2` 时，store 写回 userdata 末尾，位于 1024 MiB 日志保留区之下。
++
+ ## 启动
+ 
+ ```sh
+diff --git a/docs/zh/guide/boot.md b/docs/zh/guide/boot.md
+index c3d7fa7..d01e581 100644
+--- a/docs/zh/guide/boot.md
++++ b/docs/zh/guide/boot.md
+@@ -37,6 +37,11 @@ UniXNU 把版本和配置摘要写到串口并绘制菜单。默认配置包含
+ | 移动高亮 | 上、下 |
+ | 启动选中项 | Enter |
+ | 停止倒计时 | 任意键 |
++| 确认菜单项 | Enter |
++| 取消确认 | 没有选项时任意键，或在 Cancel 上按 Enter |
++| 选择确认选项 | 上、下，然后 Enter |
++
++带 `confirm` 的菜单项在启动前显示问题。倒计时跳过需要确认的菜单项。给出 `confirm_titles` 时，Cancel 默认选中，选中的 `confirm_args` 追加到菜单项参数。见[启动配置](/zh/reference/boot-configuration)。
+ 
+ 菜单项来自 `\EFI\UniXNU\unixnu.toml`。菜单项可以启动 EFI 程序、带 EFI stub 的 Linux、执行动作，或通过加载器协议启动 Darwin 内核。
+ 
+diff --git a/docs/zh/guide/requirements.md b/docs/zh/guide/requirements.md
+index 180208b..c9db8ce 100644
+--- a/docs/zh/guide/requirements.md
++++ b/docs/zh/guide/requirements.md
+@@ -6,7 +6,7 @@
+ 
+ | 工具 | 用途 | 安装方式 |
+ | --- | --- | --- |
+-| macOS 与 Xcode | 内核、skip-setup | App Store 或 developer.apple.com |
++| macOS 与 Xcode | 内核、skip-setup、seed-data-grow | App Store 或 developer.apple.com |
+ | Python 3.11 或更新 | 所有步骤 | python.org 或 Homebrew |
+ | git、make | 拉取、固件 | Xcode command line tools 或 Homebrew |
+ | cmake、ninja | 内核参考源码 | `brew install cmake ninja` |
+@@ -14,6 +14,7 @@
+ | LLVM 与 lld | 内核、固件、启动镜像 | `brew install llvm` |
+ | mtools | 负载卷 | `brew install mtools` |
+ | dtc | 设备树属性 | `brew install dtc` |
++| fastboot | seed-data-grow `--auto`、userdata 刷写 | Android platform tools |
+ | QEMU 与 AAVMF | 可选冒烟测试 | `brew install qemu` |
+ 
+ 驱动会直接找到 Homebrew 的 `/opt/homebrew/opt/llvm/bin`，无需修改 `PATH`。其他工具需要在 `PATH` 中。
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index 7af0995..3f89714 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -21,6 +21,8 @@ skip_setup_tool = "scripts/seed-data-skip-setup.py"
+ 
+ 原始种子保持不变。负载使用修改后的副本作为 `Payloads/scratch-data.img`。
+ 
++平板存储大于种子时，先用 `scripts/seed-data-grow.py` 增长种子。负载编辑增长后的种子并保留其大小。
++
+ ## 工具修改的内容
+ 
+ `scripts/seed-data-skip-setup.py` 展开打包的 APFS Data 种子，以读写方式挂载，把偏好合入 `/private/var/mobile/Library/Preferences`，然后重新打包。
+diff --git a/docs/zh/guide/userdata.md b/docs/zh/guide/userdata.md
+index f6ea9b4..66ac438 100644
+--- a/docs/zh/guide/userdata.md
++++ b/docs/zh/guide/userdata.md
+@@ -85,6 +85,18 @@ ADT 生成器写入 `/chosen/root-matching`，包含 `IOProviderClass = IOMedia`
+ ./unixnu build payload --data-ramdisk data.img
+ ```
+ 
++种子可以增长到平板的存储大小，不需要挂载卷：
++
++```sh
++python3 scripts/seed-data-grow.py --auto data.dbr data-grow.dbr
++```
++
++`--auto` 读取 `fastboot getvar partition-size:userdata`，减去根镜像、4 MiB guard、日志保留区和 store header 与 bitmap，向下取整到整 GiB，并保留 1 GiB 余量。它需要 userdata 构建生成的 `build/userdata-root/userdata-root.json` 和处于 fastboot 的平板，除非给出 `--userdata-bytes`。`--gib N` 直接指定大小，`--userdata-bytes BYTES` 跳过 fastboot 查询，`--reserve-mib` 覆盖默认 1024 MiB 日志保留区。范围为 3 到 1024 GiB。
++
++增长后的输出只保留非零页，大小接近输入。卷 UUID 不变。种子身份包含大小，所以改变大小会重新开始 Data 卷。store 窗口不适合真实 userdata 分区时，内核拒绝该种子。
++
++内核接受最大 1 TiB 的 Data 磁盘。typed block provider 只保存种子的非零页，持久 store 用 forced unit access 把变化的页写回 userdata 分区末尾。
++
+ `--skip-setup` 在种子副本中把 Setup 标记为完成。负载报告记录种子哈希和结果镜像哈希。偏好改动见[跳过 Setup](/zh/guide/skip-setup)。
+ 
+ ## 下一步
+diff --git a/docs/zh/reference/boot-configuration.md b/docs/zh/reference/boot-configuration.md
+index 3a69f24..8faf623 100644
+--- a/docs/zh/reference/boot-configuration.md
++++ b/docs/zh/reference/boot-configuration.md
+@@ -143,6 +143,9 @@ type = "xnu"
+ path = "Payloads/kernel.macho"
+ args = "-v serial=3"
+ initrd = "Payloads/scratch-data.img"
++confirm = "Boot the kernel?"
++confirm_titles = ["Normal", "Verbose"]
++confirm_args = ["", "debug=0x14e"]
+ enabled = true
+ ```
+ 
+@@ -155,9 +158,16 @@ enabled = true
+ | `args` | load options 或内核命令行 |
+ | `dtb` | `firmware`、文件路径或省略 |
+ | `initrd` | initrd 路径 |
++| `confirm` | 启动前显示的问题。该菜单项不会被倒计时启动 |
++| `confirm_titles` | 可选的选项标题。需要同时给出 `confirm` 和 `confirm_args` |
++| `confirm_args` | 每个选项一个参数字符串，选中项追加到 `args` |
+ | `action` | `action` 类型的 `reset`、`shutdown` 或 `exit` |
+ | `enabled` | `false` 跳过 |
+ 
++带 `confirm` 的菜单项只在按 Enter 时启动。没有选项时，其他按键取消；没有输入设备的机器也取消。给出 `confirm_titles` 时，上下键切换选项，Cancel 默认选中。选中的 `confirm_args` 追加到菜单项 `args` 的副本。
++
++默认项需要确认时，倒计时改用第一个不需要确认的菜单项。
++
+ 内置配置包含 `exit`、`reset` 和 `shutdown`。找不到文件时，可移动加载器会加在它们之前。
+ 
+ ### [entry.chosen]
+diff --git a/docs/zh/reference/troubleshooting.md b/docs/zh/reference/troubleshooting.md
+index 67070f1..9f6ed23 100644
+--- a/docs/zh/reference/troubleshooting.md
++++ b/docs/zh/reference/troubleshooting.md
+@@ -48,6 +48,7 @@
+ | 内核入口 panic | 页表、内核窗口、启动参数 | 用 QEMU fixture 和启动进度日志 |
+ | panic 给出 provider | 设备树节点或驱动静态库 | 加入节点或启用驱动 |
+ | 无根设备 | userdata 镜像、UUID、容量 | 刷写镜像，检查 UUID 和窗口偏移 |
++| Data store 窗口被拒绝 | 种子大小、`sheng-log-reserve`、根镜像 | 增长种子使其适配 userdata，或调整 `sheng-log-reserve` |
+ | 用户态显示断言 | 显示 provider 和启动参数 | 检查显示驱动和 focus 参数 |
+ 
+ ## 日志
+diff --git a/docs/zh/xnu/boot-arguments.md b/docs/zh/xnu/boot-arguments.md
+index 2613bec..2d8d937 100644
+--- a/docs/zh/xnu/boot-arguments.md
++++ b/docs/zh/xnu/boot-arguments.md
+@@ -55,6 +55,9 @@
+ | `sheng-gpu-power=<n>` | 选择 GPU 电源序列 |
+ | `sheng-gpu-metal=1` | 启用 Metal 路径 |
+ | `sheng-gpu-addon=1` | 挂载 GPU addon 内容 |
++| `sheng-data-persist=<n>` | 1 只验证 Data store 窗口，2 打开写窗口 |
++| `sheng-data-reset=<n>` | 1 丢弃 Data overlay，2 同时要求 Setup |
++| `sheng-log-reserve=<mib>` | userdata 末尾为诊断日志和导出区保留的空间，默认 1024 |
+ | `sheng-disable-watchdogd=1` | 停止 watchdog daemon |
+ | `sheng-disable-jobs=<list>` | 跳过指定 launch job |
+ | `offline-legacy-*=1` | 启用 legacy 显示和输入探针 |
+-- 
+2.43.0
+

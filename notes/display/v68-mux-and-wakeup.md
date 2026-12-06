@@ -1,0 +1,15 @@
+# v68: mux gates and sleep wake-up delay (from the v67 log)
+
+## 1. Reading CLK_CFG_3
+- CLK_CFG_3 at boot = 0x5058080: byte 0 (mfg_ref) = 0x80, byte 1 (mfgsc_ref) = 0x80. **Bits 7 and 15 (gates) are set = the clock is stopped** (in MTK's CLK_CFG a gate of 1 means off). The other MUXes (bytes 2/3 = 0x05) have no gate.
+- v67t wrote 1 to the parents (bits [1:0], [9:8]) and CLK_CFG_3 read back as 0x5058181 (the write took effect). The gates stay set, so **these 2 are not the GPU core clock path** (the GPU is running). CLK_CFG_UPDATE reads 0 because the update bit clears itself on write (as defined in buntOS: upd_ofs = CLK_CFG_UPDATE 0x04, upd_shift = 12/13). The contradiction between "parent 0 = clk26m" and 265 MHz is also explained by the gate: the core clock does not pass through here.
+- CLK_CFG_30 (0x1f0) = 0xffff7b00: the GPU's 2 MUXes (byte 0 = 0x00, byte 1 = 0x7b, no gate). The parent mapping table and the meaning of 0x7b in byte 1 cannot be read for lack of a source. buntOS also does not touch this ("MFG PLL controller (GPUEB) territory").
+- v68t: also clear the gate and set parent 1 (416 MHz) (after confirming COMMIT succeeded and an OPP of 416 MHz or more). If the cycle counter moves, this is the path. If it does not, it is settled that the reference MUX is irrelevant.
+
+## 2. Delay (15.15 ms = 5.07 + about 10)
+- The kernel sees submit -> completion in under 1 ms (K-glat). The vk-bench spin (vkGetFenceStatus) takes **5.07 ms with 0 polls**: at the time of the first query the fence is already complete. So **the 5 ms is inside vkQueueSubmit (or the first GetFenceStatus)**. vkWaitForFences adds about 10 ms on top.
+- The shared shim (`syncobj_wait` -> `nap` in drm_darwin.c) repeats `usleep(100)` after 2000 idle spins. The spin part takes 2 to 3 us per iteration and, if already complete, should exit on the first one. That it still takes about 10 ms means it is likely that **usleep(100) itself takes about 5 to 10 ms** (slow wake-up from sleep).
+- PanVK uses native timelines (drm syncobj), so submit is immediate mode (no thread handoff). Even so there are 5 ms inside submit, so the suspects are (a) the wait of the call through the kernel's IOConnectCallMethod, (b) wake-up from sleep (5 ms is about a 200 Hz tick).
+- v68 measurements: (1) kernel: the 20 s line of K-gclk (real time of IOSleep(1) x10, IOSleep(10) x3, IODelay(100) x10). (2) vk-bench: usleep(100), usleep(1000), nanosleep, sched_yield, one round trip of a pthread ping-pong. **If the real sleep time is 5 to 10 ms, the wake-up delay is confirmed** (slow return of the idle core from WFI).
+- Isolation: with v68w (wfi=0: the idle core spins instead of doing WFI), if vkWaitForFences drops from 15 ms to a few ms, the cause is wake-up from WFI (IPI/timer).
+- Fix (after the cause is confirmed): make the shim's `nap` use sched_yield or the kernel's FENCE_WAIT (waiting on an interrupt rather than IOKit sleep/wakeup) instead of usleep. The shim is inside the ICD (libvulkan_panfrost), so the fix needs a rebuild of Mesa and the add-on. After seeing the measurement results.

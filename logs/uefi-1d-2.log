@@ -1,0 +1,9 @@
+﻿21:09:08 expdb head:  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+21:09:08 nonce bbee10615c7ba086
+21:09:08 reboot
+21:09:25 usb: []
+21:10:09 usb: [USB\VID_0E8D&PID_2000\5&C99FFEC&0&1]
+21:10:12 usb: []
+21:10:42 ANDROID UP, bootreason=reboot
+21:10:42 saved console-ramoops-0
+21:10:42 saved pmsg-ramoops-0

@@ -1,0 +1,15 @@
+== repo: mt6897-uefi 99f1bc4846b6097ed5c68e83a26a23b72726ca18
+?? loader/avbfooter.py
+== stock: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05
+== FD: ebc1608f8d8304287f8323ea4a64307110902b299452cd0318302bdbe9ab189f
+sha256sum: /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v53bb/payload.img: No such file or directory
+== payload: 
+build.sh: tb375fc: 66124 bytes in build/loader/mtkloader.bin
+== loader: a9f7e4cd926cbc5363c43d48089b806648492db8778cf1737c2c96f79a779c67 (v4: a9f7e4cd...)
+Traceback (most recent call last):
+  File "/home/<user>/hakios/xnu-kernel-mtk-helio/loader/chainboot.py", line 287, in <module>
+    main()
+  File "/home/<user>/hakios/xnu-kernel-mtk-helio/loader/chainboot.py", line 202, in main
+    uepl = open(argv[i + 1], 'rb').read()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v53bb/payload.img'

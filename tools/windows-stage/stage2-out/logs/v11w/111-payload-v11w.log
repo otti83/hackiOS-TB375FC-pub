@@ -1,0 +1,16 @@
+d56ddfa40a3ebf883983a239e17c05a50996de742b28ea5c015aa7c6e862ec41  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/kernel-v11w/kernel.macho
++ /usr/bin/dtc -I dts -O dtb -o /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/device-tree/hardware.dtb -i /root/stage2/device-tb375fc-17/soc/mt6897/dts /root/stage2/device-tb375fc-17/dts/tb375fc.dts
+== payload: /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/payload.img (64 MiB)
+== next: run ./unixnu bootimg to pack this payload into the boot image
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11w/payload.img: 9 files, 99835/129022 clusters
+K-entry crumb at __start 0xfffffff007415488 (file 0x411488); hakios_early_mark 0xfffffff007417400; probe stage 1 0xfffffff007415500
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11w/payload.img: 9 files, 99835/129022 clusters
+default = "w"
+4310375acb887f3939f16ae193d65bf167f5fc91d605c6d010dd551914afdd15  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11w/payload.img
+b4ea0278d1d9d122fede57a1826cc8d4bcf848eaec034dfcaa6e5e3f24e3d0a0  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11w/payload-kernel.macho
+== per file vs v11
+DIFFERS ::/EFI/UniXNU/Payloads/kernel.macho
+DIFFERS ::/EFI/UniXNU/Payloads/kernel.macho.adt
+same    ::/EFI/UniXNU/Payloads/kernel.macho.trustcache
+same    ::/EFI/UniXNU/Payloads/scratch-data.img
+DIFFERS ::/EFI/UniXNU/unixnu.toml

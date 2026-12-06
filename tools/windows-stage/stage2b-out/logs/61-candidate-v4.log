@@ -1,0 +1,16 @@
+== repo: mt6897-uefi 63a0b8159a0e603bc66f588d05bccc56be05ddef
+ M loader/mtkloader.c
+ M loader/start.S
+?? loader/avbfooter.py
+== stock: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05
+== FD: d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1
+== payload: f782847b30ab907f588b3f449a87dd179f9fb480bdd14502b836268ba5b40a1e
+build.sh: tb375fc: 66124 bytes in build/loader/mtkloader.bin
+== loader: a9f7e4cd926cbc5363c43d48089b806648492db8778cf1737c2c96f79a779c67
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-v4.img: header v4, 21020672 bytes (program 66124, Image 35154432, payload 629280, UEFI payload 6465232 at 0x2261000 -> 0x66f00000, inflated 42518224, kernel gz 21013339)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-full-v4.bin: 67108864 bytes: image 21020672, vbmeta 1664 at 0x140c000 (stock: image 16433152, vbmeta at 0xfac000), footer v1.0
+== verify: == ALL PASSED
+INFO  display variant: -alpha (per-pixel alpha switched off in SEC)
+ M loader/mtkloader.c
+ M loader/start.S
+?? loader/avbfooter.py

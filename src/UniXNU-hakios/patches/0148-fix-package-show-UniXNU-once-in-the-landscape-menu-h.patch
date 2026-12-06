@@ -1,0 +1,38 @@
+From 168888a42dbb002c2ceb5328652d21d62f3e8207 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 02:55:02 +0800
+Subject: [PATCH 148/319] fix(package): show UniXNU once in the landscape menu
+ header
+
+The logo's wordmark already reads UniXNU; as in the portrait header, the landscape header draws the title only without the logo or when it says something else, and its provenance line reads version and source.
+---
+ package/UniXNUPkg/Library/UniXNULib/Ui.c | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Ui.c b/package/UniXNUPkg/Library/UniXNULib/Ui.c
+index dec0412..d4599b7 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Ui.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Ui.c
+@@ -764,9 +764,16 @@ UniXNUUiDrawFrame (
+     Y += Logo + Ch / 2;
+   }
+ 
+-  DrawCentered (Ui, Y, Config->Title, Ui->Scale * 2, mText);
+-  Y += Ch * 2 + Ch / 2;
+-  UnicodeSPrint (Line, sizeof (Line), L"UniXNU %a  |  %s", UNIXNU_VERSION_STRING, Config->SourceLabel);
++  //
++  // The logo's wordmark already reads UniXNU: as in the portrait header, the
++  // title is drawn only without the logo or when it says something else.
++  //
++  if (!Config->ShowLogo || (StrCmp (Config->Title, L"UniXNU") != 0)) {
++    DrawCentered (Ui, Y, Config->Title, Ui->Scale * 2, mText);
++    Y += Ch * 2 + Ch / 2;
++  }
++
++  UnicodeSPrint (Line, sizeof (Line), L"version %a  |  %s", UNIXNU_VERSION_STRING, Config->SourceLabel);
+   DrawCentered (Ui, Y, Line, Ui->Scale, mDim);
+   Y += Ch + Ch / 2;
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,607 @@
+From a3faa4a43cadcd288fbe9cee3794d5a120629742 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 03:05:18 +0800
+Subject: [PATCH 227/319] docs: list iOS and iPadOS restore images and drop the
+ 26 profile
+
+The target table names the iOS 16.7.16 (iPhone X), iPadOS 17.7.11,
+iOS 27.0.1 (iPhone 16 Pro) and iPadOS 27.0.1 restore images from
+ipsw.me with their architecture. iOS 16 and iPadOS 17 are both arm64 and
+share the arm64 patch series. Pages that named iPadOS alone now name iOS
+or iPadOS where both apply, and the iPadOS 26 profile is no longer
+described.
+---
+ docs/drivers/sheng-hid-input.md    |  2 +-
+ docs/drivers/sheng-ufs.md          |  2 +-
+ docs/guide/boot.md                 |  2 +-
+ docs/guide/build-kernel.md         |  2 +-
+ docs/guide/requirements.md         | 14 +++++++++-----
+ docs/guide/userdata.md             |  2 +-
+ docs/porting/arm64e.md             | 28 ++++++++++------------------
+ docs/porting/input.md              |  2 +-
+ docs/porting/migration.md          | 15 ++++-----------
+ docs/porting/packaging.md          |  4 ++--
+ docs/porting/steps.md              |  2 +-
+ docs/porting/ufs.md                |  2 +-
+ docs/reference/cli.md              |  2 +-
+ docs/xnu/source-and-patches.md     |  6 ++++--
+ docs/zh/drivers/sheng-hid-input.md |  2 +-
+ docs/zh/drivers/sheng-ufs.md       |  2 +-
+ docs/zh/guide/boot.md              |  2 +-
+ docs/zh/guide/build-kernel.md      |  2 +-
+ docs/zh/guide/requirements.md      | 14 +++++++++-----
+ docs/zh/guide/userdata.md          |  2 +-
+ docs/zh/porting/arm64e.md          | 19 +++++--------------
+ docs/zh/porting/input.md           |  2 +-
+ docs/zh/porting/migration.md       | 10 ++++------
+ docs/zh/porting/packaging.md       |  4 ++--
+ docs/zh/porting/steps.md           |  2 +-
+ docs/zh/porting/ufs.md             |  2 +-
+ docs/zh/reference/cli.md           |  2 +-
+ docs/zh/xnu/source-and-patches.md  |  4 +++-
+ 28 files changed, 70 insertions(+), 84 deletions(-)
+
+diff --git a/docs/drivers/sheng-hid-input.md b/docs/drivers/sheng-hid-input.md
+index 6bdbb99..e78e9a6 100644
+--- a/docs/drivers/sheng-hid-input.md
++++ b/docs/drivers/sheng-hid-input.md
+@@ -18,4 +18,4 @@ The catalog records implementation scope, hardware and OS requirements, board de
+ 
+ [Component catalog](/reference/components)
+ 
+-For the iPadOS 26 source-build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
++For the arm64e public-source build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
+diff --git a/docs/drivers/sheng-ufs.md b/docs/drivers/sheng-ufs.md
+index 583e5e6..ff42e2b 100644
+--- a/docs/drivers/sheng-ufs.md
++++ b/docs/drivers/sheng-ufs.md
+@@ -29,4 +29,4 @@ The sheng device repository supplies ShengUfs as a submodule. Follow the
+ [UFS porting guide](/porting/ufs) and maintain controller, clock, PHY, SMMU,
+ DMA, partition and completion details in the [storage record](/devices/sheng#storage).
+ 
+-For the iPadOS 26 source-build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
++For the arm64e public-source build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
+diff --git a/docs/guide/boot.md b/docs/guide/boot.md
+index 6d2f890..1828a16 100644
+--- a/docs/guide/boot.md
++++ b/docs/guide/boot.md
+@@ -114,7 +114,7 @@ If firmware stalls before the menu, capture the last output, reset into the boot
+ A macOS port needs an OS profile matching its XNU version, kernelcache, prelink
+ roots, private driver ABIs, trust caches and root layout. Qualify those inputs
+ with [kernel preparation](/guide/build-kernel) and [prelink](/concepts/prelink).
+-The supplied `ipados-17.7.11-21H461` profile describes its named iPadOS build.
++The supplied profiles describe their named iOS or iPadOS builds.
+ 
+ Select the completed OS profile in `board.os_profile`, inspect `status --json`,
+ then repeat the build and bring-up sequence. Record macOS results against that
+diff --git a/docs/guide/build-kernel.md b/docs/guide/build-kernel.md
+index 46b0cb2..1e698d0 100644
+--- a/docs/guide/build-kernel.md
++++ b/docs/guide/build-kernel.md
+@@ -61,7 +61,7 @@ ARM64_PLKSEG_ADDR=0xfffffff004004000
+ DEPLOYMENT_TARGET_FLAGS="-miphoneos-version-min=17.0 -DXNU_TARGET_OS_IOS"
+ ```
+ 
+-`BCM2837` is the XNU machine configuration that carries the 4 KiB page layout. The kernel still targets iOS 17 so the prelink ABI matches the iPadOS kernelcache.
++`BCM2837` is the XNU machine configuration that carries the 4 KiB page layout. The arm64 kernel targets iOS 17 so the prelink ABI matches the iOS 16 or iPadOS 17 kernelcache; both arm64 targets use the same arm64 patch series.
+ 
+ ## Defconfig flags
+ 
+diff --git a/docs/guide/requirements.md b/docs/guide/requirements.md
+index 5b26e44..50f5c3a 100644
+--- a/docs/guide/requirements.md
++++ b/docs/guide/requirements.md
+@@ -92,12 +92,16 @@ These inputs live outside the UniXNU repositories.
+ 
+ ### Target IPSW
+ 
+-The sheng board keeps iPadOS 17.7.11 as its default target. The iPhone X iOS 16.7.16 image is a second target and does not replace it.
++An OS profile targets either an iOS or an iPadOS restore image. The image family must match the device identity ([MobileGestalt](/guide/mobilegestalt#ipados-and-ios)). The arm64 targets are iOS 16 and iPadOS 17; the arm64e targets are iOS 27 and iPadOS 27.
+ 
+-| Target | Version | Build | Restore image |
+-| --- | --- | --- | --- |
+-| iPadOS, sheng default | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
+-| iOS, iPhone X | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
++| Architecture | Target | Version | Build | Restore image |
++| --- | --- | --- | --- | --- |
++| arm64 | iOS, iPhone X (iPhone10,3, iPhone10,6) | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
++| arm64 | iPadOS, iPad Pro 12.9-inch 2nd generation (iPad7,1) | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
++| arm64e | iOS, iPhone 16 Pro (iPhone17,1) | 27.0.1 | 24A446 | [iPhone17,1_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/59ffd938-75b6-41e5-af04-f4295ee8aeb3/iPhone17,1_27.0.1_24A446_Restore.ipsw) |
++| arm64e | iPadOS, iPad Pro M5 (iPad17,1 to iPad17,4), sheng default | 27.0.1 | 24A446 | [iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw) |
++
++iOS 16 and iPadOS 17 are both arm64 images and share the arm64 patch series (`profiles/arch/arm64`); a fix to one applies to the other. The links come from [ipsw.me](https://ipsw.me) and point to Apple's servers.
+ 
+ `[ipsw] url` in the device repository is the default. `--ipsw` or `UNIXNU_IPSW` overrides it. Download the image outside the repository.
+ 
+diff --git a/docs/guide/userdata.md b/docs/guide/userdata.md
+index 5873318..cf1646c 100644
+--- a/docs/guide/userdata.md
++++ b/docs/guide/userdata.md
+@@ -2,7 +2,7 @@
+ 
+ The userdata image supplies the root file system to XNU. It holds the unchanged `OS` and `Cryptex1,SystemOS` disk images from the target IPSW behind a manifest that the kernel reads.
+ 
+-Prepare the selected IPSW and the device GPT values. On Linux, install the [Linux toolchain](/guide/requirements#linux), which provides `lzfse`. Growing the Data seed (step 4) needs macOS `hdiutil` and `diskutil`. AEA encrypted images, such as those of iPadOS 26, need macOS `aea` and the `ipsw` tool. Select the device and save local inputs using [Build and boot](/building) first.
++Prepare the selected IPSW and the device GPT values. On Linux, install the [Linux toolchain](/guide/requirements#linux), which provides `lzfse`. Growing the Data seed (step 4) needs macOS `hdiutil` and `diskutil`. AEA encrypted images, such as those of iOS and iPadOS 27, need macOS `aea` and the `ipsw` tool. Select the device and save local inputs using [Build and boot](/building) first.
+ 
+ ## 1. Check partition geometry {#partition}
+ 
+diff --git a/docs/porting/arm64e.md b/docs/porting/arm64e.md
+index ae8ecc6..9b4ee14 100644
+--- a/docs/porting/arm64e.md
++++ b/docs/porting/arm64e.md
+@@ -2,14 +2,16 @@
+ 
+ **Applies to supported devices only.** Use this method only on a device that
+ meets every [requirement](#requirements) and appears in
+-[supported devices](#supported-devices). Other devices use the arm64 profile
+-`ipados-17.7.11-21H461` and the regular [porting steps](/porting/steps).
++[supported devices](#supported-devices). Other devices use an arm64 profile
++(iOS 16 or iPadOS 17, for example `ipados-17.7.11-21H461`) and the regular
++[porting steps](/porting/steps). The two arm64 targets share the arm64 patch
++series in `profiles/arch/arm64`.
+ 
+ arm64e needs native PAC hardware: a CPU that implements pointer
+ authentication and a hypervisor that leaves it usable, as the
+-[requirements](#requirements) check. A device without it stays on arm64, and
+-iPadOS 18 is the last version that supports arm64. iPadOS 26 and later are
+-arm64e only. An arm64e profile builds XNU with pointer authentication (PAC)
++[requirements](#requirements) check. A device without it stays on arm64:
++iOS and iPadOS 18 are the last releases that support arm64, and iOS and
++iPadOS 27 are arm64e only. An arm64e profile builds XNU with pointer authentication (PAC)
+ and links the original arm64e kexts of the target kernelcache.
+ 
+ For a new port, choose a device whose CPUs have PAC and prefer the iOS or
+@@ -37,7 +39,6 @@ Record the result of each check in the device `porting.toml`.
+ | Device | SoC | OS profile | State |
+ | --- | --- | --- | --- |
+ | sheng | SM8550 | `ipados-27.0.1-24A446` | In development |
+-| sheng | SM8550 | `ipados-26.5.2-23F84` | Kept as the earlier arm64e profile |
+ 
+ ## Profile layout
+ 
+@@ -45,7 +46,6 @@ Record the result of each check in the device `porting.toml`.
+ | --- | --- |
+ | `profiles/arch/arm64e` | arm64e build configuration, PAC key management and XNU patch series |
+ | `profiles/os/ipados-27.0.1-24A446` | XNU `12377.121.6` with the Darwin 26 calls, iPadOS 27.0.1 IPSW pins, prelink roots and OS patches |
+-| `profiles/os/ipados-26.5.2-23F84` | The earlier arm64e profile, same XNU revision and its own IPSW pins |
+ 
+ The OS profile selects its architecture with `[os] arch = "arm64e"`. Profiles
+ without the key use `profiles/arch/arm64`. Both architectures use the same
+@@ -71,8 +71,7 @@ isolate processes from each other.
+ ## CPU features
+ 
+ XNU publishes only the features the CPU implements, through `hw.optional`
+-sysctls and the commpage capability words. SM8550 has no SME. The iPadOS
+-26.5.2 dyld cache contains SME code in functions with SME-specific names.
++sysctls and the commpage capability words. SM8550 has no SME.
+ 
+ ## Procedure
+ 
+@@ -83,15 +82,8 @@ sysctls and the commpage capability words. SM8550 has no SME. The iPadOS
+ 4. Build with [Building](/building): kernel, package, firmware, payload, userdata, boot image.
+ 5. Follow the [bring-up order](/porting/bring-up) and record each checkpoint.
+ 
+-## Facts and open questions
++## Facts
+ 
+-Facts:
+-
+-- The iPadOS 26.5.2 kernelcache for iPad17,1 to iPad17,4 reports `xnu-12377.122.8`. The closest public source is `xnu-12377.121.6`.
+ - The public `xnu-12377.121.6` tree keeps the non-SPTM pmap in `osfmk/arm/pmap`.
+ - The arm64e kernel builds with the `BCM2837` machine config, the non-SPTM pmap and Apple CPU counters disabled.
+-- The iPadOS 26.5.2 kernelcache is an `MH_FILESET` with stripped symbol tables. Its kext code branches directly into the kernel, so the iPadOS 17 prelink step does not apply.
+-
+-Open questions:
+-
+-- The SME functions in the dyld cache are probably selected at run time from the published CPU features. This is not yet confirmed.
++- The iPadOS 27 kernelcache is an `MH_FILESET` with stripped symbol tables. Its kext code branches directly into the kernel, so the arm64 prelink step does not apply.
+diff --git a/docs/porting/input.md b/docs/porting/input.md
+index 8b6c83d..f681454 100644
+--- a/docs/porting/input.md
++++ b/docs/porting/input.md
+@@ -101,4 +101,4 @@ including held and simultaneous buttons, with bounded interrupt activity.
+ Rebuild through [Building](/building), record touch and buttons separately, then
+ continue with [GPU adaptation](/porting/gpu).
+ 
+-For the iPadOS 26 source-build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
++For the arm64e public-source build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
+diff --git a/docs/porting/migration.md b/docs/porting/migration.md
+index 089699c..a7c1386 100644
+--- a/docs/porting/migration.md
++++ b/docs/porting/migration.md
+@@ -1,12 +1,5 @@
+ # Migrate a device port
+ 
+-The sheng 23F84 source runtime now has a dedicated UFS build entry,
+-`build-sheng-source-storage.py`, and a `RootPolicies` firmware handoff.
+-`SourceStorage.cpp` loads the original storage family and APFS before deferred
+-source-class registration. The board uses the actual 23F84 root UUID. These
+-runtime changes are implementation work awaiting build and device qualification;
+-the earlier source archive checks do not cover them.
+-
+ ## Why migrate
+ 
+ Format 2 lets devices reuse SoC support, OS profiles and component build recipes.
+@@ -474,20 +467,20 @@ verification results.
+ 
+ ## Public-source storage and input builds {#source-drivers}
+ 
+-For the `ipados-26.5.2-23F84` profile, `build-sheng-source-drivers.py` compiles
++For the `ipados-27.0.1-24A446` profile, `build-sheng-source-drivers.py` compiles
+ ShengUfs, ShengHidInput and the board input transport using the prepared XNU
+ 12377 C/C++ recipes. The profile pins IOStorageFamily 337.100.1 and IOHIDFamily
+ 2238.120.5 from Apple's [macOS 26.5 source manifest](https://github.com/apple-oss-distributions/distribution-macOS/blob/83390100289cedfe669c31a96c94326d31afa1ed/release.json).
+ Apple's [iOS 26.5 manifest](https://github.com/apple-oss-distributions/distribution-iOS/blob/f92ef8bfffdb54c4aa4709717e3609f1647f59ed/release.json)
+ does not publish these families. The public macOS pins are source inputs, not
+-proof of compatibility with the stripped iPadOS binaries.
++proof of compatibility with the stripped iOS or iPadOS binaries.
+ 
+ From UniXNU, with a prepared kernel tree, clean source checkouts at the profile
+ pins and extracted Novatek firmware in the device cache, run:
+ 
+ ```sh
+ python3 scripts/build-sheng-source-drivers.py \
+-  --tree out/sheng/ipados-26.5.2-23F84/sheng_ipados26/tree \
++  --tree out/sheng/ipados-27.0.1-24A446/sheng_ipados27/tree \
+   --device ../UniXNU-sheng \
+   --storage-source out/driver-sources/IOStorageFamily \
+   --hid-source out/driver-sources/IOHIDFamily \
+@@ -508,7 +501,7 @@ recorded and do not become errors. The input transport archive includes board
+ touch/buttons, GENI SPI, Novatek protocol/contact processing and firmware,
+ without requiring the legacy display builder. HID uses `IOHIDDevice.h` and
+ `kIOHIDReportTypeInput`; this source mode does not install the Darwin 23 virtual
+-table edge-event patch. The original HID builder rejects arm64e/iOS 26.
++table edge-event patch. The original HID builder rejects arm64e targets.
+ 
+ These are relocatable archives, not a boot image. The report keeps
+ `link_qualified`, `runtime_qualified` and `edge_gestures_qualified` false.
+diff --git a/docs/porting/packaging.md b/docs/porting/packaging.md
+index 04b19d5..f060347 100644
+--- a/docs/porting/packaging.md
++++ b/docs/porting/packaging.md
+@@ -17,7 +17,7 @@ same script text. A board changes `board.toml`, never the script.
+    only source. A device repository copies it unchanged. The one board value it
+    reads itself is `[package] unixnu`, the path of the UniXNU checkout.
+ 4. **The build target is a parameter.** One branch serves every OS profile.
+-   `--os 17|26|27|PROFILE` selects the profile for the run. The values that differ
++   `--os 17|27|PROFILE` selects the profile for the run. The values that differ
+    per profile sit in `board.toml` under `[os_overrides."<profile>"]`; there is no
+    branch and no second copy of a driver, patch or optimization per target.
+ 5. **Sources are pinned.** `deps` fetches only the revisions that `feeds.toml`,
+@@ -39,7 +39,7 @@ same script text. A board changes `board.toml`, never the script.
+ ## Interface
+ 
+ ```sh
+-scripts/package.sh [--os 17|26|27|PROFILE] [--no-deps] [--check] [unixnu options]
++scripts/package.sh [--os 17|27|PROFILE] [--no-deps] [--check] [unixnu options]
+ ```
+ 
+ | Option | Meaning |
+diff --git a/docs/porting/steps.md b/docs/porting/steps.md
+index 040f56b..fce2b29 100644
+--- a/docs/porting/steps.md
++++ b/docs/porting/steps.md
+@@ -43,7 +43,7 @@ or create a shared repository. Check resources, platform operations and componen
+ dependencies, then pin the source in the device configuration.
+ A new OS profile needs the [XNU and patch inputs](/xnu/source-and-patches) and
+ [prelink ABI work](/concepts/prelink) before hardware drivers can be qualified.
+-An arm64e OS such as iPadOS 26 applies only to supported devices; see
++An arm64e OS such as iOS or iPadOS 27 applies only to supported devices; see
+ [arm64e OS profiles](/porting/arm64e).
+ 
+ **Result:** selected repositories and exact source revisions, with unresolved
+diff --git a/docs/porting/ufs.md b/docs/porting/ufs.md
+index 488d08d..457c804 100644
+--- a/docs/porting/ufs.md
++++ b/docs/porting/ufs.md
+@@ -145,4 +145,4 @@ python3 scripts/porting-record.py check --device ../UniXNU-sheng
+ 
+ [Adapt display and brightness](/porting/display) after the root path is ready. The [driver checklist](/porting/drivers) covers the remaining subsystems.
+ 
+-For the iPadOS 26 source-build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
++For the arm64e public-source build path and its current linking/runtime limits, see [public-source driver builds](/porting/migration#source-drivers). Historical iOS 17 device results do not qualify this path.
+diff --git a/docs/reference/cli.md b/docs/reference/cli.md
+index 55192da..9282e4d 100644
+--- a/docs/reference/cli.md
++++ b/docs/reference/cli.md
+@@ -94,7 +94,7 @@ Runs the fixed steps `deps`, `preflight`, `patches`, `build`, `pack` and `verify
+ | Option | Meaning |
+ | --- | --- |
+ | `-D DIR`, `--device DIR` | Device repository |
+-| `--os VERSION` | OS profile for this run: `17`, `26`, `27` or a `profiles/os` directory name. The output directory follows it |
++| `--os VERSION` | OS profile for this run: `17`, `27` or a `profiles/os` directory name. The output directory follows it |
+ | `--out DIR` | Output root |
+ | `-j N`, `--jobs N` | Parallel jobs |
+ | `--local DIR` | Local tree with this repository's layout |
+diff --git a/docs/xnu/source-and-patches.md b/docs/xnu/source-and-patches.md
+index efceedd..95fac74 100644
+--- a/docs/xnu/source-and-patches.md
++++ b/docs/xnu/source-and-patches.md
+@@ -1,8 +1,10 @@
+ # Source and patches
+ 
+-The selected OS profile pins XNU and its ABI inputs. The iPadOS 17.7.11 profile
++The selected OS profile pins XNU and its ABI inputs. The arm64 iPadOS 17.7.11 profile
+ uses `xnu-10063.141.1`, Darwin 23.6.0, DriverKit headers from `xnu-10063.121.3`,
+-and TrustCache headers from `xnu-8796.101.5`.
++and TrustCache headers from `xnu-8796.101.5`. The iOS 16 and iPadOS 17 targets are
++both arm64 and share the arm64 patch series in `profiles/arch/arm64`; the iOS and
++iPadOS 27 targets use the arm64e series in `profiles/arch/arm64e`.
+ 
+ `feeds.toml` supplies libplatform, libdispatch, AvailabilityVersions, libpthread,
+ corecrypto, IOStorageFamily, and edk2. The format 2 OS profile's explicit XNU
+diff --git a/docs/zh/drivers/sheng-hid-input.md b/docs/zh/drivers/sheng-hid-input.md
+index 7ca3ae3..b26633e 100644
+--- a/docs/zh/drivers/sheng-hid-input.md
++++ b/docs/zh/drivers/sheng-hid-input.md
+@@ -18,4 +18,4 @@ sheng 触控、按键与 IOHIDFamily 的集成。
+ 
+ [组件目录](/zh/reference/components)
+ 
+-iPadOS 26 的源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
++arm64e 的公开源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
+diff --git a/docs/zh/drivers/sheng-ufs.md b/docs/zh/drivers/sheng-ufs.md
+index 6080dcb..5045fb1 100644
+--- a/docs/zh/drivers/sheng-ufs.md
++++ b/docs/zh/drivers/sheng-ufs.md
+@@ -25,4 +25,4 @@ ShengUfs 由 sheng 设备仓库作为子模块提供。阅读 [UFS 移植指南]
+ 按[设备存储记录](/zh/devices/sheng#storage)维护控制器、时钟、PHY、SMMU、DMA、
+ 分区和完成条件。
+ 
+-iPadOS 26 的源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
++arm64e 的公开源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
+diff --git a/docs/zh/guide/boot.md b/docs/zh/guide/boot.md
+index 5162fa8..09f8459 100644
+--- a/docs/zh/guide/boot.md
++++ b/docs/zh/guide/boot.md
+@@ -111,7 +111,7 @@ fastboot reboot bootloader
+ 
+ macOS 移植需要匹配其 XNU 版本、kernelcache、预链接 roots、私有驱动 ABI、trust cache 和根卷布局的 OS profile。
+ 按[内核准备](/zh/guide/build-kernel)与[预链接](/zh/concepts/prelink)确认这些输入。
+-仓库提供的 `ipados-17.7.11-21H461` profile 描述名称所示的 iPadOS 构建。
++仓库提供的 profile 描述各自名称所示的 iOS 或 iPadOS 构建。
+ 
+ 将完成的 OS profile 设为 `board.os_profile`，检查 `status --json`，再重复构建和启动验证流程。
+ macOS 结果须关联该 profile 与目标设备。
+diff --git a/docs/zh/guide/build-kernel.md b/docs/zh/guide/build-kernel.md
+index a56b2f0..28be8c7 100644
+--- a/docs/zh/guide/build-kernel.md
++++ b/docs/zh/guide/build-kernel.md
+@@ -58,7 +58,7 @@ ARM64_PLKSEG_ADDR=0xfffffff004004000
+ DEPLOYMENT_TARGET_FLAGS="-miphoneos-version-min=17.0 -DXNU_TARGET_OS_IOS"
+ ```
+ 
+-`BCM2837` 携带 4 KiB 页布局。内核仍以 iOS 17 为目标，以匹配 iPadOS kernelcache 的预链接 ABI。
++`BCM2837` 携带 4 KiB 页布局。arm64 内核以 iOS 17 为目标，以匹配 iOS 16 或 iPadOS 17 kernelcache 的预链接 ABI；两个 arm64 目标使用同一套 arm64 补丁系列。
+ 
+ ## defconfig 开关
+ 
+diff --git a/docs/zh/guide/requirements.md b/docs/zh/guide/requirements.md
+index 658e05f..ebb5d3d 100644
+--- a/docs/zh/guide/requirements.md
++++ b/docs/zh/guide/requirements.md
+@@ -92,12 +92,16 @@ sudo scripts/linux/setup-toolchain.py --package-manager none --llvm-config /path
+ 
+ ### 目标 IPSW
+ 
+-sheng 板级文件仍以 iPadOS 17.7.11 为默认目标。iPhone X iOS 16.7.16 镜像是第二个目标，不替换默认。
++OS 配置的目标可以是 iOS 或 iPadOS 恢复镜像，镜像类别须与设备身份一致（[MobileGestalt](/zh/guide/mobilegestalt#ipados-与-ios)）。arm64 目标为 iOS 16 和 iPadOS 17，arm64e 目标为 iOS 27 和 iPadOS 27。
+ 
+-| 目标 | 版本 | Build | 恢复镜像 |
+-| --- | --- | --- | --- |
+-| iPadOS，sheng 默认 | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
+-| iOS，iPhone X | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
++| 架构 | 目标 | 版本 | Build | 恢复镜像 |
++| --- | --- | --- | --- | --- |
++| arm64 | iOS，iPhone X（iPhone10,3、iPhone10,6） | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
++| arm64 | iPadOS，iPad Pro 12.9 英寸第二代（iPad7,1） | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
++| arm64e | iOS，iPhone 16 Pro（iPhone17,1） | 27.0.1 | 24A446 | [iPhone17,1_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/59ffd938-75b6-41e5-af04-f4295ee8aeb3/iPhone17,1_27.0.1_24A446_Restore.ipsw) |
++| arm64e | iPadOS，iPad Pro M5（iPad17,1 至 iPad17,4），sheng 默认 | 27.0.1 | 24A446 | [iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw](https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw) |
++
++iOS 16 与 iPadOS 17 都是 arm64 镜像，共用 arm64 补丁系列（`profiles/arch/arm64`），对其中一个的修复同样适用于另一个。链接来自 [ipsw.me](https://ipsw.me)，指向 Apple 服务器。
+ 
+ 设备仓库的 `[ipsw] url` 是默认来源，`--ipsw` 或 `UNIXNU_IPSW` 覆盖它。镜像下载到仓库外。
+ 
+diff --git a/docs/zh/guide/userdata.md b/docs/zh/guide/userdata.md
+index e16aaea..7bb9e7e 100644
+--- a/docs/zh/guide/userdata.md
++++ b/docs/zh/guide/userdata.md
+@@ -2,7 +2,7 @@
+ 
+ userdata 镜像为 XNU 提供根文件系统。它保存目标 IPSW 中未修改的 `OS` 和 `Cryptex1,SystemOS` 磁盘镜像，并在前面加一个 manifest。
+ 
+-准备选定的 IPSW 及设备 GPT 数据。Linux 上安装提供 `lzfse` 的 [Linux 工具链](/zh/guide/requirements#linux)。扩大 Data 种子（第 4 步）需要 macOS 的 `hdiutil` 和 `diskutil`。AEA 加密的镜像（如 iPadOS 26）需要 macOS 的 `aea` 和 `ipsw` 工具。先在[构建流程](/zh/building)中选定设备并保存本地输入。
++准备选定的 IPSW 及设备 GPT 数据。Linux 上安装提供 `lzfse` 的 [Linux 工具链](/zh/guide/requirements#linux)。扩大 Data 种子（第 4 步）需要 macOS 的 `hdiutil` 和 `diskutil`。AEA 加密的镜像（如 iOS 与 iPadOS 27）需要 macOS 的 `aea` 和 `ipsw` 工具。先在[构建流程](/zh/building)中选定设备并保存本地输入。
+ 
+ ## 1. 核对分区 {#分区}
+ 
+diff --git a/docs/zh/porting/arm64e.md b/docs/zh/porting/arm64e.md
+index 327caf4..b950a13 100644
+--- a/docs/zh/porting/arm64e.md
++++ b/docs/zh/porting/arm64e.md
+@@ -1,10 +1,10 @@
+ # arm64e OS 配置
+ 
+ **仅适用于受支持的设备。** 只有满足全部[要求](#requirements)并列入[受支持设备](#supported-devices)的设备才能使用本方法。
+-其他设备使用 arm64 配置 `ipados-17.7.11-21H461` 和常规[移植步骤](/zh/porting/steps)。
++其他设备使用 arm64 配置（iOS 16 或 iPadOS 17，例如 `ipados-17.7.11-21H461`）和常规[移植步骤](/zh/porting/steps)。两个 arm64 目标共用 `profiles/arch/arm64` 中的 arm64 补丁系列。
+ 
+ arm64e 需要原生 PAC 硬件：CPU 实现指针认证，且虚拟机监控程序不阻止使用，见下面的[要求](#requirements)。
+-没有 PAC 的设备继续使用 arm64，iPadOS 18 是最后支持 arm64 的版本；iPadOS 26 及以后只提供 arm64e。
++没有 PAC 的设备继续使用 arm64：iOS 与 iPadOS 18 是最后支持 arm64 的版本，iOS 与 iPadOS 27 只提供 arm64e。
+ arm64e 配置以指针认证（PAC）编译 XNU，并链接目标 kernelcache 中的原版 arm64e kext。
+ 
+ 新移植应选择 CPU 带 PAC 的设备，并优先使用 iOS 或 iPadOS 27 配置：其驱动、补丁和构建配方处于持续维护中。
+@@ -29,7 +29,6 @@ arm64e 配置以指针认证（PAC）编译 XNU，并链接目标 kernelcache 
+ | 设备 | SoC | OS 配置 | 状态 |
+ | --- | --- | --- | --- |
+ | sheng | SM8550 | `ipados-27.0.1-24A446` | 开发中 |
+-| sheng | SM8550 | `ipados-26.5.2-23F84` | 保留为其早期 arm64e 配置 |
+ 
+ ## 配置结构
+ 
+@@ -37,7 +36,6 @@ arm64e 配置以指针认证（PAC）编译 XNU，并链接目标 kernelcache 
+ | --- | --- |
+ | `profiles/arch/arm64e` | arm64e 编译配置、PAC 密钥管理和 XNU 补丁系列 |
+ | `profiles/os/ipados-27.0.1-24A446` | XNU `12377.121.6` 加 Darwin 26 调用、iPadOS 27.0.1 IPSW 固定版本、预链接根组件和 OS 补丁 |
+-| `profiles/os/ipados-26.5.2-23F84` | 先前的 arm64e 配置，同一 XNU 修订与各自的 IPSW 固定版本 |
+ 
+ OS 配置用 `[os] arch = "arm64e"` 选择架构。没有该项的配置使用 `profiles/arch/arm64`。
+ 两种架构使用相同的组件，arm64e 构建把它们编译为 arm64e。
+@@ -58,7 +56,7 @@ ARMv8.3 的 EL0 和 EL1 共用同一组密钥寄存器。当前配置每次启
+ ## CPU 特性
+ 
+ XNU 只通过 `hw.optional` sysctl 和 commpage 能力字公布 CPU 实际具备的特性。
+-SM8550 没有 SME。iPadOS 26.5.2 的 dyld cache 在以 SME 命名的函数中包含 SME 代码。
++SM8550 没有 SME。
+ 
+ ## 操作步骤
+ 
+@@ -68,15 +66,8 @@ SM8550 没有 SME。iPadOS 26.5.2 的 dyld cache 在以 SME 命名的函数中
+ 4. 按[构建](/zh/building)依次构建内核、package、固件、payload、userdata 和启动镜像。
+ 5. 按[启动验证顺序](/zh/porting/bring-up)记录每个检查点。
+ 
+-## 事实与待确认问题
++## 事实
+ 
+-事实：
+-
+-- iPad17,1 至 iPad17,4 的 iPadOS 26.5.2 kernelcache 报告 `xnu-12377.122.8`，最接近的公开源码是 `xnu-12377.121.6`。
+ - 公开的 `xnu-12377.121.6` 源码在 `osfmk/arm/pmap` 中保留非 SPTM 的 pmap。
+ - arm64e 内核使用 `BCM2837` 机器配置和非 SPTM 的 pmap 编译，并关闭 Apple CPU 计数器。
+-- iPadOS 26.5.2 的 kernelcache 是 `MH_FILESET`，符号表已删除。kext 代码直接跳转到内核，所以 iPadOS 17 的 prelink 步骤不适用。
+-
+-待确认：
+-
+-- dyld cache 中的 SME 函数可能在运行时按公布的 CPU 特性选择，尚未确认。
++- iPadOS 27 的 kernelcache 是 `MH_FILESET`，符号表已删除。kext 代码直接跳转到内核，所以 arm64 的 prelink 步骤不适用。
+diff --git a/docs/zh/porting/input.md b/docs/zh/porting/input.md
+index ad18a12..2ae4bdc 100644
+--- a/docs/zh/porting/input.md
++++ b/docs/zh/porting/input.md
+@@ -82,4 +82,4 @@ rg -n 'native_touch_|ReportDescriptor' drivers/ShengHidInput/NativeHidInput.cpp
+ 
+ 按[构建指南](/zh/building)重建，分别记录触控与按键结果，再进入 [GPU 适配](/zh/porting/gpu)。
+ 
+-iPadOS 26 的源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
++arm64e 的公开源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
+diff --git a/docs/zh/porting/migration.md b/docs/zh/porting/migration.md
+index d945697..b9b84c9 100644
+--- a/docs/zh/porting/migration.md
++++ b/docs/zh/porting/migration.md
+@@ -357,20 +357,20 @@ npm --prefix docs run build
+ 
+ ## 存储与输入的公开源码构建 {#source-drivers}
+ 
+-`ipados-26.5.2-23F84` 配置可通过 `build-sheng-source-drivers.py`，使用已准备好的
++`ipados-27.0.1-24A446` 配置可通过 `build-sheng-source-drivers.py`，使用已准备好的
+ XNU 12377 C/C++ 编译参数构建 ShengUfs、ShengHidInput 和板级输入传输代码。
+ 配置固定了 Apple [macOS 26.5 源码清单](https://github.com/apple-oss-distributions/distribution-macOS/blob/83390100289cedfe669c31a96c94326d31afa1ed/release.json)
+ 中的 IOStorageFamily 337.100.1 与 IOHIDFamily 2238.120.5。
+ Apple 的 [iOS 26.5 清单](https://github.com/apple-oss-distributions/distribution-iOS/blob/f92ef8bfffdb54c4aa4709717e3609f1647f59ed/release.json)
+ 未发布这两个 Family。macOS 公开源码版本用于构建，不代表已证明与去除符号的
+-原版 iPadOS 二进制兼容。
++原版 iOS 或 iPadOS 二进制兼容。
+ 
+ 准备好内核构建树、与配置固定提交一致的干净源码检出，以及设备缓存中的
+ Novatek 固件后，在 UniXNU 中运行：
+ 
+ ```sh
+ python3 scripts/build-sheng-source-drivers.py \
+-  --tree out/sheng/ipados-26.5.2-23F84/sheng_ipados26/tree \
++  --tree out/sheng/ipados-27.0.1-24A446/sheng_ipados27/tree \
+   --device ../UniXNU-sheng \
+   --storage-source out/driver-sources/IOStorageFamily \
+   --hid-source out/driver-sources/IOHIDFamily \
+@@ -386,7 +386,7 @@ python3 scripts/build-sheng-source-drivers.py \
+ 生成、编译 IIG 实现；Apple 源码的警告会记录，但不作为错误。
+ 输入传输 archive 包含板级触控、按键、GENI SPI、Novatek 协议、触点处理和固件，
+ 无需调用旧显示驱动构建器。HID 使用 `IOHIDDevice.h` 和 `kIOHIDReportTypeInput`；
+-源码模式不安装 Darwin 23 固定虚表槽号的边缘事件补丁。旧 HID 构建器拒绝 arm64e/iOS 26。
++源码模式不安装 Darwin 23 固定虚表槽号的边缘事件补丁。旧 HID 构建器拒绝 arm64e 目标。
+ 
+ 这些产物是可重定位 archive，尚不是启动镜像。报告中的 `link_qualified`、
+ `runtime_qualified` 和 `edge_gestures_qualified` 均为 false。HID 诊断与启动、
+@@ -397,5 +397,3 @@ python3 scripts/build-sheng-source-drivers.py \
+ 
+ 存储头文件准备过程会在每次 archive 构建时验证所选提交并替换生成的头文件目录，
+ 避免切换源码后继续使用旧 OS 的缓存。原有 iOS 17 ABI 与真机证据继续标注其实际 OS 版本。
+-
+-23F84 新增 `build-sheng-source-storage.py` 和 `SourceStorage.cpp`，连接延迟注册的公开存储基类、原版 IOStorageFamily/APFS 与 UFS。签名根策略通过独立的 `RootPolicies` 固件交接传入。用户要求停止测试后，这批新增实现尚未构建或运行，不能沿用此前源码编译结果证明运行时迁移完成。
+diff --git a/docs/zh/porting/packaging.md b/docs/zh/porting/packaging.md
+index de50494..845a59d 100644
+--- a/docs/zh/porting/packaging.md
++++ b/docs/zh/porting/packaging.md
+@@ -8,7 +8,7 @@
+ 1. **一条命令。** `scripts/package.sh` 按下列固定步骤运行，写出产物和清单。第一个失败的步骤会终止运行并指出步骤名。
+ 2. **配置来自 TOML。** 脚本和 `unixnu release` 中不出现设备名、路径、尺寸、内核参数或版本。取值读自 `board.toml`（以及它选择的配置文件和 feeds）。缺少的值先加进 `board.toml`。
+ 3. **脚本是固定的。** UniXNU 仓库的 `templates/package.sh` 是唯一来源，设备仓库原样复制。脚本自己读取的板级值只有 `[package] unixnu`，即 UniXNU 检出的路径。
+-4. **构建目标是参数。** 单一分支服务所有 OS 配置。`--os 17|26|27|PROFILE` 为本次运行选择配置。随配置不同的取值写在 `board.toml` 的 `[os_overrides."<profile>"]` 下；不按目标建分支，也不为第二个目标另存驱动、补丁或优化。
++4. **构建目标是参数。** 单一分支服务所有 OS 配置。`--os 17|27|PROFILE` 为本次运行选择配置。随配置不同的取值写在 `board.toml` 的 `[os_overrides."<profile>"]` 下；不按目标建分支，也不为第二个目标另存驱动、补丁或优化。
+ 5. **源码已固定。** `deps` 只获取 `feeds.toml`、`.gitmodules` 和 `unixnu.lock` 指定的版本。
+ 
+ ## 步骤
+@@ -27,7 +27,7 @@
+ ## 接口
+ 
+ ```sh
+-scripts/package.sh [--os 17|26|27|PROFILE] [--no-deps] [--check] [unixnu 选项]
++scripts/package.sh [--os 17|27|PROFILE] [--no-deps] [--check] [unixnu 选项]
+ ```
+ 
+ | 选项 | 含义 |
+diff --git a/docs/zh/porting/steps.md b/docs/zh/porting/steps.md
+index fff221a..002bda3 100644
+--- a/docs/zh/porting/steps.md
++++ b/docs/zh/porting/steps.md
+@@ -34,7 +34,7 @@ UniXNU 通过 UEFI 在 ARM64 设备上运行 iOS 或 macOS。架构见[欢迎页
+ 核对资源、平台操作和组件依赖，再将源码版本固定到设备配置。
+ 新 OS profile 需要先完成 [XNU 与补丁输入](/zh/xnu/source-and-patches)以及
+ [预链接 ABI 工作](/zh/concepts/prelink)，再验证硬件驱动。
+-iPadOS 26 等 arm64e 系统仅适用于受支持的设备，见 [arm64e OS 配置](/zh/porting/arm64e)。
++iOS 或 iPadOS 27 等 arm64e 系统仅适用于受支持的设备，见 [arm64e OS 配置](/zh/porting/arm64e)。
+ 
+ **结果：** 已选仓库及精确版本，以及待完成的硬件或 ABI 工作记录。
+ 
+diff --git a/docs/zh/porting/ufs.md b/docs/zh/porting/ufs.md
+index 1bb8fa5..d33b10b 100644
+--- a/docs/zh/porting/ufs.md
++++ b/docs/zh/porting/ufs.md
+@@ -131,4 +131,4 @@ python3 scripts/porting-record.py check --device ../UniXNU-sheng
+ 
+ 根卷路径就绪后[适配显示与亮度](/zh/porting/display)，其他子系统见[驱动清单](/zh/porting/drivers)。
+ 
+-iPadOS 26 的源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
++arm64e 的公开源码构建方法及当前链接、运行时限制见[公开源码驱动构建](/zh/porting/migration#source-drivers)。历史 iOS 17 真机结果不代表该路径已通过验证。
+diff --git a/docs/zh/reference/cli.md b/docs/zh/reference/cli.md
+index 4d3b4b9..070a873 100644
+--- a/docs/zh/reference/cli.md
++++ b/docs/zh/reference/cli.md
+@@ -96,7 +96,7 @@ unixnu release [--os VERSION] [--no-deps] [--check]
+ | 选项 | 含义 |
+ | --- | --- |
+ | `-D DIR`、`--device DIR` | 设备仓库 |
+-| `--os VERSION` | 本次运行的 OS profile：`17`、`26`、`27` 或 `profiles/os` 目录名，输出目录随之变化 |
++| `--os VERSION` | 本次运行的 OS profile：`17`、`27` 或 `profiles/os` 目录名，输出目录随之变化 |
+ | `--out DIR` | 输出根 |
+ | `-j N`、`--jobs N` | 并行任务 |
+ | `--local DIR` | 与本仓库布局相同的本地树 |
+diff --git a/docs/zh/xnu/source-and-patches.md b/docs/zh/xnu/source-and-patches.md
+index 8855e7c..5e5d5d0 100644
+--- a/docs/zh/xnu/source-and-patches.md
++++ b/docs/zh/xnu/source-and-patches.md
+@@ -1,7 +1,9 @@
+ # 源码与补丁
+ 
+-所选 OS 配置固定 XNU 和 ABI 输入。iPadOS 17.7.11 配置使用 `xnu-10063.141.1`、
++所选 OS 配置固定 XNU 和 ABI 输入。arm64 的 iPadOS 17.7.11 配置使用 `xnu-10063.141.1`、
+ Darwin 23.6.0、`xnu-10063.121.3` 的 DriverKit 头文件和 `xnu-8796.101.5` 的 TrustCache 头文件。
++iOS 16 与 iPadOS 17 都是 arm64 目标，共用 `profiles/arch/arm64` 中的 arm64 补丁系列；
++iOS 与 iPadOS 27 使用 `profiles/arch/arm64e` 中的 arm64e 补丁系列。
+ 
+ `feeds.toml` 提供 libplatform、libdispatch、AvailabilityVersions、libpthread、
+ corecrypto、IOStorageFamily 和 edk2。格式 2 中 OS 配置显式指定的 XNU 版本优先于源码 lock。
+-- 
+2.43.0
+

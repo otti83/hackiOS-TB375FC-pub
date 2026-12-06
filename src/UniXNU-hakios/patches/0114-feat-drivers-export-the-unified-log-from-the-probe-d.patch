@@ -1,0 +1,47 @@
+From 0208ce6cdd10bb174ff5316449472ebd092f82a9 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 12:29:38 +0800
+Subject: [PATCH 114/319] feat(drivers): export the unified log from the probe
+ daemon
+
+Updates NativeMetal to feat/oslog-export and builds
+NativeOsLogExport.mm into adrenoprobed with Foundation, zlib and the
+logging entitlements it needs to read the whole unified log.
+---
+ drivers/NativeMetal                  | 2 +-
+ scripts/build-adreno-metal-plugin.py | 8 ++++++--
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index ff0c70d..3143db0 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit ff0c70d7249a04ee381d9854c214069324a34d5c
++Subproject commit 3143db041e53a6b9375dbf9afa890fabd6b67703
+diff --git a/scripts/build-adreno-metal-plugin.py b/scripts/build-adreno-metal-plugin.py
+index e98b555..15e529a 100644
+--- a/scripts/build-adreno-metal-plugin.py
++++ b/scripts/build-adreno-metal-plugin.py
+@@ -70,12 +70,16 @@ assert (magic, cputype, subtype & 0xffffff) == (0xfeedfacf, 0x100000c, 0), 'expe
+ # a process has not been granted (the same refusal an unentitled consumer got in the offline owner tests), so it carries exactly the grant that
+ # worked there: com.apple.security.iokit-user-client-class naming the one class it opens, plus no-container.
+ entitlements = OUT / 'adrenoprobed-entitlements.plist'
++# The logging grants let it read the whole unified log for the export (NativeOsLogExport.mm).
+ entitlements.write_bytes(plistlib.dumps({'com.apple.private.security.no-container': True,
+-                                         'com.apple.security.iokit-user-client-class': ['AGXDeviceUserClient']}))
++                                         'com.apple.security.iokit-user-client-class': ['AGXDeviceUserClient'],
++                                         'com.apple.private.logging.admin': True, 'com.apple.private.logging.diagnostic': True,
++                                         'com.apple.private.logging.stream': True}))
+ daemon = OUT / 'adrenoprobed'
+ subprocess.run(['xcrun', 'clang++', *base[2:], '-std=c++17', '-I', ROOT / 'drivers/NativeAdreno', '-I', ROOT / 'kits/AdrenoPM4', '-I', VULKAN_INCLUDE,
+                 '-I', ROOT / 'build/turnip-smoke',
+-                ROOT / 'drivers/NativeMetal/NativeAdrenoProbeDaemon.cpp', pm4, '-o', daemon], check=True)
++                ROOT / 'drivers/NativeMetal/NativeAdrenoProbeDaemon.cpp', '-x', 'objective-c++', '-fobjc-arc',
++                ROOT / 'drivers/NativeMetal/NativeOsLogExport.mm', '-x', 'none', pm4, '-framework', 'Foundation', '-lz', '-o', daemon], check=True)
+ subprocess.run(['codesign', '--force', '--sign', '-', '--pagesize', '4096', '--identifier', 'org.blu-sharky.adrenoprobed',
+                 '--entitlements', entitlements, daemon], check=True)
+ actual = plistlib.loads(subprocess.check_output(['codesign', '-d', '--entitlements', ':-', str(daemon)], stderr=subprocess.DEVNULL))
+-- 
+2.43.0
+

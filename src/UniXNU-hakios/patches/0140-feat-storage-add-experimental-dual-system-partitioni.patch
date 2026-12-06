@@ -1,0 +1,1482 @@
+From 2ee14a20870b5642eb8f7a04224b532b3d50d004 Mon Sep 17 00:00:00 2001
+From: IssacL04 <2726908711@qq.com>
+Date: Fri, 23 Oct 2026 01:49:22 +0800
+Subject: [PATCH 140/319] feat(storage): add experimental dual-system
+ partitioning
+
+---
+ docs/.vitepress/config.mts               |   2 +
+ docs/devices/oneplus13t.md               |  18 ++
+ docs/porting/dual-system-partition.md    | 195 +++++++++++++++++
+ docs/zh/devices/oneplus13t.md            |  18 ++
+ docs/zh/porting/dual-system-partition.md | 195 +++++++++++++++++
+ scripts/dual_sys/f2fs-shrink.c           | 246 +++++++++++++++++++++
+ scripts/dual_sys/gpt.py                  | 121 +++++++++++
+ scripts/dual_sys/partition.py            | 241 +++++++++++++++++++++
+ scripts/dual_sys/test_dual_sys.py        | 263 +++++++++++++++++++++++
+ scripts/dual_sys/twrp.sh                 |  72 +++++++
+ 10 files changed, 1371 insertions(+)
+ create mode 100644 docs/porting/dual-system-partition.md
+ create mode 100644 docs/zh/porting/dual-system-partition.md
+ create mode 100644 scripts/dual_sys/f2fs-shrink.c
+ create mode 100644 scripts/dual_sys/gpt.py
+ create mode 100644 scripts/dual_sys/partition.py
+ create mode 100644 scripts/dual_sys/test_dual_sys.py
+ create mode 100644 scripts/dual_sys/twrp.sh
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 5a91d4d..0a9579c 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -81,6 +81,7 @@ export default withMermaid(defineConfig({
+                 { text: 'UEFI 固件', link: '/zh/porting/uefi-firmware' },
+                 { text: '设备树', link: '/zh/porting/device-tree' },
+                 { text: 'bring-up 顺序', link: '/zh/porting/bring-up' },
++                { text: '双系统分区', link: '/zh/porting/dual-system-partition' },
+               ],
+             },
+           ],
+@@ -272,6 +273,7 @@ export default withMermaid(defineConfig({
+             { text: 'UEFI firmware', link: '/porting/uefi-firmware' },
+             { text: 'Device tree', link: '/porting/device-tree' },
+             { text: 'Bring-up order', link: '/porting/bring-up' },
++            { text: 'Dual-system partition', link: '/porting/dual-system-partition' },
+           ],
+         },
+       ],
+diff --git a/docs/devices/oneplus13t.md b/docs/devices/oneplus13t.md
+index 750b806..b1e506f 100644
+--- a/docs/devices/oneplus13t.md
++++ b/docs/devices/oneplus13t.md
+@@ -20,6 +20,24 @@ oneplus13t is the OnePlus 13T (PKX110, OP60F5L1) with the SM8750 SoC. The port b
+ 
+ The panic page records `poll=0x3c`, `timer=0x1a3` and the timeout path. The single-core timer interrupt and observation thread run. Long-term stability and multi-core scheduling are not verified.
+ 
++## Dual-system storage
++
++On 2026-10-22, the device-specific F2FS shrink procedure created a 64 GiB `unixnu` partition on the 256 GB model. Captured primary and backup GPT copies agree and have valid CRCs. This result covers partition creation; it does not establish XNU root mounting or validate the parameterized scripts on other devices.
++
++| Item | Captured value |
++| --- | --- |
++| Recovery kernel | `6.6.118-android15-8-o-g4d611c32bedc-enc3l-4k` |
++| Disk / logical sector | `/dev/block/sda` / 4096 bytes |
++| Remaining userdata | Partition 15, LBA 4020972 to 44928767 |
++| UniXNU partition | Partition 16, LBA 44928768 to 61705983 |
++| F2FS shrink request / expected result | 40907264 / 40907535 blocks of 4096 bytes |
++
++Use the [dual-system partition guide](/porting/dual-system-partition) to calculate a layout from the connected device. Do not copy these LBAs to another phone. Inspect the current partition table with:
++
++```sh
++python3 scripts/dual_sys/partition.py inspect
++```
++
+ ## Maintenance
+ 
+ The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/porting/dual-system-partition.md b/docs/porting/dual-system-partition.md
+new file mode 100644
+index 0000000..4936415
+--- /dev/null
++++ b/docs/porting/dual-system-partition.md
+@@ -0,0 +1,195 @@
++# UniXNU partition (experimental)
++
++`scripts/dual_sys/partition.py` detects the device and partition layout through ADB, shrinks F2FS, then creates `unixnu` from the end of `userdata`. Specify the new partition size in GiB.
++
++It preserves userdata's start, type, GUID and attributes. The new block device is `/dev/block/by-name/unixnu`; formatting, OS installation and boot configuration are separate steps.
++
++## Supported layout
++
++| Requirement | Accepted state |
++| --- | --- |
++| Host | Python 3.10 or newer, Android platform-tools; no Python packages required |
++| Recovery | Compatible TWRP with root ADB and working `/data` decryption |
++| Kernel | Implements `F2FS_IOC_RESIZE_FS` for online shrinking; validate the recovery kernel for the device |
++| Filesystem | F2FS, 4096-byte blocks, 512 blocks per segment, one segment per section, checkpoints enabled |
++| Encryption | Direct userdata, or one full-length device-mapper mapping backed only by userdata |
++| Partition table | Matching primary and backup GPT, 512- or 4096-byte logical sectors, conventional 128-byte entries |
++| Partition placement | `userdata` is the last occupied partition; an unused GPT entry exists; `unixnu` does not exist |
++| Recovery commands | `sh`, `dd`, `blockdev`, `sha256sum`, `cmp`, `readlink`, `sync`, `umount` |
++
++Unsupported layouts stop the script: Ext4, multi-device or zoned F2FS, multiple segments per section, encryption footers, stacked mappings and intervening partitions.
++
++## Prepare recovery and backups
++
++1. Enter compatible TWRP. If already installed:
++
++   ```sh
++   adb reboot recovery
++   adb devices -l
++   ```
++
++2. Inspect the device and GPT. With multiple devices, add `--serial SERIAL` to each host-script command.
++
++   ```sh
++   python3 scripts/dual_sys/partition.py inspect
++   ```
++
++3. Keep the original boot/recovery images and recovery instructions. Back up offline `userdata` and `metadata` together to another physical disk with enough capacity. TWRP file backups may omit encryption metadata.
++
++   Disable MTP; unmount Data, its bind mounts and Metadata. Confirm that neither partition nor its decrypted view remains mounted:
++
++   ```sh
++   adb -s SERIAL shell cat /proc/mounts
++   adb -s SERIAL shell readlink -f /dev/block/by-name/userdata
++   adb -s SERIAL shell readlink -f /dev/block/by-name/metadata
++   ```
++
++   Once offline, copy both partitions in a POSIX host shell. Replace the backup path and `SERIAL`:
++
++   ```sh
++   mkdir -p /external-disk/phone-backup
++   adb -s SERIAL exec-out 'dd if=/dev/block/by-name/metadata bs=1048576 2>/dev/null' \
++     > /external-disk/phone-backup/metadata.img
++   adb -s SERIAL exec-out 'dd if=/dev/block/by-name/userdata bs=1048576 2>/dev/null' \
++     > /external-disk/phone-backup/userdata.img
++   adb -s SERIAL shell blockdev --getsize64 /dev/block/by-name/metadata
++   adb -s SERIAL shell blockdev --getsize64 /dev/block/by-name/userdata
++   wc -c /external-disk/phone-backup/metadata.img /external-disk/phone-backup/userdata.img
++   sha256sum /external-disk/phone-backup/metadata.img /external-disk/phone-backup/userdata.img
++   ```
++
++   Require successful copies and matching file/device sizes. On Windows, use a binary-safe backup tool, not a PowerShell text pipeline. Retain these backups.
++
++4. Restart TWRP, decrypt Data and mount `/data` read-write. Keep MTP off and close programs using `/data`:
++
++   ```sh
++   adb -s SERIAL reboot recovery
++   adb -s SERIAL wait-for-device
++   # Decrypt and mount Data in TWRP, then inspect it.
++   adb -s SERIAL shell cat /proc/mounts
++   ```
++
++5. It's acceptable to skip the backup.Preserve important data before shrinking.
++
++## Build the recovery helper
++
++Match the architecture shown by `inspect`. For AArch64, build a static helper with a Linux cross compiler:
++
++```sh
++mkdir -p out/dual_sys
++aarch64-linux-gnu-gcc -static -O2 -Wall -Wextra -Werror \
++  scripts/dual_sys/f2fs-shrink.c -o out/dual_sys/f2fs-shrink
++file out/dual_sys/f2fs-shrink
++```
++
++Verify that the output is a static AArch64 ELF. Static musl builds also work. The host script checks its architecture and uploads it to recovery `/tmp`.
++
++## Preview the split
++
++Example: reserve 32 GiB for UniXNU.
++
++```sh
++python3 scripts/dual_sys/partition.py plan \
++  --size-gib 32 --helper out/dual_sys/f2fs-shrink \
++  --output out/dual_sys/preview
++```
++
++`--size-gib`: positive GiB value in whole MiB increments, such as `32` or `32.5`. Capacity equals the request; boundaries align to 1 MiB, leaving any smaller trailing fragment unallocated. Review the printed layout. Use a new output directory.
++
++`plan` checks GPT, F2FS, free space and device mappings. It writes only host files and recovery `/tmp`.
++
++| Bundle file | Purpose |
++| --- | --- |
++| `plan.json` | Device identity, original filesystem state and calculated partition ranges |
++| `gpt-primary.before`, `gpt-backup.before` | Original GPT regions, including the protective MBR in the primary region |
++| `gpt-primary.after`, `gpt-backup.after` | Proposed GPT regions |
++| `plan.env` | Device paths, sizes and expected results for the recovery script |
++| `twrp.sh`, `f2fs-shrink` | Recovery execution script and compiled helper |
++| `SHA256SUMS` | Detects incomplete transfer or changes to the generated bundle |
++
++Keep this bundle with the userdata/metadata backups. GPT backups cannot restore lost file contents.
++
++## Apply the split
++
++`apply` generates a fresh plan. Use the same size and a new output directory. `--backup-confirmed` acknowledges an offline backup; it does not verify it.
++
++```sh
++python3 scripts/dual_sys/partition.py apply \
++  --size-gib 32 --helper out/dual_sys/f2fs-shrink \
++  --output out/dual_sys/applied --backup-confirmed
++```
++
++Check the device and layout, then enter the displayed confirmation phrase exactly. Keep power connected and leave TWRP idle.
++
++Execution order:
++
++1. Recheck the bundle, device, kernel and GPT.
++2. Shrink F2FS through the kernel.
++3. Verify both superblocks fit the new userdata range.
++4. Unmount `/data`; reject remaining mounts.
++5. Write and read back backup GPT, then primary GPT; recheck both from the host.
++
++`metadata` remains unchanged. `/data` stays unmounted until a manual recovery restart refreshes the partition table. GPT writes follow the [UEFI backup-first order](https://uefi.org/specs/UEFI/2.9_A/05_GUID_Partition_Table_Format.html).
++
++The host invokes `twrp.sh` with the generated `plan.env`. For a manual check, substitute the printed recovery directory:
++
++```sh
++adb -s SERIAL shell 'sh /tmp/unixnu-dual-REPLACE_WITH_PRINTED_ID/twrp.sh check'
++```
++
++Bundles are device- and session-specific. Use host `apply` to generate a fresh execution plan.
++
++## Verify after restarting recovery
++
++After successful GPT readback, restart recovery to refresh partition sizes and encryption mappings. Decrypt and mount Data, then verify:
++
++```sh
++adb -s SERIAL reboot recovery
++adb -s SERIAL wait-for-device
++# Decrypt and mount Data in TWRP.
++python3 scripts/dual_sys/partition.py verify --plan out/dual_sys/applied/plan.json
++```
++
++`verify` checks GPT, kernel partition ranges and F2FS size. Confirm files are readable, then test Android boot:
++
++```sh
++adb -s SERIAL reboot system
++```
++
++`unixnu` remains unformatted and may contain old userdata bytes. Before writing an image, check that the device port and flash command target `unixnu`: the default build command may still target Android's `userdata`. Image-builder and UFS-driver configuration remain separate tasks.
++
++## F2FS size calculation
++
++For original block count `B`, partition limit `L` in 4096-byte blocks and section size `S = 512`, the request is `floor((L - B % S) / S) * S`. The [kernel](https://github.com/torvalds/linux/blob/v6.6/fs/f2fs/gc.c) removes whole sections and retains the original remainder; rounding `L` alone can exceed the new partition. The helper checks the final size.
++
++## Interrupted operations
++
++No automatic retry or rollback is provided. Do not delete the recovery-session lock to rerun `apply`. Before restarting recovery, save the stage and kernel log:
++
++```sh
++adb -s SERIAL pull /tmp/unixnu-dual-REPLACE_WITH_PRINTED_ID/stage ./recovery-stage.txt
++adb -s SERIAL shell dmesg > recovery-dmesg.txt
++```
++
++| Last completed operation | Next action |
++| --- | --- |
++| Planning or prechecks | Storage is unchanged; resolve the reported condition and make a fresh plan |
++| F2FS resize failed | Keep the original GPT; inspect filesystem/kernel errors before another attempt |
++| F2FS verified, unmount failed | GPT remains original; inspect open files and bind mounts; never force or lazily unmount |
++| Backup GPT write started | Copies can disagree; keep recovery running and inspect both raw copies before rebooting |
++| Both GPT copies read back successfully | Restart recovery and run `verify` |
++
++Do not format unreadable Data. Restoring GPT does not undo F2FS relocation. A full userdata restore requires the original partition capacity and matching metadata backup. Have the device maintainer assess the captured state first.
++
++## Offline tests
++
++No phone required:
++
++```sh
++python3 scripts/dual_sys/test_dual_sys.py
++cc -O2 -Wall -Wextra -Werror scripts/dual_sys/f2fs-shrink.c -o /tmp/f2fs-shrink-test
++/tmp/f2fs-shrink-test self-test
++sh -n scripts/dual_sys/twrp.sh
++```
++
++Coverage: GPT, F2FS rounding, ADB selection and simulated failure ordering. Recovery-kernel behavior, data integrity and Android boot still require hardware tests.
+diff --git a/docs/zh/devices/oneplus13t.md b/docs/zh/devices/oneplus13t.md
+index e4c8f38..8028c62 100644
+--- a/docs/zh/devices/oneplus13t.md
++++ b/docs/zh/devices/oneplus13t.md
+@@ -20,6 +20,24 @@ oneplus13t 是搭载 SM8750 的一加 13T（PKX110、OP60F5L1）。下面的移
+ 
+ panic 页记录 `poll=0x3c`、`timer=0x1a3` 和超时路径。单核定时器中断和观察线程已运行。长期稳定性和多核调度尚未验证。
+ 
++## 双系统存储
++
++2026-10-22，设备专用的 F2FS 缩容流程在 256 GB 机型上创建了 64 GiB 的 `unixnu` 分区。采集到的主、备 GPT 一致，CRC 有效。该结果只覆盖分区创建，不能证明 XNU 已挂载根文件系统，也不代表参数化脚本已经在其他设备上验证。
++
++| 项目 | 采集值 |
++| --- | --- |
++| Recovery 内核 | `6.6.118-android15-8-o-g4d611c32bedc-enc3l-4k` |
++| 磁盘 / 逻辑扇区 | `/dev/block/sda` / 4096 字节 |
++| 剩余 userdata | 分区 15，LBA 4020972 到 44928767 |
++| UniXNU 分区 | 分区 16，LBA 44928768 到 61705983 |
++| F2FS 缩容请求 / 预期结果 | 40907264 / 40907535 个 4096 字节块 |
++
++按[双系统分区指南](/zh/porting/dual-system-partition)从连接的设备计算布局，不要把这些 LBA 复制到另一台手机。检查当前分区表：
++
++```sh
++python3 scripts/dual_sys/partition.py inspect
++```
++
+ ## 维护
+ 
+ 维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/porting/dual-system-partition.md b/docs/zh/porting/dual-system-partition.md
+new file mode 100644
+index 0000000..372d053
+--- /dev/null
++++ b/docs/zh/porting/dual-system-partition.md
+@@ -0,0 +1,195 @@
++# UniXNU 分区 (实验性)
++
++`scripts/dual_sys/partition.py` 通过 ADB 识别设备和分区布局，先缩小 F2FS，再从 `userdata` 尾部创建 `unixnu` 分区。新分区容量以 GiB 指定。
++
++保留 userdata 的起始位置、类型、GUID 和属性。新块设备为 `/dev/block/by-name/unixnu`；格式化、系统安装和启动配置需另行完成。
++
++## 支持的布局
++
++| 要求 | 接受的状态 |
++| --- | --- |
++| 主机 | Python 3.10 或更新版本、Android platform-tools，无需安装 Python 包 |
++| Recovery | 支持设备的 TWRP，ADB 具有 root 权限，能够解密 `/data` |
++| 内核 | 实现用于在线缩容的 `F2FS_IOC_RESIZE_FS`，需要验证该设备的 recovery 内核 |
++| 文件系统 | F2FS，块大小为 4096 字节，每个 segment 为 512 块，每个 section 只有一个 segment，启用 checkpoint |
++| 加密映射 | 直接使用 userdata，或仅由 userdata 支撑、覆盖整个分区的一层 device-mapper 映射 |
++| 分区表 | 主、备 GPT 一致，逻辑扇区为 512 或 4096 字节，使用常规的 128 字节分区项 |
++| 分区位置 | `userdata` 是最后一个已占用分区，存在空闲 GPT 分区项，尚未创建 `unixnu` |
++| Recovery 命令 | `sh`、`dd`、`blockdev`、`sha256sum`、`cmp`、`readlink`、`sync`、`umount` |
++
++遇到 Ext4、多设备或 zoned F2FS、多 segment section、尾部加密元数据、多层映射或中间分区时停止。
++
++## 准备 recovery 和备份
++
++1. 进入兼容的 TWRP。已安装时可执行：
++
++   ```sh
++   adb reboot recovery
++   adb devices -l
++   ```
++
++2. 检查设备和 GPT。连接多台设备时，每条主机脚本命令添加 `--serial SERIAL`。
++
++   ```sh
++   python3 scripts/dual_sys/partition.py inspect
++   ```
++
++3. 保留原始启动/recovery 镜像及恢复方法。将离线的 `userdata` 和 `metadata` 成对备份到容量足够的另一块物理磁盘。TWRP 文件级备份可能缺少加密元数据。
++
++   关闭 MTP，卸载 Data、绑定挂载和 Metadata。确认分区及其解密设备均未挂载：
++
++   ```sh
++   adb -s SERIAL shell cat /proc/mounts
++   adb -s SERIAL shell readlink -f /dev/block/by-name/userdata
++   adb -s SERIAL shell readlink -f /dev/block/by-name/metadata
++   ```
++
++   确认离线后，在主机 POSIX shell 中复制。替换备份路径和 `SERIAL`：
++
++   ```sh
++   mkdir -p /external-disk/phone-backup
++   adb -s SERIAL exec-out 'dd if=/dev/block/by-name/metadata bs=1048576 2>/dev/null' \
++     > /external-disk/phone-backup/metadata.img
++   adb -s SERIAL exec-out 'dd if=/dev/block/by-name/userdata bs=1048576 2>/dev/null' \
++     > /external-disk/phone-backup/userdata.img
++   adb -s SERIAL shell blockdev --getsize64 /dev/block/by-name/metadata
++   adb -s SERIAL shell blockdev --getsize64 /dev/block/by-name/userdata
++   wc -c /external-disk/phone-backup/metadata.img /external-disk/phone-backup/userdata.img
++   sha256sum /external-disk/phone-backup/metadata.img /external-disk/phone-backup/userdata.img
++   ```
++
++   确认复制成功，文件大小与对应设备一致。Windows 使用支持二进制传输的备份工具，避免 PowerShell 文本管道。保留这些备份。
++
++4. 重启 TWRP，解密 Data 并以读写方式挂载 `/data`。保持 MTP 关闭，退出占用 `/data` 的程序：
++
++   ```sh
++   adb -s SERIAL reboot recovery
++   adb -s SERIAL wait-for-device
++   # 在 TWRP 中解密并挂载 Data，然后检查。
++   adb -s SERIAL shell cat /proc/mounts
++   ```
++
++5. 跳过相关分区的备份是可接受的。请注意在缩容前备份重要数据。
++
++## 编译 recovery 辅助程序
++
++架构须匹配 `inspect` 的输出。AArch64 手机可在 Linux 上交叉编译静态辅助程序：
++
++```sh
++mkdir -p out/dual_sys
++aarch64-linux-gnu-gcc -static -O2 -Wall -Wextra -Werror \
++  scripts/dual_sys/f2fs-shrink.c -o out/dual_sys/f2fs-shrink
++file out/dual_sys/f2fs-shrink
++```
++
++确认输出为 AArch64 静态 ELF，也支持静态 musl 构建。主机脚本检查架构后上传到 recovery 的 `/tmp`。
++
++## 预览分区方案
++
++示例：为 UniXNU 预留 32 GiB。
++
++```sh
++python3 scripts/dual_sys/partition.py plan \
++  --size-gib 32 --helper out/dual_sys/f2fs-shrink \
++  --output out/dual_sys/preview
++```
++
++`--size-gib` 为正数，以整数 MiB 为步长，如 `32`、`32.5`。容量等于请求值，边界按 1 MiB 对齐，尾部不足 1 MiB 的空间留空。核对输出布局，并使用新输出目录。
++
++`plan` 检查 GPT、F2FS、可用空间和设备映射，仅写入主机文件及 recovery 的 `/tmp`。
++
++| 文件 | 用途 |
++| --- | --- |
++| `plan.json` | 设备身份、原始文件系统状态和计算后的分区范围 |
++| `gpt-primary.before`、`gpt-backup.before` | 原始 GPT 区域，主表区域包含保护 MBR |
++| `gpt-primary.after`、`gpt-backup.after` | 计划写入的 GPT 区域 |
++| `plan.env` | 传给 recovery 脚本的设备路径、容量和预期结果 |
++| `twrp.sh`、`f2fs-shrink` | Recovery 执行脚本与已编译辅助程序 |
++| `SHA256SUMS` | 检查上传是否完整、生成文件是否发生变化 |
++
++将完整方案目录与 userdata/metadata 备份一起保留。GPT 备份不能恢复丢失的文件内容。
++
++## 执行分割
++
++`apply` 重新生成方案，使用相同容量和新输出目录。`--backup-confirmed` 仅表示已完成离线备份，不验证备份有效性。
++
++```sh
++python3 scripts/dual_sys/partition.py apply \
++  --size-gib 32 --helper out/dual_sys/f2fs-shrink \
++  --output out/dual_sys/applied --backup-confirmed
++```
++
++核对设备和布局，完整输入显示的确认短语。执行期间保持供电，不操作 TWRP。
++
++执行顺序：
++
++1. 复核上传文件、设备、内核和 GPT。
++2. 通过内核缩小 F2FS。
++3. 检查两份超级块均落在新 userdata 范围内。
++4. 卸载 `/data`，拒绝残留挂载。
++5. 写入并读回备份 GPT，再处理主 GPT；主机复核两份表。
++
++`metadata` 保持原样，`/data` 保持卸载，需手动重启 recovery 刷新分区表。GPT 按 [UEFI 规范](https://uefi.org/specs/UEFI/2.9_A/05_GUID_Partition_Table_Format.html)先写备份表，再写主表。
++
++主机调用 `twrp.sh` 并使用生成的 `plan.env`。手动检查时，替换为输出中的 recovery 目录：
++
++```sh
++adb -s SERIAL shell 'sh /tmp/unixnu-dual-REPLACE_WITH_PRINTED_ID/twrp.sh check'
++```
++
++方案仅适用于当前设备和 recovery 会话。执行时使用主机 `apply` 生成新方案。
++
++## 重启 recovery 后验证
++
++GPT 读回成功后，重启 recovery 刷新分区大小和加密映射。解密并挂载 Data，再验证：
++
++```sh
++adb -s SERIAL reboot recovery
++adb -s SERIAL wait-for-device
++# 在 TWRP 中解密并挂载 Data。
++python3 scripts/dual_sys/partition.py verify --plan out/dual_sys/applied/plan.json
++```
++
++`verify` 检查 GPT、内核分区范围和 F2FS 大小。确认文件可读后，再测试 Android 启动：
++
++```sh
++adb -s SERIAL reboot system
++```
++
++`unixnu` 尚未格式化，可能残留旧 userdata 字节。写入镜像前，确认设备配置和刷写命令指向 `unixnu`；默认构建命令仍可能指向 Android 的 `userdata`。镜像构建和 UFS 驱动需另行配置。
++
++## F2FS 容量计算
++
++设原始块数为 `B`，新分区可容纳的 4096 字节块数为 `L`，section 大小为 `S = 512`，请求值为 `floor((L - B % S) / S) * S`。[内核](https://github.com/torvalds/linux/blob/v6.6/fs/f2fs/gc.c)按整个 section 缩减并保留原始余数，只对 `L` 取整可能越界。辅助程序会检查最终大小。
++
++## 处理中断
++
++脚本不自动重试或回滚。不要删除 recovery 会话锁来重新执行 `apply`。重启前保存阶段标记和内核日志：
++
++```sh
++adb -s SERIAL pull /tmp/unixnu-dual-REPLACE_WITH_PRINTED_ID/stage ./recovery-stage.txt
++adb -s SERIAL shell dmesg > recovery-dmesg.txt
++```
++
++| 最后完成的操作 | 后续处理 |
++| --- | --- |
++| 预览或前置检查 | 存储未改变，解决报告的问题后重新生成方案 |
++| F2FS 缩容失败 | 保留原 GPT，检查文件系统和内核错误后再决定是否继续 |
++| F2FS 已验证，卸载失败 | GPT 仍为原始状态，检查占用文件和绑定挂载，不强制或懒卸载 |
++| 已开始写入备份 GPT | 两份 GPT 可能不一致，保持 recovery 运行，重启前检查两份原始数据 |
++| 两份 GPT 均读回成功 | 重启 recovery 并执行 `verify` |
++
++Data 无法读取时不要格式化。恢复 GPT 不能撤销 F2FS 数据迁移；完整恢复 userdata 需要原分区容量和匹配的 metadata 备份。先由设备维护者判断现场状态。
++
++## 离线测试
++
++无需连接手机：
++
++```sh
++python3 scripts/dual_sys/test_dual_sys.py
++cc -O2 -Wall -Wextra -Werror scripts/dual_sys/f2fs-shrink.c -o /tmp/f2fs-shrink-test
++/tmp/f2fs-shrink-test self-test
++sh -n scripts/dual_sys/twrp.sh
++```
++
++覆盖 GPT、F2FS 对齐、ADB 选择及模拟失败顺序。Recovery 内核行为、数据完整性和 Android 启动仍需真机测试。
+diff --git a/scripts/dual_sys/f2fs-shrink.c b/scripts/dual_sys/f2fs-shrink.c
+new file mode 100644
+index 0000000..d4410e2
+--- /dev/null
++++ b/scripts/dual_sys/f2fs-shrink.c
+@@ -0,0 +1,246 @@
++/* SPDX-License-Identifier: BSD-2-Clause-Patent */
++/* Resize through F2FS, never by editing its on-disk allocation metadata. */
++#define _GNU_SOURCE
++#include <assert.h>
++#include <dirent.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <inttypes.h>
++#include <limits.h>
++#include <linux/fs.h>
++#include <mntent.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/ioctl.h>
++#include <sys/stat.h>
++#include <sys/statfs.h>
++#include <unistd.h>
++
++#define F2FS_MAGIC 0xf2f52010U
++#define F2FS_IOC_RESIZE_FS _IOW(0xf5, 16, uint64_t)
++#define BLOCK_BYTES UINT64_C(4096)
++#define SEG_BLOCKS UINT64_C(512)
++
++static void fail(const char *message)
++{
++    fprintf(stderr, "STOP: %s (errno=%d: %s); do not change GPT or blindly retry\n",
++            message, errno, strerror(errno));
++    exit(1);
++}
++
++static uint64_t number(const char *s)
++{
++    char *end;
++    errno = 0;
++    unsigned long long value = strtoull(s, &end, 10);
++    if (!*s || *s < '0' || *s > '9' || *end || errno || !value)
++        fail("invalid positive integer");
++    return value;
++}
++
++static uint32_t le32(const unsigned char *p)
++{
++    return (uint32_t)p[0] | (uint32_t)p[1] << 8 |
++           (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
++}
++
++static uint64_t le64(const unsigned char *p)
++{
++    return le32(p) | (uint64_t)le32(p + 4) << 32;
++}
++
++static uint64_t super_blocks(int fd)
++{
++    unsigned char copies[2][4096];
++    if (pread(fd, copies, sizeof(copies), 0) != sizeof(copies))
++        fail("cannot read both F2FS superblocks");
++    const unsigned char *s = copies[0] + 1024;
++    const unsigned char *t = copies[1] + 1024;
++    /* shortcut: single-device, one segment per section; review other layouts before extending. */
++    if (memcmp(s, t, 3072) || le32(s) != F2FS_MAGIC || le32(s + 16) != 12 ||
++        le32(s + 20) != 9 || le32(s + 24) != 1 ||
++        le32(s + 8) + le32(s + 12) != 12 ||
++        le32(s + 8) < 9 || le32(s + 8) > 12)
++        fail("unsupported F2FS geometry or disagreeing superblocks");
++    /* devs[0].path begins at byte 2201 in the packed F2FS superblock. */
++    if (s[2201] || (le32(s + 2180) & 2))
++        fail("multi-device or zoned F2FS is unsupported");
++    return le64(s + 36);
++}
++
++static int block_open(const char *path, uint64_t *bytes, struct stat *st)
++{
++    int fd = open(path, O_RDONLY | O_CLOEXEC);
++    if (fd < 0 || fstat(fd, st) || !S_ISBLK(st->st_mode) || ioctl(fd, BLKGETSIZE64, bytes))
++        fail("cannot identify block device");
++    return fd;
++}
++
++static void directory_device(const char *node, const char *directory, const char *expected)
++{
++    char path[PATH_MAX];
++    if (snprintf(path, sizeof(path), "/sys/class/block/%s/%s", node, directory) >= (int)sizeof(path))
++        fail("path too long");
++    DIR *dir = opendir(path);
++    if (!dir)
++        fail("cannot inspect device-mapper backing device");
++    unsigned count = 0;
++    struct dirent *entry;
++    while ((entry = readdir(dir))) {
++        if (entry->d_name[0] == '.')
++            continue;
++        if (!expected || strcmp(entry->d_name, expected))
++            fail("unexpected device-mapper holder or backing device");
++        count++;
++    }
++    closedir(dir);
++    if (count != (expected ? 1U : 0U))
++        fail("unsupported device-mapper topology");
++}
++
++static void backing_device(const char *raw, const char *mapped)
++{
++    const char *base = strrchr(mapped, '/');
++    const char *rawbase = strrchr(raw, '/');
++    if (!base || !rawbase)
++        fail("unsupported /data device");
++    if (!strcmp(raw, mapped)) {
++        directory_device(rawbase + 1, "holders", NULL);
++        return;
++    }
++    if (strncmp(base + 1, "dm-", 3))
++        fail("unsupported /data device");
++    directory_device(base + 1, "slaves", rawbase + 1);
++    directory_device(rawbase + 1, "holders", base + 1);
++    directory_device(base + 1, "holders", NULL);
++}
++
++static void mounted_device(char *device)
++{
++    FILE *mounts = setmntent("/proc/mounts", "r");
++    if (!mounts)
++        fail("cannot read mounts");
++    struct mntent *entry;
++    unsigned count = 0;
++    while ((entry = getmntent(mounts))) {
++        if (strcmp(entry->mnt_dir, "/data"))
++            continue;
++        if (strcmp(entry->mnt_type, "f2fs") || !hasmntopt(entry, "rw") ||
++            strstr(entry->mnt_opts, "checkpoint=disable") || !realpath(entry->mnt_fsname, device))
++            fail("/data must be mounted read-write as decrypted F2FS with checkpoints enabled");
++        count++;
++    }
++    endmntent(mounts);
++    if (count != 1)
++        fail("expected exactly one /data mount");
++}
++
++static void require_unmounted(dev_t raw, dev_t mapped)
++{
++    FILE *mounts = setmntent("/proc/mounts", "r");
++    if (!mounts)
++        fail("cannot read mounts");
++    struct mntent *entry;
++    while ((entry = getmntent(mounts))) {
++        struct stat st;
++        if (stat(entry->mnt_dir, &st))
++            fail("cannot inspect mountpoint");
++        if (st.st_dev == raw || st.st_dev == mapped)
++            fail("userdata or a bind mount is still mounted");
++    }
++    endmntent(mounts);
++}
++
++static uint64_t request_blocks(uint64_t before, uint64_t limit)
++{
++    uint64_t remainder = before % SEG_BLOCKS;
++    if (limit <= remainder + SEG_BLOCKS)
++        fail("target is too small");
++    /* The kernel removes whole sections and retains the original remainder. */
++    return (limit - remainder) / SEG_BLOCKS * SEG_BLOCKS;
++}
++
++int main(int argc, char **argv)
++{
++    if (argc == 2 && !strcmp(argv[1], "self-test")) {
++        assert(request_blocks(57685263, 40907796) == 40907264);
++        assert(57685263 - (57685263 - request_blocks(57685263, 40907796)) / 512 * 512 == 40907535);
++        for (uint64_t remainder = 0; remainder < 512; remainder++) {
++            uint64_t before = 20000 * 512 + remainder;
++            uint64_t request = request_blocks(before, 9000 * 512 + 101);
++            assert(request % 512 == 0);
++            assert(before - (before - request) / 512 * 512 <= 9000 * 512 + 101);
++        }
++        puts("PASS: F2FS section rounding");
++        return 0;
++    }
++    int probe = argc == 3 && !strcmp(argv[1], "probe");
++    int shrink = argc == 6 && !strcmp(argv[1], "shrink");
++    int offline = argc == 7 && !strcmp(argv[1], "offline");
++    if (!probe && !shrink && !offline) {
++        fprintf(stderr, "Usage: %s probe RAW | shrink RAW PART_BYTES OLD_BLOCKS LIMIT_BLOCKS | "
++                "offline RAW PART_BYTES EXPECTED_BLOCKS LIMIT_BLOCKS MAPPER | self-test\n", argv[0]);
++        return 2;
++    }
++    char raw[PATH_MAX], mapped[PATH_MAX];
++    if (geteuid() || !realpath(argv[2], raw))
++        fail("root and a valid userdata path are required");
++    if (offline) {
++        if (!realpath(argv[6], mapped))
++            fail("missing decrypted mapping; keep recovery running");
++    } else {
++        mounted_device(mapped);
++    }
++    backing_device(raw, mapped);
++    uint64_t rawbytes, mapbytes;
++    struct stat rawstat, mapstat;
++    int rawfd = block_open(raw, &rawbytes, &rawstat);
++    int block = block_open(mapped, &mapbytes, &mapstat);
++    close(rawfd);
++    if (mapbytes != rawbytes || rawbytes % BLOCK_BYTES)
++        fail("mapping length differs from userdata; footer encryption and offset mappings are unsupported");
++    uint64_t before = super_blocks(block);
++    if (!before || before > rawbytes / BLOCK_BYTES)
++        fail("filesystem exceeds userdata");
++    uint64_t limit = probe ? before : number(argv[5]);
++    if (!probe && (rawbytes != number(argv[3]) || before != number(argv[4]) || limit > rawbytes / BLOCK_BYTES))
++        fail("device or filesystem changed since planning");
++    if (offline) {
++        require_unmounted(rawstat.st_rdev, mapstat.st_rdev);
++        if (before > limit)
++            fail("filesystem does not fit the planned partition");
++        puts("VERIFIED: unmounted filesystem fits the planned userdata partition");
++        close(block);
++        return 0;
++    }
++    int fs = open("/data", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
++    struct stat st;
++    struct statfs info;
++    if (fs < 0 || fstat(fs, &st) || st.st_dev != mapstat.st_rdev || fstatfs(fs, &info) ||
++        (unsigned long)info.f_type != F2FS_MAGIC || info.f_bsize != BLOCK_BYTES)
++        fail("mount identity or filesystem check failed");
++    if (probe) {
++        printf("{\"blocks\":%" PRIu64 ",\"available_blocks\":%" PRIu64
++               ",\"partition_bytes\":%" PRIu64 ",\"mapped\":\"%s\"}\n",
++               before, (uint64_t)info.f_bavail, rawbytes, mapped);
++    } else if (before > limit) {
++        uint64_t request = request_blocks(before, limit);
++        uint64_t expected = before - (before - request) / SEG_BLOCKS * SEG_BLOCKS;
++        if (before - request >= (uint64_t)info.f_bavail)
++            fail("insufficient available space; kernel also needs reserved space");
++        puts("Shrinking F2FS. Keep power connected; do not use the recovery UI.");
++        fflush(stdout);
++        if (syncfs(fs) || ioctl(fs, F2FS_IOC_RESIZE_FS, &request) || syncfs(fs))
++            fail("F2FS shrink failed; retain GPT and inspect recovery logs");
++        if (super_blocks(block) != expected || expected > limit)
++            fail("unexpected F2FS shrink result");
++        puts("VERIFIED: both F2FS superblocks fit the planned partition");
++    } else {
++        puts("VERIFIED: F2FS already fits; no resize needed");
++    }
++    close(fs);
++    close(block);
++    return 0;
++}
+diff --git a/scripts/dual_sys/gpt.py b/scripts/dual_sys/gpt.py
+new file mode 100644
+index 0000000..aaf876f
+--- /dev/null
++++ b/scripts/dual_sys/gpt.py
+@@ -0,0 +1,121 @@
++"""Validate a conventional GPT and reserve the tail of userdata for UniXNU."""
++import struct
++import uuid
++import zlib
++from decimal import Decimal, InvalidOperation
++
++MIB = 1 << 20
++LINUX_DATA = uuid.UUID('0fc63daf-8483-4772-8e79-3d69d8477de4').bytes_le
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def size_bytes(value):
++    try:
++        size = Decimal(value) * (1 << 30)
++        require(size.is_finite() and 0 < size < 1 << 63 and size % MIB == 0,
++                'size must be positive GiB in whole MiB increments')
++        return int(size)
++    except InvalidOperation as exc:
++        raise ValueError('invalid GiB size') from exc
++
++
++def header(data, sector, lba, total):
++    require(sector in (512, 4096) and len(data) == sector, 'unsupported sector size or short GPT header')
++    values = struct.unpack_from('<8sIIIIQQQQ16sQIII', data)
++    sig, version, length, crc, reserved, here, other, first, last, guid, table, count, width, table_crc = values
++    require(sig == b'EFI PART' and version == 0x10000 and length == 92 and reserved == 0,
++            'unsupported GPT header')
++    check = bytearray(data[:length])
++    struct.pack_into('<I', check, 16, 0)
++    require(zlib.crc32(check) == crc, 'GPT header CRC mismatch')
++    require(here == lba and other == (total - 1 if lba == 1 else 1), 'GPT disk geometry mismatch')
++    require(width == 128 and 1 <= count <= 4096, 'unsupported GPT entry geometry')
++    # GPT reserves at least 16 KiB even when the header declares fewer entries.
++    blocks = (max(16384, count * width) + sector - 1) // sector
++    require(table == (2 if lba == 1 else total - 1 - blocks), 'non-contiguous GPT tables are unsupported')
++    require(2 + blocks <= first <= last < total - 1 - blocks, 'GPT usable range overlaps metadata')
++    require(guid != bytes(16), 'missing GPT disk GUID')
++    return dict(first=first, last=last, guid=guid, table=table, count=count, blocks=blocks, crc=table_crc)
++
++
++def read_gpt(read, sector, total):
++    """read(lba, count) returns exact raw logical sectors, without shell output."""
++    h = header(read(1, 1), sector, 1, total)
++    primary = read(0, 2 + h['blocks'])
++    backup = read(total - 1 - h['blocks'], 1 + h['blocks'])
++    return GPT(primary, backup, sector, total)
++
++
++class GPT:
++    def __init__(self, primary, backup, sector, total):
++        self.sector, self.total = sector, total
++        self.primary, self.backup = primary, backup
++        h = header(primary[sector:2 * sector], sector, 1, total)
++        b = header(backup[-sector:], sector, total - 1, total)
++        require(len(primary) == (2 + h['blocks']) * sector and
++                len(backup) == (1 + h['blocks']) * sector, 'short GPT regions')
++        require(all(h[k] == b[k] for k in ('first', 'last', 'guid', 'count', 'blocks', 'crc')),
++                'primary and backup GPT disagree')
++        require(primary[510:512] == b'\x55\xaa', 'missing protective MBR')
++        mbr_types = [primary[446 + i * 16 + 4] for i in range(4)]
++        require(mbr_types.count(0xee) == 1 and all(t in (0, 0xee) for t in mbr_types),
++                'hybrid or missing protective MBR')
++        table = primary[2 * sector:2 * sector + h['count'] * 128]
++        require(table == backup[:len(table)] and zlib.crc32(table) == h['crc'], 'GPT entry CRC or copy mismatch')
++        self.h, self.table, self.entries = h, table, []
++        for i in range(h['count']):
++            entry = table[i * 128:(i + 1) * 128]
++            if entry[:16] == bytes(16):
++                require(entry == bytes(128), 'nonzero unused GPT entry')
++                continue
++            start, end, flags = struct.unpack_from('<QQQ', entry, 32)
++            name = entry[56:128].decode('utf-16-le').split('\0', 1)[0]
++            require(h['first'] <= start <= end <= h['last'], 'partition outside GPT usable range')
++            require(entry[16:32] != bytes(16), 'missing partition GUID')
++            self.entries.append(dict(index=i + 1, name=name, start=start, end=end, flags=flags,
++                                     guid=str(uuid.UUID(bytes_le=entry[16:32]))))
++        ordered = sorted(self.entries, key=lambda e: e['start'])
++        require(all(a['end'] < b['start'] for a, b in zip(ordered, ordered[1:])), 'overlapping partitions')
++        require(len({e['guid'] for e in ordered}) == len(ordered), 'duplicate partition GUIDs')
++
++    def split(self, requested, userdata_index):
++        require(requested > 0 and requested % MIB == 0, 'size must use whole MiB')
++        require(not any(e['name'].lower() == 'unixnu' for e in self.entries), 'unixnu already exists; no resize performed')
++        users = [e for e in self.entries if e['name'] == 'userdata']
++        require(len(users) == 1 and users[0]['index'] == userdata_index, 'userdata identity does not match GPT')
++        user = users[0]
++        require(user['start'] * self.sector % 4096 == 0, 'userdata start must be aligned to an F2FS block')
++        require(user['end'] == max(e['end'] for e in self.entries), 'userdata must be the last occupied partition')
++        used = {e['index'] for e in self.entries}
++        empty = next((i for i in range(1, self.h['count'] + 1) if i not in used), None)
++        require(empty is not None, 'no free GPT entry')
++        align = MIB // self.sector
++        end = (user['end'] + 1) // align * align - 1
++        start = end + 1 - requested // self.sector
++        require(start > user['start'] and (start - user['start']) * self.sector >= MIB,
++                'requested size leaves no usable userdata')
++        table = bytearray(self.table)
++        struct.pack_into('<Q', table, (userdata_index - 1) * 128 + 40, start - 1)
++        entry = bytearray(128)
++        entry[:16], entry[16:32] = LINUX_DATA, uuid.uuid4().bytes_le
++        struct.pack_into('<QQQ', entry, 32, start, end, 0)
++        entry[56:68] = 'unixnu'.encode('utf-16-le')
++        table[(empty - 1) * 128:empty * 128] = entry
++        primary, backup = bytearray(self.primary), bytearray(self.backup)
++        primary[2 * self.sector:2 * self.sector + len(table)] = table
++        backup[:len(table)] = table
++        for region, offset in ((primary, self.sector), (backup, len(backup) - self.sector)):
++            struct.pack_into('<I', region, offset + 88, zlib.crc32(table))
++            struct.pack_into('<I', region, offset + 16, 0)
++            struct.pack_into('<I', region, offset + 16, zlib.crc32(region[offset:offset + 92]))
++        GPT(bytes(primary), bytes(backup), self.sector, self.total)
++        return bytes(primary), bytes(backup), dict(
++            userdata_index=userdata_index, unixnu_index=empty, userdata_start=user['start'],
++            userdata_end=start - 1, unixnu_start=start, unixnu_end=end,
++            old_userdata_bytes=(user['end'] - user['start'] + 1) * self.sector,
++            new_userdata_bytes=(start - user['start']) * self.sector,
++            unixnu_bytes=requested, tail_gap_bytes=(user['end'] - end) * self.sector)
+diff --git a/scripts/dual_sys/partition.py b/scripts/dual_sys/partition.py
+new file mode 100644
+index 0000000..1c20f20
+--- /dev/null
++++ b/scripts/dual_sys/partition.py
+@@ -0,0 +1,241 @@
++#!/usr/bin/env python3
++"""Plan or apply a userdata/F2FS split through a rooted TWRP ADB connection."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import shlex
++import shutil
++import struct
++import subprocess
++import sys
++import uuid
++
++from gpt import GPT, read_gpt, require, size_bytes
++
++HERE = Path(__file__).resolve().parent
++
++
++class ADB:
++    def __init__(self, executable, serial=None):
++        self.executable = executable
++        result = subprocess.run([executable, 'devices'], check=True, capture_output=True, text=True)
++        rows = [line.split() for line in result.stdout.splitlines()[1:] if line.strip()]
++        devices = [(r[0], r[1]) for r in rows if len(r) >= 2]
++        if serial:
++            require((serial, 'device') in devices or (serial, 'recovery') in devices,
++                    'selected device is absent, offline or unauthorized')
++        else:
++            require(len(devices) == 1 and devices[0][1] in ('device', 'recovery'),
++                    'connect exactly one authorized device, or use --serial')
++            serial = devices[0][0]
++        require(re.fullmatch(r'[A-Za-z0-9_.:-]+', serial), 'unsupported ADB serial')
++        self.serial = serial
++
++    def run(self, *args, **kwargs):
++        return subprocess.run([self.executable, '-s', self.serial, *args], check=True, **kwargs)
++
++    def shell(self, command):
++        return self.run('shell', command, capture_output=True, text=True).stdout.strip()
++
++    def read(self, path, sector, lba, count):
++        result = self.run('exec-out', f'dd if={shlex.quote(path)} bs={sector} skip={lba} count={count} 2>/dev/null',
++                          capture_output=True)
++        require(len(result.stdout) == sector * count, f'short read from {path}')
++        return result.stdout
++
++    def push(self, local, remote):
++        self.run('push', str(local), remote, stdout=subprocess.DEVNULL)
++
++
++def block_path(value):
++    require(re.fullmatch(r'/dev/block/[A-Za-z0-9_-]+', value), 'unsupported block-device path')
++    return value
++
++
++def identity(adb):
++    require(adb.shell('id -u') == '0', 'ADB must already run as root in recovery')
++    twrp = adb.shell('getprop ro.twrp.version')
++    require(twrp and adb.shell('getprop sys.boot_completed') != '1', 'boot a compatible TWRP recovery first')
++    serial = adb.shell('getprop ro.serialno') or adb.shell('getprop ro.boot.serialno')
++    require(serial, 'recovery did not report a hardware serial')
++    raw = block_path(adb.shell('readlink -f /dev/block/by-name/userdata'))
++    node = Path(raw).name
++    sys_path = adb.shell(f'readlink -f /sys/class/block/{node}')
++    parent = Path(sys_path).parent.name
++    require(re.fullmatch(r'[A-Za-z0-9_-]+', parent), 'cannot discover parent disk')
++    disk = block_path('/dev/block/' + parent)
++    index = int(adb.shell(f'cat /sys/class/block/{node}/partition'))
++    sector = int(adb.shell(f'blockdev --getss {disk}'))
++    total_bytes = int(adb.shell(f'blockdev --getsize64 {disk}'))
++    require(sector in (512, 4096) and total_bytes > 0 and total_bytes % sector == 0,
++            'unsupported disk geometry')
++    return dict(adb_serial=adb.serial, hardware_serial=serial, model=adb.shell('getprop ro.product.model'),
++                device=adb.shell('getprop ro.product.device'), kernel=adb.shell('uname -r'),
++                machine=adb.shell('uname -m'), twrp=twrp,
++                raw=raw, disk=disk, index=index, sector=sector, total_bytes=total_bytes)
++
++
++def snapshot(adb, info):
++    return read_gpt(lambda lba, count: adb.read(info['disk'], info['sector'], lba, count),
++                    info['sector'], info['total_bytes'] // info['sector'])
++
++
++def expected_blocks(before, limit):
++    if before <= limit:
++        return before
++    request = (limit - before % 512) // 512 * 512
++    require(request > 0, 'userdata target too small')
++    return request + before % 512
++
++
++def show(info, gpt):
++    print(f"Device: {info['model']} ({info['device']}), ADB {info['adb_serial']}")
++    print(f"TWRP: {info['twrp']}; kernel: {info['kernel']}; architecture: {info['machine']}")
++    print(f"Disk: {info['disk']}; logical sector: {info['sector']} bytes")
++    print('Index  Name                        First LBA       Last LBA        GiB')
++    for e in gpt.entries:
++        gib = (e['end'] - e['start'] + 1) * info['sector'] / (1 << 30)
++        print(f"{e['index']:5}  {e['name']:24} {e['start']:13} {e['end']:14} {gib:10.3f}")
++
++
++def prepare(adb, args, info, gpt):
++    require(args.helper and args.output and args.size_gib, 'plan/apply requires --helper, --output and --size-gib')
++    helper = Path(args.helper).resolve()
++    require(helper.is_file(), 'compiled f2fs-shrink helper not found')
++    elf = helper.read_bytes()[:20]
++    machine = {'aarch64': 183, 'armv7l': 40, 'armv8l': 40, 'x86_64': 62}.get(info['machine'])
++    require(len(elf) == 20 and elf[:4] == b'\x7fELF' and elf[5] == 1 and
++            struct.unpack_from('<H', elf, 18)[0] == machine, 'helper ELF architecture does not match the phone')
++    primary, backup, layout = gpt.split(size_bytes(args.size_gib), info['index'])
++    output = Path(args.output).resolve()
++    output.mkdir(parents=True, exist_ok=False)
++    os.chmod(output, 0o700)
++    remote = '/tmp/unixnu-dual-' + uuid.uuid4().hex
++    adb.shell(f'mkdir -m 700 {remote}')
++    adb.push(helper, remote + '/f2fs-shrink')
++    adb.shell(f'chmod 700 {remote}/f2fs-shrink')
++    fs = json.loads(adb.shell(f'{remote}/f2fs-shrink probe {info["raw"]}'))
++    block_path(fs['mapped'])
++    require(fs['partition_bytes'] == layout['old_userdata_bytes'], 'kernel userdata size differs from GPT')
++    start = int(adb.shell(f'cat /sys/class/block/{Path(info["raw"]).name}/start')) * 512
++    require(start == layout['userdata_start'] * info['sector'], 'kernel userdata start differs from GPT')
++    limit = layout['new_userdata_bytes'] // 4096
++    before = fs['blocks']
++    after = expected_blocks(before, limit)
++    require(before > 0 and before * 4096 <= layout['old_userdata_bytes'], 'invalid F2FS size')
++    if before > limit:
++        request = after - before % 512
++        require(before - request < fs['available_blocks'], 'not enough available F2FS space')
++    variables = dict(DISK=info['disk'], RAW=info['raw'], MAPPED=fs['mapped'],
++                     HARDWARE_SERIAL=info['hardware_serial'], KERNEL=info['kernel'],
++                     DISK_BYTES=info['total_bytes'], SECTOR=info['sector'],
++                     BACKUP_LBA=gpt.total - 1 - gpt.h['blocks'],
++                     PRIMARY_BLOCKS=2 + gpt.h['blocks'], BACKUP_BLOCKS=1 + gpt.h['blocks'],
++                     OLD_BYTES=layout['old_userdata_bytes'], OLD_BLOCKS=before,
++                     EXPECTED_BLOCKS=after, LIMIT_BLOCKS=limit,
++                     USER_START_512=start // 512,
++                     CONFIRM=f"{adb.serial} unixnu {layout['unixnu_bytes']}")
++    for name, data in (('gpt-primary.before', gpt.primary), ('gpt-backup.before', gpt.backup),
++                       ('gpt-primary.after', primary), ('gpt-backup.after', backup)):
++        (output / name).write_bytes(data)
++    shutil.copyfile(helper, output / 'f2fs-shrink')
++    shutil.copyfile(HERE / 'twrp.sh', output / 'twrp.sh')
++    (output / 'plan.env').write_text(''.join(f'{k}={shlex.quote(str(v))}\n' for k, v in variables.items()),
++                                   encoding='utf-8', newline='\n')
++    plan = dict(identity=info, filesystem=fs, layout=layout, remote=remote,
++                expected_blocks=after, limit_blocks=limit)
++    (output / 'plan.json').write_text(json.dumps(plan, indent=2) + '\n', encoding='utf-8', newline='\n')
++    files = sorted(p for p in output.iterdir() if p.is_file())
++    (output / 'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in files),
++                                    encoding='utf-8', newline='\n')
++    for path in [*files, output / 'SHA256SUMS']:
++        adb.push(path, remote + '/' + path.name)
++    adb.shell(f'chmod 700 {remote}/f2fs-shrink')
++    print(f"\nPlanned unixnu: {layout['unixnu_bytes'] / (1 << 30):.6f} GiB, "
++          f"LBA {layout['unixnu_start']}..{layout['unixnu_end']}")
++    print(f"Remaining userdata: {layout['new_userdata_bytes'] / (1 << 30):.6f} GiB")
++    print(f"Alignment gap after unixnu: {layout['tail_gap_bytes']} bytes")
++    print(f'F2FS blocks: {before} -> {after}; partition limit: {limit}')
++    print(f'Host bundle and original GPT: {output}\nRecovery bundle: {remote}')
++    adb.run('shell', f'sh {remote}/twrp.sh check')
++    if args.command == 'plan':
++        print('Plan only. No filesystem or partition-table writes performed.')
++        return
++    require(args.backup_confirmed, 'apply requires --backup-confirmed after an offline backup of userdata and metadata')
++    print('This changes the filesystem and GPT. Confirm your offline data backup is on another disk.')
++    confirmation = input(f"Type exactly: {variables['CONFIRM']}\n> ")
++    require(confirmation == variables['CONFIRM'], 'confirmation did not match; nothing resized')
++    # No timeout/retry: the kernel may take a long time to move allocated sections.
++    with (output / 'apply.log').open('w') as log:
++        process = subprocess.Popen([adb.executable, '-s', adb.serial, 'shell',
++                                    f'sh {remote}/twrp.sh apply {shlex.quote(confirmation)}'],
++                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
++        for line in process.stdout:
++            print(line, end='', flush=True)
++            log.write(line)
++            log.flush()
++        require(process.wait() == 0, 'recovery stopped; keep this bundle and inspect apply.log before rebooting or retrying')
++    current = snapshot(adb, info)
++    require(current.primary == primary and current.backup == backup, 'post-write GPT readback mismatch; do not reboot')
++    print('GPT readback passed. Reboot into recovery, decrypt /data and run verify --plan on this bundle.')
++
++
++def verify(adb, args, info, gpt):
++    require(args.plan, 'verify requires --plan /path/to/plan.json')
++    plan = json.loads(Path(args.plan).read_text(encoding='utf-8'))
++    saved = plan['identity']
++    require(all(info[k] == saved[k] for k in ('hardware_serial', 'disk', 'raw', 'sector', 'total_bytes')),
++            'device does not match the saved plan')
++    root = Path(args.plan).resolve().parent
++    require(gpt.primary == (root / 'gpt-primary.after').read_bytes() and
++            gpt.backup == (root / 'gpt-backup.after').read_bytes(), 'GPT differs from the completed plan')
++    layout = plan['layout']
++    unixnu = block_path(adb.shell('readlink -f /dev/block/by-name/unixnu'))
++    for path, start, size in ((info['raw'], layout['userdata_start'], layout['new_userdata_bytes']),
++                              (unixnu, layout['unixnu_start'], layout['unixnu_bytes'])):
++        node = Path(path).name
++        require(int(adb.shell(f'blockdev --getsize64 {path}')) == size and
++                int(adb.shell(f'cat /sys/class/block/{node}/start')) * 512 == start * info['sector'],
++                'kernel partition view is stale or incorrect; reboot into recovery')
++        sys_path = adb.shell(f'readlink -f /sys/class/block/{node}')
++        require(Path(sys_path).parent.name == Path(info['disk']).name, 'partition is on another disk')
++    remote = '/tmp/unixnu-verify-' + uuid.uuid4().hex
++    adb.push(root / 'f2fs-shrink', remote)
++    adb.shell(f'chmod 700 {remote}')
++    fs = json.loads(adb.shell(f'{remote} probe {info["raw"]}'))
++    require(fs['blocks'] == plan['expected_blocks'] and fs['blocks'] <= plan['limit_blocks'], 'unexpected F2FS size')
++    print('PASS: GPT copies, kernel partition ranges and mounted F2FS size match the plan.')
++    print('Check Android boot and your files separately; no filesystem was created in unixnu.')
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('command', choices=('inspect', 'plan', 'apply', 'verify'))
++    parser.add_argument('--adb', default='adb', help='ADB executable, including adb.exe on Windows')
++    parser.add_argument('--serial', help='required when multiple ADB devices are connected')
++    parser.add_argument('--size-gib', help='new unixnu capacity in GiB; whole MiB increments')
++    parser.add_argument('--helper', help='statically linked f2fs-shrink executable for the phone ABI')
++    parser.add_argument('--output', help='new host directory for the plan, GPT backup and recovery bundle')
++    parser.add_argument('--backup-confirmed', action='store_true', help='confirm a separate offline userdata/metadata backup')
++    parser.add_argument('--plan', help='plan.json from a completed apply, for verify')
++    args = parser.parse_args()
++    try:
++        adb = ADB(args.adb, args.serial)
++        info = identity(adb)
++        gpt = snapshot(adb, info)
++        show(info, gpt)
++        if args.command in ('plan', 'apply'):
++            prepare(adb, args, info, gpt)
++        elif args.command == 'verify':
++            verify(adb, args, info, gpt)
++    except (ValueError, OSError, subprocess.CalledProcessError, EOFError, KeyError) as exc:
++        print(f'STOP: {exc}', file=sys.stderr)
++        return 1
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/scripts/dual_sys/test_dual_sys.py b/scripts/dual_sys/test_dual_sys.py
+new file mode 100644
+index 0000000..e399036
+--- /dev/null
++++ b/scripts/dual_sys/test_dual_sys.py
+@@ -0,0 +1,263 @@
++#!/usr/bin/env python3
++"""Offline tests: GPT preservation, size rounding, ADB selection and failure ordering."""
++import hashlib
++import io
++import json
++import os
++from pathlib import Path
++import shlex
++import shutil
++import struct
++import subprocess
++import tempfile
++import unittest
++from contextlib import redirect_stdout
++from types import SimpleNamespace
++from unittest.mock import patch
++import uuid
++import zlib
++
++from gpt import GPT, size_bytes
++from partition import ADB, expected_blocks, prepare
++
++HERE = Path(__file__).resolve().parent
++
++
++def fixture(sector=4096, count=128, total=None, user_start=None):
++    total = total or 64 * (1 << 30) // sector
++    blocks = max(16384, count * 128) // sector
++    table = bytearray(blocks * sector)
++    for i, name, start, end in ((0, 'metadata', 2 + blocks, (1 << 20) // sector - 1),
++                               (1, 'userdata', user_start or (1 << 20) // sector, total - 1 - blocks - 1)):
++        offset = i * 128
++        table[offset:offset + 16] = uuid.uuid4().bytes_le
++        table[offset + 16:offset + 32] = uuid.uuid4().bytes_le
++        struct.pack_into('<QQQ', table, offset + 32, start, end, 0x1000000000000000)
++        label = name.encode('utf-16-le')
++        table[offset + 56:offset + 56 + len(label)] = label
++    guid = uuid.uuid4().bytes_le
++
++    def hdr(lba, other, entries):
++        result = bytearray(sector)
++        struct.pack_into('<8sIIIIQQQQ16sQIII', result, 0, b'EFI PART', 0x10000, 92, 0, 0,
++                         lba, other, 2 + blocks, total - blocks - 2, guid, entries, count, 128,
++                         zlib.crc32(table[:count * 128]))
++        struct.pack_into('<I', result, 16, zlib.crc32(result[:92]))
++        return result
++
++    mbr = bytearray(sector)
++    mbr[450] = 0xee
++    mbr[510:512] = b'\x55\xaa'
++    return GPT(bytes(mbr + hdr(1, total - 1, 2) + table),
++               bytes(table + hdr(total - 1, 1, total - 1 - blocks)), sector, total)
++
++
++class LayoutTests(unittest.TestCase):
++    def test_recorded_oneplus_geometry(self):
++        old = fixture(4096, 32, total=61706240, user_start=4020972)
++        _, _, layout = old.split(64 << 30, 2)
++        self.assertEqual(layout['unixnu_start'], 44928768)
++        self.assertEqual(layout['unixnu_end'], 61705983)
++        self.assertEqual(layout['new_userdata_bytes'] // 4096, 40907796)
++        self.assertEqual(layout['old_userdata_bytes'] // 4096, 57685263)
++
++    def test_small_entry_array_keeps_reserved_gpt_space(self):
++        old = fixture(4096, 32)
++        self.assertEqual(old.h['blocks'], 4)
++        p, b, _ = old.split(8 << 30, 2)
++        new = GPT(p, b, 4096, old.total)
++        self.assertEqual(new.primary[3 * 4096:], old.primary[3 * 4096:])
++        self.assertEqual(new.backup[4096:-4096], old.backup[4096:-4096])
++
++    def test_preserve_existing_entries_and_guids(self):
++        for sector in (512, 4096):
++            old = fixture(sector)
++            p, b, layout = old.split(8 << 30, 2)
++            new = GPT(p, b, sector, old.total)
++            self.assertEqual(new.table[:128], old.table[:128])
++            self.assertEqual(new.table[128:168], old.table[128:168])
++            self.assertEqual(new.table[176:256], old.table[176:256])
++            self.assertEqual(new.primary[:sector], old.primary[:sector])
++            self.assertEqual(new.h['guid'], old.h['guid'])
++            self.assertEqual(layout['unixnu_start'] * sector % (1 << 20), 0)
++            self.assertEqual(layout['unixnu_bytes'], 8 << 30)
++            self.assertLess(layout['tail_gap_bytes'], 1 << 20)
++            self.assertEqual(layout['new_userdata_bytes'] + layout['unixnu_bytes'] + layout['tail_gap_bytes'],
++                             layout['old_userdata_bytes'])
++            with self.assertRaisesRegex(ValueError, 'already exists'):
++                new.split(4 << 30, 2)
++
++    def test_reject_bad_gpt_and_size(self):
++        old = fixture()
++        for offset in (4096 + 16, 8192 + 32):
++            bad = bytearray(old.primary)
++            bad[offset] ^= 1
++            with self.assertRaises(ValueError):
++                GPT(bytes(bad), old.backup, old.sector, old.total)
++        with self.assertRaisesRegex(ValueError, 'identity'):
++            old.split(8 << 30, 1)
++        with self.assertRaises(ValueError):
++            old.split(128 << 30, 2)
++        for size in ('0', '-1', 'nan', 'inf', 'garbage', '0.000001'):
++            with self.assertRaises(ValueError):
++                size_bytes(size)
++        self.assertEqual(size_bytes('1.5'), 3 << 29)
++
++    def test_section_rounding(self):
++        self.assertEqual(expected_blocks(57685263, 40907796), 40907535)
++        for rem in range(512):
++            old = 20000 * 512 + rem
++            limit = 9000 * 512 + 101
++            result = expected_blocks(old, limit)
++            self.assertLessEqual(result, limit)
++            self.assertEqual((old - result) % 512, 0)
++            self.assertLess(limit - result, 512)
++        self.assertEqual(expected_blocks(40907535, 40907796), 40907535)
++
++    def test_adb_selection(self):
++        for listing in ('', 'a\tunauthorized\n', 'a\tdevice\nb\tdevice\n'):
++            with patch('partition.subprocess.run', return_value=subprocess.CompletedProcess([], 0, 'List of devices attached\n' + listing)):
++                with self.assertRaises(ValueError):
++                    ADB('adb')
++        with patch('partition.subprocess.run', return_value=subprocess.CompletedProcess([], 0, 'List of devices attached\na\trecovery\nb\tdevice\n')):
++            self.assertEqual(ADB('adb', 'a').serial, 'a')
++
++
++class HostTests(unittest.TestCase):
++    def test_plan_and_declined_apply_do_not_start_resize(self):
++        gpt = fixture()
++        user = gpt.entries[1]
++        part_bytes = (user['end'] - user['start'] + 1) * 4096
++        info = dict(index=2, disk='/dev/block/testdisk', raw='/dev/block/testpart',
++                    hardware_serial='test', kernel='test-kernel', total_bytes=gpt.total * 4096,
++                    sector=4096, machine='aarch64')
++        fs = dict(partition_bytes=part_bytes, blocks=part_bytes // 4096,
++                  available_blocks=part_bytes // 4096, mapped='/dev/block/dm-0')
++        for command in ('plan', 'apply'):
++            with tempfile.TemporaryDirectory() as name:
++                root = Path(name)
++                elf = bytearray(64)
++                elf[:4], elf[5] = b'\x7fELF', 1
++                struct.pack_into('<H', elf, 18, 183)
++                (root / 'helper').write_bytes(elf)
++                calls = []
++
++                def shell(cmd):
++                    calls.append(cmd)
++                    if ' probe ' in cmd:
++                        return json.dumps(fs)
++                    if cmd.startswith('cat '):
++                        return str(user['start'] * 8)
++                    return ''
++
++                adb = SimpleNamespace(serial='test', shell=shell, push=lambda *a: None,
++                                      run=lambda *a: calls.append(' '.join(a)))
++                args = SimpleNamespace(helper=root / 'helper', output=root / 'bundle', size_gib='8',
++                                       command=command, backup_confirmed=True)
++                with redirect_stdout(io.StringIO()), patch('builtins.input', return_value='wrong'), \
++                        patch('partition.subprocess.Popen') as process:
++                    if command == 'apply':
++                        with self.assertRaisesRegex(ValueError, 'confirmation'):
++                            prepare(adb, args, info, gpt)
++                    else:
++                        prepare(adb, args, info, gpt)
++                    process.assert_not_called()
++                plan = json.loads((root / 'bundle/plan.json').read_text())
++                self.assertEqual(plan['layout']['unixnu_bytes'], 8 << 30)
++                self.assertNotIn(b'\r', (root / 'bundle/plan.env').read_bytes())
++                self.assertTrue(any('twrp.sh check' in call for call in calls))
++                self.assertFalse(any('twrp.sh apply' in call for call in calls))
++
++
++class RecoveryTests(unittest.TestCase):
++    def run_recovery(self, failure='', action='apply'):
++        with tempfile.TemporaryDirectory() as name:
++            root = Path(name)
++            bindir = root / 'bin'
++            bindir.mkdir()
++            gpt = fixture()
++            p, b, layout = gpt.split(8 << 30, 2)
++            for file, data in (('gpt-primary.before', gpt.primary), ('gpt-backup.before', gpt.backup),
++                               ('gpt-primary.after', p), ('gpt-backup.after', b),
++                               ('disk-primary', gpt.primary), ('disk-backup', gpt.backup)):
++                (root / file).write_bytes(data)
++            values = dict(DISK='/dev/block/testdisk', RAW='/dev/block/testpart', MAPPED='/dev/block/dm-0',
++                          HARDWARE_SERIAL='test', KERNEL='test-kernel', DISK_BYTES=123, SECTOR=4096,
++                          BACKUP_LBA=gpt.total - 1 - gpt.h['blocks'], PRIMARY_BLOCKS=6, BACKUP_BLOCKS=5,
++                          OLD_BYTES=100, OLD_BLOCKS=100, EXPECTED_BLOCKS=50, LIMIT_BLOCKS=50,
++                          USER_START_512=2048, CONFIRM='test unixnu 123')
++            (root / 'plan.env').write_text(''.join(f'{k}={shlex.quote(str(v))}\n' for k, v in values.items()))
++            shutil.copyfile(HERE / 'twrp.sh', root / 'twrp.sh')
++            fake = '''#!/usr/bin/env python3
++import os, pathlib, sys
++cmd = pathlib.Path(sys.argv[0]).name
++args = sys.argv[1:]
++failure = os.environ.get('TEST_FAILURE', '')
++with open('calls', 'a') as log: log.write(cmd + ' ' + ' '.join(args) + '\\n')
++if cmd == 'id': print('0')
++elif cmd == 'getprop': print({'ro.twrp.version':'test', 'ro.serialno':'test'}.get(args[0], ''))
++elif cmd == 'uname': print('test-kernel')
++elif cmd == 'readlink': print('/dev/block/testpart')
++elif cmd == 'blockdev': print(4096 if args[0] == '--getss' else (100 if args[1].endswith('testpart') else 123))
++elif cmd == 'cat': print('2048')
++elif cmd == 'umount': sys.exit(1 if failure == 'unmount' else 0)
++elif cmd == 'f2fs-shrink': sys.exit(1 if failure == args[0] else 0)
++elif cmd == 'mkdir':
++    target = 'global-lock' if args[0] == '/tmp/unixnu-dual.lock' else args[0]
++    if failure == 'locked' and target == 'global-lock': sys.exit(1)
++    pathlib.Path(target).mkdir()
++elif cmd == 'dd':
++    opts = dict(arg.split('=', 1) for arg in args)
++    if opts['if'].startswith('/dev/'):
++        source = 'disk-backup' if 'skip' in opts else 'disk-primary'
++        pathlib.Path(opts['of']).write_bytes(pathlib.Path(source).read_bytes())
++    else:
++        target = 'disk-backup' if 'seek' in opts else 'disk-primary'
++        data = pathlib.Path(opts['if']).read_bytes()
++        if failure == 'readback' and target == 'disk-backup': data = bytes(len(data))
++        pathlib.Path(target).write_bytes(data)
++'''
++            for command in ('id', 'getprop', 'uname', 'readlink', 'blockdev', 'cat', 'umount', 'dd', 'sync', 'mkdir'):
++                (bindir / command).write_text(fake)
++                (bindir / command).chmod(0o700)
++            (root / 'f2fs-shrink').write_text(fake)
++            (root / 'f2fs-shrink').chmod(0o700)
++            files = ('plan.env', 'twrp.sh', 'f2fs-shrink', 'gpt-primary.before', 'gpt-backup.before', 'gpt-primary.after', 'gpt-backup.after')
++            (root / 'SHA256SUMS').write_text(''.join(f'{hashlib.sha256((root / f).read_bytes()).hexdigest()}  {f}\n' for f in files))
++            if failure == 'stale':
++                (root / 'disk-primary').write_bytes(bytes(len(gpt.primary)))
++            env = dict(os.environ, PATH=str(bindir) + ':' + os.environ['PATH'], TEST_FAILURE=failure)
++            result = subprocess.run(['sh', str(root / 'twrp.sh'), action, 'test unixnu 123'], env=env,
++                                    cwd=root, capture_output=True, text=True)
++            calls = (root / 'calls').read_text()
++            return result, calls
++
++    def test_no_writes_on_check(self):
++        result, calls = self.run_recovery(action='check')
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertNotIn('of=/dev/', calls)
++        self.assertNotIn('f2fs-shrink shrink', calls)
++
++    def test_failure_blocks_gpt_writes(self):
++        for failure in ('stale', 'locked', 'shrink', 'unmount', 'offline'):
++            result, calls = self.run_recovery(failure)
++            self.assertNotEqual(result.returncode, 0)
++            self.assertNotIn('of=/dev/', calls, failure)
++
++    def test_backup_failure_blocks_primary(self):
++        result, calls = self.run_recovery('readback')
++        self.assertNotEqual(result.returncode, 0)
++        self.assertIn('dd if=gpt-backup.after of=/dev/', calls)
++        self.assertNotIn('dd if=gpt-primary.after of=/dev/', calls)
++
++    def test_success_order(self):
++        result, calls = self.run_recovery()
++        self.assertEqual(result.returncode, 0, result.stderr)
++        stages = ('f2fs-shrink shrink', 'umount /data', 'f2fs-shrink offline',
++                  'dd if=gpt-backup.after of=/dev/', 'dd if=gpt-primary.after of=/dev/')
++        offsets = [calls.index(s) for s in stages]
++        self.assertEqual(offsets, sorted(offsets))
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/scripts/dual_sys/twrp.sh b/scripts/dual_sys/twrp.sh
+new file mode 100644
+index 0000000..049efbe
+--- /dev/null
++++ b/scripts/dual_sys/twrp.sh
+@@ -0,0 +1,72 @@
++#!/system/bin/sh
++# SPDX-License-Identifier: BSD-2-Clause-Patent
++# Run only from the bundle generated by partition.py, stored in recovery RAM.
++set -eu
++cd "$(dirname "$0")"
++
++stop() { echo "STOP: $*" >&2; exit 1; }
++[ "$(id -u)" = 0 ] || stop 'root recovery required'
++[ -n "$(getprop ro.twrp.version)" ] || stop 'TWRP required'
++[ "$(getprop sys.boot_completed)" != 1 ] || stop 'Android is running'
++for command in sha256sum cmp dd blockdev readlink sync umount; do
++    command -v "$command" >/dev/null || stop "missing command: $command"
++done
++sha256sum -c SHA256SUMS || stop 'bundle changed or upload incomplete'
++. ./plan.env
++[ "$(uname -r)" = "$KERNEL" ] || stop 'kernel changed since planning'
++serial=$(getprop ro.serialno)
++[ -n "$serial" ] || serial=$(getprop ro.boot.serialno)
++[ "$serial" = "$HARDWARE_SERIAL" ] || stop 'wrong device'
++[ "$(readlink -f /dev/block/by-name/userdata)" = "$RAW" ] || stop 'userdata path changed'
++[ "$(blockdev --getsize64 "$DISK")" = "$DISK_BYTES" ] || stop 'disk size changed'
++[ "$(blockdev --getss "$DISK")" = "$SECTOR" ] || stop 'sector size changed'
++[ "$(blockdev --getsize64 "$RAW")" = "$OLD_BYTES" ] || stop 'userdata size changed'
++[ "$(cat "/sys/class/block/${RAW##*/}/start")" = "$USER_START_512" ] || stop 'userdata start changed'
++
++compare_gpt() {
++    dd if="$DISK" of=primary.read bs="$SECTOR" count="$PRIMARY_BLOCKS" 2>/dev/null
++    dd if="$DISK" of=backup.read bs="$SECTOR" skip="$BACKUP_LBA" count="$BACKUP_BLOCKS" 2>/dev/null
++    cmp primary.read "gpt-primary.$1" || stop 'primary GPT differs'
++    cmp backup.read "gpt-backup.$1" || stop 'backup GPT differs'
++}
++
++case "${1:-check}" in
++    check)
++        compare_gpt before
++        ./f2fs-shrink probe "$RAW"
++        echo 'CHECK OK; no filesystem or GPT writes'
++        exit 0
++        ;;
++    apply)
++        [ "${2:-}" = "$CONFIRM" ] || stop 'explicit device/size confirmation required'
++        [ ! -e started ] || stop 'an apply already started; inspect state before recovery'
++        ;;
++    *) stop 'usage: sh twrp.sh check | apply "SERIAL unixnu BYTES"' ;;
++esac
++
++compare_gpt before
++# A second invocation must not retry a partially completed resize or GPT write.
++mkdir /tmp/unixnu-dual.lock || stop 'another apply started in this recovery session; inspect its state'
++mkdir started || stop 'another apply is running'
++echo 'F2FS resize started' > stage
++./f2fs-shrink shrink "$RAW" "$OLD_BYTES" "$OLD_BLOCKS" "$LIMIT_BLOCKS"
++echo 'F2FS resize verified; GPT still original' > stage
++sync
++# Unmount normally: open files or bind mounts must stop the procedure.
++umount /data || stop 'cannot unmount /data; GPT unchanged, do not force or use lazy unmount'
++./f2fs-shrink offline "$RAW" "$OLD_BYTES" "$EXPECTED_BLOCKS" "$LIMIT_BLOCKS" "$MAPPED"
++compare_gpt before
++
++# Update the backup first. Keep MBR and all untouched partition entries byte-identical.
++echo 'Writing backup GPT' > stage
++dd if=gpt-backup.after of="$DISK" bs="$SECTOR" seek="$BACKUP_LBA" conv=notrunc
++sync
++dd if="$DISK" of=backup.read bs="$SECTOR" skip="$BACKUP_LBA" count="$BACKUP_BLOCKS" 2>/dev/null
++cmp backup.read gpt-backup.after || stop 'backup GPT readback failed; do not reboot'
++echo 'Backup GPT verified; writing primary GPT' > stage
++dd if=gpt-primary.after of="$DISK" bs="$SECTOR" conv=notrunc
++sync
++compare_gpt after
++echo 'GPT complete and read back' > stage
++echo 'DONE: leave /data unmounted. Reboot into recovery to refresh partition and encryption mappings.'
++echo 'Do not format userdata or unixnu. Run host verify after recovery restarts.'
+-- 
+2.43.0
+

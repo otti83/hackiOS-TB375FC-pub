@@ -1,0 +1,118 @@
+From 97de9e715e06d77b8ebe7b80f6e556ee7ab9a7e9 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 22:41:06 +0800
+Subject: [PATCH 084/319] docs: add the fuxi community ports
+
+---
+ docs/.vitepress/config.mts |  2 ++
+ docs/devices/fuxi.md       | 15 +++++++++++++++
+ docs/devices/index.md      |  8 ++++++++
+ docs/zh/devices/fuxi.md    | 15 +++++++++++++++
+ docs/zh/devices/index.md   |  8 ++++++++
+ 5 files changed, 48 insertions(+)
+ create mode 100644 docs/devices/fuxi.md
+ create mode 100644 docs/zh/devices/fuxi.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index a327882..3aaa415 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -128,6 +128,7 @@ export default withMermaid(defineConfig({
+           items: [
+             { text: 'Supported devices', link: '/devices/' },
+             { text: 'Xiaomi Pad 6S Pro (sheng)', link: '/devices/sheng' },
++            { text: 'Xiaomi 13 (fuxi)', link: '/devices/fuxi' },
+             { text: 'Unattended test cycle', link: '/devices/sheng-unattended-test' },
+           ],
+         },
+@@ -290,6 +291,7 @@ export default withMermaid(defineConfig({
+               items: [
+                 { text: '支持的设备', link: '/zh/devices/' },
+                 { text: '小米平板 6S Pro（sheng）', link: '/zh/devices/sheng' },
++                { text: '小米 13（fuxi）', link: '/zh/devices/fuxi' },
+                 { text: '无人值守测试', link: '/zh/devices/sheng-unattended-test' },
+               ],
+             },
+diff --git a/docs/devices/fuxi.md b/docs/devices/fuxi.md
+new file mode 100644
+index 0000000..9061f1d
+--- /dev/null
++++ b/docs/devices/fuxi.md
+@@ -0,0 +1,15 @@
++# Xiaomi 13 (fuxi)
++
++fuxi is the Xiaomi 13 with the SM8550 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | UniXNU device repository fork, work in progress |
++
++## UniXNU-fuxi
++
++UniXNU-fuxi is a fork of UniXNU-sheng with fuxi board data. It targets the same iPad7,1 iPadOS 17.7.11 image and keeps the sheng kernel prelink. The fuxi UEFI package, prelink, kernel build, touch driver and defconfig are still in progress. The port notes are in `PORTING-FUXI.md`.
++
++## Maintenance
++
++The maintainer named in the table owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index dd767b5..f7a74c2 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -6,6 +6,14 @@ A device entry is a pair of repositories and the values that make the generic st
+ | --- | --- | --- | --- | --- |
+ | Xiaomi Pad 6S Pro (sheng) | SM8550 | Display, Touch, UFS, GPU | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
++## Community ports
++
++The port listed here is independent. Its maintainer owns the repository; the UniXNU organization does not maintain it.
++
++| Device | SoC | State | Repository | Maintainer |
++| --- | --- | --- | --- | --- |
++| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | UniXNU device repository, work in progress | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
++
+ ## What a device page records
+ 
+ | Item | Example |
+diff --git a/docs/zh/devices/fuxi.md b/docs/zh/devices/fuxi.md
+new file mode 100644
+index 0000000..b0b229c
+--- /dev/null
++++ b/docs/zh/devices/fuxi.md
+@@ -0,0 +1,15 @@
++# 小米 13（fuxi）
++
++fuxi 是搭载 SM8550 的小米 13。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | UniXNU 设备仓库分支，进行中 |
++
++## UniXNU-fuxi
++
++UniXNU-fuxi 是基于 UniXNU-sheng 的 fuxi 板级数据分支。它沿用 iPad7,1 iPadOS 17.7.11 镜像和 sheng 的内核预链接。fuxi 的 UEFI package、预链接、内核构建、触控驱动和 defconfig 仍在进行中。移植记录见 `PORTING-FUXI.md`。
++
++## 维护
++
++表中的维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index ea3284a..c65770f 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -6,6 +6,14 @@
+ | --- | --- | --- | --- | --- |
+ | 小米平板 6S Pro（sheng） | SM8550 | 显示、触控、UFS、GPU | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
++## 社区移植
++
++这里列出的移植独立维护。仓库归维护者所有，UniXNU 组织不维护它。
++
++| 设备 | SoC | 状态 | 仓库 | 维护者 |
++| --- | --- | --- | --- | --- |
++| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | UniXNU 设备仓库，进行中 | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) |
++
+ ## 设备页面记录什么
+ 
+ | 项目 | 示例 |
+-- 
+2.43.0
+

@@ -1,0 +1,56 @@
+== repo: mt6897-uefi ff0468cbf26e6d7cbd62ce4960e6af2cd3399546
+?? loader/avbfooter.py
+== stock: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05 (= ~/hakios/device-backup/full/boot_a.bin: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05)
+In file included from /home/<user>/hakios/xnu-kernel-mtk-helio/loader/mtkloader.c:413:
+/home/<user>/hakios/xnu-kernel-mtk-helio/loader/mtkconnsys.h:98:1: warning: unused function 'connsys_dt_report' [-Wunused-function]
+   98 | connsys_dt_report(uint64_t dtb)
+      | ^~~~~~~~~~~~~~~~~
+/home/<user>/hakios/xnu-kernel-mtk-helio/loader/mtkloader.c:2226:16: warning: unused function 'touch_bring_up' [-Wunused-function]
+ 2226 | static uint8_t touch_bring_up(void)
+      |                ^~~~~~~~~~~~~~
+2 warnings generated.
+build.sh: tb375fc: 41644 bytes in build/loader/mtkloader.bin
+== loader vs stage1b: 7bd0241ad18dd510b67fa532839891f1b8a521004568804f2e751e784b2158c0 / 7bd0241ad18dd510b67fa532839891f1b8a521004568804f2e751e784b2158c0
+/mnt/c/Users/<user>/Desktop/HakiOS/stage1c-out/loader-uefi-log-boot_a.img: header v4, 14557184 bytes (program 41644, Image 35154432, payload 8388624, kernel gz 14551795)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage1c-out/loader-uefi-log-boot_a-full.bin: 67108864 bytes: image 14557184, vbmeta 1664 at 0xde2000 (stock: image 16433152, vbmeta at 0xfac000), footer v1.0
+== inputs: full c219016983e0337342e1b50e9fe01d205d423a40ab4777ae0fed741f74ccc0ae, boot img 2ced427009905e6fee53b98fc6fd72f2300a01f53f925f3d4ad1980215ef564b, stock 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05, FD 8ef4050f903a6d9173f8e46c371d8bd4c8f1de692c24f3d3f31d4dfb781943c6, loader 7bd0241ad18dd510b67fa532839891f1b8a521004568804f2e751e784b2158c0
+PASS the candidate is the whole partition: 67108864 bytes, as the stock readback
+PASS boot header: ANDROID!, v4, header_size 1584
+PASS os_version 0x0, reserved words and cmdline as stock (b'')
+PASS ramdisk_size 0 as stock
+PASS boot signature size 0 (stock 0): dropped, it signed the stock kernel
+PASS the ramdisk is the stock ramdisk, byte for byte
+PASS the header page is the boot image's
+PASS footer AVBf v1.0 (stock v1.0)
+PASS footer original size 14557184 == the boot image 14557184 == its layout 14557184
+PASS the partition starts with the boot image, byte for byte
+PASS vbmeta at 0xde2000: 4 KiB aligned, after the image, before the footer
+PASS vbmeta size 1664 (stock 1664): 1,664 bytes
+PASS the AVB0 blob at 0xde2000 is the stock's at 0xfac000, byte for byte (536c200b63a58b45)
+PASS the footer's reserved bytes as stock
+PASS zeros between the image and vbmeta
+PASS zeros between vbmeta and the footer
+PASS kernel field: one complete gzip stream of 14551795 bytes -> 43805200 bytes
+PASS the blob is an arm64 Image (its header: the loader's)
+PASS the loader (41644 bytes) is mtkloader-uefi.bin, but for image_size/res2/res3
+PASS zeros up to CHAIN_OFFSET 0x40000
+PASS the Android Image at 0x40000 is the stock kernel (35154432 bytes, 21f7879f8de4fddc), byte for byte
+PASS "UEFD" at res3 0x21c6a00: size 0x800000, base 0x40000000
+PASS the raw FD in the blob is SILICIUM_UEFI.fd, byte for byte (8ef4050f903a6d91)
+PASS the blob ends with the FD; image_size 0x2a00000 covers it
+PASS the tb375fc build is linked at 0x40000000 (LK enters 0x40000000)
+PASS the build knows the whole pstore region 0x48090000..0x48170000
+PASS the inflated blob (LK) 0x40000000..0x42a00000 meets none of the reserved areas
+PASS the FD copy target 0x40000000..0x40800000 meets none of the reserved areas
+PASS the FD source in the blob 0x421c6a10..0x429c6a10 meets none of the reserved areas
+PASS the stub + parameters 0x4a000000..0x4a000460 meets none of the reserved areas
+PASS the stub is clear of the whole image LK loaded
+PASS the FD copy stays inside the image LK loaded and runs forward (dst <= src)
+PASS the nonce record 0x4b000800..0x4b0008c0: in the marker's 4 KiB, outside pstore
+PASS stage 1c: the FD carries the SEC ramoops markers (first-instruction marker, boot banner)
+PASS stage 1c: the FD memory map has the whole pstore 0x48090000..0x48170000 as one descriptor
+PASS stage 1c: the FD memory map reserves the loader marker + nonce page 0x4b000000..0x4b001000 (the build's marker)
+PASS stage 1c: the FD keeps the 0xfc16f000 "Display Reserved" framebuffer
+PASS stage 1c: the loader's pmsg zone 0x480f0000+0x80000 is the FD log ring 0x480f0000+0x80000
+== ALL PASSED
+?? loader/avbfooter.py

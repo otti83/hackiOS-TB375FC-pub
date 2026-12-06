@@ -1,0 +1,230 @@
+From be8d815c8cff0f8d82e394f052a328f346c4af78 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 04:53:47 +0800
+Subject: [PATCH 103/319] docs: add erhai and update the Pagani port
+
+---
+ docs/.vitepress/config.mts    |  2 ++
+ docs/devices/erhai.md         | 40 +++++++++++++++++++++++++++++++++++
+ docs/devices/index.md         |  3 ++-
+ docs/devices/oneplus13t.md    | 13 +++++++-----
+ docs/zh/devices/erhai.md      | 40 +++++++++++++++++++++++++++++++++++
+ docs/zh/devices/index.md      |  3 ++-
+ docs/zh/devices/oneplus13t.md | 13 +++++++-----
+ 7 files changed, 102 insertions(+), 12 deletions(-)
+ create mode 100644 docs/devices/erhai.md
+ create mode 100644 docs/zh/devices/erhai.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 6af746c..e032894 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -136,6 +136,7 @@ export default withMermaid(defineConfig({
+                     { text: '小米平板 5（nabu）', link: '/zh/devices/nabu' },
+                     { text: 'Galaxy Tab A7 10.4（gta4l）', link: '/zh/devices/gta4l' },
+                     { text: '一加 13T（oneplus13t）', link: '/zh/devices/oneplus13t' },
++                    { text: '一加平板 2 Pro（erhai）', link: '/zh/devices/erhai' },
+                     { text: 'OPPO Find X7 Ultra（PHY120）', link: '/zh/devices/phy120' },
+                     { text: '一加 7 Pro（guacamole）', link: '/zh/devices/guacamole' },
+                     { text: 'Redmi K30 5G（picasso）', link: '/zh/devices/picasso' },
+@@ -316,6 +317,7 @@ export default withMermaid(defineConfig({
+                 { text: 'Xiaomi Pad 5 (nabu)', link: '/devices/nabu' },
+                 { text: 'Galaxy Tab A7 10.4 (gta4l)', link: '/devices/gta4l' },
+                 { text: 'OnePlus 13T (oneplus13t)', link: '/devices/oneplus13t' },
++                { text: 'OnePlus Pad 2 Pro (erhai)', link: '/devices/erhai' },
+                 { text: 'OPPO Find X7 Ultra (PHY120)', link: '/devices/phy120' },
+                 { text: 'OnePlus 7 Pro (guacamole)', link: '/devices/guacamole' },
+                 { text: 'Redmi K30 5G (picasso)', link: '/devices/picasso' },
+diff --git a/docs/devices/erhai.md b/docs/devices/erhai.md
+new file mode 100644
+index 0000000..e3b5c84
+--- /dev/null
++++ b/docs/devices/erhai.md
+@@ -0,0 +1,40 @@
++# OnePlus Pad 2 Pro (erhai)
++
++erhai is the OnePlus Pad 2 Pro (OPD2413) with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++
++| Repository | Maintainer | State |
++| --- | --- | --- |
++| [UniXNU-erhai](https://github.com/wally001012-cyber/UniXNU-erhai) | [wally001012-cyber](https://github.com/wally001012-cyber) | XNU entry bring-up; root and userland not configured |
++
++## State
++
++| Area | State |
++| --- | --- |
++| Board values | measured on the device: FD base `0xA7000000`, GIC, timebase, panel, touch and boot partition |
++| UEFI and payload | `embed_payload` puts the payload in the kernel field because the OnePlus ABL replaces the ramdisk field during `fastboot boot` |
++| Kernel | source-only kernel built in GitHub Actions |
++| Screen checkpoints | green bar plus S1 to S6 |
++| Root, UFS and GPU | not enabled in this profile |
++| Hardware result | the repository records the measured values and the expected S1 to S6 sequence |
++
++The board is modelled on the OnePlus 13T port. The current target is the XNU entry, not a root file system or userland.
++
++## Build
++
++```sh
++python unixnu --prepare
++python unixnu defconfig erhai_defconfig
++python unixnu bootimg --dtb <device.dtb> --ramdisk <payload.img> -o boot.img
++```
++
++Kernel and payload in GitHub Actions:
++
++```
++Actions -> erhai XNU (OnePlus Pad 2 Pro) -> Run workflow
++```
++
++Boot with `fastboot boot boot.img` only. Do not flash a partition.
++
++## Maintenance
++
++The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 9935f77..a63aeab 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -29,7 +29,8 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ | [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; not run on hardware | xiaomi-haydn-dev |
+ | [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
+ | [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
+-| [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | UEFI menu and DarwinBoot handoff; no XNU entry | IssacL04 |
++| [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | XNU S1 to S6 reached; root device search panics | IssacL04 |
++| [OnePlus Pad 2 Pro (erhai)](/devices/erhai) | SM8750 | XNU entry bring-up; root and userland not configured | wally001012-cyber |
+ | [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; payload and XNU pending | peiyuesheng666 |
+ | [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
+ | [Redmi K30 5G (picasso)](/devices/picasso) | SM7250 | Early skeleton; firmware not built | YinCQL |
+diff --git a/docs/devices/oneplus13t.md b/docs/devices/oneplus13t.md
+index c64b19b..750b806 100644
+--- a/docs/devices/oneplus13t.md
++++ b/docs/devices/oneplus13t.md
+@@ -1,22 +1,25 @@
+ # OnePlus 13T (oneplus13t)
+ 
+-oneplus13t is the OnePlus 13T (PKX110, OP60F5L1) with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it.
++oneplus13t is the OnePlus 13T (PKX110, OP60F5L1) with the SM8750 SoC. The port below is an independent community project. The UniXNU organization does not maintain it. The repository was renamed from `UniXNU-oneplus13t` to `UniXNU-Pagani_SM8750` and keeps its history.
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-oneplus13t](https://github.com/IssacL04/UniXNU-oneplus13t) | [IssacL04](https://github.com/IssacL04) | UEFI Shell and menu; XNU build and payload; DarwinBoot handoff; no XNU entry |
++| [UniXNU-Pagani_SM8750](https://github.com/IssacL04/UniXNU-Pagani_SM8750) | [IssacL04](https://github.com/IssacL04) | XNU S1 to S6 reached; root device search panics; no root or userland |
+ 
+ ## State
+ 
+ | Part | State |
+ | --- | --- |
+ | UEFI Shell and menu | works on hardware; side key interaction still to confirm |
+-| XNU build in GitHub Actions | builds; `kernel.macho` and FAT payload produced |
+-| Payload and boot image | payload produced; boot image compared after unpacking |
++| XNU build in GitHub Actions | builds; the ninth image reaches S1 to S6 |
++| Payload and boot image | embedded payload handoff; boot image compared after unpacking |
+ | DarwinBoot handoff | green handoff bar on hardware |
+-| XNU entry | no evidence yet |
++| XNU entry | S1 to S6 reached; console, `zalloc` and BSD root search executed |
++| Root and userland | not available; the root search panics after 60 seconds |
+ | kernelcache prelink, userdata, iOS userland | not configured |
+ 
++The panic page records `poll=0x3c`, `timer=0x1a3` and the timeout path. The single-core timer interrupt and observation thread run. Long-term stability and multi-core scheduling are not verified.
++
+ ## Maintenance
+ 
+ The maintainer owns the repository and its release decisions. UniXNU documentation lists the port and its state; it does not take over maintenance.
+diff --git a/docs/zh/devices/erhai.md b/docs/zh/devices/erhai.md
+new file mode 100644
+index 0000000..287fd62
+--- /dev/null
++++ b/docs/zh/devices/erhai.md
+@@ -0,0 +1,40 @@
++# 一加平板 2 Pro（erhai）
++
++erhai 是搭载 SM8750 的一加平板 2 Pro（OPD2413）。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++
++| 仓库 | 维护者 | 状态 |
++| --- | --- | --- |
++| [UniXNU-erhai](https://github.com/wally001012-cyber/UniXNU-erhai) | [wally001012-cyber](https://github.com/wally001012-cyber) | XNU 入口 bring-up，根和用户态未配置 |
++
++## 状态
++
++| 区域 | 状态 |
++| --- | --- |
++| 板级数值 | 已在设备上测量：FD 基址 `0xA7000000`、GIC、时钟、面板、触控和 boot 分区 |
++| UEFI 和负载 | `embed_payload` 把负载放在 kernel 字段，因为一加 ABL 在 `fastboot boot` 时会替换 ramdisk 字段 |
++| 内核 | source-only 内核，在 GitHub Actions 构建 |
++| 屏幕检查点 | 绿色条加 S1 到 S6 |
++| 根、UFS 和 GPU | 当前配置未启用 |
++| 硬件结果 | 仓库记录了测量值和预期的 S1 到 S6 顺序 |
++
++板级结构参考一加 13T 移植。当前目标是 XNU 入口，不是根文件系统或用户态。
++
++## 构建
++
++```sh
++python unixnu --prepare
++python unixnu defconfig erhai_defconfig
++python unixnu bootimg --dtb <device.dtb> --ramdisk <payload.img> -o boot.img
++```
++
++内核和负载在 GitHub Actions 中构建：
++
++```
++Actions -> erhai XNU (OnePlus Pad 2 Pro) -> Run workflow
++```
++
++只用 `fastboot boot boot.img` 启动，不要刷写分区。
++
++## 维护
++
++维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 86af811..29885be 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -29,7 +29,8 @@
+ | [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，未在真机运行 | xiaomi-haydn-dev |
+ | [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
+ | [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
+-| [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | UEFI 菜单和 DarwinBoot 交接，尚未进入 XNU | IssacL04 |
++| [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | 已到 XNU S1 到 S6，根设备查找 panic | IssacL04 |
++| [一加平板 2 Pro（erhai）](/zh/devices/erhai) | SM8750 | XNU 入口 bring-up，根和用户态未配置 | wally001012-cyber |
+ | [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，负载和 XNU 待完成 | peiyuesheng666 |
+ | [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
+ | [Redmi K30 5G（picasso）](/zh/devices/picasso) | SM7250 | 早期骨架，固件未构建 | YinCQL |
+diff --git a/docs/zh/devices/oneplus13t.md b/docs/zh/devices/oneplus13t.md
+index 2293d03..e4c8f38 100644
+--- a/docs/zh/devices/oneplus13t.md
++++ b/docs/zh/devices/oneplus13t.md
+@@ -1,22 +1,25 @@
+ # 一加 13T（oneplus13t）
+ 
+-oneplus13t 是搭载 SM8750 的一加 13T（PKX110、OP60F5L1）。下面的移植是独立的社区项目，UniXNU 组织不维护它。
++oneplus13t 是搭载 SM8750 的一加 13T（PKX110、OP60F5L1）。下面的移植是独立的社区项目，UniXNU 组织不维护它。仓库从 `UniXNU-oneplus13t` 更名为 `UniXNU-Pagani_SM8750`，提交历史保留。
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-oneplus13t](https://github.com/IssacL04/UniXNU-oneplus13t) | [IssacL04](https://github.com/IssacL04) | UEFI Shell 和菜单，XNU 构建和负载，DarwinBoot 交接，尚未进入 XNU |
++| [UniXNU-Pagani_SM8750](https://github.com/IssacL04/UniXNU-Pagani_SM8750) | [IssacL04](https://github.com/IssacL04) | 已到 XNU S1 到 S6，根设备查找 panic，无根和用户态 |
+ 
+ ## 状态
+ 
+ | 部分 | 状态 |
+ | --- | --- |
+ | UEFI Shell 和菜单 | 真机工作，侧键交互仍待确认 |
+-| GitHub Actions 中的 XNU 构建 | 通过，生成 `kernel.macho` 和 FAT 负载 |
+-| 负载和启动镜像 | 已生成负载，启动镜像解包后比对通过 |
++| GitHub Actions 中的 XNU 构建 | 通过，第 9 个镜像到达 S1 到 S6 |
++| 负载和启动镜像 | 内嵌负载交接，启动镜像解包后比对通过 |
+ | DarwinBoot 交接 | 真机出现绿色交接条 |
+-| XNU 入口 | 尚无证据 |
++| XNU 入口 | 已到 S1 到 S6，控制台、`zalloc` 和 BSD 根设备查找已执行 |
++| 根和用户态 | 不可用，根设备查找在 60 秒后 panic |
+ | kernelcache 预链接、userdata、iOS 用户态 | 未配置 |
+ 
++panic 页记录 `poll=0x3c`、`timer=0x1a3` 和超时路径。单核定时器中断和观察线程已运行。长期稳定性和多核调度尚未验证。
++
+ ## 维护
+ 
+ 维护者拥有仓库和发布决定。UniXNU 文档记录移植及其状态，不接管维护。
+-- 
+2.43.0
+

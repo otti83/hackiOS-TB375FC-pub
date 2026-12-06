@@ -1,0 +1,19 @@
+== FDs
+8d06b3a89b5805c06f173f28b25ee92c69850dfa12b5ae27def4965d61ca6cee  /root/stage1d/work-alpha/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
+e94299975a0c096c311273b8de0dae29ebf80ca6b59cabfcdbecc49500128df1  /root/stage2b/work-repro/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
+d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1  /root/stage2b/work-alpha/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
+cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94  /root/stage2b/work-qemu-alpha/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
+
+== stage-1d candidate B (alpha) vs the same tree rebuilt in stage 2b (work-repro), build paths mapped
+paths in A: SEC 1, FVMAIN 58; in B: SEC 1, FVMAIN 58
+SEC/PEI part (before the LZMA section): 65564 bytes, 11 differ after the path mapping (first at 0xc728)
+FVMAIN (unpacked): 2977800 bytes, 349 differ after the path mapping (first at 0x23eb4)
+SEC: 8 differing bytes inside RSDS debug records (GUID/age), 3 elsewhere: first ['0x10010', '0x10014', '0x10018']
+FVMAIN: 349 differing bytes inside RSDS debug records (GUID/age), 0 elsewhere
+
+== work-repro vs work-alpha (the entry-argument HOB patch only), build paths mapped
+paths in A: SEC 1, FVMAIN 58; in B: SEC 1, FVMAIN 58
+SEC/PEI part (before the LZMA section): 65564 bytes, 30429 differ after the path mapping (first at 0x178)
+FVMAIN (unpacked): 2977800 bytes, 351 differ after the path mapping (first at 0x23eb4)
+SEC: 20 differing bytes inside RSDS debug records (GUID/age), 30409 elsewhere: first ['0x178', '0x188', '0x1b0', '0x1d8', '0x1071', '0x1074', '0x1076', '0x1078']
+FVMAIN: 351 differing bytes inside RSDS debug records (GUID/age), 0 elsewhere

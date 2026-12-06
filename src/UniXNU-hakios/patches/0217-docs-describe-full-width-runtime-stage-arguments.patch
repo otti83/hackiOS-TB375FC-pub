@@ -1,0 +1,39 @@
+From 82b77cf775d52a0e52ea157939e6e18ddc088e29 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Mon, 2 Nov 2026 20:07:41 +0800
+Subject: [PATCH 217/319] docs: describe full-width runtime stage arguments
+
+---
+ docs/porting/gpu-diagnostics.md    | 2 +-
+ docs/zh/porting/gpu-diagnostics.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/porting/gpu-diagnostics.md b/docs/porting/gpu-diagnostics.md
+index 6ec8f9b..f654f06 100644
+--- a/docs/porting/gpu-diagnostics.md
++++ b/docs/porting/gpu-diagnostics.md
+@@ -59,7 +59,7 @@ Run build commands from the prepared sheng iPadOS 27 tree with its toolchain and
+ 
+ ## CPU latency records
+ 
+-Events 61, 62 and 63 identify encoding batches, frontend command phases and named threads. Batch records retain enqueue time, queue depth, task count and start/end times. Command phases distinguish submit, surface flush, runtime commit, resource release and completed handlers. `frames.trace` types 14 and 15 retain the same phases; type 16 retains pass attachment load/store, sample count, format, size and IOSurface ID. Runtime stages 40 through 52 record pool, KiB, reuse, allocation, cache and physical release decisions. Stages 53 through 57 split completion processing into state collection, handlers, retained resources and final preparation. Memory operation IDs are separate from command-buffer IDs.
++Events 61, 62 and 63 identify encoding batches, frontend command phases and named threads. Batch records retain enqueue time, queue depth, task count and start/end times. Command phases distinguish submit, surface flush, runtime commit, resource release and completed handlers. `frames.trace` types 14 and 15 retain the same phases; type 16 retains pass attachment load/store, sample count, format, size and IOSurface ID. Runtime stages 40 through 52 record pool, KiB, reuse, allocation, cache and physical release decisions. Stages 53 through 57 split completion processing into state collection, handlers, retained resources and final preparation. Memory operation IDs are separate from command-buffer IDs. Type 22 retains the full 32-bit arguments of memory and completion stages, including backing sizes and handle halves.
+ 
+ `kernel.latency.bin` uses a 16-byte `LAT1` header with total, retained and dropped counts, followed by 72-byte records. Its 524,288 slots retain IPC send attempts and receive completions with the same kernel message cookie, user exception codes and PC/LR/SP, GPU frequency votes, and touch publications with contact IDs and coordinates in tenths of a pixel. Match IPC by cookie, destination and message ID within the retained window. A send attempt alone does not establish delivery. Accepted GPU levels are votes acknowledged by the governor; they are not a measured frequency counter.
+ 
+diff --git a/docs/zh/porting/gpu-diagnostics.md b/docs/zh/porting/gpu-diagnostics.md
+index 9e7454b..239503a 100644
+--- a/docs/zh/porting/gpu-diagnostics.md
++++ b/docs/zh/porting/gpu-diagnostics.md
+@@ -59,7 +59,7 @@ python3 scripts/build-adreno-metal-plugin.py --target ios27 --no-replay
+ 
+ ## CPU 延迟记录
+ 
+-事件 61、62、63 分别关联编码批次、前端命令阶段和线程。批次日志保留入队时间、队列深度、任务数及开始和结束时间；命令阶段区分 submit、surface 刷新、runtime commit、资源释放及完成回调。`frames.trace` 的类型 14、15 持久保存这些阶段，类型 16 保存 pass 附件的 load/store、采样数、格式、尺寸及 IOSurface ID。runtime 阶段 40 至 52 记录内存池、KiB 数、复用、分配、缓存和实际释放；阶段 53 至 57 区分完成状态收集、回调、持有资源释放及最后的准备工作。内存操作编号与 command buffer 编号独立。
++事件 61、62、63 分别关联编码批次、前端命令阶段和线程。批次日志保留入队时间、队列深度、任务数及开始和结束时间；命令阶段区分 submit、surface 刷新、runtime commit、资源释放及完成回调。`frames.trace` 的类型 14、15 持久保存这些阶段，类型 16 保存 pass 附件的 load/store、采样数、格式、尺寸及 IOSurface ID。runtime 阶段 40 至 52 记录内存池、KiB 数、复用、分配、缓存和实际释放；阶段 53 至 57 区分完成状态收集、回调、持有资源释放及最后的准备工作。内存操作编号与 command buffer 编号独立。类型 22 保存内存及完成阶段的完整 32 位参数，包括内存大小和 handle 的高低部分。
+ 
+ `kernel.latency.bin` 以 16 字节 `LAT1` 头记录总数、保留数和丢弃数，后接 72 字节记录。524,288 个槽位保存带相同内核消息 cookie 的 IPC 发送尝试和接收完成、用户异常码及 PC/LR/SP、GPU 调频投票、触摸报告中的接触点编号和 0.1 像素坐标。在保留的时间窗内按 cookie、接收方和消息 ID 配对；仅有发送尝试不能证明已送达。GPU 的 accepted level 表示调频请求获接受，不是硬件频率实测值。
+ 
+-- 
+2.43.0
+

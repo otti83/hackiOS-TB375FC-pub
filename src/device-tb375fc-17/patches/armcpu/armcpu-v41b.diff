@@ -1,0 +1,11 @@
+--- /root/stage2/try-v41/armcpu/ArmCpu.a.cpp	2026-12-02 13:18:41.116168279 +0900
++++ /root/stage2/try-v41/armcpu/ArmCpu.b.cpp	2026-12-02 13:18:41.152520444 +0900
+@@ -126,7 +126,7 @@
+ static void spiIpiConfigure (uintptr_t dist, uint32_t core, uint64_t aff)
+ {
+   uint64_t daif;
+-  __asm__ volatile ("mrs %0, daif; msr daifset, #3" : "=r" (daif) :: "memory");
++  __asm__ volatile ("mrs %0, daif\n\tmsr daifset, #3" : "=r" (daif) :: "memory");   // v41 B: both instructions ("\n\t", not ';')
+   while (__atomic_exchange_n (&gSpiIpiCfgLock, 1U, __ATOMIC_ACQUIRE) != 0) { __asm__ volatile ("yield" ::: "memory"); }
+   spiIpiConfigureLocked (dist, core, aff);
+   __atomic_store_n (&gSpiIpiCfgLock, 0U, __ATOMIC_RELEASE);

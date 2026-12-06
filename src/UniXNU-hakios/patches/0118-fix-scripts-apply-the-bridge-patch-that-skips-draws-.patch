@@ -1,0 +1,28 @@
+From 67e8ef0aa2a0a1fcb940889fb39ed1752b4b1593 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 12:29:26 +0800
+Subject: [PATCH 118/319] fix(scripts): apply the bridge patch that skips draws
+ without a pipeline
+
+NativeMetal carries 0006-skip-draws-without-a-pipeline.patch since
+495d3df, but build-native-metal-bridge.py never applied it.
+---
+ scripts/build-native-metal-bridge.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/build-native-metal-bridge.py b/scripts/build-native-metal-bridge.py
+index c67472b..5e8446f 100644
+--- a/scripts/build-native-metal-bridge.py
++++ b/scripts/build-native-metal-bridge.py
+@@ -23,7 +23,7 @@ if subprocess.check_output(['git', '-C', str(SOURCE), 'rev-parse', 'HEAD'], text
+ PATCHES = [ROOT / 'drivers/NativeMetal/bridge/patches' / name for name in [
+     '0001-optional-constant-output-members.patch', '0002-resource-wait-storage-dependencies.patch',
+     '0003-cache-device-entry-point-priming.patch', '0004-fold-constant-global-field-loads.patch',
+-    '0005-keep-module-decodes-and-profile-fingerprints.patch']]
++    '0005-keep-module-decodes-and-profile-fingerprints.patch', '0006-skip-draws-without-a-pipeline.patch']]
+ tree_diff = subprocess.check_output(['git', '-C', str(SOURCE), 'diff', 'HEAD', '--'], text=True)
+ def canonical_diff(diff):
+     # Independent patches touch disjoint files; Git orders the combined diff by
+-- 
+2.43.0
+

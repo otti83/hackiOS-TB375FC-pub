@@ -1,0 +1,2110 @@
+---------------------------------
+[HAKIOS-UEFI] SEC: _ModuleEntryPoint reached (first instruction, MMU off)
+
+[HAKIOS-UEFI] boot #1 -- TB375FC UEFI logging FD (stage 1c), DEBUG build Sep 13 2026 14:18:09
+[HAKIOS-UEFI] SEC: PlatformInitialize (vectors set), disabling watchdog at 0x1c00a000
+[HAKIOS-UEFI] SEC: watchdog disabled
+[HAKIOS-UEFI] display: OVL0 as LK left it: L0_CON 0x000021ff (bit8 per-pixel alpha)  SRC_CON 0x00000003  L0_ADDR 0xfc16f000  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] display: OVL1(pipe 1) as LK left it: L0_CON 0x000021ff (bit8 per-pixel alpha)  SRC_CON 0x00000003  L0_ADDR 0xfc1706d4  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] display: switching per-pixel alpha off (loader display_alpha_off sequence)
+[HAKIOS-UEFI] display: OVL0 now: L0_CON 0x000020ff (bit8 per-pixel alpha)  SRC_CON 0x00000001  L0_ADDR 0xfc16f000  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] display: OVL1(pipe 1) now: L0_CON 0x000020ff (bit8 per-pixel alpha)  SRC_CON 0x00000001  L0_ADDR 0xfc1706d4  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] SEC: entering SecMain
+
+Project Silicium for Lenovo Lenovo TB375FC
+Firmware Version 3.9 Build at 14:18:09 on Sep 13 2026
+
+[HAKIOS-UEFI] SEC: InitializeMemory (HOB list, MemoryPeim = MMU on)
+MMU In[HAKIOS-UEFI] SEC: memory map and MMU ready
+[HAKIOS-UEFI] SEC: entry x0 0x47C80000 kept in the entry-argument HOB
+[HAKIOS-UEFI] SEC: constructors done, decompressing FVMAIN
+[HAKIOS-UEFI] SEC: FVMAIN decompressed, loading DXE core
+Loading DxeCore at 0x00475EE000 EntryPoint=0x00475EF2E4
+CoreInitializeMemoryServices:
+  BaseAddress - 0x40842000 Length - 0x6DAC000 MinimalMemorySizeNeeded - 0x1D2000
+AllocateMemoryTypeInformationBins: Allocated 0x4742B000 - 0x475ECFFF for memory bins
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 476150D8
+ProtectUefiImage - 0x476150D8
+  - 0x00000000475EE000 - 0x000000000002D000
+InstallProtocolInterface: 434F695C-EF26-4A12-9EBA-DDEF0097497C 47614A10
+DxeCoreAdvancedLoggerLibConstructor Initialized. mLoggerInfo = 47325000, Container=47614A10
+ProcessProtocolRegistration: Registering for 27CFAC87-46CC-11D4-9A38-0090273FC14D
+DxeMemoryProtectionHobLibConstructor - Unable to fetch memory protection HOB. Zero-ing memory protection settings
+DxeMain: MemoryBaseAddress=0x40842000 MemoryLength=0x6DAC000
+HOBLIST address in DXE = 0x47425018
+Memory Allocation 0x00000003 0x40000000 - 0x407FFFFF
+Memory Allocation 0x00000004 0x40800000 - 0x4083FFFF
+Memory Allocation 0x00000007 0x40840000 - 0x47BFFFFF
+Memory Allocation 0x00000007 0x47C00000 - 0x47C7FFFF
+Memory Allocation 0x00000007 0x48180000 - 0x483FFFFF
+Memory Allocation 0x00000007 0x48402000 - 0x487FFFFF
+Memory Allocation 0x00000007 0x48A00000 - 0x4AFFFFFF
+Memory Allocation 0x00000007 0x4B001000 - 0x66EFFFFF
+Memory Allocation 0x00000007 0x6AF00000 - 0x6FEFDFFF
+Memory Allocation 0x00000007 0x6FFFF000 - 0x6FFFFFFF
+Memory Allocation 0x00000007 0x75000000 - 0x7BFFFFFF
+Memory Allocation 0x00000007 0x7D230000 - 0x7EBFFFFF
+Memory Allocation 0x00000007 0x7F700000 - 0x7FDFFFFF
+Memory Allocation 0x00000007 0x7FE00000 - 0x7FE6FFFF
+Memory Allocation 0x00000007 0x7FFF0000 - 0x7FFFAFFF
+Memory Allocation 0x00000007 0x80100000 - 0x8CBFFFFF
+Memory Allocation 0x00000007 0x8ED20000 - 0x8ED4FFFF
+Memory Allocation 0x00000007 0x8F898000 - 0x8F8FFFFF
+Memory Allocation 0x00000007 0x90000000 - 0x9F06EFFF
+Memory Allocation 0x00000004 0x47BFF000 - 0x47BFFFFF
+Memory Allocation 0x00000004 0x47BFE000 - 0x47BFEFFF
+Memory Allocation 0x00000004 0x47BFD000 - 0x47BFDFFF
+Memory Allocation 0x00000004 0x47BFC000 - 0x47BFCFFF
+Memory Allocation 0x00000004 0x47BFB000 - 0x47BFBFFF
+Memory Allocation 0x00000004 0x47BFA000 - 0x47BFAFFF
+Memory Allocation 0x00000004 0x47BF9000 - 0x47BF9FFF
+Memory Allocation 0x00000004 0x47BF8000 - 0x47BF8FFF
+Memory Allocation 0x00000004 0x47BF7000 - 0x47BF7FFF
+Memory Allocation 0x00000004 0x47BF6000 - 0x47BF6FFF
+Memory Allocation 0x00000004 0x47BF5000 - 0x47BF5FFF
+Memory Allocation 0x00000004 0x47BF4000 - 0x47BF4FFF
+Memory Allocation 0x00000004 0x47BF3000 - 0x47BF3FFF
+Memory Allocation 0x00000004 0x47BF2000 - 0x47BF2FFF
+Memory Allocation 0x00000004 0x47BF1000 - 0x47BF1FFF
+Memory Allocation 0x00000004 0x47BF0000 - 0x47BF0FFF
+Memory Allocation 0x00000004 0x47BEF000 - 0x47BEFFFF
+Memory Allocation 0x00000004 0x47BEE000 - 0x47BEEFFF
+Memory Allocation 0x00000004 0x47BED000 - 0x47BEDFFF
+Memory Allocation 0x00000004 0x47BEC000 - 0x47BECFFF
+Memory Allocation 0x00000004 0x47BEB000 - 0x47BEBFFF
+Memory Allocation 0x00000004 0x47BEA000 - 0x47BEAFFF
+Memory Allocation 0x00000004 0x47BE9000 - 0x47BE9FFF
+Memory Allocation 0x00000004 0x47BE8000 - 0x47BE8FFF
+Memory Allocation 0x00000004 0x47BE7000 - 0x47BE7FFF
+Memory Allocation 0x00000004 0x47BE6000 - 0x47BE6FFF
+Memory Allocation 0x00000004 0x47BE5000 - 0x47BE5FFF
+Memory Allocation 0x00000004 0x47BE4000 - 0x47BE4FFF
+Memory Allocation 0x00000004 0x47BE3000 - 0x47BE3FFF
+Memory Allocation 0x00000004 0x47BE2000 - 0x47BE2FFF
+Memory Allocation 0x00000004 0x47BE1000 - 0x47BE1FFF
+Memory Allocation 0x00000004 0x47BE0000 - 0x47BE0FFF
+Memory Allocation 0x00000004 0x47BDF000 - 0x47BDFFFF
+Memory Allocation 0x00000004 0x47BDE000 - 0x47BDEFFF
+Memory Allocation 0x00000004 0x47BDD000 - 0x47BDDFFF
+Memory Allocation 0x00000004 0x47BDC000 - 0x47BDCFFF
+Memory Allocation 0x00000004 0x40840000 - 0x4087FFFF
+Memory Allocation 0x00000004 0x47BCC000 - 0x47BDBFFF
+Memory Allocation 0x00000004 0x478F3000 - 0x47BCBFFF
+Memory Allocation 0x00000004 0x4761B000 - 0x478F2FFF
+Memory Allocation 0x00000003 0x475EE000 - 0x4761AFFF
+Memory Allocation 0x00000003 0x475EE000 - 0x4761AFFF
+FV Hob            0x40000000 - 0x407FFFFF
+FV Hob            0x4761B000 - 0x478F1FFF
+FV2 Hob           0x4761B000 - 0x478F1FFF
+                  00000000-0000-0000-0000-000000000000 - 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792
+FV3 Hob           0x4761B000 - 0x478F1FFF - 0x0 - 0x1
+                  00000000-0000-0000-0000-000000000000 - 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792
+InstallProtocolInterface: D8117CFE-94A6-11D4-9A3A-0090273FC14D 47614670
+InstallProtocolInterface: 8F644FA9-E850-4DB1-9CE2-0B44698E8DA4 47321AB0
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47321818
+InstallProtocolInterface: 8F644FA9-E850-4DB1-9CE2-0B44698E8DA4 47321630
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47321718
+InstallProtocolInterface: 220E73B6-6BDB-4413-8405-B974B108619A 47314F30
+InstallProtocolInterface: 220E73B6-6BDB-4413-8405-B974B108619A 47314CB0
+Evaluate DXE DEPEX for FFS(80CF7257-87AB-47F9-A3FE-D50B76D89541)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(D93CE3D8-A7EB-4730-8C8E-CC466A9ECC3C)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6C2004EF-4E0E-4BE4-B14C-340EB4AA5891)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B601F8C4-43B7-4784-95B1-F4226CB40CEE)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B8D9777E-D72A-451F-9BDB-BAFB52A68415)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(DE371F7C-DEC4-4D21-ADF1-593ABCC15882)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(4C6E0267-C77D-410D-8100-1495911A989D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(49EA041E-6752-42CA-B0B1-7344FE2546B7)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(75CA63AD-FBAE-4A06-92A0-F937C671251D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6B38F7B4-AD98-40E9-9093-ACA2B5A253C4)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(1FA1F39E-FEFF-4AAE-BD7B-38A070A3B609)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(961578FE-B6B7-44C3-AF35-6BC705CD2B1F)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(CD3BAFB6-50FB-4FE8-8E4E-AB74D2C1A600)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(CBD2E4D5-7068-4FF5-B462-9822B4AD8D60)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(4B28E4C7-FF36-4E10-93CF-A82159E777C5)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(F099D67F-71AE-4C36-B2A3-DCEB0EB2B7D8)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(FCABE6A7-7953-4A84-B7EC-D29E89B62E87)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B336F62D-4135-4A55-AE4E-4971BBF0885D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(79E4A61C-ED73-4312-94FE-E3E7563362A9)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(9B680FCE-AD6B-4F3A-B60B-F59899003443)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(42857F0A-13F2-4B21-8A23-53D3F714B840)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(348C4D62-BFBD-4882-9ECE-C80BB1C4783B)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6D33944A-EC75-4855-A54D-809C75241F6C)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(DCFD1E6D-788D-4FFC-8E1B-CA2F75651A92)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(9A5163E7-5C29-453F-825C-837A46A81E15)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6696936D-3637-467C-87CB-14EA8248948C)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(51CCF399-4FDF-4E55-A45B-E123F84D456A)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(408EDCEC-CF6D-477C-A5A8-B4844E3DE281)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(CCCB0C28-4B24-11D5-9A5A-0090273FC14D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(F5D8B2E6-27B7-4F5C-9E4F-7B5CC81DB3D3)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B112AD46-5986-4E5B-98EA-AF7451CF486E)
+  RESULT = TRUE (Apriori)
+Loading driver 80CF7257-87AB-47F9-A3FE-D50B76D89541
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 471A0B40
+Loading driver at 0x0004718D000 EntryPoint=0x0004718E008 PcdDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 471A0E98
+ProtectUefiImage - 0x471A0B40
+  - 0x000000004718D000 - 0x000000000000B000
+InstallProtocolInterface: 11B34006-D85B-4D0A-A290-D5A571310EF7 471951B0
+InstallProtocolInterface: 13A3F0F6-264A-3EF0-F2E0-DEC512342F34 47195120
+InstallProtocolInterface: 5BE40F57-FA68-4610-BBBF-E9C5FCDAD365 47195100
+InstallProtocolInterface: FD0F4478-0EFD-461D-BA2D-E58C45FD5F5E 47195030
+Loading driver D93CE3D8-A7EB-4730-8C8E-CC466A9ECC3C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4719F0C0
+Loading driver at 0x00047460000 EntryPoint=0x00047470104 ReportStatusCodeRouterRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4719F318
+ProtectUefiImage - 0x4719F0C0
+  - 0x0000000047460000 - 0x0000000000060000
+InstallProtocolInterface: 86212936-0E76-41C8-A03A-2AF2FC1C39E2 47490038
+InstallProtocolInterface: D2B2B828-0826-48A7-B3DF-983C006024F0 47490020
+Loading driver 6C2004EF-4E0E-4BE4-B14C-340EB4AA5891
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4719EB40
+Loading driver at 0x00047130000 EntryPoint=0x00047140104 StatusCodeHandlerRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4719EE98
+ProtectUefiImage - 0x4719EB40
+  - 0x0000000047130000 - 0x0000000000050000
+Loading driver B601F8C4-43B7-4784-95B1-F4226CB40CEE
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4719E240
+Loading driver at 0x000470C0000 EntryPoint=0x000470D0104 RuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4719E718
+ProtectUefiImage - 0x4719E240
+  - 0x00000000470C0000 - 0x0000000000060000
+InstallProtocolInterface: B7DFB4E1-052F-449F-87BE-9818FC91B733 470F0040
+Loading driver B8D9777E-D72A-451F-9BDB-BAFB52A68415
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 471980C0
+Loading driver at 0x000470A3000 EntryPoint=0x000470A416C ArmCpuDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47198318
+ProtectUefiImage - 0x471980C0
+  - 0x00000000470A3000 - 0x0000000000010000
+DxeMemoryProtectionHobLibConstructor - Unable to fetch memory protection HOB. Zero-ing memory protection settings
+InstallProtocolInterface: 26BACCB1-6F42-11D4-BCE7-0080C73C8881 470AE0D0
+---Currently Protected Images---
+---Final Bitmap---
+Bitmap: 111111111111111111111111111111111111111111111111111111111111111111111111
+---Memory Map with Populated Access Attributes---
+Memory Range: 0xC400000 - 0xC640000. Type:11, Attributes: 0x0
+Memory Range: 0x10000000 - 0x10002000. Type:11, Attributes: 0x0
+Memory Range: 0x10005000 - 0x10006000. Type:11, Attributes: 0x0
+Memory Range: 0x10219000 - 0x1021A000. Type:11, Attributes: 0x0
+Memory Range: 0x11001000 - 0x11003000. Type:11, Attributes: 0x0
+Memory Range: 0x112B0000 - 0x112B3000. Type:11, Attributes: 0x0
+Memory Range: 0x112B8000 - 0x112B9000. Type:11, Attributes: 0x0
+Memory Range: 0x112BB000 - 0x112BC000. Type:11, Attributes: 0x0
+Memory Range: 0x14000000 - 0x14020000. Type:11, Attributes: 0x0
+Memory Range: 0x1C00A000 - 0x1C00B000. Type:11, Attributes: 0x0
+Memory Range: 0x1C00E000 - 0x1C00F000. Type:11, Attributes: 0x0
+Memory Range: 0x1CC04000 - 0x1CC05000. Type:11, Attributes: 0x0
+Memory Range: 0x40000000 - 0x40800000. Type:3, Attributes: 0x0
+Memory Range: 0x40800000 - 0x40840000. Type:4, Attributes: 0x0
+Memory Range: 0x40840000 - 0x47000000. Type:7, Attributes: 0x0
+Memory Range: 0x47000000 - 0x47001000. Type:4, Attributes: 0x0
+Memory Range: 0x47001000 - 0x470A3000. Type:7, Attributes: 0x0
+Memory Range: 0x470A3000 - 0x470B3000. Type:3, Attributes: 0x0
+Memory Range: 0x470B3000 - 0x470BD000. Type:7, Attributes: 0x0
+Memory Range: 0x470BD000 - 0x470C0000. Type:5, Attributes: 0x0
+Memory Range: 0x470C0000 - 0x47120000. Type:5, Attributes: 0x0
+Memory Range: 0x47120000 - 0x47130000. Type:5, Attributes: 0x0
+Memory Range: 0x47130000 - 0x47180000. Type:5, Attributes: 0x0
+Memory Range: 0x47180000 - 0x4718D000. Type:5, Attributes: 0x0
+Memory Range: 0x4718D000 - 0x47198000. Type:3, Attributes: 0x0
+Memory Range: 0x47198000 - 0x47199000. Type:4, Attributes: 0x0
+Memory Range: 0x47199000 - 0x4719A000. Type:7, Attributes: 0x0
+Memory Range: 0x4719A000 - 0x4719D000. Type:4, Attributes: 0x0
+Memory Range: 0x4719D000 - 0x4719E000. Type:7, Attributes: 0x0
+Memory Range: 0x4719E000 - 0x47325000. Type:4, Attributes: 0x0
+Memory Range: 0x47325000 - 0x47425000. Type:0, Attributes: 0x0
+Memory Range: 0x47425000 - 0x4742B000. Type:4, Attributes: 0x0
+Memory Range: 0x4742B000 - 0x47460000. Type:5, Attributes: 0x0
+Memory Range: 0x47460000 - 0x474C0000. Type:5, Attributes: 0x0
+Memory Range: 0x474C0000 - 0x474C1000. Type:5, Attributes: 0x0
+Memory Range: 0x474C1000 - 0x475ED000. Type:6, Attributes: 0x0
+Memory Range: 0x475ED000 - 0x475EE000. Type:4, Attributes: 0x0
+Memory Range: 0x475EE000 - 0x4761B000. Type:3, Attributes: 0x0
+Memory Range: 0x4761B000 - 0x47C00000. Type:4, Attributes: 0x0
+Memory Range: 0x47C00000 - 0x47C80000. Type:7, Attributes: 0x0
+Memory Range: 0x47C80000 - 0x48180000. Type:0, Attributes: 0x0
+Memory Range: 0x48180000 - 0x48400000. Type:7, Attributes: 0x0
+Memory Range: 0x48401000 - 0x48402000. Type:0, Attributes: 0x0
+Memory Range: 0x48402000 - 0x48800000. Type:7, Attributes: 0x0
+Memory Range: 0x48800000 - 0x48A00000. Type:0, Attributes: 0x0
+Memory Range: 0x48A00000 - 0x4B000000. Type:7, Attributes: 0x0
+Memory Range: 0x4B000000 - 0x4B001000. Type:0, Attributes: 0x0
+Memory Range: 0x4B001000 - 0x66F00000. Type:7, Attributes: 0x0
+Memory Range: 0x66F00000 - 0x6AF00000. Type:0, Attributes: 0x0
+Memory Range: 0x6AF00000 - 0x6FEFE000. Type:7, Attributes: 0x0
+Memory Range: 0x6FFFE000 - 0x6FFFF000. Type:0, Attributes: 0x0
+Memory Range: 0x6FFFF000 - 0x70000000. Type:7, Attributes: 0x0
+Memory Range: 0x70000000 - 0x75000000. Type:0, Attributes: 0x0
+Memory Range: 0x75000000 - 0x7C000000. Type:7, Attributes: 0x0
+Memory Range: 0x7C000000 - 0x7D230000. Type:0, Attributes: 0x0
+Memory Range: 0x7D230000 - 0x7EC00000. Type:7, Attributes: 0x0
+Memory Range: 0x7EC00000 - 0x7F700000. Type:0, Attributes: 0x0
+Memory Range: 0x7F700000 - 0x7FE70000. Type:7, Attributes: 0x0
+Memory Range: 0x7FE70000 - 0x7FFF0000. Type:0, Attributes: 0x0
+Memory Range: 0x7FFF0000 - 0x7FFFB000. Type:7, Attributes: 0x0
+Memory Range: 0x7FFFF000 - 0x80100000. Type:0, Attributes: 0x0
+Memory Range: 0x80100000 - 0x8CC00000. Type:7, Attributes: 0x0
+Memory Range: 0x8CC00000 - 0x8ED20000. Type:0, Attributes: 0x0
+Memory Range: 0x8ED20000 - 0x8ED50000. Type:7, Attributes: 0x0
+Memory Range: 0x8ED50000 - 0x8F898000. Type:0, Attributes: 0x0
+Memory Range: 0x8F898000 - 0x8F900000. Type:7, Attributes: 0x0
+Memory Range: 0x8F900000 - 0x90000000. Type:0, Attributes: 0x0
+Memory Range: 0x90000000 - 0x9F06F000. Type:7, Attributes: 0x0
+Memory Range: 0x9F06F000 - 0x9FFFF000. Type:0, Attributes: 0x0
+Memory Range: 0xFC16F000 - 0xFFFFF000. Type:0, Attributes: 0x0
+---------------------------------------
+InitializePageAttributesForMemoryProtectionPolicy: applying strict permissions to active memory regions
+Loading driver DE371F7C-DEC4-4D21-ADF1-593ABCC15882
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4719DBC0
+Loading driver at 0x00047099000 EntryPoint=0x0004709A008 ArmGicDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4719DF18
+ProtectUefiImage - 0x4719DBC0
+  - 0x0000000047099000 - 0x000000000000A000
+InstallProtocolInterface: 2890B3EA-053D-1643-AD0C-D64808DA3FF1 470A0078
+InstallProtocolInterface: 32898322-2DA1-474A-BAAA-F3F7CF569470 470A0100
+Loading driver 4C6E0267-C77D-410D-8100-1495911A989D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4719D240
+Loading driver at 0x000470B3000 EntryPoint=0x000470B4008 MetronomeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4719D618
+ProtectUefiImage - 0x4719D240
+  - 0x00000000470B3000 - 0x0000000000007000
+InstallProtocolInterface: 26BACCB2-6F42-11D4-BCE7-0080C73C8881 470B7000
+Loading driver 49EA041E-6752-42CA-B0B1-7344FE2546B7
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470BCBC0
+Loading driver at 0x0004708E000 EntryPoint=0x0004708F008 ArmTimerDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470BC998
+ProtectUefiImage - 0x470BCBC0
+  - 0x000000004708E000 - 0x0000000000007000
+InstallProtocolInterface: 26BACCB3-6F42-11D4-BCE7-0080C73C8881 47092048
+Loading driver 75CA63AD-FBAE-4A06-92A0-F937C671251D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470BC340
+Loading driver at 0x00047081000 EntryPoint=0x00047082008 UniXNURamDiskDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470BBB18
+ProtectUefiImage - 0x470BC340
+  - 0x0000000047081000 - 0x0000000000008000
+UNIXNURAMDISK: device tree at 0x47C80000, 613888 bytes
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47086050
+InstallProtocolInterface: 964E5B21-6459-11D2-8E39-00A0C969723B 47086068
+UNIXNURAMDISK: initrd block device 0x66F00000 size 0x4000000 Success
+Loading driver 6B38F7B4-AD98-40E9-9093-ACA2B5A253C4
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470BB7C0
+Loading driver at 0x00047071000 EntryPoint=0x00047072008 DiskIoDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470BB618
+ProtectUefiImage - 0x470BB7C0
+  - 0x0000000047071000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 47078070
+Loading driver 1FA1F39E-FEFF-4AAE-BD7B-38A070A3B609
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470BA040
+Loading driver at 0x0004705F000 EntryPoint=0x00047060008 PartitionDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470BAD98
+ProtectUefiImage - 0x470BA040
+  - 0x000000004705F000 - 0x000000000000B000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 470670B8
+Loading driver 961578FE-B6B7-44C3-AF35-6BC705CD2B1F
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470BA3C0
+Loading driver at 0x00047044000 EntryPoint=0x00047045194 Fat.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470BA618
+ProtectUefiImage - 0x470BA3C0
+  - 0x0000000047044000 - 0x000000000000F000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 47050138
+Loading driver CD3BAFB6-50FB-4FE8-8E4E-AB74D2C1A600
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47095040
+Loading driver at 0x0004706A000 EntryPoint=0x0004706B008 EnglishDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47095D98
+ProtectUefiImage - 0x47095040
+  - 0x000000004706A000 - 0x0000000000007000
+InstallProtocolInterface: A4C751FC-23AE-4C3E-92E9-4964CF63F349 4706E030
+Loading driver CBD2E4D5-7068-4FF5-B462-9822B4AD8D60
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470953C0
+Loading driver at 0x00046F90000 EntryPoint=0x00046FA0104 VariableRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47095718
+ProtectUefiImage - 0x470953C0
+  - 0x0000000046F90000 - 0x0000000000060000
+MemoryTypeInfoSecVarCheckLibConstructor()
+VarCheckLibRegisterSetVariableCheckHandler - 0x46FA15BC Success
+Variable driver will work at emulated non-volatile variable mode!
+Variable driver will work with auth variable format!
+InstallProtocolInterface: CD3D0A05-9E24-437C-A891-1EE053DB7638 46FC0178
+InstallProtocolInterface: AF23B340-97B4-4685-8D4F-A3F28169B21D 46FC02A8
+InstallProtocolInterface: 1E5668E2-8481-11D4-BCF1-0080C73C8881 0
+NOTICE - AuthVariableLibInitialize() returns Unsupported!
+Variable driver will continue to work without auth variable support!
+RecordSecureBootPolicyVarData GetVariable SecureBoot Status E
+InstallProtocolInterface: 6441F818-6362-4E44-B570-7DBA31DD2453 0
+VarCheckLibRegisterSetVariableCheckHandler - 0x46FA3AFC Success
+InstallProtocolInterface: 81D1675C-86F6-48DF-BD95-9A6E4F0925C3 46FC02F0
+Loading driver 4B28E4C7-FF36-4E10-93CF-A82159E777C5
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470982C0
+Loading driver at 0x00046F20000 EntryPoint=0x00046F30104 ResetSystemRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47097018
+ProtectUefiImage - 0x470982C0
+  - 0x0000000046F20000 - 0x0000000000060000
+InstallProtocolInterface: 27CFAC88-46CC-11D4-9A38-0090273FC14D 0
+InstallProtocolInterface: 9DA34AE0-EAF9-4BBF-8EC3-FD60226C44BE 46F50068
+InstallProtocolInterface: 695D7835-8D47-4C11-AB22-FA8ACCE7AE7A 46F50090
+InstallProtocolInterface: 2DF6BA0B-7092-440D-BD04-FB091EC3F3C1 46F500B8
+Loading driver F099D67F-71AE-4C36-B2A3-DCEB0EB2B7D8
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470971C0
+Loading driver at 0x00047058000 EntryPoint=0x00047059008 WatchdogTimer.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47097598
+ProtectUefiImage - 0x470971C0
+  - 0x0000000047058000 - 0x0000000000007000
+InstallProtocolInterface: 665E3FF5-46CC-11D4-9A38-0090273FC14D 4705C040
+Loading driver FCABE6A7-7953-4A84-B7EC-D29E89B62E87
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47096140
+Loading driver at 0x00046EC0000 EntryPoint=0x00046ED0104 EmbeddedMonotonicCounter.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47096398
+ProtectUefiImage - 0x47096140
+  - 0x0000000046EC0000 - 0x0000000000050000
+InstallProtocolInterface: 1DA97072-BDDC-4B30-99F1-72A0B56FFF2A 0
+Loading driver B336F62D-4135-4A55-AE4E-4971BBF0885D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47089040
+Loading driver at 0x00046E60000 EntryPoint=0x00046E70104 RealTimeClock.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47089E18
+ProtectUefiImage - 0x47089040
+  - 0x0000000046E60000 - 0x0000000000050000
+InitializeRealTimeClock: using default timezone/daylight settings
+InstallProtocolInterface: 27CFAC87-46CC-11D4-9A38-0090273FC14D 0
+OnRealTimeClockArchNotification: getting real time
+Loading driver 79E4A61C-ED73-4312-94FE-E3E7563362A9
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470893C0
+Loading driver at 0x0004703D000 EntryPoint=0x0004703E008 PrintDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47089718
+ProtectUefiImage - 0x470893C0
+  - 0x000000004703D000 - 0x0000000000007000
+InstallProtocolInterface: F05976EF-83F1-4F3D-8619-F7595D41E538 47040000
+InstallProtocolInterface: 0CC252D2-C106-4661-B5BD-3147A4F81F92 47040050
+Loading driver 9B680FCE-AD6B-4F3A-B60B-F59899003443
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708D140
+Loading driver at 0x0004701E000 EntryPoint=0x0004701F008 DevicePathDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708DD18
+ProtectUefiImage - 0x4708D140
+  - 0x000000004701E000 - 0x0000000000011000
+InstallProtocolInterface: 0379BE4E-D706-437D-B037-EDB82FB772A4 47028000
+InstallProtocolInterface: 8B843E20-8132-4852-90CC-551A4E4A7F1C 47028040
+InstallProtocolInterface: 05C99A21-C70F-4AD2-8A5F-35DF3343F51E 47028050
+Loading driver 42857F0A-13F2-4B21-8A23-53D3F714B840
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708C040
+Loading driver at 0x00046E00000 EntryPoint=0x00046E10104 CapsuleRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708CE98
+ProtectUefiImage - 0x4708C040
+  - 0x0000000046E00000 - 0x0000000000050000
+InstallProtocolInterface: 5053697E-2CBC-4819-90D9-0580DEEE5754 0
+Loading driver 348C4D62-BFBD-4882-9ECE-C80BB1C4783B
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708C4C0
+Loading driver at 0x00046DE1000 EntryPoint=0x00046DE2008 HiiDatabase.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708BF98
+ProtectUefiImage - 0x4708C4C0
+  - 0x0000000046DE1000 - 0x000000000001F000
+InstallProtocolInterface: E9CA4775-8657-47FC-97E7-7ED65A084324 46DFD1D8
+InstallProtocolInterface: 0FD96974-23AA-4CDC-B9CB-98D17750322A 46DFD250
+InstallProtocolInterface: EF9FC172-A1B2-4693-B327-6D32FC416042 46DFD278
+InstallProtocolInterface: 587E72D7-CC50-4F79-8209-CA291FC1A10F 46DFD2D0
+InstallProtocolInterface: 0A8BADD5-03B8-4D19-B128-7B8F0EDAA596 46DFD300
+InstallProtocolInterface: 31A6406A-6BDF-4E46-B2A2-EBAA89C40920 46DFD1F8
+InstallProtocolInterface: 1A1241E6-8F19-41A9-BC0E-E8EF39E06546 46DFD220
+Loading driver 6D33944A-EC75-4855-A54D-809C75241F6C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708B240
+Loading driver at 0x00046D26000 EntryPoint=0x00046D27010 BdsDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708AB18
+ProtectUefiImage - 0x4708B240
+  - 0x0000000046D26000 - 0x000000000005F000
+InstallProtocolInterface: 665E3FF6-46CC-11D4-9A38-0090273FC14D 46D821D8
+Loading driver DCFD1E6D-788D-4FFC-8E1B-CA2F75651A92
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708A1C0
+Loading driver at 0x00047033000 EntryPoint=0x00047034008 SimpleFbDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708A598
+ProtectUefiImage - 0x4708A1C0
+  - 0x0000000047033000 - 0x000000000000A000
+0: shl:0 shr:0 mask:FF0000
+1: shl:0 shr:0 mask:FF00
+2: shl:0 shr:0 mask:FF
+Bytes per pixel: 4
+0: shl:0 shr:0 mask:FF0000
+1: shl:0 shr:0 mask:FF00
+2: shl:0 shr:0 mask:FF
+Bytes per pixel: 4
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4703A168
+InstallProtocolInterface: 9042A9DE-23DC-4A38-96FB-7ADED080516A 4703A180
+Loading driver 9A5163E7-5C29-453F-825C-837A46A81E15
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47080140
+Loading driver at 0x00047017000 EntryPoint=0x00047018008 SerialDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47080D18
+ProtectUefiImage - 0x47080140
+  - 0x0000000047017000 - 0x0000000000007000
+InstallProtocolInterface: BB25CF6F-F1D4-11D2-9A0C-0090273FC1FD 4701B090
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4701B060
+Loading driver 6696936D-3637-467C-87CB-14EA8248948C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4707C040
+Loading driver at 0x00047010000 EntryPoint=0x00047011008 SimpleTextInOutSerial.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47080618
+ProtectUefiImage - 0x4707C040
+  - 0x0000000047010000 - 0x0000000000007000
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 47014080
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 470140D0
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47014098
+Loading driver 51CCF399-4FDF-4E55-A45B-E123F84D456A
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4707C440
+Loading driver at 0x00046DD7000 EntryPoint=0x00046DD8008 ConPlatformDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4707C798
+ProtectUefiImage - 0x4707C440
+  - 0x0000000046DD7000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DDE170
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DDE1A0
+Loading driver 408EDCEC-CF6D-477C-A5A8-B4844E3DE281
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4707B140
+Loading driver at 0x00046DCB000 EntryPoint=0x00046DCC008 ConSplitterDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4707BD18
+ProtectUefiImage - 0x4707B140
+  - 0x0000000046DCB000 - 0x000000000000C000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DD40F8
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DD4128
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DD4158
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DD4188
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DD41B8
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 46DD43C0
+InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 46DD43F0
+InstallProtocolInterface: 31878C87-0B75-11D5-9A4F-0090273FC14D 46DD4460
+InstallProtocolInterface: 8D59D32B-C655-4AE9-9B15-F25904992A43 46DD44B8
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46DD4200
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46DD42E0
+Loading driver CCCB0C28-4B24-11D5-9A5A-0090273FC14D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47055340
+Loading driver at 0x00046DC1000 EntryPoint=0x00046DC2008 GraphicsConsoleDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47055598
+ProtectUefiImage - 0x47055340
+  - 0x0000000046DC1000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DC85B8
+Loading driver F5D8B2E6-27B7-4F5C-9E4F-7B5CC81DB3D3
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470300C0
+Loading driver at 0x00047001000 EntryPoint=0x00047002008 KeypadDeviceDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47030C98
+ProtectUefiImage - 0x470300C0
+  - 0x0000000047001000 - 0x0000000000008000
+KPD: base 0x1C00E000
+InstallProtocolInterface: A412C1AC-0295-4AE3-B59F-52231F26554D 47006148
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47006188
+Loading driver B112AD46-5986-4E5B-98EA-AF7451CF486E
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47030440
+Loading driver at 0x00046DB1000 EntryPoint=0x00046DB2008 KeypadDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47054E18
+ProtectUefiImage - 0x47030440
+  - 0x0000000046DB1000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DB8060
+Evaluate DXE DEPEX for FFS(F80697E9-7FD6-4665-8646-88E33EF71DFC)
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(8D4E7F50-3A2C-4C9A-9E1B-50C4C8472D41)
+  PUSH GUID(434F695C-EF26-4A12-9EBA-DDEF0097497C) = TRUE
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  AND
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(1B64AF87-8415-4B57-9B16-680D70913B9F)
+  All UEFI Services Available                     = FALSE
+  RESULT = FALSE
+Evaluate DXE DEPEX for FFS(F9D88642-0737-49BC-81B5-6889CD57D9EA)
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(50A15B6F-E3A9-4192-9640-369CB367C4DE)
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(FC097B3C-2EBD-4A75-A3DA-121DCAB365CC)
+  PUSH GUID(1E5668E2-8481-11D4-BCF1-0080C73C8881) = TRUE
+  PUSH GUID(6441F818-6362-4E44-B570-7DBA31DD2453) = TRUE
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  PUSH GUID(0FD96974-23AA-4CDC-B9CB-98D17750322A) = TRUE
+  PUSH GUID(EF9FC172-A1B2-4693-B327-6D32FC416042) = TRUE
+  PUSH GUID(587E72D7-CC50-4F79-8209-CA291FC1A10F) = TRUE
+  AND
+  AND
+  AND
+  AND
+  AND
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(B8E62775-BB0A-43F0-A843-5BE8B14F8CCD)
+  All UEFI Services Available                     = FALSE
+  RESULT = FALSE
+Evaluate DXE DEPEX for FFS(EBF342FE-B1D3-4EF8-957C-8048606FF671)
+  PUSH GUID(EF9FC172-A1B2-4693-B327-6D32FC416042) = TRUE
+  PUSH GUID(587E72D7-CC50-4F79-8209-CA291FC1A10F) = TRUE
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  PUSH GUID(0FD96974-23AA-4CDC-B9CB-98D17750322A) = TRUE
+  AND
+  AND
+  AND
+  END
+  RESULT = TRUE
+Loading driver F80697E9-7FD6-4665-8646-88E33EF71DFC
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47054840
+Loading driver at 0x00046D9D000 EntryPoint=0x00046D9E008 SecurityStubDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47054598
+ProtectUefiImage - 0x47054840
+  - 0x0000000046D9D000 - 0x000000000000C000
+InstallProtocolInterface: 94AB2F58-1438-4EF1-9152-18941A3A0E68 46DA6018
+InstallProtocolInterface: A46423E3-4617-49F1-B9FF-D1BFA9115839 46DA6010
+InstallProtocolInterface: 15853D7C-3DDF-43E0-A1CB-EBF85B8F872C 46DA6020
+Loading driver 8D4E7F50-3A2C-4C9A-9E1B-50C4C8472D41
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47053840
+Loading driver at 0x00046D88000 EntryPoint=0x00046D89008 AdvancedLogDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47053198
+ProtectUefiImage - 0x47053840
+  - 0x0000000046D88000 - 0x000000000000C000
+Advanced Logger Info = 47325000, Min = 47325058, Max = 47425000
+InstallProtocolInterface: 1A9B2C4D-5E6F-4789-ABCD-EF123456789A 46D91030
+Loading driver F9D88642-0737-49BC-81B5-6889CD57D9EA
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4702F040
+Loading driver at 0x00046D1C000 EntryPoint=0x00046D1D008 SmbiosDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47053518
+ProtectUefiImage - 0x4702F040
+  - 0x0000000046D1C000 - 0x000000000000A000
+InstallProtocolInterface: 03583FF6-CB36-4940-947E-B9B39F4AFAF7 46D23130
+Loading driver 50A15B6F-E3A9-4192-9640-369CB367C4DE
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4702F340
+Loading driver at 0x00046D94000 EntryPoint=0x00046D95008 SmBiosTableDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4702F918
+ProtectUefiImage - 0x4702F340
+  - 0x0000000046D94000 - 0x0000000000009000
+SmbiosAdd: Smbios type 0 with size 0x3B is added to 32-bit table
+SmbiosAdd: Smbios type 0 with size 0x3B is added to 64-bit table
+SmbiosCreateTable: Initialize 32-bit entry point structure
+SmbiosCreateTable() re-allocate SMBIOS 32-bit table
+SmbiosCreateTable: Initialize 64-bit entry point structure
+SmbiosCreate64BitTable() re-allocate SMBIOS 64-bit table
+SmbiosAdd: Smbios type 1 with size 0x5E is added to 32-bit table
+SmbiosAdd: Smbios type 1 with size 0x5E is added to 64-bit table
+SmbiosAdd: Smbios type 2 with size 0x59 is added to 32-bit table
+SmbiosAdd: Smbios type 2 with size 0x59 is added to 64-bit table
+SmbiosAdd: Smbios type 3 with size 0x4A is added to 32-bit table
+SmbiosAdd: Smbios type 3 with size 0x4A is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x31 is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x31 is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x2A is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x2A is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 64-bit table
+SmbiosAdd: Smbios type 4 with size 0xA9 is added to 32-bit table
+SmbiosAdd: Smbios type 4 with size 0xA9 is added to 64-bit table
+SmbiosAdd: Smbios type 16 with size 0x19 is added to 32-bit table
+SmbiosAdd: Smbios type 16 with size 0x19 is added to 64-bit table
+SmbiosAdd: Smbios type 17 with size 0xC7 is added to 32-bit table
+SmbiosAdd: Smbios type 17 with size 0xC7 is added to 64-bit table
+SmbiosAdd: Smbios type 19 with size 0x21 is added to 32-bit table
+SmbiosAdd: Smbios type 19 with size 0x21 is added to 64-bit table
+Loading driver FC097B3C-2EBD-4A75-A3DA-121DCAB365CC
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4700CD40
+Loading driver at 0x00046DAB000 EntryPoint=0x00046DAC008 DtPlatformDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4700CB98
+ProtectUefiImage - 0x4700CD40
+  - 0x0000000046DAB000 - 0x0000000000006000
+DtPlatformDxeEntryPoint: no DT/ACPI preference found, defaulting to DT
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 46DAF0E0
+Loading driver EBF342FE-B1D3-4EF8-957C-8048606FF671
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47009AC0
+Loading driver at 0x00046CE7000 EntryPoint=0x00046CE8008 SetupBrowser.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4700BC98
+ProtectUefiImage - 0x47009AC0
+  - 0x0000000046CE7000 - 0x000000000001C000
+InstallProtocolInterface: B9D4C360-BCFB-4F9B-9298-53C136982258 46D001D0
+InstallProtocolInterface: A770C357-B693-4E6D-A6CF-D21C728E550B 46D00200
+InstallProtocolInterface: 1F73B18D-4630-43C1-A1DE-6F80855D7DA4 46D001E0
+Evaluate DXE DEPEX for FFS(1B64AF87-8415-4B57-9B16-680D70913B9F)
+  All UEFI Services Available                     = TRUE
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(B8E62775-BB0A-43F0-A843-5BE8B14F8CCD)
+  All UEFI Services Available                     = TRUE
+  RESULT = TRUE
+Loading driver 1B64AF87-8415-4B57-9B16-680D70913B9F
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DC0140
+Loading driver at 0x00046D09000 EntryPoint=0x00046D0A008 DarwinBoot.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DC0B18
+ProtectUefiImage - 0x46DC0140
+  - 0x0000000046D09000 - 0x000000000000B000
+InstallProtocolInterface: 0F0A492E-5A6A-49F6-A1BF-743C87AB1CFE 46D11030
+Loading driver B8E62775-BB0A-43F0-A843-5BE8B14F8CCD
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DC05C0
+Loading driver at 0x00046D15000 EntryPoint=0x00046D16008 BootGraphicsResourceTableDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DC0918
+ProtectUefiImage - 0x46DC05C0
+  - 0x0000000046D15000 - 0x0000000000007000
+InstallProtocolInterface: CDEA2BD3-FC25-4C1C-B97C-B31186064990 46D19000
+InstallProtocolInterface: 4B5DC1DF-1EAA-48B2-A7E9-EAC489A00B5C 46D19008
+[Bds] Entry...
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DBB1C0
+Loading driver at 0x00046C9B000 EntryPoint=0x00046C9C008 UniXNU.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DBB698
+ProtectUefiImage - 0x46DBB1C0
+  - 0x0000000046C9B000 - 0x000000000001C000
+[HAKIOS-UEFI] BDS: starting the UniXNU application
+UNIXNU: UniXNU 0.1.0 starting as application, firmware ? rev 0x0
+UNIXNU: UniXNU 0.1.0 starting as application, firmware ? rev 0x0
+InstallProtocolInterface: CE345171-BA0B-11D2-8E4F-00A0C969723B 46DBF9A0
+ BlockSize : 512 
+ LastBlock : 1FFFF 
+PartitionValidMbr: Bad MBR partition size EndingLBA(203CF) > LastLBA(1FFFF)
+InstallProtocolInterface: 964E5B22-6459-11D2-8E39-00A0C969723B 46D04030
+Installed Fat filesystem on 470BBD98
+GraphicsConsole video resolution 2944 x 1840
+Graphics - Mode 0, Column = 80, Row = 25
+Graphics - Mode 1, Column = 80, Row = 50
+Graphics - Mode 2, Column = 100, Row = 31
+Graphics - Mode 3, Column = 128, Row = 40
+Graphics - Mode 4, Column = 160, Row = 42
+Graphics - Mode 5, Column = 240, Row = 56
+Graphics - Mode 6, Column = 368, Row = 96
+Graphics Console Started, Mode: 0
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46DBE6A8
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 46DA9028
+InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 46DA9040
+FSOpen: Open '\EFI\UniXNU\unixnu.toml' Success
+UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+UNIXNU: config: 6 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+UNIXNU: config: 6 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+UNIXNU: ui: GOP lookup Success (ConsoleOutHandle 47056618)
+UNIXNU: ui: GOP lookup Success (ConsoleOutHandle 47056618)
+UNIXNU: ui: GOP mode 0 of 1: 2944x1840, 2944 pixels/line, pixel format 1, framebuffer 0xFC16F000 size 0x14AA000
+UNIXNU: ui: GOP mode 0 of 1: 2944x1840, 2944 pixels/line, pixel format 1, framebuffer 0xFC16F000 size 0x14AA000
+UNIXNU: ui: graphics 2944x1840, scale 3, landscape layout
+UNIXNU: ui: graphics 2944x1840, scale 3, landscape layout
+UNIXNU: menu: shown 6 entries, default 0 'o', timeout 5000 ms, input yes, rotate 0 ms
+UNIXNU: menu: shown 6 entries, default 0 'o', timeout 5000 ms, input yes, rotate 0 ms
+UNIXNU: menu: entry 0 id 'o' title 'HakiOS v19 (iPadOS root + persistent Data + GOP display + AKS + skip-setup; back after ~615 s)' (default)
+UNIXNU: menu: entry 0 id 'o' title 'HakiOS v19 (iPadOS root + persistent Data + GOP display + AKS + skip-setup; back after ~615 s)' (default)
+UNIXNU: menu: entry 1 id 'i2' title 'HakiOS v19 RESET DATA (sheng-data-reset=1: re-initialise the Data store from the seed; then use o; back after ~615 s)'
+UNIXNU: menu: entry 1 id 'i2' title 'HakiOS v19 RESET DATA (sheng-data-reset=1: re-initialise the Data store from the seed; then use o; back after ~615 s)'
+UNIXNU: menu: entry 2 id 'r' title 'HakiOS v17 diagnostics on v18 (hakios-ufs=6: window logs, then the root is refused -> panic -> Android)'
+UNIXNU: menu: entry 2 id 'r' title 'HakiOS v17 diagnostics on v18 (hakios-ufs=6: window logs, then the root is refused -> panic -> Android)'
+UNIXNU: menu: entry 3 id 'w' title 'HakiOS v12 idle run on v18 (no storage driver: ends with the root-wait panic -> Android)'
+UNIXNU: menu: entry 3 id 'w' title 'HakiOS v12 idle run on v18 (no storage driver: ends with the root-wait panic -> Android)'
+UNIXNU: menu: entry 4 id 'reset' title 'Restart'
+UNIXNU: menu: entry 4 id 'reset' title 'Restart'
+UNIXNU: menu: entry 5 id 'shutdown' title 'Power off'
+UNIXNU: menu: entry 5 id 'shutdown' title 'Power off'
+UNIXNU: menu: drawn (mode 0, 2944x1840)
+UNIXNU: menu: drawn (mode 0, 2944x1840)
+Connect ConIn in first WaitForKey in Lazy ConIn mode.
+UNIXNU: menu: timeout, booting default 0
+UNIXNU: menu: timeout, booting default 0
+UNIXNU: boot: entry 'o' (HakiOS v19 (iPadOS root + persistent Data + GOP display + AKS + skip-setup; back after ~615 s))
+UNIXNU: boot: entry 'o' (HakiOS v19 (iPadOS root + persistent Data + GOP display + AKS + skip-setup; back after ~615 s))
+FSOpen: Open '\EFI\UniXNU\Payloads\scratch-data.img' Success
+UNIXNU: xnu: handing off 0 staged kext(s) to loader
+UNIXNU: xnu: handing off 0 staged kext(s) to loader
+[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (boot request: a hang or a refusal from here resets to Android)
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho' Success
+FatDiskIo: Cache Page OutBound occurred! 
+FatDiskIo: Cache Page OutBound occurred! 
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho.adt' Success
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho.trustcache' Success
+DARWINBOOT: hand-off to the kernel
+
+kernel   va 0xFFFFFFF00427C000  pa 0x4B27C000
+entry    pa 0x4E425488
+args     pa 0x4F34C000  window 0x10000000 bytes
+video    base 0xFC16F000  2944x1840  row 11776 bytes  32 bpp
+entry words 14000001 10000090 10000051 140007DB
+CurrentEL 1  SCTLR_EL1 0x30D0180D  TCR_EL1 0x280803518
+ID_AA64MMFR0_EL1 0x22200101122  (PARange 2, 4 KiB granule supported)
+ID_AA64PFR0_EL1  0x1201111123111112
+
+Exiting boot services. A green bar across the top
+marks the loader handoff before the kernel branch.
+[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (before ExitBootServices; K1 re-arms it)
+SecurityLock::LockType: SOFTWARE_LOCK, Module: 42857F0A-13F2-4B21-8A23-53D3F714B840, Function: LockCapsuleInterface, Output: Lock Capsule Interface
+Capsule Interface Locked!!
+MU_CHANGE 161994
+[HAKIOS-DB] K0a DarwinEnter: window and own code cleaned to PoC; MMU off next
+[HAKIOS-DB] K0b DarwinEnter: MMU off; branching to the kernel entry
+
+[HAKIOS-XNU] K-entry: first kernel instruction (MMU off)
+
+[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+
+[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, every end (STOP, stall, panic) returns to Android: hold hakios-hold s, then PSCI SYSTEM_RESET
+[HAKIOS-XNU] TOPRGU mapped: markers until K11, then only the 1 s pulse kick the watchdog
+[HAKIOS-XNU] K0a and K0b found in the ring
+[HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
+[HAKIOS-XNU] K4 serial_init
+[HAKIOS-XNU] stage: kprintf
+[HAKIOS-XNU] K5 PE_create_console
+[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+[HAKIOS-XNU] K5c no panic region (none in the ADT)
+[HAKIOS-XNU] K5d initialize console: graphics mode
+[HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff050281000
+(last line repeated 1 times)
+[HAKIOS-XNU] K6 PE_create_console returned
+[HAKIOS-XNU] K7 PE_init_printf returned
+[HAKIOS-XNU] K8 machine_startup
+[HAKIOS-XNU] K9 kernel_bootstrap
+Darwin Kernel Version 23.6.0: Tue Dec  1 00:05:48 JST 2026; root:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[HAKIOS-XNU] stage: vm_mem_bootstrap
+[HAKIOS-XNU] stage: pmap_steal
+pmap_startup() init/release time: 3944 microsec
+pmap_startup() delayed init/release of 0 pages
+vm_page_bootstrap: 47771 free pages, 17765 wired pages, (up to 0 of which are delayed free)
+VM boostrap: 51 maps, 153 entries and 128 holes available
+[HAKIOS-XNU] stage: kmem
+Maximum number of VM swap files: 5
+mb                      : 0xfffffff052000000 - 0xfffffff056000000 (64M)
+compressor              : 0xfffffff056000000 - 0xfffffff08e00f000 (896M)
+ipc_kernel_map          : 0xfffffff08e00f000 - 0xfffffff09000f000 (32M)
+bsd_pageable            : 0xfffffff09000f000 - 0xfffffff090891000 (8M)
+ipc_kernel_copy_map     : 0xfffffff090891000 - 0xfffffff091091000 (8M)
+zone_meta               : 0xfffffff091091000 - 0xfffffff09716f000 (96M)
+kmem_ptr_range          : 0xfffffff09716f000 - 0xfffffff1eb16f000 (5G)
+gIOKitPageableFixed2    : 0xfffffff1eb16f000 - 0xfffffff1f116f000 (96M)
+bufferhdr               : 0xfffffff1f116f000 - 0xfffffff1f11fc000 (564K)
+gIOKitPageableFixed3    : 0xfffffff1f11fc000 - 0xfffffff1f71fc000 (96M)
+kmem_ptr_range_meta     : 0xfffffff1f71fc000 - 0xfffffff1f72fc000 (1024K)
+kmem_data_range         : 0xfffffff1f72fc000 - 0xfffffff5ed710000 (15G)
+gIOKitPageableFixed1    : 0xfffffff5ed710000 - 0xfffffff5f3710000 (96M)
+kmem_sprayqtn_range     : 0xfffffff5f3710000 - 0xfffffff5f95fc000 (94M)
+zones                   : 0xfffffff5f95fc000 - 0xfffffffbf95fc000 (24G)
+gIOKitPageableFixed0    : 0xfffffffbf95fc000 - 0xfffffffbff5fc000 (96M)
+io_submap               : 0xfffffffbff5fc000 - 0xfffffffbffdfc000 (8M)
+kmem_large_ranges[1]    : 0 - 0 (0B)
+kmem_large_ranges[2]    : 0 - 0 (0B)
+kmem_large_ranges[3]    : 0 - 0 (0B)
+kmem_large_ranges[4]    : 0xfffffff5f42ed800 - 0xfffffff5f95fc000 (83M)
+kmem_large_ranges[5]    : 0xfffffff275f7e800 - 0xfffffff5ed710000 (13G)
+"vm_compressor_mode" is 8
+mapping deprecated VM_PAGER_FREEZER_DEFAULT to VM_PAGER_FREEZER_COMPRESSOR_NO_SWAP
+[HAKIOS-XNU] stage: zalloc
+Unable to find vm tag  for btlog
+zone_init: pgzalloc  0xfffffff5f95fc000:0xfffffff5f965b000 (380K) [47 slots]
+zone_init: map VM    0xfffffff5f965b000:0xfffffff6dfcb3000 (3686M)
+zone_init: map RO    0xfffffff6dfcb3000:0xfffffff72c97b000 (1228M)
+zone_init: map GEN0  0xfffffff72c97b000:0xfffffff812fd3000 (3686M)
+zone_init: map GEN1  0xfffffff812fd3000:0xfffffff8f962b000 (3686M)
+zone_init: map GEN2  0xfffffff8f962b000:0xfffffff9dfc83000 (3686M)
+zone_init: map GEN3  0xfffffff9dfc83000:0xfffffffac62db000 (3686M)
+zone_init: map DATA  0xfffffffac62db000:0xfffffffbf95fc000 (4915M)
+zone_init: metadata  0xfffffff0910a1000:0xfffffff0970a1000 (96M)
+zone_init: metabits  0xfffffff0970a1000:0xfffffff09715f000 (760K)
+zone_init: extra     0:0 (0B)
+VM bootstrap done: 39 maps, 112 entries and 116 holes left
+[HAKIOS-XNU] stage: atm_init
+[HAKIOS-XNU] stage: ktrace
+[HAKIOS-XNU] stage: percpu
+[HAKIOS-XNU] stage: event
+[HAKIOS-XNU] stage: codesigning
+[HAKIOS-XNU] stage: oslog
+Log queues configured: slot count: 8, per-slot size: 32768, total size: 262144
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+OSLog stream verification: 0
+Firehose configured: 16 chunks, 8 io pages
+Long logs support configured: size: 16384
+[HAKIOS-XNU] stage: UBSan minimal runtime init
+[HAKIOS-XNU] stage: telemetry_init
+[HAKIOS-XNU] stage: console_init
+[HAKIOS-XNU] stage: stackshot_init
+[HAKIOS-XNU] stage: sched_init
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+[HAKIOS-XNU] stage: mac_policy_init
+[HAKIOS-XNU] stage: mach_ipc
+mig_table_max_displ = 54 mach_kobj_count = 372
+[HAKIOS-XNU] stage: PMAP_ACTIVATE_KERNEL
+[HAKIOS-XNU] stage: mapping_free_prime
+[HAKIOS-XNU] stage: machine_init
+debug_log_init: Error!! gPanicBase is still not initialized
+[HAKIOS-XNU] stage: thread_machine_init_template
+[HAKIOS-XNU] stage: clock_init
+[HAKIOS-XNU] stage: thread_group_init
+[HAKIOS-XNU] stage: coalitions_init
+[HAKIOS-XNU] stage: code_signing_init
+[HAKIOS-XNU] stage: task_init
+[HAKIOS-XNU] stage: thread_init
+[HAKIOS-XNU] stage: restartable_init
+[HAKIOS-XNU] stage: workq_init
+[HAKIOS-XNU] stage: turnstiles_init
+[HAKIOS-XNU] stage: mach_init_activity_id
+[HAKIOS-XNU] stage: exception_init
+Logging all exceptions where pid < exception_log_max_pid (400)
+[HAKIOS-XNU] stage: kernel_thread_create
+[HAKIOS-XNU] stage: load_context - done
+[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+[HAKIOS-XNU] stage: idle_thread_create
+[HAKIOS-XNU] stage: sched_startup
+[HAKIOS-XNU] stage: thread_daemon_init
+[HAKIOS-XNU] stage: thread_call
+[HAKIOS-XNU] stage: thread_bind
+[HAKIOS-XNU] stage: mapping_adjust
+[HAKIOS-XNU] stage: clock_service_create
+[HAKIOS-XNU] stage: kdp_init
+debug_log_init: Error!! gPanicBase is still not initialized
+kdp_core zlib memory 0x7000
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[HAKIOS-XNU] stage: bootprofile_init
+[HAKIOS-XNU] stage: sysctl
+[HAKIOS-XNU] stage: PE_init_iokit
+[HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
+[HAKIOS-XNU] K11 PE_init_iokit
+iBoot version: 
+iBoot Stage 2 version: 
+IONVRAM.cpp:initImageFormat:1433 - NVRAM size is 8192 bytes
+IONVRAM.cpp:getNVRAMProperties:1244 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+IONVRAMCHRPHandler.cpp:unserializeImage:479 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x800, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] stage: early_boot
+lockdown_mode: lockdown mode in nvram is off
+[HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff050281000
+[HAKIOS-XNU] stage: mac_policy_initmach
+Darwin Image4 Validator Version 6.3.0: Fri Jul 11 17:30:14 PDT 2025; root:AppleImage4-257.140.2~280/AppleImage4/RELEASE_ARM64
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ep]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+AMFI: queried model name from device tree: iPad7,1
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+[HAKIOS-XNU] stage: vnguard_policy_init
+[HAKIOS-XNU] stage: dtrace_early_init
+[HAKIOS-XNU] stage: trust_cache_init
+attempting to load 2 external trust cache modules
+loaded external trust cache module: 0
+loaded external trust cache module: 1
+completed loading external trust cache modules
+[HAKIOS-XNU] stage: OSKextRemoveKextBootstrap
+[HAKIOS-XNU] stage: machine_lockdown
+No POST boot-arg set.
+[HAKIOS-XNU] stage: kernel_do_post - done
+[HAKIOS-XNU] stage: PE_lockdown_iokit
+K-ufs4: Mt6897Ufs (ShengUfs port) scheduled, owner root: SHNGROOT windows + Data store (v18)
+AppleARMBootPerf: Error: profile handoff region not found (1)
+AppleARMBootPerf: Error: failed to publish profile data (1)
+AppleARMSFRManifest: Starting
+AppleARMSFRManifest: Error: Failed to open reg-entry /chosen/secure-boot-hashes
+AppleARMSFRManifest: Error: Failed to find property boot-manifest-hash
+AppleARMSFRManifest: Error: Failed to find manifest hash
+AppleARMSFRManifest: Error: Failed to locate manifest information
+AppleARMSFRManifest: Error: Failed to find entry /chosen/iBoot
+AppleARMSFRManifest: Error: Failed to publish sfr manifest
+virtual bool CoreAnalyticsHub::start(IOService *)::139:CoreAnalyticsHub start
+Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::218:CoreAnalyticsHub start completed
+[HAKIOS-XNU] K13 bsd_init
+[HAKIOS-XNU] stage: bsd_init enter
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[HAKIOS-XNU] bsd_init: calling kauth_init
+
+[HAKIOS-XNU] bsd_init: calling process_name
+
+[HAKIOS-XNU] bsd_init: calling get_bsdthread_info
+
+MAC Framework successfully initialized
+[HAKIOS-XNU] bsd_init: calling chgproccnt
+
+[HAKIOS-XNU] bsd_init: calling kmem_suballoc
+
+[HAKIOS-XNU] bsd_init: calling bsd_bufferinit
+
+using 971 buffer headers and 971 cluster IO buffer headers
+[HAKIOS-XNU] bsd_init: calling IOKitInitializeTime
+
+[HAKIOS-XNU] bsd_init: calling vfsinit
+
+ktriage_register_subsystem_strings: set subsystem 8 strings
+[HAKIOS-XNU] bsd_init: calling proc_uuid_policy_init()
+
+[HAKIOS-XNU] bsd_init: calling mbinit
+
+mbinit: done [64 MB total pool size, (64/0) split]
+[HAKIOS-XNU] bsd_init: calling knote_init
+
+[HAKIOS-XNU] bsd_init: calling eventhandler_init
+
+[HAKIOS-XNU] bsd_init: calling aio_init
+
+[HAKIOS-XNU] bsd_init: calling pshm_cache_init
+
+[HAKIOS-XNU] bsd_init: calling psem_cache_init
+
+[HAKIOS-XNU] bsd_init: calling nwk_wq_init
+
+[HAKIOS-XNU] bsd_init: calling dlil_init
+
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[HAKIOS-XNU] bsd_init: calling socketinit
+
+[HAKIOS-XNU] bsd_init: calling domaininit
+
+[HAKIOS-XNU] bsd_init: calling skywalk_init
+
+[HAKIOS-XNU] bsd_init: calling memorystatus_freeze_init
+
+[HAKIOS-XNU] bsd_init: calling memorystatus_init
+
+[HAKIOS-XNU] bsd_init: calling sysctl_mib_init
+
+[HAKIOS-XNU] bsd_init: calling bsd_autoconf
+
+AMFI: Enabling developer mode since protected data is not available
+com.apple.AppleFSCompressionTypeZlib kmod start
+apfs_module_start:3232: load: com.apple.filesystems.apfs, v2236.140.6, apfs-2236.140.6, 2025/07/11
+ktriage_register_subsystem_strings: set subsystem 7 strings
+Couldn't alloc class "NativeRamBlock"
+IOCPUInterruptController: not registry member at registerService()
+com.apple.AppleFSCompressionTypeZlib load succeeded
+Setting up notifier for CoreAnalyticsHub
+install_apfs_vfs_fs:8248: apfs: speculative telemetry feature ENABLED by boot-arg
+apfs_sysctl_register:1407: done registering sysctls.
+AppleImage4: magazine[cptx]: magazine data cannot be written: 30
+AppleImage4: magazine[zine]: magazine write failed; may be expected: 30
+[System Event] [376707863] [INFO] [Subsystem: nvram] [Event: sync] triggered
+IONVRAMCHRPHandler.cpp:serializeVariables:615 - No _nvramController
+IONVRAMCHRPHandler.cpp:sync:894 - serializeVariables failed, ret=0xe00002d8[System Event] [376709728] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=e00002d8
+Couldn't alloc class "NativeRamBlock"
+virtual bool IOMobileFramebufferLegacy::start(IOService *)
+IOMFB: driver commit: 
+virtual bool IOMobileFramebufferLegacy::start(IOService *): provider was not AppleARMIODevice.
+TB375FC DISPLAY: GOP display registered (2944x1840 at 0xfc16f000, rowBytes 11776)
+[HAKIOS-XNU] bsd_init: calling loopattach
+
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[HAKIOS-XNU] bsd_init: calling ether_family_init
+
+[HAKIOS-XNU] bsd_init: calling net_init_run
+
+skip attaching fsw to lo0 using legacy TX model[HAKIOS-XNU] bsd_init: calling inittodr
+
+[HAKIOS-XNU] bsd_init: calling setconf
+
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">04769D26-2CA0-4825-B443-E2E5F88300F2</string></dict></dict>
+[HAKIOS-XNU] FIRST WFI now: k3=2 s. If the screen dies here, WFI is the cause
+[HAKIOS-XNU] K-idle: first WFI returned after 98424 us (woken by an interrupt)
+K-ufs4: t=0ms cold init: cap=0x55c7051f ver=0x400 hce=0x0 hcs=0x0 xoufs=0x102 refclk=0x3
+K-ufs4: t=6ms MTCMOS 0->1 sip=0x0/0x0
+K-ufs4: t=11ms host reset (pdn 0x48/0x4c bits 2..0)
+K-ufs4: t=17ms refclk on (ack) v=0x3 sip=0x0/0x0
+K-ufs4: t=38ms device reset sip=0x0/0x0
+K-ufs4: t=55ms link up hcs=0xf post-link CG rc=0x0
+K-ufs4: t=60ms request list running: 16 slots, hcs=0xf
+K-ufs4: t=69ms NOP and fDeviceInit done
+K-ufs4: t=88ms device descriptor len=89 manufacturer=0x1ce spec=0x310
+K-ufs4: t=94ms Samsung quirk PA_TACTIVATE=6 PA_HIBERN8TIME=10 rc=0x0
+K-ufs4: t=104ms link now: pwrmode=0x11 gear tx/rx=4/4 lanes tx/rx=2/2 hcs=0x10f
+K-ufs4: t=110ms VSx LPM off sip=0x0
+K-ufs4: t=115ms LUN 2: 31240192 blocks of 4096 B; interrupt mode 1 (INTID 200)
+K-ufs4: NativeRamBlock class registered (late registration under IOBlockStorageDevice)
+dev_init:303: disk0 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk0 device_handle block size 4096 block count 4194304 features 0 internal 
+nx_mount:1275: disk0 initializing cache w/hash_size 1024 and cache size 2500
+nx_mount:1617: disk0 checkpoint search: largest xid 5, best xid 5 @ 1
+nx_mount:1644: disk0 stable checkpoint indices: desc 0 data 0
+import_iboot_forwarded_roothash:3491: importing root hash (basesystem ? 0)...
+apfs_extract_root_hash_arm:13275: could not retrieve system-volume-auth-blob from device tree
+import_iboot_forwarded_roothash:3496: apfs_extract_root_hash_and_manifest failed with error: No such file or directory (2)
+K-ufs8: RamBlock instance started (bsd=see below, size=17179869184, store=data-persist 2)
+K-ufs8: RamBlock at start: instance started, ready=1 bytes=17179869184; store state=0 (0 off 1 blank 2 resumed 3 fresh 4 refused 5 degraded 6 ro 7 kept) header=9 first_lba=0 pages=0 loaded=0 writes=0
+K-ufs8:   media Native Owned RAM block storage Media bsd=disk0 size=17179869184 uuid=- content=
+K-ufs8: the Data mount looks for volume UUID 04FE87A1-4392-4238-8CB3-B37A004EC5D7: MISSING
+K-ufs4: block device published: MT6897 UFS LU2 (read-only), LU2 0..31240191 (31240192 blocks of 4096 B), write-protected
+K-ufs6: SHNGROOT: partition hakios LBA 18587392..31170551 (GPT entries 83), first block magic 474e4853 544f4f52, manifest status 0 (0 ok, 1 none, 2 version/count, 3 hash, 4 bounds, 5 names, 6 overlap, 7 attributes), image 9382658048 bytes, 2 windows 0 objK-ufs6: Data store (16 GiB seed): LU2 LBA 26714104..30908407, image ends at LBA 20878079, data-persist=2
+K-ufs6: window 0 OS offset 1048576 size 6077580800 sha256 e5634d04a8ac35f0...
+K-ufs6: window 1 SystemOS offset 6079643648 size 3303014400 sha256 b4908cde41d23e6b...
+K-ufs6: window device published: SHNGROOT SystemOS at LU2 byte 82213601280 (LBA 20071680), 3303014400 bytes, read-only, 512-byte blocks
+K-ufs6: window device published: SHNGROOT OS at LU2 byte 76135006208 (LBA 18587648), 6077580800 bytes, read-only, 512-byte blocks
+K-ufs7: windows published for the owner root (root-matching OS 04769D26-..., unverified=1, data-persist=2)
+dev_init:303: disk3 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk3 device_handle block size 4096 block count 806400 features 0 internal 
+dev_init:303: disk4s1 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk4s1 device_handle block size 4096 block count 1483776 features 0 internal 
+nx_mount:1275: disk4s1 initializing cache w/hash_size 1024 and cache size 2500
+nx_mount:1275: disk3 initializing cache w/hash_size 1024 and cache size 2500
+nx_mount:1617: disk4s1 checkpoint search: largest xid 418, best xid 418 @ 3
+nx_mount:1617: disk3 checkpoint search: largest xid 14, best xid 14 @ 9
+nx_mount:1644: disk3 stable checkpoint indices: desc 8 data 16
+nx_mount:1644: disk4s1 stable checkpoint indices: desc 2 data 4
+Got boot device = IOService:/Mt6897UfsRootWindow/IOBlockStorageDriver/TB375FC SHNGROOT OS Media/IOGUIDPartitionScheme/Untitled 1@1/AppleAPFSContainerScheme/AppleAPFSMedia/AppleAPFSContainer/DawnUpdate21H461.J120J121J207J208OS@1
+BSD root: disk6s1, major 1, minor 93
+[HAKIOS-XNU] bsd_init: vfs_mountroot
+
+[HAKIOS-XNU] stage: vfs_mountroot enter
+spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x50), isssd is (1)
+disk6s1: device is not readable.
+mockfs_mountroot failed: 13
+apfs_vfsop_mountroot:2965: apfs: mountroot called!
+spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x50), isssd is (1)
+dev_init:303: disk6 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk6 device_handle block size 4096 block count 1483776 features 0 internal solidstate
+nx_mount:1275: disk6 initializing cache w/hash_size 1024 and cache size 2500
+nx_mount:1617: disk6 checkpoint search: largest xid 418, best xid 418 @ 3
+nx_mount:1644: disk6 stable checkpoint indices: desc 2 data 4
+apfs_vfsop_mount:2675: disk6 Promoter has been locked 
+apfs_log_op_with_proc:3091: disk6s1 mounting volume DawnUpdate21H461.J120J121J207J208OS, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+handle_mount:817: disk6s1 vol-uuid: 04769D26-2CA0-4825-B443-E2E5F88300F2 block size: 4096 block count: 1483776 (unencrypted; flags: 0x1; features: 8.0.12)
+handle_mount:830: disk6s1 setting dev block size to 4096 from 512
+apfs_log_op_with_proc:3091: disk6s1 mount-complete volume DawnUpdate21H461.J120J121J207J208OS, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[HAKIOS-XNU] stage: vfs_mountroot mounted; authentication pending
+[HAKIOS-XNU] bsd_init: calling VFS_ROOT
+
+is_root_hash_authentication_required_ios:472: disk6s1 Release kext, booting xid: 0
+is_root_hash_authentication_required:555: disk6s1 Root Volume, root hash authentication is required
+K-ufs7: owner-root query: window OS volume 04769D26-2CA0-4825-B443-E2E5F88300F2 -> AUTHENTICATED (UUID only, unverified)
+[HAKIOS-XNU] stage: root authentication decision recorded
+[HAKIOS-XNU] bsd_init: calling devfs_kernel_mount
+
+[HAKIOS-XNU] bsd_init: calling siginit
+
+[HAKIOS-XNU] bsd_init: calling bsd_utaskbootstrap
+
+[HAKIOS-XNU] bsd_init: calling mountroot_post_hook
+
+[HAKIOS-XNU] bsd_init: done
+
+VM Swap Subsystem is ON
+Failed to open swap file 30
+vm_swap_create_file failed @ 31 secs
+No POST boot-arg set.
+[HAKIOS-XNU] bsd_init: bsd_do_post - done
+[HAKIOS-XNU] stage: load_init_program enter
+[HAKIOS-XNU] stage: SystemOS mount enter
+K-ufs7: owner-root query: window OS volume 04769D26-2CA0-4825-B443-E2E5F88300F2 -> AUTHENTICATED (UUID only, unverified)
+K-ufs7: owner-root query: window SystemOS volume 8846FE78-2910-4297-AF97-D59BB6F8FC16 -> AUTHENTICATED (UUID only, unverified)
+spec_open : si_devbsdunit initialized to (3), throttle_mask is (0x28), isssd is (1)
+(last line repeated 1 times)
+dev_init:303: disk5 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk5 device_handle block size 4096 block count 806400 features 0 internal solidstate
+nx_mount:1275: disk5 initializing cache w/hash_size 1024 and cache size 2500
+nx_mount:1617: disk5 checkpoint search: largest xid 14, best xid 14 @ 9
+nx_mount:1644: disk5 stable checkpoint indices: desc 8 data 16
+apfs_log_op_with_proc:3091: disk5s1 mounting volume DawnUpdate21H461.J120J121J207J208SystemCryptex, requested by: init (pid 1); parent: kernel_task (pid 0)
+handle_mount:817: disk5s1 vol-uuid: 8846FE78-2910-4297-AF97-D59BB6F8FC16 block size: 4096 block count: 806400 (unencrypted; flags: 0x1; features: 28.0.2)
+handle_mount:830: disk5s1 setting dev block size to 4096 from 512
+apfs_log_op_with_proc:3091: disk5s1 mount-complete volume DawnUpdate21H461.J120J121J207J208SystemCryptex, requested by: init (pid 1); parent: kernel_task (pid 0)
+K-ufs7: owner-root query: window SystemOS volume 8846FE78-2910-4297-AF97-D59BB6F8FC16 -> AUTHENTICATED (UUID only, unverified)
+K-ufs7: owner-root query: window OS volume 04769D26-2CA0-4825-B443-E2E5F88300F2 -> AUTHENTICATED (UUID only, unverified)
+(last line repeated 1 times)
+K-ufs7: owner-root query: window SystemOS volume 8846FE78-2910-4297-AF97-D59BB6F8FC16 -> AUTHENTICATED (UUID only, unverified)
+[HAKIOS-XNU] stage: SystemOS mount returned
+[HAKIOS-XNU] stage: Data mount enter
+K-ufs4: t=2392ms store open 4194433 blocks: OK (mode 2) LBA 26713975
+spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x3), isssd is (0)
+(last line repeated 1 times)
+dev_init:303: disk1 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk1 device_handle block size 4096 block count 4194304 features 0 internal 
+nx_mount:1275: disk1 initializing cache w/hash_size 1024 and cache size 2500
+nx_mount:1617: disk1 checkpoint search: largest xid 44, best xid 44 @ 79
+nx_mount:1619: disk1 reloading after unclean unmount, checkpoint xid 44, superblock xid 5
+nx_mount:1644: disk1 stable checkpoint indices: desc 78 data 155
+spaceman_metazone_init:173: disk1 metazone for device 0 of size 131072 blocks (encrypted: 4063232-4128768 unencrypted: 4128768-4194304)
+spaceman_datazone_init:611: disk1 allocation zone on dev 0 for allocations of 1 blocks starting at paddr 32768
+spaceman_datazone_init:611: disk1 allocation zone on dev 0 for allocations of 2 blocks starting at paddr 65536
+spaceman_datazone_init:611: disk1 allocation zone on dev 0 for allocations of 3 blocks starting at paddr 98304
+spaceman_datazone_init:611: disk1 allocation zone on dev 0 for allocations of 4 blocks starting at paddr 131072
+apfs_log_op_with_proc:3091: disk1s1 mounting volume Data, requested by: init (pid 1); parent: kernel_task (pid 0)
+spaceman_scan_free_blocks:3878: disk1 scan took 0.010882 s (no trims)
+spaceman_fxc_print_stats:473: disk1 dev 0 smfree 4178619/4194304 table 22/143 blocks 4178619 1:189937:3997676 100.00% range 31:4194273 99.99% scans 1
+handle_mount:817: disk1s1 vol-uuid: 04FE87A1-4392-4238-8CB3-B37A004EC5D7 block size: 4096 block count: 4194304 (unencrypted; flags: 0x1; features: 1.0.2)
+handle_mount:830: disk1s1 setting dev block size to 4096 from 512
+apfs_log_op_with_proc:3091: disk1s1 mount-complete volume Data, requested by: init (pid 1); parent: kernel_task (pid 0)
+[HAKIOS-XNU] stage: Data mount returned
+sirius skip setup: /private/var/mobile/Library/Preferences/com.apple.purplebuddy.plist 0
+sirius skip setup: /private/var/mobile/Library/Preferences/com.apple.purplebuddy.notbackedup.plist 0
+sirius skip setup: /private/var/mobile/Library/Preferences/com.apple.managedconfiguration.notbackedup.plist 0
+sirius skip setup: /private/var/mobile/Library/Preferences/com.apple.springboard.plist 0
+HakiOS launch policy (sirius BootWatchdogPolicy): 0
+load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+load_init_program: attempting to load /sbin/launchd
+shared_region: 0x4528e37f684ea2e3 [1(launchd)] check_np(0x16eac0bb0) vm_shared_region_start_address() failed
+shared_region: 0x4528e37f684ea2e3 [1(launchd)] check_np(0x16eac0150) vm_shared_region_start_address() failed
+K-ufs8: RamBlock 2 s after the root windows: instance started, ready=1 bytes=17179869184; store state=2 (0 off 1 blank 2 resumed 3 fresh 4 refused 5 degraded 6 ro 7 kept) header=0 first_lba=26713975 pages=4194304 loaded=253 writes=5
+K-ufs8:   media Native Owned RAM block storage Media bsd=disk0 size=17179869184 uuid=- content=
+K-ufs8: the Data mount looks for volume UUID 04FE87A1-4392-4238-8CB3-B37A004EC5D7: MISSING
+[HAKIOS-XNU] idle: wfi=664 idle=22% irq=8364 pulse=10
+K-ufs6: tree of window OS:
+K-ufs6:   IOBlockStorageDriver (IOBlockStorageDriver)
+K-ufs6:     TB375FC SHNGROOT OS Media (IOMedia) content=GUID_partition_scheme hint= bsd=disk4 size=6077580800 writable=0 whole=1
+K-ufs6:       IOMediaBSDClient (IOMediaBSDClient)
+K-ufs6:       IOGUIDPartitionScheme (IOGUIDPartitionScheme) uuid=FB0485A6-9C61-40C4-886F-88AA1AEB5810
+K-ufs6:         Untitled 1 (IOMedia) content=7C3457EF-0000-11AA-AA11-00306543ECAC hint=7C3457EF-0000-11AA-AA11-00306543ECAC bsd=disk4s1 uuid=9232A33A-5F8A-4A09-9A43-E7D8BCFCF4BC size=6077546496 writable=0 whole=0
+K-ufs6:           IOMediaBSDClient (IOMediaBSDClient)
+K-ufs6:           AppleAPFSContainerScheme (AppleAPFSContainerScheme)
+K-ufs6:             AppleAPFSMedia (AppleAPFSMedia) content=EF57347C-0000-11AA-AA11-00306543ECAC hint=EF57347C-0000-11AA-AA11-00306543ECAC bsd=disk6 uuid=50F8A67F-AFC1-4A1B-BCBB-82162674C67F size=6077546496 writable=0 whole=1
+K-ufs6:               AppleAPFSMediaBSDClient (AppleAPFSMediaBSDClient)
+K-ufs6:               AppleAPFSContainer (AppleAPFSContainer) uuid=50F8A67F-AFC1-4A1B-BCBB-82162674C67F
+K-ufs6:                 DawnUpdate21H461.J120J121J207J208OS (AppleAPFSVolume) content=41504653-0000-11AA-AA11-00306543ECAC hint=41504653-0000-11AA-AA11-00306543ECAC bsd=disk6s1 uuid=04769D26-2CA0-4825-B443-E2E5F88300F2 size=6077546496 writable=0 whole=0 fullname=DawnUpdate21H461.J120J121J207J208OS
+K-ufs6: tree of window SystemOS:
+K-ufs6:   IOBlockStorageDriver (IOBlockStorageDriver)
+K-ufs6:     TB375FC SHNGROOT SystemOS Media (IOMedia) content= hint= bsd=disk3 size=3303014400 writable=0 whole=1
+K-ufs6:       IOMediaBSDClient (IOMediaBSDClient)
+K-ufs6:       AppleAPFSContainerScheme (AppleAPFSContainerScheme)
+K-ufs6:         AppleAPFSMedia (AppleAPFSMedia) content=EF57347C-0000-11AA-AA11-00306543ECAC hint=EF57347C-0000-11AA-AA11-00306543ECAC bsd=disk5 uuid=E886F82C-EE56-4B52-AF5F-E70BF46320C4 size=3303014400 writable=0 whole=1
+K-ufs6:           AppleAPFSMediaBSDClient (AppleAPFSMediaBSDClient)
+K-ufs6:           AppleAPFSContainer (AppleAPFSContainer) uuid=E886F82C-EE56-4B52-AF5F-E70BF46320C4
+K-ufs6:             DawnUpdate21H461.J120J121J207J208SystemCryptex (AppleAPFSVolume) content=41504653-0000-11AA-AA11-00306543ECAC hint=41504653-0000-11AA-AA11-00306543ECAC bsd=disk5s1 uuid=8846FE78-2910-4297-AF97-D59BB6F8FC16 size=3303014400 writable=0 whole=0 fullname=DawnUpdate21H461.J120J121J207J208SystemCryptex
+K-ufs6:               AppleAPFSVolumeBSDClient (AppleAPFSVolumeBSDClient)
+K-ufs8: RamBlock 8 s after the root windows: instance started, ready=1 bytes=17179869184; store state=2 (0 off 1 blank 2 resumed 3 fresh 4 refused 5 degraded 6 ro 7 kept) header=0 first_lba=26713975 pages=4194304 loaded=253 writes=5
+K-ufs8:   media Native Owned RAM block storage Media bsd=disk0 size=17179869184 uuid=- content=
+K-ufs8: the Data mount looks for volume UUID 04FE87A1-4392-4238-8CB3-B37A004EC5D7: MISSING
+K-ufs6: SHNGROOT done (2 windows published; root: owner root by UUID (v18))
+K-ufs9: status t=10s transport=ok cmds=7769 io_errors=0 last=none/0x0 irqs=7768 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=5 errors=0
+K-ufs4: media 0 Native Owned RAM block storage Media bsd=disk0 content= size=17179869184 writable=1
+K-ufs4: media 1 TB375FC MT6897 UFS LU2 (read-only) Media bsd=disk2 content=GUID_partition_scheme size=127959826432 writable=0
+K-ufs4: media 2 TB375FC SHNGROOT SystemOS Media bsd=disk3 content= size=3303014400 writable=0
+K-ufs4: media 3 TB375FC SHNGROOT OS Media bsd=disk4 content=GUID_partition_scheme size=6077580800 writable=0
+K-ufs4: media 4 misc bsd=disk2s1 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=524288 writable=0
+K-ufs4: media 5 vb bsd=disk2s2 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=4194304 writable=0
+K-ufs4: media 6 para bsd=disk2s3 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=524288 writable=0
+K-ufs4: media 7 expdb bsd=disk2s4 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=134217728 writable=0
+K-ufs4: media 8 frp bsd=disk2s5 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=1048576 writable=0
+K-ufs4: media 9 nvcfg bsd=disk2s6 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=33554432 writable=0
+K-ufs4: media 10 nvdata bsd=disk2s7 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=83886080 writable=0
+K-ufs4: media 82 super bsd=disk2s79 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=9663676416 writable=0
+K-ufs4: media 83 userdata bsd=disk2s80 content=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 size=64649953280 writable=0
+K-ufs4: IOMedia count 88 (whole disk + partitions)
+K-ufs4: IOMedia read misc @0 4096 B status=0x0 in 101 us (39245 KiB/s)
+K-ufs4: misc first bytes 0000000000000000 (informational, not compared)
+K-ufs4: IOMedia read super A (one 8 MiB read) @0 8388608 B status=0x0 in 22231 us (368481 KiB/s)
+K-ufs4: A MiB 0 first16=00000000000000000000000000000000 sum32=dccc67bc ok
+K-ufs4: A MiB 1 first16=00000000000000000000000000000000 sum32=f192a942 ok
+K-ufs4: A MiB 2 first16=00000000000000000000000000000000 sum32=50959284 ok
+K-ufs4: A MiB 3 first16=d5de7926d52c1b6ef566b7424b994c16 sum32=bd534008 ok
+K-ufs4: A MiB 4 first16=49b75680ef2e76efc52eb1962a943144 sum32=c8a9ba83 ok
+K-ufs4: A MiB 5 first16=dd79d258336b4316748ad87eb4088657 sum32=a14aa892 ok
+K-ufs4: A MiB 6 first16=7b2326790f559de7d7f71bf6318cf80d sum32=dd7d3ce7 ok
+K-ufs4: A MiB 7 first16=a3bc6237469cf1e4da7f87d43f5b31b0 sum32=7f4942f7 ok
+K-ufs4: B MiB 0 first16=00000000000000000000000000000000 sum32=dccc67bc ok
+K-ufs4: B MiB 1 first16=00000000000000000000000000000000 sum32=f192a942 ok
+K-ufs4: B MiB 2 first16=00000000000000000000000000000000 sum32=50959284 ok
+K-ufs4: B MiB 3 first16=d5de7926d52c1b6ef566b7424b994c16 sum32=bd534008 ok
+K-ufs4: B MiB 4 first16=49b75680ef2e76efc52eb1962a943144 sum32=c8a9ba83 ok
+K-ufs4: B MiB 5 first16=dd79d258336b4316748ad87eb4088657 sum32=a14aa892 ok
+K-ufs4: B MiB 6 first16=7b2326790f559de7d7f71bf6318cf80d sum32=dd7d3ce7 ok
+K-ufs4: B MiB 7 first16=a3bc6237469cf1e4da7f87d43f5b31b0 sum32=7f4942f7 ok
+K-ufs4: IOMedia read super C (3 MiB at 5 MiB) @5242880 3145728 B status=0x0 in 24988 us (122938 KiB/s)
+K-ufs4: C MiB 5 first16=dd79d258336b4316748ad87eb4088657 sum32=a14aa892 ok
+K-ufs4: C MiB 6 first16=7b2326790f559de7d7f71bf6318cf80d sum32=dd7d3ce7 ok
+K-ufs4: C MiB 7 first16=a3bc6237469cf1e4da7f87d43f5b31b0 sum32=7f4942f7 ok
+K-ufs4: VERIFY PASS (0 mismatches: misc read, super A 8 MiB, B 8x1 MiB, C 3 MiB at 5 MiB)
+K-ufs4: interrupts 10983; done
+[HAKIOS-XNU] idle: wfi=677 idle=10% irq=19133 pulse=20
+K-ufs9: status t=20s transport=ok cmds=17214 io_errors=0 last=none/0x0 irqs=17213 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=5 errors=0
+[HAKIOS-XNU] idle: wfi=717 idle=6% irq=29596 pulse=30
+K-ufs9: status t=30s transport=ok cmds=25794 io_errors=0 last=none/0x0 irqs=25794 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=5 errors=0
+skip attaching fsw to lo0 using legacy TX modelcom.apple.xpc.launchd|1969-12-31 16:01:06.567836 <Notice>: boot-mode set by sysctl: main
+com.apple.xpc.launchd|1969-12-31 16:01:06.575273 <Notice>: hello, launchd UUID: 4B525992-8C69-315E-A51A-CC9433E45B51
+com.apple.xpc.launchd|1969-12-31 16:01:06.575503 <Notice>: Darwin Bootstrapper Version 7.0.0: Tue Mar 11 22:08:20 PDT 2025; root:libxpc_executables-2748.140.10.703.1~1/launchd/RELEASE_ARM64
+com.apple.xpc.launchd|1969-12-31 16:01:06.575742 <Notice>: boot-args = -v serial=3 debug=0x14e use_contiguous_hint=0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 wfi=1 hakios-stall=45 hakios-stop-after=600 hakios-hold=15 hakios-idle=1 hakios-ufs=7 hakios-root-unverified=1 data-persist=2 sheng-no-lc=1 hakios-ufs-fail-stop=1 exception_log_max_pid=400 offline-mobile-graphics-load=1 offline-mobile-graphics-client=1 offline-legacy-register=1 offline-legacy-phase=4 offline-legacy-gop=1 offline-legacy-unit-scale=2 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 sheng-vsync=60 offline-key-events=1 sheng-aks=1 sheng-aks-sls=3 sirius-skip-setup=1 validation_disables=0x10 kt_fixed_zones=120 ml-timeout-lock-panic-scale=40 -no_slto_panic
+com.apple.xpc.launchd|1969-12-31 16:01:06.584083 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|1969-12-31 16:01:06.584294 (system) <Notice>: created
+com.apple.xpc.launchd|1969-12-31 16:01:06.609880 (exclaves-boot) <Notice>: Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:06.610882 (fsck) <Notice>: Doing boot task
+failed to get filesystem info
+fsck: not booting main or diagnostic OS. Skipping fsck on OS container
+com.apple.xpc.launchd|1969-12-31 16:01:07.042413 (mount-phase-1) <Notice>: Doing boot task
+failed to get filesystem info
+(last line repeated 1 times)
+mount: data volume missing, but not required in env: 0
+DT_get_fstab_entries:12205: failed to get filesystem entry at: /filesystems/fstab
+ERROR: BindFS bindfs_mount: lookup of /private/preboot/4F81DE03876D329D4F2A635A0BDE30A41B1B350EC2B9665AC9984C3AFC0BF32FE3B0C0ABF057841B33C81AA161AF7558/usr/standalone/firmware failed error: 2
+com.apple.xpc.launchd|1969-12-31 16:01:07.165443 (data-protection) <Notice>: Doing boot task
+init_data_protection: No SEP present on this device
+com.apple.xpc.launchd|1969-12-31 16:01:07.254044 (finish-obliteration) <Notice>: Doing boot task
+Obliterator: In INIT check
+Wed Dec 31 16:01:07 1969: checkOblitNVRAMkey: IORegistryEntryGetProperty failed, may be does not exist [gF: 0x0000000000000000]
+Obliterator: No obliteration needed, continue booting, returning 0
+com.apple.xpc.launchd|1969-12-31 16:01:07.451008 (detect-installed-roots) <Notice>: Doing boot task
+[HAKIOS-XNU] exit pid=6 launchd rv=0x1 reason=0/0x0
+com.apple.xpc.launchd|1969-12-31 16:01:07.451372 <Notice>: No cookie from system volume
+com.apple.xpc.launchd|1969-12-31 16:01:07.451604 <Notice>: No cookie: /private/preboot/4F81DE03876D329D4F2A635A0BDE30A41B1B350EC2B9665AC9984C3AFC0BF32FE3B0C0ABF057841B33C81AA161AF7558/.roots-installed
+com.apple.xpc.launchd|1969-12-31 16:01:07.451745 (commit-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:07.451877 <Notice>: boot-mode committed: main
+com.apple.xpc.launchd|1969-12-31 16:01:07.452008 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:07.477001 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|1969-12-31 16:01:07.477151 (mount-phase-2) <Notice>: Doing boot task
+failed to get filesystem info
+(last line repeated 1 times)
+mount: data volume missing, but not required in env: 0
+DT_get_fstab_entries:12205: failed to get filesystem entry at: /filesystems/fstab
+ERROR: BindFS bindfs_mount: lookup of /private/var/hardware/FactoryData/System/Library/Caches/com.apple.factorydata failed error: 2
+com.apple.xpc.launchd|1969-12-31 16:01:07.686625 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:07.732030 (fixup-mobile-tmp) <Notice>: Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:07.741666 (fixup-mobile-tmp) <Notice>: /private/var/mobile/tmp already exists, skipping
+com.apple.xpc.launchd|1969-12-31 16:01:07.741799 (fixup-mobile-tmp) <Notice>: Finished boot task
+com.apple.xpc.launchd|1969-12-31 16:01:07.741932 (MSUEarlyBootTask) <Notice>: Doing boot task
+[HAKIOS-XNU] exit pid=9 MSUEarlyBootTask rv=0x1 reason=0/0x0
+MSUEarlyBootTask: MSUEarlyBootTask running
+main: Content from the ramdisk will be present at /private/var/MobileSoftwareUpdate//4f81de03876d329d4f2a635a0bde30a41b1b350ec2b9665ac9984c3afc0bf32fe3b0c0abf057841b33c81aa161af7558-MSUData if it exists
+MSUEarlyBootTask: I have nothing to do. Goodbye!!
+com.apple.xpc.launchd|1969-12-31 16:01:08.142175 (fips) <Notice>: Doing boot task
+About to call the FIPS_POST function in the corecrypto.dylib
+Tracing: disabled
+FIPSPOST_USER [886721147] fipspost_post:154: [FIPSPOST][Module-ID] Apple corecrypto Module v14.0 [Apple ARM, User, Software, SL1]
+FIPSPOST_USER [887086507] fipspost_post:162: PASSED: (11 ms) - fipspost_post_hmac
+[HAKIOS-XNU] idle: wfi=738 idle=5% irq=41111 pulse=40
+FIPSPOST_USER [887482791] fipspost_post:166: PASSED: (24 ms) - fipspost_post_integrity
+FIPSPOST_USER [887569340] fipspost_post:170: PASSED: (0 ms) - fipspost_post_indicator
+FIPSPOST_USER [887651459] fipspost_post:171: PASSED: (0 ms) - fipspost_post_aes_ecb
+FIPSPOST_USER [887733596] fipspost_post:172: PASSED: (0 ms) - fipspost_post_aes_cbc
+FIPSPOST_USER [888029619] fipspost_post:173: PASSED: (16 ms) - fipspost_post_rsa_sig
+FIPSPOST_USER [888494176] fipspost_post:174: PASSED: (29 ms) - fipspost_post_ecdsa
+FIPSPOST_USER [888589247] fipspost_post:175: PASSED: (1 ms) - fipspost_post_ecdh
+FIPSPOST_USER [888671071] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ccm
+FIPSPOST_USER [888752692] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cmac
+FIPSPOST_USER [888836664] fipspost_post:178: PASSED: (0 ms) - fipspost_post_hkdf
+FIPSPOST_USER [889505491] fipspost_post:179: PASSED: (45 ms) - fipspost_post_pbkdf
+FIPSPOST_USER [889587495] fipspost_post:180: PASSED: (0 ms) - fipspost_post_drbg_hmac
+FIPSPOST_USER [889670292] fipspost_post:182: PASSED: (0 ms) - fipspost_post_kdf_ctr
+FIPSPOST_USER [889752015] fipspost_post:183: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+FIPSPOST_USER [889835055] fipspost_post:184: PASSED: (0 ms) - fipspost_post_aes_gcm
+FIPSPOST_USER [889916428] fipspost_post:185: PASSED: (0 ms) - fipspost_post_aes_xts
+FIPSPOST_USER [889998996] fipspost_post:186: PASSED: (0 ms) - fipspost_post_tdes_ecb
+FIPSPOST_USER [890080836] fipspost_post:187: PASSED: (0 ms) - fipspost_post_drbg_ctr
+FIPSPOST_USER [890847683] fipspost_post:189: PASSED: (52 ms) - fipspost_post_ffdh
+FIPSPOST_USER [891323567] fipspost_post:190: PASSED: (30 ms) - fipspost_post_rsa_enc_dec
+FIPSPOST_USER [891407207] fipspost_post:191: PASSED: (0 ms) - fipspost_post_shake
+FIPSPOST_USER [891488256] fipspost_post:210: all tests PASSED (366 ms)
+Returned from calling the FIPS_POST function in the corecrypto.dylib: result = true
+com.apple.xpc.launchd|1969-12-31 16:01:08.594094 (keybag) <Notice>: Doing boot task
+****** IN MKB_INIT ****
+MKB_INIT: Could not open /private/var/keybags/systembag.kb: No such file or directory
+(last line repeated 1 times)
+no-effaceable-storageMKB_INIT: Unable to load /private/var/keybags/systembag.kb
+MKB_INIT: Failed to validate keybag file: -1, 0
+MKB_INIT: Could not open /private/var/keybags/systembag.kb.writing: No such file or directory
+MKB_INIT: Unable to load /private/var/keybags/systembag.kb.writing
+MKB_INIT: Failed to validate keybag file: -1
+MKB_INIT: Can't load secure keybag Object: -8
+MKB_INIT: Unable to load keybag with Crypto: -8
+ngMKB_INIT: dt = -8, bootarg = 0
+MKB_INIT: mount is with NO CPROTECT:0x14809000 on  (/private/var/)
+MKB_INIT: mount point (/private/var/) does not support Data Protection
+MKB_INIT: Setup allow list:
+mount point (/private/var) does not support Data Protection/private/var//wireless set 4
+/private/var//wireless/Library set 4
+/private/var//wireless/baseband_data set 4
+/private/var//root/Library/Caches set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd/Dead set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd/System set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd/System/Dead set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd/System/Dead/temp.ccZMC6 set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd/System/Dead/temp.ccZMC6/Temp set 4
+/private/var//root/Library/Caches/com.apple.containermanagerd/System/Staging set 4
+aks:aks_fs_supports_enhanced_apfs:437:0: ioreg: 0, boot_arg: 0
+/private/var//mobile/Library/Logs/CrashReporter set 4
+/private/var//mobile/Library/Logs/CrashReporter/DiagnosticLogs set 4
+****** DONE MKB_INIT ****
+com.apple.xpc.launchd|1969-12-31 16:01:09.026158 (usermanagerd) <Notice>: Doing boot task
+****** IN UMD_INIT ****
+****** STARTING EARLYBOOT SETUP ****
+UMD_INIT: STARTING EARLYBOOT SETUP
+UMD_INIT: LOADING USER SESSIONS
+UMD_INIT: Device Configuration Type:0
+UMD_INIT: BOOTEDUSER is:501
+UMD_INIT: diskLoadUserSessions, APNSID:, set to 18446744073709551615
+UMD_INIT: Reloaded _gUserSessionTable (
+        {
+        MKBUserSessionAlternateUUID = "73B7D79F-70BA-4635-9F29-6A6A1AE04D9F";
+        MKBUserSessionCreateTimeStamp = "1970-01-01 00:01:09 +0000";
+K-ufs9: status t=40s transport=ok cmds=40160 io_errors=0 last=none/0x0 irqs=40160 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=34 errors=0
+        MKBUserSessionDirty = 0;
+        MKBUserSessionDisplayName = mobile;
+        MKBUserSessionFirstName = mobile;
+        MKBUserSessionForeground = 1;
+        MKBUserSessionGroupID = 501;
+        MKBUserSessionID = 501;
+        MKBUserSessionLanguage = "en_US";
+        MKBUserSessionLastName = mobile;
+        MKBUserSessionLibinfoHomeDir = "/var/mobile";
+        MKBUserSessionLoginTimeStamp = "1970-01-01 00:01:09 +0000";
+        MKBUserSessionLoginUser = 0;
+        MKBUserSessionName = mobile;
+        MKBUserSessionNeedsMount = 1;
+        MKBUserSessionShortName = mobile;
+        MKBUserSessionType = UserSessionOther;
+        MKBUserSessionUUID = "49655F5C-D31A-460A-BB8E-56DA8E0BCF9C";
+        MKBUserSessionVolumeFSType = UserVolumeAPFSNative;
+        MKBUserSessionisAdminKey = 1;
+        MKBUserSessionisPrimary = 1;
+    }
+)
+UMD_INIT: FOUND NO SYNC BUBBLE UIDS:0
+UMD_INIT: FOUND NO LRU TABLE UIDS:0
+UMD_INIT: FOUND NO VOLUMETYPE, setting up volume type
+UMD_INIT: Set the new volume type to APFSNativeDevice
+UMD_INIT: SAVING SESSION TODISK
+UMD_INIT: SESSION TABLE TO BLOB
+UMD_INIT: NOTHING TO SAVE IN LRU UID LIST
+UMD_INIT: diskSaveUserSessions Success
+UMD_INIT: Read user sessions in _gUserSessionTable (
+        {
+        MKBUserSessionAlternateUUID = "73B7D79F-70BA-4635-9F29-6A6A1AE04D9F";
+        MKBUserSessionCreateTimeStamp = "1970-01-01 00:01:09 +0000";
+        MKBUserSessionDirty = 0;
+        MKBUserSessionDisplayName = mobile;
+        MKBUserSessionFirstName = mobile;
+        MKBUserSessionForeground = 1;
+        MKBUserSessionGroupID = 501;
+        MKBUserSessionID = 501;
+        MKBUserSessionLanguage = "en_US";
+        MKBUserSessionLastName = mobile;
+        MKBUserSessionLibinfoHomeDir = "/var/mobile";
+        MKBUserSessionLoginTimeStamp = "1970-01-01 00:01:09 +0000";
+        MKBUserSessionLoginUser = 0;
+        MKBUserSessionName = mobile;
+        MKBUserSessionNeedsMount = 1;
+        MKBUserSessionShortName = mobile;
+        MKBUserSessionType = UserSessionOther;
+        MKBUserSessionUUID = "49655F5C-D31A-460A-BB8E-56DA8E0BCF9C";
+        MKBUserSessionVolumeFSType = UserVolumeAPFSNative;
+        MKBUserSessionisAdminKey = 1;
+        MKBUserSessionisPrimary = 1;
+    }
+)
+UMD_INIT: LOADED USER SESSIONS
+UMD_INIT: ALL Users List is (
+        {
+        MKBUserSessionAlternateUUID = "73B7D79F-70BA-4635-9F29-6A6A1AE04D9F";
+        MKBUserSessionCreateTimeStamp = "1970-01-01 00:01:09 +0000";
+        MKBUserSessionDirty = 0;
+        MKBUserSessionDisplayName = mobile;
+        MKBUserSessionFirstName = mobile;
+        MKBUserSessionForeground = 1;
+        MKBUserSessionGroupID = 501;
+        MKBUserSessionID = 501;
+        MKBUserSessionLanguage = "en_US";
+        MKBUserSessionLastName = mobile;
+        MKBUserSessionLibinfoHomeDir = "/var/mobile";
+        MKBUserSessionLoginTimeStamp = "1970-01-01 00:01:09 +0000";
+        MKBUserSessionLoginUser = 0;
+        MKBUserSessionName = mobile;
+        MKBUserSessionNeedsMount = 1;
+        MKBUserSessionShortName = mobile;
+        MKBUserSessionType = UserSessionOther;
+        MKBUserSessionUUID = "49655F5C-D31A-460A-BB8E-56DA8E0BCF9C";
+        MKBUserSessionVolumeFSType = UserVolumeAPFSNative;
+        MKBUserSessionisAdminKey = 1;
+        MKBUserSessionisPrimary = 1;
+    }
+)
+UMD_INIT: Determining the user to boot
+UMD_INIT: Removed next session file
+UMD_INIT: LOADING PERSONA..
+UMD_INIT: Parsing persona manifest version: 1
+UMD_INIT: Loaded persona manifest version: 1, generation: 1, 2 user(s)
+UMD_INIT: Loaded Persona Generation ID from manifest:1
+UMD_INIT: Adding 99 entry to persona Table for user:FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF
+UMD_INIT: Adding 199 entry to persona Table for user:FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF
+UMD_INIT: Adding 200 entry to persona Table for user:49655F5C-D31A-460A-BB8E-56DA8E0BCF9C
+UMD_INIT: Adding 100 entry to persona Table for user:49655F5C-D31A-460A-BB8E-56DA8E0BCF9C
+UMD_INIT: Adding 1000 entry to persona Table for user:49655F5C-D31A-460A-BB8E-56DA8E0BCF9C
+UMD_INIT: Adding 0 entry to persona Table for user:49655F5C-D31A-460A-BB8E-56DA8E0BCF9C
+UMD_INIT: Loaded persona manifest
+UMD_INIT: Failed to retrieve info for kernel persona ID 99: kpersona_info(99) failed: [3: No such process]
+UMD_INIT: PersonaID:99 not loaded, loading..
+UMD_INIT: Allocated kernel persona with ID: 99, Type: 4, Name: 7D32971D-9DFF-40CF-A570-D81B0853987C, UID: 4294967295
+UMD_INIT: Failed to retrieve info for kernel persona ID 199: kpersona_info(199) failed: [3: No such process]
+UMD_INIT: PersonaID:199 not loaded, loading..
+UMD_INIT: Allocated kernel persona with ID: 199, Type: 6, Name: 8B103C4E-7771-4670-8BA8-69B090085B72, UID: 4294967295
+UMD_INIT: userToBoot is 501
+UMD_INIT: Not in Enhanced APFS Mode..
+UMD_INIT: Loading foreground user 501...
+UMD_INIT: Regular mode Setup for user:501: Num Sessions:1, CurrentsessionID:-1
+UMD_INIT: Set Foreground ID + multiuser in commpage successfully
+UMD_INIT: Local enrolled User, Mounting the home dir..
+UMD_INIT: Skipping the registration of the exclaves writable storage
+UMD_INIT: Failed to retrieve info for kernel persona ID 200: kpersona_info(200) failed: [3: No such process]
+UMD_INIT: PersonaID:200 not loaded, loading..
+UMD_INIT: Allocated kernel persona with ID: 200, Type: 6, Name: 6ADCCA58-42DB-49A0-BE18-C80F0666B33F, UID: 501
+UMD_INIT: Failed to retrieve info for kernel persona ID 100: kpersona_info(100) failed: [3: No such process]
+UMD_INIT: PersonaID:100 not loaded, loading..
+UMD_INIT: Allocated kernel persona with ID: 100, Type: 4, Name: E1666F6E-6DB3-480C-9A13-B55E5AE9D2C5, UID: 501
+UMD_INIT: Failed to retrieve info for kernel persona ID 1000: kpersona_info(1000) failed: [3: No such process]
+UMD_INIT: PersonaID:1000 not loaded, loading..
+UMD_INIT: Allocated kernel persona with ID: 1000, Type: 5, Name: 33F9977B-F9A1-465C-A23F-71BB8BEB6068, UID: 501
+UMD_INIT: setup kernel personas
+UMD_INIT: DONE EARLYBOOT SETUP
+****** DONE EARLYBOOT SETUP ****
+****** DONE UMD_INIT ****
+com.apple.xpc.launchd|1969-12-31 16:01:10.621921 (dirs_cleaner) <Notice>: Doing boot task
+Couldn't build index for com.apple.dirs_cleaner: Not eligible for acceleration
+Couldn't build index for com.apple.init_featureflags: Not eligible for acceleration
+[System Event] [921515691] [INFO] [Subsystem: launchd] [Event: exclaves-boot] Doing boot task
+[System Event] [922964836] [INFO] [Subsystem: launchd] [Event: fsck] Doing boot task
+[System Event] [923324967] [INFO] [Subsystem: launchd] [Event: mount-phase-1] Doing boot task
+[System Event] [924183764] [INFO] [Subsystem: launchd] [Event: data-protection] Doing boot task
+[System Event] [924483980] [INFO] [Subsystem: launchd] [Event: finish-obliteration] Doing boot task
+[System Event] [924709115] [INFO] [Subsystem: launchd] [Event: detect-installed-roots] Doing boot task
+[System Event] [924936848] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+[System Event] [925160627] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot task
+[System Event] [925384839] [INFO] [Subsystem: launchd] [Event: restore-datapartition] optional boot task not present
+[System Event] [925612712] [INFO] [Subsystem: launchd] [Event: mount-phase-2] Doing boot task
+[System Event] [925834616] [INFO] [Subsystem: launchd] [Event: init-with-data-volume] Doing boot task
+[System Event] [926057824] [INFO] [Subsystem: launchd] [Event: fixup-mobile-tmp] Doing boot task
+[System Event] [926279439] [INFO] [Subsystem: launchd] [Event: fixup-mobile-tmp] /private/var/mobile/tmp already exists, skipping
+[System Event] [926511459] [INFO] [Subsystem: launchd] [Event: fixup-mobile-tmp] Finished boot task
+[System Event] [926812788] [INFO] [Subsystem: launchd] [Event: MSUEarlyBootTask] Doing boot task
+[System Event] [927191632] [INFO] [Subsystem: launchd] [Event: fips] Doing boot task
+[System Event] [927355043] [INFO] [Subsystem: launchd] [Event: keybag] Doing boot task
+[System Event] [927518432] [INFO] [Subsystem: launchd] [Event: usermanagerd] Doing boot task
+[System Event] [928006752] [INFO] [Subsystem: launchd] [Event: dirs_cleaner] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:10.696615 <Notice>: launchd logging initialized. name: com.apple.xpc.launchd pid: 1
+com.apple.xpc.launchd|1969-12-31 16:01:10.696627 (xpcroleaccountd) <Notice>: Doing boot task
+[System Event] [928678959] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:10.751934 (init_featureflags) <Notice>: Doing boot task
+[System Event] [929127272] [INFO] [Subsystem: launchd] [Event: init_featureflags] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:11.993510 (auearlyboot) <Notice>: Doing boot task
+auearlyboot: -[FudEarlyBoot doFUDEarlyBoot:](): Starting Early Boot
+[System Event] [937360771] [INFO] [Subsystem: launchd] [Event: auearlyboot] Doing boot task
+auearlyboot: -[AppleFirmwareUpdateController getEarlyBootListInternal:]: Pending critical earlyBoot entries (
+)
+auearlyboot: No Early Boot Accessories
+auearlyboot: -[FudEarlyBoot calculateTimeTakenForEarlyBootEntries] Time Taken to wait for critical earlyBoot entries: 0.000000 sec
+auearlyboot: -[FudEarlyBoot doFUDEarlyBoot:](): End Early Boot
+auearlyboot: Exitng Early Boot
+com.apple.xpc.launchd|1969-12-31 16:01:12.170863 (tzinit) <Notice>: Doing boot task
+Couldn't build index for com.apple.tzinit: Not eligible for acceleration
+tzinit: Unable to locate data; resetting to system partition: No such file or directory
+[System Event] [939271439] [INFO] [Subsystem: launchd] [Event: tzinit] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:12.251323 (finish-restore) <Notice>: Doing boot task
+[HAKIOS-XNU] exit pid=20 sysstatuscheck rv=0x100 reason=0/0x0
+[System Event] [941335612] [INFO] [Subsystem: launchd] [Event: finish-restore] Doing boot task
+Couldn't build index for com.apple.prng_seedctl: Not eligible for acceleration
+kern.prng.user_reseed_count: (-1) (2) No such file or directory
+failed to load virtual random: (-147) (-536870212)
+[HAKIOS-XNU] exit pid=21 prng_seedctl rv=0xc00 reason=0/0x0
+com.apple.xpc.launchd|1969-12-31 16:01:12.280225 (finish-demo-restore) <Notice>: Doing boot task
+[System Event] [942971408] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:12.356381 (sysstatuscheck) <Notice>: Doing boot task
+[System Event] [944363520] [INFO] [Subsystem: launchd] [Event: sysstatuscheck] Doing boot 0 Found valid port: 7683 Valid: 1
+1 Found valid port: 0 Valid: 0
+2 Found valid port: 0 Valid: 0
+Using default cache paths
+Code: /System/Library/xpc/launchd.plist Sig: /System/Library/xpc/launchd.plist.sig
+task
+com.apple.xpc.launchd|1969-12-31 16:01:12.410121 (prng_seedctl) <Notice>: Doing boot task
+[System Event] [945009307] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Doing boot task
+static IOReturn AppleMobileFileIntegrityUserClient::isCdhashInTrustCache(OSObject *, void *, IOExternalMethodArguments *): Process 22 is checking if a cdhash is in the trust cache
+static IOReturn AppleMobileFileIntegrityUserClient::isCdhashInTrustCache(OSObject *, void *, IOExternalMethodArguments *): Returning IOReturn 0x0 to process 22
+cdhash: {length = 20, bytes = 0x1dceadc254af12d78ea5ac8e8c6458dfdae5470e} is trusted
+Attached signature to file, checking ...
+com.apple.xpc.launchd|1969-12-31 16:01:12.481895 (launchd_cache_loader) <Notice>: Doing boot task
+[System Event] [945941040] [INFO] [Subsystem: launchd] [Event: launchd_cache_loader] Doing boot task
+Trying to send bytes to launchd: 7683 4096
+Sending validated cache to launchd
+Cache sent to launchd successfully
+com.apple.xpc.launchd|1969-12-31 16:01:12.819930 (workload-properties-init) <Notice>: Doing boot task
+Couldn't build index for com.apple.init_exclavekit: Not eligible for acceleration
+[System Event] [948558532] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:12.820087 (init-exclavekit) <Notice>: Doing boot task
+[System Event] [952995687] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Doing boot task
+com.apple.xpc.launchd|1969-12-31 16:01:13.205651 (boot) <Notice>: Early boot complete. Continuing system boot.
+[System Event] [958331680] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+[HAKIOS-XNU] idle: wfi=743 idle=4% irq=70408 pulse=50
+Couldn't build index for com.apple.distnoted: Not eligible for acceleration
+amfid[47] triggered unnest of range 0x1efa00000->0x1efc00000 of DYLD shared region in VM map 0x4528e37b823c6ef3. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+amfid[47] triggered unnest of range 0x1efc00000->0x1f5000000 of DYLD shared region in VM map 0x4528e37b823c6ef3. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+K-ufs9: status t=50s transport=ok cmds=66914 io_errors=0 last=none/0x0 irqs=66914 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=119 errors=0
+int _check_cdhash_in_trustcache(struct proc *, user_addr_t): Only allowed processes can check the trustcache
+(last line repeated 4 times)
+process driverkitd [66] crossed memory high watermark (6 MB); EXC_RESOURCE 
+int _check_cdhash_in_trustcache(struct proc *, user_addr_t): Only allowed processes can check the trustcache
+(last line repeated 8 times)
+KextLog: driverkitd is not active
+[HAKIOS-XNU] idle: wfi=743 idle=3% irq=88673 pulse=60
+KextLog: Loading FileSet KC(s)
+KextLog: driverkitd is active
+process driverkitd [66] crossed memory high watermark (6 MB); EXC_RESOURCE 
+[HAKIOS-XNU] exit pid=66 driverkitd rv=0x9 reason=1/0x7
+[System Event] [1151049755] [INFO] [Subsystem: process] [Event: process exit] pid: 66 -- process name: driverkitd -- exit reason namespace: 1 -- subcode: 0x7 -- description:
+[System Event] [1151214687] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 66 (driverkitd): sending exception 10 (0x9000000 0x0)
+K-ufs9: status t=60s transport=ok cmds=84803 io_errors=0 last=none/0x0 irqs=84802 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=168 errors=0
+MobileGestaltHel[95] triggered unnest of range 0x1efa00000->0x1efc00000 of DYLD shared region in VM map 0x4528e37b824885d3. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+MobileGestaltHel[95] triggered unnest of range 0x1efc00000->0x1f5000000 of DYLD shared region in VM map 0x4528e37b824885d3. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+static IOReturn IOMobileFramebufferUserClient::s_map_display_type(IOMobileFramebufferUserClient *, void *, IOExternalMethodArguments *) UserClient display type is 0 
+[HAKIOS-XNU] idle: wfi=743 idle=2% irq=134097 pulse=70
+K-ufs9: status t=70s transport=ok cmds=129946 io_errors=0 last=none/0x0 irqs=129946 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=261 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=2% irq=186784 pulse=80
+K-ufs9: status t=80s transport=ok cmds=180116 io_errors=0 last=none/0x0 irqs=180115 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=343 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=2% irq=242525 pulse=90
+K-ufs9: status t=90s transport=ok cmds=234599 io_errors=0 last=none/0x0 irqs=234597 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=374 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=2% irq=294879 pulse=100
+request_power_change second_external 0 powerstate1 fdisplaytype 0
+[HAKIOS-XNU] exit pid=75 AppleCredentialManagerDaemon rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=68 sleepd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=50 mobiletimerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=45 keybagd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=47 amfid rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=78 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=108 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=71 lockdownd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=88 usermanagerd rv=0x9 reason=1/0x4
+K-ufs9: status t=100s transport=ok cmds=283844 io_errors=0 last=none/0x0 irqs=283840 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1047 errors=0
+[HAKIOS-XNU] EL0 abort pid=71 lockdownd pc=0x1b2bc01b4 lr=0x1b2bc01ec sp=0x16f45fdf0 x0=0xffffffffffffffde x1=0x1b2c38029 x2=0x13 esr=0x92000007 far=0x24414842c slide=0x9798000
+[System Event] [1694774552] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 71 (lockdownd): sending exception 1 (0x1 0x24414842c)
+[HAKIOS-XNU] screen: the GOP framebuffer is handed to the iOS display (screen log stops; ring log continues)
+IOMFB: default_fb_surface: No Default FB Surface found. Return error
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=355092 pulse=110
+[HAKIOS-XNU] exit pid=48 DumpPanic rv=0x9 reason=1/0x4
+K-ufs9: status t=110s transport=ok cmds=342622 io_errors=0 last=none/0x0 irqs=342618 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1100 errors=0
+[HAKIOS-XNU] exit pid=90 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=102 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=102 biomesyncd pc=0x19e904cc8 lr=0x198d4dc9c sp=0x16ef49ed0 x0=0x133d1f3f0 x1=0x198d4dc84 x2=0x30000 esr=0x82000007 far=0x19e904cc8 slide=0x9798000
+[System Event] [1914894011] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 102 (biomesyncd): sending exception 1 (0x1 0x19e904cc8)
+[HAKIOS-XNU] exit pid=115 iconservicesagent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=105 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=415989 pulse=120
+K-ufs9: status t=120s transport=ok cmds=400700 io_errors=0 last=none/0x0 irqs=400696 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1160 errors=0
+static IOReturn AppleMobileFileIntegrityUserClient::isCdhashInTrustCache(OSObject *, void *, IOExternalMethodArguments *): Process 101 is checking if a cdhash is in the trust cache
+static IOReturn AppleMobileFileIntegrityUserClient::isCdhashInTrustCache(OSObject *, void *, IOExternalMethodArguments *): Returning IOReturn 0x0 to process 101
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=475077 pulse=130
+K-ufs9: status t=130s transport=ok cmds=457520 io_errors=0 last=none/0x0 irqs=457516 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1163 errors=0
+[HAKIOS-XNU] exit pid=103 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=98 ACCHWComponentAuthService rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=113 usernotificationsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=116 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=56 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=109 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=104 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=98 ACCHWComponentAuthServi pc=0x1b2bdbe20 lr=0x1b2bdbc14 sp=0x16eb2df90 x0=0x10175a060 x1=0x232ae8000 x2=0x300 esr=0x92000007 far=0x1897c4000 slide=0x9798000
+[System Event] [2120541427] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 98 (ACCHWComponentAu): sending exception 1 (0x1 0x1897c4000)
+[HAKIOS-XNU] exit pid=69 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=535474 pulse=140
+[HAKIOS-XNU] exit pid=81 bluetoothd rv=0x9 reason=1/0x4
+K-ufs9: status t=140s transport=ok cmds=514786 io_errors=0 last=none/0x0 irqs=514782 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1195 errors=0
+[HAKIOS-XNU] exit pid=29 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=59 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=594339 pulse=150
+K-ufs9: status t=150s transport=ok cmds=571248 io_errors=0 last=none/0x0 irqs=571245 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1195 errors=0
+text-fixup: BTAudioHALPlugin+0x38bec (8 bytes) applied
+[HAKIOS-XNU] exit pid=64 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=656908 pulse=160
+K-ufs9: status t=160s transport=ok cmds=631177 io_errors=0 last=none/0x0 irqs=631173 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1195 errors=0
+[HAKIOS-XNU] exit pid=40 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=717018 pulse=170
+K-ufs9: status t=170s transport=ok cmds=689151 io_errors=0 last=none/0x0 irqs=689148 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1196 errors=0
+[HAKIOS-XNU] exit pid=91 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=89 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=92 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=62 locationd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=777190 pulse=180
+K-ufs9: status t=180s transport=ok cmds=746103 io_errors=0 last=none/0x0 irqs=746098 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1221 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=1% irq=837854 pulse=190
+K-ufs9: status t=190s transport=ok cmds=805165 io_errors=0 last=none/0x0 irqs=805160 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1263 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=902320 pulse=200
+K-ufs9: status t=200s transport=ok cmds=867304 io_errors=0 last=none/0x0 irqs=867298 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1273 errors=0
+[HAKIOS-XNU] exit pid=119 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=121 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=123 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=122 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=140 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=141 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=139 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=142 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=126 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=144 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=146 logd_helper rv=0x9 reason=1/0x4
+decmpfs.c:1894:decmpfs_read_compressed: <private>: cluster_copy_upl_data err 14
+decmpfs.c:1922:decmpfs_read_compressed: <private>: err 14
+[HAKIOS-XNU] exit pid=124 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=125 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=60 sharingd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=138 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=963839 pulse=210
+[HAKIOS-XNU] exit pid=147 logd_helper rv=0x9 reason=1/0x4
+K-ufs9: status t=210s transport=ok cmds=925394 io_errors=0 last=none/0x0 irqs=925388 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1286 errors=0
+[HAKIOS-XNU] exit pid=143 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=145 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=151 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=137 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=153 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=152 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=148 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=149 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=132 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=154 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1023419 pulse=220
+[HAKIOS-XNU] exit pid=114 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=53 nfcd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=155 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=63 imagent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=54 identityservicesd rv=0x9 reason=1/0x4
+K-ufs9: status t=220s transport=ok cmds=982218 io_errors=0 last=none/0x0 irqs=982213 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1297 errors=0
+[HAKIOS-XNU] exit pid=162 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=101 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=167 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=160 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=157 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=156 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=99 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=99 audiomxd pc=0x1ac7d1324 lr=0x198d4ecc0 sp=0x16fc87790 x0=0x121d60b20 x1=0x1ac7d1324 x2=0x1010008 esr=0x82000007 far=0x1ac7d1324 slide=0x9798000
+[System Event] [3323578252] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 99 (audiomxd): sending exception 1 (0x1 0x1ac7d1324)
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1082654 pulse=230
+[HAKIOS-XNU] exit pid=170 usermanagerd rv=0x9 reason=1/0x4
+K-ufs9: status t=230s transport=ok cmds=1038200 io_errors=0 last=none/0x0 irqs=1038194 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1424 errors=0
+[HAKIOS-XNU] exit pid=169 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=117 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=165 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1143311 pulse=240
+[HAKIOS-XNU] exit pid=172 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=127 bluetoothd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=107 apsd rv=0x9 reason=1/0x4
+K-ufs9: status t=240s transport=ok cmds=1097483 io_errors=0 last=none/0x0 irqs=1097476 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1427 errors=0
+[HAKIOS-XNU] EL0 abort pid=107 apsd pc=0x1d42080a4 lr=0x1d41eeabc sp=0x16fcf15a0 x0=0x100932950 x1=0x1ffe0000005006 x2=0x4 esr=0x82000007 far=0x1d42080a4 slide=0x9798000
+[System Event] [3541160675] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 107 (apsd): sending exception 1 (0x1 0x1d42080a4)
+[HAKIOS-XNU] EL0 abort pid=107 apsd pc=0x1a2898dc0 lr=0x19e906e94 sp=0x16fc6bd20 x0=0x10090c1c0 x1=0x18c389346 x2=0x0 esr=0x82000007 far=0x1a2898dc0 slide=0x9798000
+[System Event] [3546165671] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 107 (apsd): sending exception 1 (0x1 0x1a2898dc0)
+[HAKIOS-XNU] EL0 abort pid=107 apsd pc=0x1a99a5eb0 lr=0x1a99a5c00 sp=0x16fd77500 x0=0x16fd77541 x1=0x16 x2=0x3e03 esr=0x92000007 far=0x1a9a074ab slide=0x9798000
+[System Event] [3554833936] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 107 (apsd): sending exception 1 (0x1 0x1a9a074ab)
+[HAKIOS-XNU] EL0 abort pid=107 apsd pc=0x1916d9790 lr=0x1e6dbaaec sp=0x16fe83f20 x0=0x101021a00 x1=0x4603 x2=0x4603 esr=0x82000007 far=0x1916d9790 slide=0x9798000
+[System Event] [3559609248] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 107 (apsd): sending exception 1 (0x1 0x1916d9790)
+[HAKIOS-XNU] exit pid=179 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=112 calaccessd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=118 iconservicesagent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=111 findmydeviced rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=67 dasd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=131 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1204652 pulse=250
+[HAKIOS-XNU] EL0 abort pid=131 powerd pc=0x100f9c6dc lr=0x198d4dc9c sp=0x16f2a48a0 x0=0x1010066a0 x1=0x198d4dc84 x2=0x30002 esr=0x82000007 far=0x100f9c6dc slide=0x9798000
+[System Event] [3622428971] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 131 (powerd): sending exception 1 (0x1 0x100f9c6dc)
+[HAKIOS-XNU] exit pid=130 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=130 containermanagerd pc=0x1d837fc08 lr=0x1d8399d14 sp=0x16f7d8ab0 x0=0x100d19d80 x1=0x18bf21396 x2=0x2c03 esr=0x82000007 far=0x1d837fc08 slide=0x9798000
+[System Event] [3627730679] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 130 (containermanager): sending exception 1 (0x1 0x1d837fc08)
+[HAKIOS-XNU] exit pid=128 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=129 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=166 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=168 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=166 securityd pc=0x1b2bd2eb8 lr=0x1b2bd2ea0 sp=0x16fd5f410 x0=0x1f9edd x1=0x100813b20 x2=0x29e5da esr=0x92000007 far=0x18fd32e2c slide=0x9798000
+[System Event] [3631457064] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 166 (securityd): sending exception 1 (0x1 0x18fd32e2c)
+[HAKIOS-XNU] EL0 abort pid=131 powerd pc=0x1db96963c lr=0x1e6e0cee8 sp=0x16f1126c0 x0=0x10dd314e0 x1=0x1f4704820 x2=0x0 esr=0x82000007 far=0x1db96963c slide=0x9798000
+[System Event] [3636615879] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 131 (powerd): sending exception 1 (0x1 0x1db96963c)
+[HAKIOS-XNU] EL0 abort pid=131 powerd pc=0x100fd7d24 lr=0x198d4dc9c sp=0x16f08c8a0 x0=0x101007b60 x1=0x198d4dc84 x2=0x30002 esr=0x82000007 far=0x100fd7d24 slide=0x9798000
+[System Event] [3636621695] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 131 (powerd): sending exception 1 (0x1 0x100fd7d24)
+K-ufs9: status t=250s transport=ok cmds=1153994 io_errors=0 last=none/0x0 irqs=1153987 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1454 errors=0
+[HAKIOS-XNU] EL0 abort pid=131 powerd pc=0x1d4f23948 lr=0x198d34ce0 sp=0x16f21ef90 x0=0x198d6c8d0 x1=0x0 x2=0x0 esr=0x82000007 far=0x1d4f23948 slide=0x9798000
+[System Event] [3663227687] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 131 (powerd): sending exception 1 (0x1 0x1d4f23948)
+[HAKIOS-XNU] EL0 abort pid=131 powerd pc=0x1906915cc lr=0x1906915cc sp=0x16f1981b0 x0=0x1 x1=0x18b5bb342 x2=0x1916221b8 esr=0x82000007 far=0x1906915cc slide=0x9798000
+[System Event] [3667847491] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 131 (powerd): sending exception 1 (0x1 0x1906915cc)
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1265561 pulse=260
+K-ufs9: status t=260s transport=ok cmds=1214809 io_errors=0 last=none/0x0 irqs=1214802 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1456 errors=0
+[HAKIOS-XNU] exit pid=85 IOMFB_FDR_Loader rv=0x100 reason=0/0x0
+[HAKIOS-XNU] exit pid=158 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=177 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=97 chronod rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=159 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1330558 pulse=270
+K-ufs9: status t=270s transport=ok cmds=1276804 io_errors=0 last=none/0x0 irqs=1276797 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1456 errors=0
+[HAKIOS-XNU] exit pid=163 nfcd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=161 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=134 locationd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=133 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=135 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=200 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=193 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1392059 pulse=280
+[HAKIOS-XNU] exit pid=171 identityservicesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=171 identityservicesd pc=0x1b2bc0bd4 lr=0x1b2bc0338 sp=0x16eb0ff20 x0=0x20fa93000 x1=0x16eb10018 x2=0x16eb0ffb8 esr=0x92000007 far=0x20fa93000 slide=0x9798000
+[System Event] [4027502991] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 171 (identityservices): sending exception 1 (0x1 0x20fa93000)
+[HAKIOS-XNU] EL0 abort pid=193 containermanagerd pc=0x1b2bc750c lr=0x1b2bc74dc sp=0x16f4fee30 x0=0xe1b4b736eac78147 x1=0x10 x2=0xe9dfaf205a26cca5 esr=0x92000007 far=0x18ff8cb64 slide=0x9798000
+[System Event] [4027512028] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 193 (containermanager): sending exception 1 (0x1 0x18ff8cb64)
+K-ufs9: status t=280s transport=ok cmds=1333673 io_errors=0 last=none/0x0 irqs=1333665 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1484 errors=0
+[HAKIOS-XNU] exit pid=150 sharingd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=150 sharingd pc=0x1e6d22114 lr=0x1e6d037f4 sp=0x16edd2c90 x0=0x0 x1=0x0 x2=0x1e6d22114 esr=0x82000007 far=0x1e6d22114 slide=0x9798000
+[System Event] [4048877163] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 150 (sharingd): sending exception 1 (0x1 0x1e6d22114)
+[HAKIOS-XNU] exit pid=207 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1449469 pulse=290
+[HAKIOS-XNU] EL0 abort pid=207 usermanagerd pc=0x198d21ce4 lr=0x198d247b0 sp=0x16f39c760 x0=0x13fd14050 x1=0xd00 x2=0x0 esr=0x92000007 far=0x1f717e684 slide=0x9798000
+[System Event] [4145677636] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 207 (usermanagerd): sending exception 1 (0x1 0x1f717e684)
+K-ufs9: status t=290s transport=ok cmds=1387260 io_errors=0 last=none/0x0 irqs=1387253 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1551 errors=0
+[HAKIOS-XNU] exit pid=183 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=184 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=181 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=197 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=174 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=180 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=176 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=175 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=182 bluetoothd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=182 bluetoothd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f105560 x0=0x101ac1060 x1=0x1ecd57000 x2=0x180 esr=0x92000007 far=0x1ecd57018 slide=0x9798000
+[System Event] [4203942196] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 182 (bluetoothd): sending exception 1 (0x1 0x1ecd57018)
+[HAKIOS-XNU] exit pid=164 imagent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=192 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=194 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=194 powerd pc=0x1e6d04a18 lr=0x189884334 sp=0x16f6a7300 x0=0x19ad0590a x1=0x18aa2943c x2=0x16f6a72f0 esr=0x92000007 far=0x19ad0590a slide=0x9798000
+[System Event] [4263461447] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 194 (powerd): sending exception 1 (0x1 0x19ad0590a)
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1508377 pulse=300
+[HAKIOS-XNU] exit pid=212 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=202 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=189 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=205 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=189 timed pc=0x1b2bd2eb8 lr=0x1b2bd2ea0 sp=0x16f263830 x0=0x5f6a4 x1=0x100fdcb20 x2=0x259cf esr=0x82000007 far=0x1b2bd2eb8 slide=0x9798000
+[System Event] [4288328647] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 189 (timed): sending exception 1 (0x1 0x1b2bd2eb8)
+K-ufs9: status t=300s transport=ok cmds=1442214 io_errors=0 last=none/0x0 irqs=1442207 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1581 errors=0
+[HAKIOS-XNU] EL0 abort pid=205 containermanagerd pc=0x1d83b0a6c lr=0x198d4dc9c sp=0x16f2938a0 x0=0x101120240 x1=0x198d4dc84 x2=0x1030002 esr=0x82000007 far=0x1d83b0a6c slide=0x9798000
+[System Event] [4289606055] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 205 (containermanager): sending exception 1 (0x1 0x1d83b0a6c)
+[HAKIOS-XNU] exit pid=215 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=196 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=196 rapportd pc=0x1b2bdbe20 lr=0x1b2bdbc14 sp=0x16f385d80 x0=0x100ff2060 x1=0x22cb96000 x2=0xc00 esr=0x92000007 far=0x1897c5000 slide=0x9798000
+[System Event] [4317394383] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 196 (rapportd): sending exception 1 (0x1 0x1897c5000)
+[HAKIOS-XNU] exit pid=191 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=188 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=198 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=173 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=203 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=190 findmydeviced rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=187 dasd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=195 nfcd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=201 locationd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=208 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=204 identityservicesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=221 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=190 findmydeviced pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f01c610 x0=0x101548060 x1=0x220a9e000 x2=0x300 esr=0x92000007 far=0x220a9e018 slide=0x9798000
+[System Event] [4330777463] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 190 (findmydeviced): sending exception 1 (0x1 0x220a9e018)
+tx_flush:1338: disk1 xid 64 tx stats: # 20 owait 0 0us finish 20 bar2 20 f 8 enter 69 fq 15 27 250us close 0us prep 424us flush 3544us
+[HAKIOS-XNU] exit pid=222 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1564971 pulse=310
+[HAKIOS-XNU] exit pid=239 usermanagerd rv=0x9 reason=1/0x4
+K-ufs9: status t=310s transport=ok cmds=1496595 io_errors=0 last=none/0x0 irqs=1496588 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1648 errors=0
+[HAKIOS-XNU] exit pid=210 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=218 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=217 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=238 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=234 identityservicesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=232 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=232 containermanagerd pc=0x198d70858 lr=0x198d707b0 sp=0x16f632f10 x0=0x1 x1=0x1703 x2=0x1703 esr=0x92000007 far=0x1e6e3785e slide=0x9798000
+[System Event] [4459949320] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 232 (containermanager): sending exception 1 (0x1 0x1e6e3785e)
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1623337 pulse=320
+[HAKIOS-XNU] exit pid=247 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=247 usermanagerd pc=0x1e63809d4 lr=0x10122a1f8 sp=0x16ec28a10 x0=0x101284b3f x1=0x1 x2=0x18 esr=0x82000007 far=0x1e63809d4 slide=0x9798000
+K-ufs9: status t=320s transport=ok cmds=1551773 io_errors=0 last=none/0x0 irqs=1551766 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1738 errors=0
+[System Event] [4547043615] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 247 (usermanagerd): sending exception 1 (0x1 0x1e63809d4)
+[HAKIOS-XNU] exit pid=214 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=244 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=244 containermanagerd_syste pc=0x1d83b04a0 lr=0x1d83b04a0 sp=0x16efdc730 x0=0x0 x1=0x18c1e732c x2=0x16efdc7e0 esr=0x82000007 far=0x1d83b04a0 slide=0x9798000
+[System Event] [4563619139] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 244 (containermanager): sending exception 1 (0x1 0x1d83b04a0)
+[HAKIOS-XNU] exit pid=231 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=213 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=224 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=211 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=242 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=219 bluetoothd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=226 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=206 sharingd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=237 nfcd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=235 dasd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=230 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=246 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=243 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1687057 pulse=330
+K-ufs9: status t=330s transport=ok cmds=1613223 io_errors=0 last=none/0x0 irqs=1613216 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1762 errors=0
+[HAKIOS-XNU] exit pid=228 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=236 findmydeviced rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=199 chronod rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=225 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=223 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=227 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=220 imagent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=262 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=261 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=44 remoted rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=263 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=241 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=254 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1744368 pulse=340
+[HAKIOS-XNU] exit pid=255 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=257 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=264 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=257 triald pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16fb9c840 x0=0x1006b4060 x1=0x22cd3d000 x2=0x1800 esr=0x92000007 far=0x22cd3d018 slide=0x9798000
+[System Event] [4801406728] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 257 (triald): sending exception 1 (0x1 0x22cd3d018)
+K-ufs9: status t=340s transport=ok cmds=1668307 io_errors=0 last=none/0x0 irqs=1668300 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1827 errors=0
+[HAKIOS-XNU] exit pid=275 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=256 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=258 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=259 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=277 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=256 contextstored pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16ee1b670 x0=0x10143d060 x1=0x1bfdb7000 x2=0x1800 esr=0x92000007 far=0x1bfdb7018 slide=0x9798000
+[System Event] [4826205732] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 256 (contextstored): sending exception 1 (0x1 0x1bfdb7018)
+[HAKIOS-XNU] exit pid=240 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=229 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=245 identityservicesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=280 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=282 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=283 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=284 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=285 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=286 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=287 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=288 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=289 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=260 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=290 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=291 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=292 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=293 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=250 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=270 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=250 rapportd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f74dd80 x0=0x100c2a060 x1=0x1e9571000 x2=0xc00 esr=0x92000007 far=0x1e9571018 slide=0x9798000
+[System Event] [4837699684] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 250 (rapportd): sending exception 1 (0x1 0x1e9571018)
+[HAKIOS-XNU] exit pid=266 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=265 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=260 ReportMemoryException pc=0x1b2bd2e80 lr=0x1b2bd2dc4 sp=0x16ed464b0 x0=0x245366c90 x1=0x14250 x2=0xdfe2 esr=0x92000007 far=0x245366c90 slide=0x9798000
+[System Event] [4844334907] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 260 (ReportMemoryExce): sending exception 1 (0x1 0x245366c90)
+[HAKIOS-XNU] exit pid=294 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=276 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=299 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=268 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=295 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=299 PowerUIAgent pc=0x1b2bdbf50 lr=0x1b2bdbf24 sp=0x16eace180 x0=0x101782e80 x1=0x1800 x2=0x10 esr=0x92000047 far=0x101783010 slide=0x9798000
+[System Event] [4855002112] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 299 (PowerUIAgent): sending exception 1 (0x1 0x101783010)
+[HAKIOS-XNU] exit pid=302 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=271 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=281 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=296 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=297 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=304 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=269 remoted rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=307 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=305 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=303 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=298 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=279 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=308 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1798100 pulse=350
+[HAKIOS-XNU] exit pid=300 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=306 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=278 identityservicesd rv=0x9 reason=1/0x4
+K-ufs9: status t=350s transport=ok cmds=1719685 io_errors=0 last=none/0x0 irqs=1719677 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1848 errors=0
+[HAKIOS-XNU] exit pid=311 remoted rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=315 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=318 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=273 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=310 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=309 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=313 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=314 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=312 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=317 identityservicesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=319 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=317 identityservicesd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16ed5d8b0 x0=0x101de3060 x1=0x1dd1f7000 x2=0x300 esr=0x92000007 far=0x1dd1f7018 slide=0x9798000
+[System Event] [5007178851] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 317 (identityservices): sending exception 1 (0x1 0x1dd1f7018)
+[HAKIOS-XNU] exit pid=331 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=309 mediaserverd pc=0x189884cbc lr=0x189884a18 sp=0x16f7d5b10 x0=0x1ae072e50 x1=0x18b521dac x2=0x1acab13c1 esr=0x92000007 far=0x1ae072e50 slide=0x9798000
+[System Event] [5015916307] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 309 (mediaserverd): sending exception 1 (0x1 0x1ae072e50)
+[HAKIOS-XNU] EL0 abort pid=313 securityd pc=0x1b2bd2eb8 lr=0x1b2bd2ea0 sp=0x16ee7f410 x0=0x2feeb x1=0x1016f3b20 x2=0x2b0f9e esr=0x92000007 far=0x18f60ae64 slide=0x9798000
+[System Event] [5015927503] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 313 (securityd): sending exception 1 (0x1 0x18f60ae64)
+[HAKIOS-XNU] exit pid=332 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=321 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=314 audiomxd pc=0x189884cbc lr=0x189884a18 sp=0x16ec0fc50 x0=0x1ae072e50 x1=0x18b521dac x2=0x1acab13c1 esr=0x92000007 far=0x1ae072e50 slide=0x9798000
+[System Event] [5030482104] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 314 (audiomxd): sending exception 1 (0x1 0x1ae072e50)
+[HAKIOS-XNU] exit pid=329 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=330 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=325 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=337 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=329 triald pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f4d7840 x0=0x100d79060 x1=0x1a9c13000 x2=0x1800 esr=0x92000007 far=0x1a9c13018 slide=0x9798000
+[System Event] [5050094448] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 329 (triald): sending exception 1 (0x1 0x1a9c13018)
+[HAKIOS-XNU] exit pid=336 containermanagerd_system rv=0x9 reason=1/0x4
+decmpfs.c:1894:decmpfs_read_compressed: <private>: cluster_copy_upl_data err 14
+decmpfs.c:1922:decmpfs_read_compressed: <private>: err 14
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1854768 pulse=360
+[HAKIOS-XNU] EL0 abort pid=330 biomesyncd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f563970 x0=0x100d60060 x1=0x1dc793000 x2=0x1800 esr=0x92000007 far=0x1dc793018 slide=0x9798000
+[HAKIOS-XNU] exit pid=322 coreduetd rv=0x9 reason=1/0x4
+[System Event] [5058718047] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 330 (biomesyncd): sending exception 1 (0x1 0x1dc793018)
+[HAKIOS-XNU] EL0 abort pid=322 coreduetd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f4f5530 x0=0x100d9b060 x1=0x1e9597000 x2=0xc00 esr=0x92000007 far=0x1e9597018 slide=0x9798000
+[System Event] [5058741071] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 322 (coreduetd): sending exception 1 (0x1 0x1e9597018)
+[HAKIOS-XNU] exit pid=323 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=324 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=326 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=333 timed rv=0x9 reason=1/0x4
+K-ufs9: status t=360s transport=ok cmds=1774475 io_errors=0 last=none/0x0 irqs=1774468 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1858 errors=0
+[HAKIOS-XNU] exit pid=335 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=334 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=328 ReportMemoryException rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=340 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=328 ReportMemoryException pc=0x1b2bd2eb8 lr=0x1b2bd2ea0 sp=0x16ef374b0 x0=0x7e2fa x1=0x1012e8b20 x2=0xe2fe esr=0x92000007 far=0x18f743ea0 slide=0x9798000
+[System Event] [5124146780] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 328 (ReportMemoryExce): sending exception 1 (0x1 0x18f743ea0)
+[HAKIOS-XNU] exit pid=327 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=339 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=338 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=301 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=351 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=344 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=301 usermanagerd pc=0x198d70858 lr=0x198d707b0 sp=0x16efb9ea0 x0=0x1 x1=0x2903 x2=0x2903 esr=0x92000007 far=0x1e6e3785e slide=0x9798000
+[System Event] [5134513907] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 301 (usermanagerd): sending exception 1 (0x1 0x1e6e3785e)
+[HAKIOS-XNU] exit pid=267 chronod rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=320 remoted rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=26 SpringBoard rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=339 audiomxd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16f64f040 x0=0x100c12060 x1=0x1bfdb7000 x2=0x600 esr=0x92000007 far=0x1bfdb7018 slide=0x9798000
+[System Event] [5143218123] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 339 (audiomxd): sending exception 1 (0x1 0x1bfdb7018)
+[HAKIOS-XNU] EL0 abort pid=320 remoted pc=0x1b2bcaec8 lr=0x1b2bcae94 sp=0x16f8b6c60 x0=0x189798000 x1=0x2b0 x2=0x16f8b6c68 esr=0x92000007 far=0x18979d878 slide=0x9798000
+[System Event] [5143226380] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 320 (remoted): sending exception 1 (0x1 0x18979d878)
+[HAKIOS-XNU] EL0 abort pid=338 securityd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16fbca590 x0=0x1009e6060 x1=0x1ef429000 x2=0x180 esr=0x92000007 far=0x1ef429018 slide=0x9798000
+[System Event] [5143233299] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 338 (securityd): sending exception 1 (0x1 0x1ef429018)
+[HAKIOS-XNU] EL0 abort pid=327 rapportd pc=0x1b2bdbdf0 lr=0x1b2bdbc14 sp=0x16fad2d80 x0=0x1008a5060 x1=0x198dec000 x2=0x180 esr=0x92000007 far=0x198dec018 slide=0x9798000
+[System Event] [5143240083] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 327 (rapportd): sending exception 1 (0x1 0x198dec018)
+[HAKIOS-XNU] exit pid=345 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=357 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=356 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=346 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=341 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=341 timed pc=0x1b2be46b4 lr=0x1b2be4514 sp=0x16f347650 x0=0x245787600 x1=0x100efab20 x2=0x246108620 esr=0x92000007 far=0x245787600 slide=0x9798000
+[System Event] [5167025336] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 341 (timed): sending exception 1 (0x1 0x245787600)
+[HAKIOS-XNU] exit pid=360 SpringBoard rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=57 backboardd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1912380 pulse=370
+[HAKIOS-XNU] EL0 abort pid=57 backboardd pc=0x1a99c5904 lr=0x1a99a5a30 sp=0x16fb40730 x0=0x1 x1=0x39 x2=0x0 esr=0x82000007 far=0x1a99c5904 slide=0x9798000
+[System Event] [5194362692] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 57 (backboardd): sending exception 1 (0x1 0x1a99c5904)
+K-ufs9: status t=370s transport=ok cmds=1828999 io_errors=0 last=none/0x0 irqs=1828991 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=1954 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=1966691 pulse=380
+K-ufs9: status t=380s transport=ok cmds=1882052 io_errors=0 last=none/0x0 irqs=1882045 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2041 errors=0
+static IOReturn IOMobileFramebufferUserClient::s_map_display_type(IOMobileFramebufferUserClient *, void *, IOExternalMethodArguments *) UserClient display type is 0 
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2026346 pulse=390
+K-ufs9: status t=390s transport=ok cmds=1940143 io_errors=0 last=none/0x0 irqs=1940136 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2062 errors=0
+[HAKIOS-XNU] exit pid=364 chronod rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=347 liveactivitiesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=359 usermanagerd rv=0x9 reason=1/0x4
+Couldn't build index for com.apple.aggregated: Not eligible for acceleration
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2085352 pulse=400
+K-ufs9: status t=400s transport=ok cmds=1996587 io_errors=0 last=none/0x0 irqs=1996579 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2080 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2145563 pulse=410
+K-ufs9: status t=410s transport=ok cmds=2054757 io_errors=0 last=none/0x0 irqs=2054750 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2153 errors=0
+request_power_change second_external 0 powerstate1 fdisplaytype 0
+[HAKIOS-XNU] exit pid=352 triald rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=352 triald pc=0x19160d97c lr=0x19160d94c sp=0x16f078640 x0=0x1a9bedc83 x1=0x16f078670 x2=0xb esr=0x92000007 far=0x1a9bedc83 slide=0x9798000
+[System Event] [5833480968] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 352 (triald): sending exception 1 (0x1 0x1a9bedc83)
+[HAKIOS-XNU] exit pid=378 usermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=353 logd_helper rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2204434 pulse=420
+K-ufs9: status t=420s transport=ok cmds=2111480 io_errors=0 last=none/0x0 irqs=2111473 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2183 errors=0
+[HAKIOS-XNU] exit pid=372 ACCHWComponentAuthService rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=373 containermanagerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=72 aggregated rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=32 routined rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=358 biomesyncd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=58 askpermissiond rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=46 familynotificationd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=348 coreduetd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=355 PowerUIAgent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=343 ptpd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=249 bluetoothd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=365 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=354 powerd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=362 rapportd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=363 audiomxd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=349 mediaserverd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=342 identityservicesd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=368 timed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=366 securityd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=367 containermanagerd_system rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=371 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=248 cfprefsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=233 locationd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=252 dasd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=251 sharingd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=253 nfcd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=274 imagent rv=0x9 reason=1/0x4
+IOMFB: default_fb_surface: No Default FB Surface found. Return error
+[HAKIOS-XNU] exit pid=272 findmydeviced rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=35 misd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=30 assistantd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=377 apsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=377 apsd pc=0x19e909234 lr=0x19e909234 sp=0x16ef74dc0 x0=0x1010b0070 x1=0x18bee54ac x2=0x1010b0070 esr=0x82000007 far=0x19e909234 slide=0x9798000
+[System Event] [5896477327] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 377 (apsd): sending exception 1 (0x1 0x19e909234)
+[HAKIOS-XNU] EL0 abort pid=377 apsd pc=0x191627534 lr=0x19162751c sp=0x16ee68140 x0=0x1efcf3578 x1=0x18c5196c6 x2=0x2 esr=0x82000007 far=0x191627534 slide=0x9798000
+[System Event] [5909420252] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 377 (apsd): sending exception 1 (0x1 0x191627534)
+[HAKIOS-XNU] exit pid=33 mediaremoted rv=0x9 reason=1/0x4
+[HAKIOS-XNU] EL0 abort pid=377 apsd pc=0x192b597e0 lr=0x192a87a74 sp=0x16effa870 x0=0x1016227b0 x1=0x198d4dc84 x2=0x1303 esr=0x82000007 far=0x192b597e0 slide=0x9798000
+[System Event] [5915694580] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 377 (apsd): sending exception 1 (0x1 0x192b597e0)
+[HAKIOS-XNU] EL0 abort pid=350 ReportMemoryException pc=0x1d835af08 lr=0x1e6e0cee8 sp=0x16ee76570 x0=0x131d0b270 x1=0x1f47047a0 x2=0x0 esr=0x82000007 far=0x1d835af08 slide=0x9798000
+[System Event] [5915703200] [INFO] [Subsystem: process] [Event: process exit] exception_log_max_pid: pid 350 (ReportMemoryExce): sending exception 1 (0x1 0x1d835af08)
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2235389 pulse=430
+K-ufs9: status t=430s transport=ok cmds=2134020 io_errors=0 last=none/0x0 irqs=2134012 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2215 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2240124 pulse=440
+K-ufs9: status t=440s transport=ok cmds=2136411 io_errors=0 last=none/0x0 irqs=2136404 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2227 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2244635 pulse=450
+K-ufs9: status t=450s transport=ok cmds=2139199 io_errors=0 last=none/0x0 irqs=2139191 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2250 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2249740 pulse=460
+K-ufs9: status t=460s transport=ok cmds=2141872 io_errors=0 last=none/0x0 irqs=2141864 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2275 errors=0
+[HAKIOS-XNU] exit pid=82 amsaccountsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=393 lsd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=361 remoted rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2253767 pulse=470
+K-ufs9: status t=470s transport=ok cmds=2143943 io_errors=0 last=none/0x0 irqs=2143934 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2283 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2257784 pulse=480
+K-ufs9: status t=480s transport=ok cmds=2146097 io_errors=0 last=none/0x0 irqs=2146088 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2286 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2262003 pulse=490
+K-ufs9: status t=490s transport=ok cmds=2148423 io_errors=0 last=none/0x0 irqs=2148414 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2287 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2266195 pulse=500
+K-ufs9: status t=500s transport=ok cmds=2150655 io_errors=0 last=none/0x0 irqs=2150646 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2304 errors=0
+[HAKIOS-XNU] exit pid=65 audioaccessoryd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=28 peopled rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=43 biomed rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2270102 pulse=510
+[HAKIOS-XNU] exit pid=374 contextstored rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=39 tccd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=38 accessoryupdaterd rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=186 iconservicesagent rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=375 chronod rv=0x9 reason=1/0x4
+[HAKIOS-XNU] exit pid=370 SpringBoard rv=0x9 reason=1/0x4
+K-ufs9: status t=510s transport=ok cmds=2152542 io_errors=0 last=none/0x0 irqs=2152533 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2308 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2273601 pulse=520
+K-ufs9: status t=520s transport=ok cmds=2154120 io_errors=0 last=none/0x0 irqs=2154111 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2329 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2278053 pulse=530
+K-ufs9: status t=530s transport=ok cmds=2156518 io_errors=0 last=none/0x0 irqs=2156509 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2329 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2282432 pulse=540
+K-ufs9: status t=540s transport=ok cmds=2158896 io_errors=0 last=none/0x0 irqs=2158887 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2329 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2286573 pulse=550
+K-ufs9: status t=550s transport=ok cmds=2160974 io_errors=0 last=none/0x0 irqs=2160965 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2329 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2290849 pulse=560
+K-ufs9: status t=560s transport=ok cmds=2163204 io_errors=0 last=none/0x0 irqs=2163195 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2329 errors=0
+[HAKIOS-XNU] exit pid=413 SpringBoard rv=0x9 reason=1/0x4
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2294894 pulse=570
+K-ufs9: status t=570s transport=ok cmds=2165149 io_errors=0 last=none/0x0 irqs=2165140 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2329 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2298493 pulse=580
+K-ufs9: status t=580s transport=ok cmds=2166676 io_errors=0 last=none/0x0 irqs=2166667 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2347 errors=0
+[HAKIOS-XNU] idle: wfi=743 idle=0% irq=2301069 pulse=590
+K-ufs9: status t=590s transport=ok cmds=2167449 io_errors=0 last=none/0x0 irqs=2167439 | ram ready=1 failures=0 | store mode=2 state=2 header=0 first=26713975 writes=2349 errors=0
+[HAKIOS-XNU] STOP: observation limit, 600 s after the pulse start (K11); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop armed (hold + 10 s)
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (observation limit, 600 s after the pulse start (K11)); TOPRGU backstop armed

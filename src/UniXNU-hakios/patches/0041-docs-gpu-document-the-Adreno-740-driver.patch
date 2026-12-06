@@ -1,0 +1,2532 @@
+From 5f42b13744e708311c51c6ad30d4c4ae6db65fbf Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Tue, 20 Oct 2026 18:08:54 +0800
+Subject: [PATCH 041/319] docs(gpu): document the Adreno 740 driver
+
+Add the runtime and translation chain, the newest-first change list, the
+current state, and the slow shader compilation and missing precompiled UI
+pack limits. Update the sheng device page and remove private repository
+pointers.
+---
+ docs/.vitepress/config.mts       |    2 +
+ docs/devices/index.md            |    2 +-
+ docs/devices/sheng.md            |   23 +-
+ docs/drivers/native-adreno.md    |  115 ++++
+ docs/drivers/overview.md         |    1 +
+ docs/drivers/xnu-drivers.md      |    5 +-
+ docs/guide/skip-setup.md         |    2 +-
+ docs/zh/devices/index.md         |    2 +-
+ docs/zh/devices/sheng.md         |   23 +-
+ docs/zh/drivers/native-adreno.md |  115 ++++
+ docs/zh/drivers/overview.md      |    1 +
+ docs/zh/drivers/xnu-drivers.md   |    5 +-
+ docs/zh/guide/skip-setup.md      |    2 +-
+ drivers/NativeAdreno/README.md   |  118 ++++
+ drivers/NativeMetal/README.md    | 1074 ++++++++++++++++++++++++++++++
+ kits/AdrenoFirmware/README.md    |   90 +++
+ kits/AdrenoPM4/README.md         |  159 +++++
+ kits/AirNir/README.md            |  278 ++++++++
+ kits/ArmSmmu4K/README.md         |  272 ++++++++
+ 19 files changed, 2279 insertions(+), 10 deletions(-)
+ create mode 100644 docs/drivers/native-adreno.md
+ create mode 100644 docs/zh/drivers/native-adreno.md
+ create mode 100644 drivers/NativeAdreno/README.md
+ create mode 100644 drivers/NativeMetal/README.md
+ create mode 100644 kits/AdrenoFirmware/README.md
+ create mode 100644 kits/AdrenoPM4/README.md
+ create mode 100644 kits/AirNir/README.md
+ create mode 100644 kits/ArmSmmu4K/README.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index c028aae..0d4c2ed 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -103,6 +103,7 @@ export default defineConfig({
+             { text: 'Driver layers', link: '/drivers/overview' },
+             { text: 'UEFI drivers', link: '/drivers/uefi-drivers' },
+             { text: 'XNU drivers', link: '/drivers/xnu-drivers' },
++            { text: 'Adreno 740 driver', link: '/drivers/native-adreno' },
+             { text: 'Kext bundles', link: '/drivers/kexts' },
+             { text: 'Device tree matching', link: '/drivers/device-tree-matching' },
+           ],
+@@ -263,6 +264,7 @@ export default defineConfig({
+                 { text: '驱动分层', link: '/zh/drivers/overview' },
+                 { text: 'UEFI 驱动', link: '/zh/drivers/uefi-drivers' },
+                 { text: 'XNU 驱动', link: '/zh/drivers/xnu-drivers' },
++                { text: 'Adreno 740 驱动', link: '/zh/drivers/native-adreno' },
+                 { text: 'kext 包', link: '/zh/drivers/kexts' },
+                 { text: '设备树匹配', link: '/zh/drivers/device-tree-matching' },
+               ],
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 1fcc404..c9f2357 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -4,7 +4,7 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ | Device | SoC | Support | Device repository | Firmware |
+ | --- | --- | --- | --- | --- |
+-| Xiaomi Pad 6S Pro (sheng) | SM8550 | Display, Touch | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| Xiaomi Pad 6S Pro (sheng) | SM8550 | Display, Touch, GPU (partial) | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index f6b9f0a..d0a10e8 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -147,6 +147,24 @@ The board sets the scratch Data volume UUID:
+ CONFIG_XNU_OWNER_DATA_VOLUME_UUID="18AB5557-DC2D-469B-8758-855E60F5B0DF"
+ ```
+ 
++## GPU
++
++The GPU path is documented in [Adreno 740 driver](/drivers/native-adreno). The board enables it with `sheng-gpu-power=9`, `sheng-gpu-metal=1` and `sheng-gpu-addon=1`.
++
++Runtime chain: Metal, NativeMetal, metal2vulkan (AIR to SPIR-V), Turnip (SPIR-V to NIR to IR3), NativeAdreno, GMU and CP, Adreno 740, GPU blit into scanout, NativeMobileDisplay.
++
++| Step | State |
++| --- | --- |
++| GMU cold start, HFI and power votes | works |
++| GPU context and CP commands | works |
++| Native 4 KiB SMMU context | active |
++| Metal plugin discovery | works |
++| GPU frame copy into scanout | works, pixel-identical |
++| GPU-composited desktop | works, slow |
++| Stable 120 FPS | not achieved |
++
++There is no complete precompiled Adreno UI shader pack. The driver compiles AIR to SPIR-V and IR3 on the device. A cold boot compiles every UI variant it reaches. int-148: 77 pipelines, about 43 s, cache hit 0. int-150: 103 Metal pipelines, 40.1 s total; 94 Vulkan pipelines, 23.3 s. Patch `0004` and the cache export reduce this cost. int-152 improved a lot but is not fixed. Active GPU 4 KiB proof, display vblank and a cold-frame deadline remain open.
++
+ ## Firmware
+ 
+ ```toml
+@@ -268,8 +286,8 @@ The current support table is in the [UniXNU-sheng README](https://github.com/Uni
+ | UniXNU reads the payload volume | works |
+ | XNU and userland | the original iPadOS userland runs from the IPSW; Setup and Hello can be skipped, and SpringBoard, the lock screen, the home screen and Settings are reached |
+ | Touch | accepted by SpringBoard and backboardd |
+-| Desktop rendering | CPU-rendered |
+-| GPU | not enabled |
++| Desktop rendering | GPU-composited through the native Metal plugin; slow on first use |
++| GPU | partial: commands, native 4 KiB SMMU and scanout copy work; shader compilation is slow and no complete precompiled UI pack exists |
+ 
+ The touch driver is documented in [Touch driver example](/devices/sheng-touch-driver).
+ 
+@@ -284,5 +302,6 @@ The touch driver is documented in [Touch driver example](/devices/sheng-touch-dr
+ ## Next steps
+ 
+ - [Porting](/porting/)
++- [Adreno 740 driver](/drivers/native-adreno)
+ - [Touch driver example](/devices/sheng-touch-driver)
+ - [Troubleshooting](/reference/troubleshooting)
+diff --git a/docs/drivers/native-adreno.md b/docs/drivers/native-adreno.md
+new file mode 100644
+index 0000000..ee9b1e4
+--- /dev/null
++++ b/docs/drivers/native-adreno.md
+@@ -0,0 +1,115 @@
++# Adreno 740 driver
++
++sheng drives the Adreno 740 through native XNU services. The stack uses native 4 KiB SMMU translation, GMU firmware, a CP ring, real fences and a GPU copy into the scanout.
++
++## Runtime path
++
++```mermaid
++flowchart LR
++  A[iPadOS app] --> B[QuartzCore and RenderBox]
++  B --> C[NativeMetal plugin]
++  C --> D[metal2vulkan]
++  D --> E[Turnip]
++  E --> F[NIR and IR3]
++  F --> G[Darwin KMD]
++  G --> H[NativeAdreno]
++  H --> I[GMU, CP, SMMU and ring]
++  I --> J[Adreno 740]
++  J --> K[GPU blit to scanout]
++  K --> L[NativeMobileDisplay]
++```
++
++1. NativeMetal publishes a Metal device through the system `MTLAddDevice` path. It owns the Metal objects, encoders, IOSurfaces, events, fences and pipeline archives.
++2. metal2vulkan translates AIR to SPIR-V and supplies pipeline descriptors, binding plans and function constants.
++3. Turnip compiles SPIR-V through NIR to A740 IR3. Its Darwin KMD talks to the NativeAdreno user client.
++4. NativeAdreno owns BOs, GPU addresses, the submission ring, fences and SMMU contexts. The GMU brings the GPU out of reset and applies power votes. The CP executes the IBs.
++5. The plugin blits the finished frame into scanout pages. NativeMobileDisplay offers and retires the swap.
++
++The runtime compiler chain is Metal, AIR, SPIR-V, NIR, IR3. AirNir is an offline direct AIR to NIR to IR3 compiler, not the deployment path. Apple's `applegpu_g9g` slice is Apple GPU code and cannot run on Adreno.
++
++## Components
++
++| Component | Role |
++| --- | --- |
++| `drivers/NativeMetal` | Metal frontend, metal2vulkan, command encoding, IOSurface and scanout client |
++| `drivers/NativeAdreno` | GPU service, GMU/CP startup, user client, BO, VM, ring, submit and fence |
++| `drivers/NativeMobileDisplay` | Swap offer, validation, retirement and scanout hand-off |
++| `kits/AdrenoFirmware` | GMU HFI, startup, power votes and SQE firmware data |
++| `kits/AdrenoPM4` | A740 PM4 state, constants, VPC and rasterizer packets |
++| `kits/ArmSmmu4K` | Native 4 KiB tables, context, streams, live mappings and TLB maintenance |
++| `kits/AirNir` | Offline AIR to NIR to IR3 compiler |
++
++## Recent changes, newest first
++
++| Date | Commit | Change |
++| --- | --- | --- |
++| 2026-10-20 | NativeMetal `7cd766b` | Folds constant-global field loads. Uber fragment SPIR-V drops from 915584 to 11212 bytes; 60 recipes drop from 36.0 s to 6.5 s. 58 of 60 outputs stay byte-identical. |
++| 2026-10-20 | NativeMetal `9a0a771` | Streams the pipeline-cache export into the 256 MiB board-log region. |
++| 2026-10-20 | NativeMetal `9b1e514` | Exports render-server pipeline caches and imports `m2vpack` before the device opens. The export is incremental. |
++| 2026-10-20 | NativeMetal `364701a` | Qualifies the iOS priming cache and the first consumer from a fresh image. |
++| 2026-10-20 | NativeAdreno `0018649` | Moves fence waits outside the connection lock and forwards cache-export pieces through method `0x7100`. |
++| 2026-10-20 | NativeAdreno `12439ae` | Qualifies same-iOS-driver pipeline caching with an offline peer. |
++| 2026-10-20 | NativeAdreno `9a45113` | Indexes cross-class physical aliases before GPU mappings. |
++| 2026-10-20 | ArmSmmu4K `dea5eb6` | Bounds mixed-size physical alias lookups. |
++| 2026-10-20 | UniXNU `c537282` | Applies the translator fold, retries the coherence probe and records int-150 to int-152. |
++| 2026-10-20 | UniXNU `8472a96` | Board log v3, pipeline-cache export through UFS and merged packs in the Data seed. |
++| 2026-10-20 | UniXNU `0d5357d` | Traces internal Turnip compilation. Device startup compiles 18 clear/blit and 2 empty shaders before application pipelines. |
++
++## State
++
++| Step | Result |
++| --- | --- |
++| GMU cold start and HFI | works |
++| GPU context and CP commands | works |
++| Native 4 KiB SMMU context | active |
++| Metal device discovery | works |
++| GPU frame copy into scanout | works, pixel-identical |
++| GPU-composited desktop | works, slow |
++| Stable 120 FPS | not achieved |
++
++Active GPU 4 KiB proof, display vblank, the IOSurface format contract and the first-use shader path remain open.
++
++## Shader compilation
++
++The driver has no precompiled Adreno UI shader pack. It compiles the original UI shaders on the device:
++
++1. `default.metallib` carries AIR plus Apple GPU machine code. The Apple code cannot run on Adreno.
++2. metal2vulkan translates AIR to SPIR-V, then Turnip compiles IR3 at pipeline creation.
++3. A cold boot compiles every UI variant it reaches. int-148: 77 pipelines, about 43 s, cache hit 0. int-150: 103 Metal pipelines, 40.1 s total, 1.40 s max; 94 Vulkan pipelines, 23.3 s.
++4. Apple's precompiled A10X variants cannot be reused. No vendor precompiled Adreno pack exists.
++
++Implemented mitigations:
++
++| Mitigation | Effect |
++| --- | --- |
++| NDEBUG release build | Removes per-pass Mesa assertions and NIR validation. |
++| metal2vulkan patch `0004` | Specializes the QuartzCore uber shaders before Vulkan compilation. |
++| Priming cache | Caches runtime startup entry-point work. |
++| `m2vpack` export and import | Reuses earlier compiled pipeline caches; the export is incremental. |
++| Turnip builtin pack | Embeds clear, blit and empty shader variants; it does not cover UI variants. |
++
++The remaining cost is the first compile of a UI variant that no earlier boot exported. The cache key must include the translator identity before packs are reused. int-152 used patch `0004` without a pipeline pack, so every compile was cold; it was a large improvement, not a fixed result.
++
++## Build
++
++```sh
++python3 scripts/build-turnip-darwin.py --target ios
++python3 scripts/check-turnip-pipeline-cache-host.py
++python3 scripts/check-priming-cache-host.py --output build/priming-cache/run
++python3 scripts/probe-turnip-internal-compiler-host.py --qualification <old> --output <new>
++```
++
++The device repository adds the original-input checks:
++
++```sh
++python3 scripts/build-adreno-compiler-host.py --probe
++python3 scripts/build-turnip-ios-compiler-peer.py
++python3 scripts/check-turnip-ios-compiler-cache.py
++python3 scripts/check-quartzcore-turnip-cache-host.py
++```
++
++## Related
++
++- [Xiaomi Pad 6S Pro (sheng)](/devices/sheng)
++- [XNU drivers](/drivers/xnu-drivers)
++- [Four-kilobyte pages](/xnu/four-k-page-tables)
+diff --git a/docs/drivers/overview.md b/docs/drivers/overview.md
+index ec771e9..5491dd2 100644
+--- a/docs/drivers/overview.md
++++ b/docs/drivers/overview.md
+@@ -64,5 +64,6 @@ A device repository can override any of these directories with its own version.
+ 
+ - [UEFI drivers](/drivers/uefi-drivers)
+ - [XNU drivers](/drivers/xnu-drivers)
++- [Adreno 740 driver](/drivers/native-adreno)
+ - [Kext bundles](/drivers/kexts)
+ - [Device tree matching](/drivers/device-tree-matching)
+diff --git a/docs/drivers/xnu-drivers.md b/docs/drivers/xnu-drivers.md
+index f2b67a6..61e58cc 100644
+--- a/docs/drivers/xnu-drivers.md
++++ b/docs/drivers/xnu-drivers.md
+@@ -243,7 +243,10 @@ A driver that fails `start()` releases its resources and returns `false`.
+ | `ArmCpu` | CPU, GIC and timer |
+ | `NativeUfs` | Storage, SMMU and command queues |
+ | `NativeAES` | Accelerator subclass with original ABI |
+-| `NativeAdreno` | GPU power, firmware, rings and user client |
++| `NativeAdreno` | GPU power, GMU firmware, native 4 KiB SMMU, rings and user client |
++| `NativeMetal` | Metal API frontend and metal2vulkan translation to Turnip |
++
++The Adreno path is documented in [Adreno 740 driver](/drivers/native-adreno).
+ 
+ ## Worked example
+ 
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index 2fb9855..fe3f62c 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -104,7 +104,7 @@ The edited seed is cached by the hash of the original. A different seed produces
+ 3. Boot the image.
+ 4. The log reaches SpringBoard instead of the Setup pages.
+ 
+-The reference implementation is `scripts/seed-data-skip-setup.py` in this repository. The sheng port recorded the first hardware boot with these changes in commit `5eba9f5` of `blu-sharky/sheng-ipados`.
++The reference implementation is `scripts/seed-data-skip-setup.py` in this repository. The sheng port recorded the first hardware boot with these changes.
+ 
+ ## Next steps
+ 
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 34e39cd..c995df3 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -4,7 +4,7 @@
+ 
+ | 设备 | SoC | 支持功能 | 设备仓库 | 固件 |
+ | --- | --- | --- | --- | --- |
+-| 小米平板 6S Pro（sheng） | SM8550 | 显示、触控 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| 小米平板 6S Pro（sheng） | SM8550 | 显示、触控、GPU（部分） | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index 3a6dc39..30ee125 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -147,6 +147,24 @@ CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+ CONFIG_XNU_OWNER_DATA_VOLUME_UUID="18AB5557-DC2D-469B-8758-855E60F5B0DF"
+ ```
+ 
++## GPU
++
++GPU 路径见 [Adreno 740 驱动](/zh/drivers/native-adreno)。板级通过 `sheng-gpu-power=9`、`sheng-gpu-metal=1` 和 `sheng-gpu-addon=1` 启用。
++
++运行时链路：Metal、NativeMetal、metal2vulkan（AIR 到 SPIR-V）、Turnip（SPIR-V 到 NIR 到 IR3）、NativeAdreno、GMU 和 CP、Adreno 740、GPU blit 到 scanout、NativeMobileDisplay。
++
++| 步骤 | 状态 |
++| --- | --- |
++| GMU 冷启动、HFI 和功耗票 | 工作 |
++| GPU context 和 CP 命令 | 工作 |
++| 原生 4 KiB SMMU context | active |
++| Metal 插件发现 | 工作 |
++| GPU 帧复制到 scanout | 工作，像素一致 |
++| GPU 合成桌面 | 工作，慢 |
++| 稳定 120 FPS | 未达到 |
++
++没有完整的预编译 Adreno UI shader pack。驱动在设备上把 AIR 编译成 SPIR-V 和 IR3。冷启动会编译它遇到的每个 UI 变体。int-148：77 个 pipeline，约 43 s，cache hit 0。int-150：103 个 Metal pipeline，共 40.1 s；94 个 Vulkan pipeline，共 23.3 s。patch `0004` 和 cache 导出降低了开销。int-152 大幅改善，但未彻底修复。active GPU 4 KiB 证明、显示 vblank 和冷帧 deadline 仍未完成。
++
+ ## 固件
+ 
+ ```toml
+@@ -268,8 +286,8 @@ fastboot boot out/sheng/boot/boot.img
+ | UniXNU 读取负载卷 | 工作 |
+ | XNU 与用户态 | 原始 iPadOS 用户态从 IPSW 运行；可跳过 Setup 和 Hello，进入 SpringBoard、锁屏、主屏幕和 Settings |
+ | 触控 | SpringBoard 和 backboardd 接受触控事件 |
+-| 桌面渲染 | CPU 渲染 |
+-| GPU | 未启用 |
++| 桌面渲染 | 通过原生 Metal 插件由 GPU 合成；首次使用慢 |
++| GPU | 部分：命令、原生 4 KiB SMMU 和 scanout 复制工作；shader 编译慢，且没有完整的预编译 UI pack |
+ 
+ 触控驱动见[触控驱动示例](/zh/devices/sheng-touch-driver)。
+ 
+@@ -284,6 +302,7 @@ fastboot boot out/sheng/boot/boot.img
+ ## 下一步
+ 
+ - [移植](/zh/porting/)
++- [Adreno 740 驱动](/zh/drivers/native-adreno)
+ - [触控驱动示例](/zh/devices/sheng-touch-driver)
+ - [调试与日志](/zh/guide/debugging)
+ - [故障排查](/zh/reference/troubleshooting)
+diff --git a/docs/zh/drivers/native-adreno.md b/docs/zh/drivers/native-adreno.md
+new file mode 100644
+index 0000000..a2467ff
+--- /dev/null
++++ b/docs/zh/drivers/native-adreno.md
+@@ -0,0 +1,115 @@
++# Adreno 740 驱动
++
++sheng 通过原生 XNU 服务驱动 Adreno 740。图形栈使用原生 4 KiB SMMU 翻译、GMU 固件、CP ring、真实 fence 和 GPU 到 scanout 的复制。
++
++## 运行时链路
++
++```mermaid
++flowchart LR
++  A[iPadOS 应用] --> B[QuartzCore 和 RenderBox]
++  B --> C[NativeMetal 插件]
++  C --> D[metal2vulkan]
++  D --> E[Turnip]
++  E --> F[NIR 和 IR3]
++  F --> G[Darwin KMD]
++  G --> H[NativeAdreno]
++  H --> I[GMU、CP、SMMU 和 ring]
++  I --> J[Adreno 740]
++  J --> K[GPU blit 到 scanout]
++  K --> L[NativeMobileDisplay]
++```
++
++1. NativeMetal 通过系统 `MTLAddDevice` 发布 Metal 设备，管理 Metal 对象、编码器、IOSurface、event、fence 和 pipeline archive。
++2. metal2vulkan 把 AIR 翻译成 SPIR-V，并给出 pipeline 描述、binding 计划和 function constant。
++3. Turnip 把 SPIR-V 经过 NIR 编译成 A740 IR3。Darwin KMD 通过 NativeAdreno user client 访问内核。
++4. NativeAdreno 管理 BO、GPU 地址、提交 ring、fence 和 SMMU context。GMU 让 GPU 退出 reset 并提交功耗票，CP 执行 IB。
++5. 插件把完成帧 blit 到 scanout 页，NativeMobileDisplay 提供并回收 swap。
++
++运行时编译链路是 Metal、AIR、SPIR-V、NIR、IR3。AirNir 是离线的 AIR 到 NIR 到 IR3 编译器，不是部署路径。Apple 的 `applegpu_g9g` 切片是 Apple GPU 代码，不能在 Adreno 上运行。
++
++## 组件
++
++| 组件 | 作用 |
++| --- | --- |
++| `drivers/NativeMetal` | Metal 前端、metal2vulkan、命令编码、IOSurface 和 scanout client |
++| `drivers/NativeAdreno` | GPU 服务、GMU/CP 启动、user client、BO、VM、ring、提交和 fence |
++| `drivers/NativeMobileDisplay` | swap 提供、校验、回收和 scanout hand-off |
++| `kits/AdrenoFirmware` | GMU HFI、启动、功耗票和 SQE 固件数据 |
++| `kits/AdrenoPM4` | A740 PM4 状态、常量、VPC 和 rasterizer 包 |
++| `kits/ArmSmmu4K` | 原生 4 KiB 表、context、stream、live mapping 和 TLB 维护 |
++| `kits/AirNir` | 离线 AIR 到 NIR 到 IR3 编译器 |
++
++## 最新提交，从新到旧
++
++| 日期 | 提交 | 变化 |
++| --- | --- | --- |
++| 2026-10-20 | NativeMetal `7cd766b` | 折叠 constant-global 字段加载。Uber fragment SPIR-V 从 915584 降到 11212 字节；60 个 recipe 从 36.0 s 降到 6.5 s；58/60 输出逐字节相同。 |
++| 2026-10-20 | NativeMetal `9a0a771` | 把 pipeline cache 导出分片写入 256 MiB 板级日志区。 |
++| 2026-10-20 | NativeMetal `9b1e514` | 导出 render server pipeline cache，并在设备打开前导入 `m2vpack`。导出是增量的。 |
++| 2026-10-20 | NativeMetal `364701a` | 验证 iOS priming cache 和全新镜像的首次消费者。 |
++| 2026-10-20 | NativeAdreno `0018649` | 把 fence wait 移出连接锁，并通过方法 `0x7100` 转发 cache 导出分片。 |
++| 2026-10-20 | NativeAdreno `12439ae` | 用离线 peer 验证同一 iOS 驱动的 pipeline cache。 |
++| 2026-10-20 | NativeAdreno `9a45113` | 在 GPU mapping 前索引跨 class 物理 alias。 |
++| 2026-10-20 | ArmSmmu4K `dea5eb6` | 用有界查找处理混合大小物理 alias。 |
++| 2026-10-20 | UniXNU `c537282` | 应用翻译器折叠，重复 coherence probe，记录 int-150 到 int-152。 |
++| 2026-10-20 | UniXNU `8472a96` | 板级日志 v3，通过 UFS 导出 pipeline cache，并在 Data seed 中合并 pack。 |
++| 2026-10-20 | UniXNU `0d5357d` | 跟踪内部 Turnip 编译。设备启动在应用 pipeline 前编译 18 个 clear/blit 和 2 个 empty shader。 |
++
++## 状态
++
++| 步骤 | 结果 |
++| --- | --- |
++| GMU 冷启动和 HFI | 工作 |
++| GPU context 和 CP 命令 | 工作 |
++| 原生 4 KiB SMMU context | active |
++| Metal 设备发现 | 工作 |
++| GPU 帧复制到 scanout | 工作，像素一致 |
++| GPU 合成桌面 | 工作，慢 |
++| 稳定 120 FPS | 未达到 |
++
++active GPU 4 KiB 证明、显示 vblank、IOSurface 格式约定和首次使用 shader 路径仍未完成。
++
++## 着色器编译
++
++驱动没有预编译的 Adreno UI shader pack，在设备上编译原始 UI shader：
++
++1. `default.metallib` 带有 AIR 和 Apple GPU 机器码。Apple 代码不能在 Adreno 上运行。
++2. metal2vulkan 把 AIR 翻译成 SPIR-V，Turnip 在 pipeline 创建时编译 IR3。
++3. 冷启动会编译它遇到的每个 UI 变体。int-148：77 个 pipeline，约 43 s，cache hit 0。int-150：103 个 Metal pipeline，共 40.1 s，最大 1.40 s；94 个 Vulkan pipeline，共 23.3 s。
++4. Apple 的预编译 A10X 变体不能复用，也没有厂商预编译的 Adreno pack。
++
++已实现的缓解：
++
++| 缓解 | 效果 |
++| --- | --- |
++| NDEBUG release 构建 | 去掉每 pass 后的 Mesa assertion 和 NIR 校验。 |
++| metal2vulkan patch `0004` | 在 Vulkan 编译前特化 QuartzCore uber shader。 |
++| priming cache | 缓存运行时启动 entry point 工作。 |
++| `m2vpack` 导出和导入 | 复用之前编译的 pipeline cache；导出是增量的。 |
++| Turnip builtin pack | 内嵌 clear、blit 和 empty shader 变体；不覆盖 UI 变体。 |
++
++剩余开销是某个 UI 变体的第一次编译，且之前的启动没有导出过它。pack 复用前，cache key 必须包含翻译器身份。int-152 使用 patch `0004` 且没有 pipeline pack，所以每次编译都是冷的；结果是大幅改善，未彻底修复。
++
++## 构建
++
++```sh
++python3 scripts/build-turnip-darwin.py --target ios
++python3 scripts/check-turnip-pipeline-cache-host.py
++python3 scripts/check-priming-cache-host.py --output build/priming-cache/run
++python3 scripts/probe-turnip-internal-compiler-host.py --qualification <old> --output <new>
++```
++
++设备仓库增加原始输入检查：
++
++```sh
++python3 scripts/build-adreno-compiler-host.py --probe
++python3 scripts/build-turnip-ios-compiler-peer.py
++python3 scripts/check-turnip-ios-compiler-cache.py
++python3 scripts/check-quartzcore-turnip-cache-host.py
++```
++
++## 相关
++
++- [小米平板 6S Pro（sheng）](/zh/devices/sheng)
++- [XNU 驱动](/zh/drivers/xnu-drivers)
++- [4 KiB 页表](/zh/xnu/four-k-page-tables)
+diff --git a/docs/zh/drivers/overview.md b/docs/zh/drivers/overview.md
+index dc0ee3b..44f0acb 100644
+--- a/docs/zh/drivers/overview.md
++++ b/docs/zh/drivers/overview.md
+@@ -64,5 +64,6 @@ OSData *reg = OSDynamicCast(OSData, provider->getProperty("reg"));
+ 
+ - [UEFI 驱动](/zh/drivers/uefi-drivers)
+ - [XNU 驱动](/zh/drivers/xnu-drivers)
++- [Adreno 740 驱动](/zh/drivers/native-adreno)
+ - [kext 包](/zh/drivers/kexts)
+ - [设备树匹配](/zh/drivers/device-tree-matching)
+diff --git a/docs/zh/drivers/xnu-drivers.md b/docs/zh/drivers/xnu-drivers.md
+index d3a60aa..7dbea1f 100644
+--- a/docs/zh/drivers/xnu-drivers.md
++++ b/docs/zh/drivers/xnu-drivers.md
+@@ -243,7 +243,10 @@ Provider 需要发布中断控制器或中断资源。通用 ARM64 平台上 `Ar
+ | `ArmCpu` | CPU、GIC 和定时器 |
+ | `NativeUfs` | 存储、SMMU 和命令队列 |
+ | `NativeAES` | 带原始 ABI 的加速器子类 |
+-| `NativeAdreno` | GPU 电源、固件、ring 和 user client |
++| `NativeAdreno` | GPU 电源、GMU 固件、原生 4 KiB SMMU、ring 和 user client |
++| `NativeMetal` | Metal API 前端和到 Turnip 的 metal2vulkan 翻译 |
++
++Adreno 路径见 [Adreno 740 驱动](/zh/drivers/native-adreno)。
+ 
+ ## 完整示例
+ 
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index 4c1f3f2..7af0995 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -104,7 +104,7 @@ out/<board>/payload/payload.json
+ 3. 启动镜像。
+ 4. 日志到达 SpringBoard，不再停留在 Setup 页面。
+ 
+-参考实现是本仓库的 `scripts/seed-data-skip-setup.py`。sheng 移植在 `blu-sharky/sheng-ipados` 的提交 `5eba9f5` 中记录了使用这些改动的首次硬件启动。
++参考实现是本仓库的 `scripts/seed-data-skip-setup.py`。sheng 移植记录了使用这些改动的首次硬件启动。
+ 
+ ## 下一步
+ 
+diff --git a/drivers/NativeAdreno/README.md b/drivers/NativeAdreno/README.md
+new file mode 100644
+index 0000000..18be19b
+--- /dev/null
++++ b/drivers/NativeAdreno/README.md
+@@ -0,0 +1,118 @@
++# NativeAdreno
++
++Native ARM64 XNU Adreno backend for sheng. The repository provides owned
++backing memory, physical spans, explicit PoC cache maintenance and a
++real-allocation adapter for ArmSmmu4K live table arenas. It also contains the
++GMU and GPU services and the user client; the Metal plugin lives in the
++NativeMetal repository. Hardware: the GPU executes commands, copies a
++pixel-identical frame into the scanout and drives the render server through the
++Metal plugin. Shader compilation is slow and no complete precompiled UI pack
++exists. The memory backend remains the foundation described below. No Linux
++ioctl emulation, host transport, synthetic fence, software rendering, shadow
++table or 16K translation conversion is used.
++
++`NativeAdrenoMemory` allocates a prepared IOBufferMemoryDescriptor with no
++system mapper, reads raw physical segments with kIOMemoryMapperNone, checks
++all native4K alignment/length/address-width constraints and coalesces adjacent
++physical pages into resource spans. The optional contiguous contract is
++checked against every page. Its current per-object driver budget is at most
++256MiB; this is an implementation limit, not an advertised Vulkan capability.
++Memory is explicitly zeroed and published before returning it to the driver.
++
++The allocator observes actual CPU TCR/TTBR/SCTLR and the kernel page-size ABI
++before allocation. This does not independently qualify early boot mappings,
++the userspace page-size ABI or GPU translation. The cache backend pins the
++current CPU, reads CTR_EL0, uses DC CVAC/CIVAC/IVAC over whole owned pages and
++DSB SY completion. It does not assume Apple's coherent-I/O API establishes
++noncoherent Adreno DMA visibility. CPU/device exclusion and physical cache
++attributes must still be established by the platform.
++
++Every mapping and queued use must hold a device-lifetime reference before
++publication. Retirement requires genuine DMA quiescence and completed native
++TLB removal; a reference counter is not evidence of either condition. Release
++refuses live references or quarantine. A failed descriptor complete retains
++the descriptor and metadata rather than releasing possibly wired pages.
++There is deliberately no implicit destructor release or automatic reset.
++The owning driver must retain the object until explicit release succeeds,
++including failed allocate calls that leave quarantined state. Calls require
++one driver-owned resource/queue gate; these objects are not a userspace ABI.
++
++`NativeAdrenoPrepareSmmuMemory` uses the actual contiguous allocation's raw PA
++and CPU mapping as the live native4K table pool. It prepares/audits an inactive
++empty arena, publishes used table pages through the same allocation and holds
++its lifetime before context exposure. The live updater's cache callback is
++bound to that real allocation and checks every requested page. The caller
++still owns bank/ASID/stream leases, MMIO, power/clocks/security, IRQs and the
++physical startup/stop lifecycle. Existing compact-tree board startup requires
++separate integration for reserved live arenas.
++
++The umbrella checker `scripts/check-native-adreno-memory.py` runs the actual
++memory and table-binding implementation with authored host IOKit doubles,
++then cross-compiles the production sources against the private XNU source
++kernel headers. It checks 18 allocation profiles, 16 lifetime/allocation/cache
++failures, 20 argument/CPU refusals, 34 table bindings and four binding refusals.
++It hashes all native compiler dependencies, audits ordinary ARM64 subtype0 /
++iOS17 objects, checks actual CPU/cache instructions and resolves imports
++against the existing source-kernel checkpoint. Static analysis is clean.
++
++Those checks do not run a kernel allocator or privileged CPU/cache operations,
++establish physical provenance/coherence, activate a real GPU SMMU, execute
++Adreno commands, signal actual GPU fences or validate Metal/UI/presentation.
++Buffers, submissions/IRQ fences, Turnip's native kernel interface, IOSurface
++sharing, original iPadOS discovery/AMFI and native display remain work ahead.
++
++References read, not transplanted: Mesa Turnip `tu_knl`/MSM at
++`c823a83e8f373a5c36c2b9ed1d7dc98a4f3360ee`; nullmoth's native XNU allocation
++and GPUVA code at `637282334617d27bccf8aa2448497c0f19465dc8`. The latter's
++PolyForm code and macOS/AMFI-disabled deployment are not incorporated here.
++ArmSmmu4K dependency: `8c687592c2c63d9f0010df575b5ba4d2b1f1a239`.
++The umbrella records original source hashes and exact local kernel inputs;
++original/vendor inputs and all build products remain outside this repository.
++
++The umbrella's `check-turnip-darwin-host.py` also runs `tests/hostsim/deferred_bo.cpp`
++through Vulkan, the actual Turnip Darwin KMD and this repository's native client
++implementation. The software CP can hold completion while a separate atomic
++release flag is changed; model registers and completion memory are published
++only during a locked service operation. Method faults occur before mutation.
++Eight bounded cases cover deferred BO retirement, retained CPU leases/IOVAs,
++temporary busy, fence/free/lease/view failures, failed map cleanup and the
++256-entry pressure boundary. The old KMD fails the unrelated-buffer control
++by waiting for the held work. These are transport/lifetime checks with no shader
++execution, active Adreno SMMU proof, hardware timing or display qualification.
++
++`tests/hostsim/pipeline_cache.cpp` runs actual Turnip/IR3 compilation without
++submitting a command. The umbrella cache checker uses separate processes:
++empty cache plus FAIL_ON_PIPELINE_COMPILE_REQUIRED refuses, saved cache import
++succeeds with that flag and application-hit feedback, and changed UUID/shader
++controls refuse again. Only an authored GLSL fixture is compiled. Cache bytes
++and binary identities stay in ignored build output. This qualifies host cache
++import, not iOS cache portability, shader execution or cold system-UI deadlines.
++
++`tests/hostsim/pipeline_cache_ios.cpp` adds an explicitly offline iOS instrument.
++Its parent identifies the own RAM Data volume by UUID and provider ancestry,
++mounts a read-only union extension view, then starts four independent workers.
++The worker links the software peer as an ordinary dependency; it does not rely
++on a DYLD_INSERT_LIBRARIES exception. Original Sandbox and AMFI enforce the
++own signed helper/library permissions. The unchanged iOS Turnip compiler then
++passes the same strict-hit and UUID/shader-miss sequence. A bounded saved-state
++capture contains the complete authored-fixture cache and worker ledger. This
++qualifies compilation/import with that exact iOS driver and cache UUID in
++QEMU. It does not execute shaders, prove active native-4K GPU translation,
++provide a complete initial UI cache pack, or measure hardware performance.
++
++VM mapping preflight also uses the caller's existing alias scratch to index
++the smaller of the new physical spans and the conflicting-class live spans.
++`NativeAdrenoVmAlias.h` sorts temporary integer indices and discards contained
++intervals, so starts and ends are monotonic and overlap queries use binary
++search. Resource spans and actual native4K page tables are unchanged. Absent
++or insufficient scratch retains the pairwise fallback; the GPU context already
++supplies sufficient scratch for its VM capacity. Attribute-class refusals still
++precede MMIO and device references. The full table/context/route/cache/TLB
++checks still execute after preflight.
++
++An independent interval oracle covers 2048 profiles / 524288 queries plus
++65536 reversed spans and gap boundaries. Full VM controls cover both smaller
++sides, scratch/fallback, same-class aliases, conflicting cache/share/privilege
++classes and 8192-span map/unmap transactions. Map timing slot 5 now includes
++the previously omitted preflight and the map maximum includes that work.
++Host timing comparisons remain diagnostics, not Adreno timing or a UI FPS bound.
+diff --git a/drivers/NativeMetal/README.md b/drivers/NativeMetal/README.md
+new file mode 100644
+index 0000000..e41fd1d
+--- /dev/null
++++ b/drivers/NativeMetal/README.md
+@@ -0,0 +1,1074 @@
++# NativeMetal
++
++## Scheduling and completion separation (offline, 2026-10-20)
++
++The native frontend now forwards scheduled callbacks and `waitUntilScheduled`
++to the runtime's actual scheduling transition. Previously it called scheduled
++handlers from completion and implemented the scheduling wait as a completion
++wait. That also serialized `commitAndWaitUntilSubmitted` with GPU completion.
++Completed callbacks keep their existing completion-queue behavior; scheduled
++callbacks finish before the runtime advances to completion. Frontend encoding
++refusals and commits refused by the runtime unblock waits without announcing a
++scheduling event. A refused commit releases its callback ownership reference.
++
++`bridge/scheduled_host.mm` uses a bounded semaphore to hold a completed handler:
++the scheduling wait must return independently, and the scheduled handler must
++observe `Scheduled`, before completion. It covers the runtime thread, an explicit
++serial completion queue, a frontend encoding refusal, and an open-encoder commit
++refusal. The old frontend fails the successful-command case. Telemetry adds
++separate scheduling/completion wait counts and elapsed times (`J` rows).
++
++The host qualification and ARM64/iOS17 cross-build use metal2vulkan revision
++`720ef1ce9ae2` with the umbrella's recorded patches. These checks
++qualify API ordering over a host Vulkan driver, not Adreno timing, system UI
++frame rate, panel presentation, or cold-start shader coverage. This is a
++confirmed serialization defect, not proof of the sole cause of hardware lag.
++
++The render pipeline creation entry points also forward descriptor
++`binaryArchives` and the raw `MTLPipelineOption` bits to the runtime. Previously
++the archive could be populated/serialized but creation always used default
++options, silently compiling even when a listed empty archive should fail under
++`FailOnBinaryArchiveMiss`. Foreign archive objects are refused. The C ABI keeps
++the original default entry point and adds a counted archive list for creation.
++`bridge/archive_host.mm` proves empty/changed-descriptor strict misses, then
++serializes and reloads an archive in a second process with an independent fresh
++shader-cache directory, and checks the rendered pixels over the host GPU.
++
++These archives contain the translator's artifacts, not Adreno machine code.
++The runtime does not consult them for later draw variants, and Vulkan driver
++pipeline compilation still requires its separate, identity-matched cache.
++This change repairs render archive consumption; it does not seed the system
++image or qualify complete CoreAnimation shader/variant coverage or a cold-frame
++latency bound. Compute descriptor archive consumption remains separate work.
++
++Timing schema v2 attributes encoder API counts to the command buffer that
++received them, rather than subtracting global counts at commit. Commit indices
++are assigned under the ring lock so simultaneous commits cannot reuse an index.
++The historical `gpu=` field is now `ctc=` (CPU commit-to-completion-callback).
++The latest four buffers also report creation-to-commit age, which includes
++caller idle time, and commit-to-scheduled-callback time (`-1` if not observed).
++Pipeline/library/function and Vulkan/cache totals occupy separate rows to fit
++the 90-character transport limit. The worst-case table stays within 48 rows.
++
++`bridge/telemetry_host.mm` interleaves render/blit encoding on two queues and
++commits in reverse order, then checks both the attributed work and actual host
++GPU pixels. The previous global-delta implementation fails this test. Counts
++describe API requests, not proof that the GPU executed every requested command.
++
++## Resource-specific completion waits (offline, 2026-10-20)
++
++The resource SPI `waitUntilComplete` no longer drains every in-flight command
++buffer. It asks the runtime whether an already-committed buffer references the
++resource's storage. Texture views resolve to their root or backing buffer;
++heap resources conservatively share a dependency, and imported host ranges are
++compared for overlap without reading their bytes. An unknown bridge result
++preserves the conservative wait. The frontend has no live remap/rebind API;
++this query is not a remapping lifetime protocol. Completion and actual GPU
++results remain the runtime's.
++
++`bridge/patches/0002-resource-wait-storage-dependencies.patch` records the exact
++runtime extension. The umbrella builder verifies the complete source diff for
++both patches. This changes the runtime source digest and therefore the shader
++cache build identity; artifacts must be produced for this exact build.
++
++The bounded `resource_wait_host.mm` test holds pending work behind an unsignaled
++shared event. The previous frontend blocks even for a resource the work never
++uses. The fixed frontend returns for that resource and keeps waiting for the
++actual buffer, a buffer-backed texture view, nested shared/private texture
++views, two imports of one IOSurface, heap storage and overlapping no-copy
++buffers. It then signals the event and checks the actual host GPU bytes,
++using GPU readback for private resources. J rows report resource wait time and
++dependency checks/skips; the maximum table now occupies 47 of 48 rows.
++
++This removes a reproduced serialization defect. Static target-code callsites
++do not establish its per-frame frequency, hardware speedup, stable 120 FPS or
++the sole cause of lag. No hardware boot or timing qualification is implied.
++
++Native ARM64/iOS 17 Metal API frontend for the original iPadOS graphics stack.
++The device is published through MTLAddDevice. The frontend translates AIR with
++metal2vulkan and submits through Turnip and NativeAdreno. The desktop is
++GPU-composited but slow; shader compilation is not fixed.
++
++`tools/MetalVulkanProbe.rs` is an explicit offline consumer of metal2vulkan's
++public compiler API. The umbrella pins the upstream source and locked Cargo
++dependencies. The probe selects `exact_answers()` and separately selects
++exact sampling; it still exports all precision notes, resource requirements,
++specialization and runtime dependencies. Those switches are not an assertion
++of numerical equivalence. The executable links no Vulkan loader and never
++publishes a Metal device. It emits SPIR-V for independent validation, not
++Adreno instructions or completion events.
++
++The accompanying vertex layout is an authored diagnostic interleaving of
++float4/float2/float4 attributes at locations 0/1/3, with a 48-byte stride.
++It is supplied explicitly by the caller, not inferred as a system runtime
++layout. Missing descriptors/constants and unsupported stages remain errors.
++Fragment compilation requires an explicit attachment map. The coverage
++attachment fixture enables R32Float at attachment 2; silently attaching only
++target 0 would let these coverage shaders optimize into empty fragments.
++The umbrella records actual SPIR-V Output-variable stores and can require
++them for selected fragment tests. A store instruction is still not proof of
++shader execution or correct pixel values.
++Target parsing, pipeline translation and SPIR-V validation require separate
++evidence from shader execution, native GPU4K translation, submission/fences,
++IOSurface sharing and display presentation.
++
++The partial device explicitly returns false for every GPU-family and feature-set
++query. Its implemented subset does not qualify a complete family. This also
++avoids the original base class dereferencing Apple capability tables which
++this independent device does not initialize. The original RenderBox RBDevice
++initializer, device getter and internal dispatch-queue getter now execute in
++both actual original-runtime diagnostic workers; their subsequent original
++IOSurface sharing and four real GPU completions still succeed. This qualifies
++construction only, not original RenderBox rendering or system device discovery.
++
++Queue foreground/background priority queries and setters forward to the actual
++host queue after validating its real Objective-C method ABI. No priority or
++successful change is synthesized. Host qualification changes and restores a
++real foreground priority, preserves a peer queue, and refuses foreign/wrong
++objects and invalid arguments. Original RenderBox executes both real
++priority queries in each native diagnostic worker. No RenderBox frame is qualified.
++The broker explicitly allows the two new bounded operation IDs; its
++native-4K candidate retains all 29 original executable component hashes.
++
++An interrupted backend session now retains its actual operation/completion
++ledger with transport_healthy=false and session_finished=false. The caller
++must return failure for such a report. A real disconnect control verifies
++the incomplete report contains no fabricated command completion.
++
++Explicit command-buffer enqueue now reserves the real host Metal queue and
++returns its actual Enqueued status. The synchronous wire permits one pending
++reservation per queue; duplicate/foreign requests and unsupported predecessor
++ordering refuse before entering a blocking host wait. Independent queues can
++both reserve and execute. Host qualification completes four GPU commands and
++verifies all returned pixels, including retrying a second reservation after
++its real predecessor finishes. Actual original RenderBox enqueues both
++native workers' real buffers. Pending reservations are never reported as GPU completions.
++
++Registered completion and scheduled handlers execute once on a genuine
++dispatch worker after verified GPU completion and original surface/buffer
++synchronization. waitUntilCompleted also waits for those handlers with a
++bounded timeout. Scheduled callbacks are late in this synchronous transport;
++no early asynchronous scheduling timing is claimed. The original target's
++BOOL-returning commitAndWaitUntilSubmitted interface derives success only
++after a real successful commit. The two-process surface regression exercises
++both public/private commit paths, real enqueue status, ordered once-only
++callbacks with actual completion/timestamps, shared-surface seed coherence and
++post-peer-exit GPU work. All five native broker/permission controls also pass
++against the same new candidate. Original RenderBox's convenience image path
++can return an image with only empty command buffers; that image is explicitly
++not qualified as GPU rendering. Actual renderer resource use/output must still
++be established before normal device discovery or any desktop claim.
++
++The frontend dynamically derives from the supplied target's actual 536-byte
++_MTLDevice class and adds only its own method implementations. Original
++implementations are not overwritten. Actual original descriptor objects
++are marshalled through bounded typed requests over NativeVirtioConsole's
++administrator userclient. Host replies carry real object handles, GPU
++completion/timing and texture bytes. Unsupported operations refuse.
++
++Implemented operations create queues, known original libraries, named
++functions, simple render pipelines, shared R32Float/BGRA8Unorm/RGBA8Unorm 2D textures, command
++buffers and render encoders. Pipeline/cull/draw/end/commit operations call
++real host Metal APIs. Commit waits for actual GPU completion; texture reads
++copy actual getBytes output. Proxy deallocation drops its real host table
++reference, while actual Metal command buffers retain their own resources.
++Session finish drops remaining references. There is no CPU pixel renderer.
++
++RGBA8Unorm now pairs with real original 32RGBA IOSurfaces as requested by
++original RenderBox. Upload/readback retain actual channel bytes without CPU
++swizzling. The native two-process sharing/callback regression uses RGBA:
++four real GPU completions, five full readbacks, original seed coherence,
++Mach authorization/refusal and post-peer-exit work pass with correct channel
++order. The separate BGRA two-process/permission regression also passes on the
++same source/candidate. Original RenderBox allocates both actual RGBA surface
++textures before its next real private RG16Float resource refusal; no original
++renderer frame is qualified by those allocations.
++
++Private RG16Float textures and actual bounded texture blits are now implemented.
++Private textures never use CPU getBytes/replaceRegion; shared staging is filled
++by a genuine Metal blit. The native two-worker resource instrument clears each
++private texture and a contrasting shared destination on the GPU, copies between
++them, and checks every half-float result. Invalid bounds and direct private CPU
++reads refuse in both workers. Together with the original RGBA surface sequence,
++six actual commands, twelve ordered callbacks and seven complete readbacks pass,
++with distinct live native-4K worker CPU contexts and no pending reservations.
++All five broker/permission controls pass on the fresh texture-copy candidate.
++Blit destinations backed by original IOSurfaces join the real post-completion
++readback/seed path; no CPU pixel conversion or private-memory mapping is used.
++Private Stencil8 is now supported by the attachment/state extension below.
++
++Private Stencil8/Depth32Float resources, real depth/stencil states, reference
++values and pipeline/render attachments are implemented. Both actual native
++workers execute the unchanged original shader pair through stencil mismatch/
++match and depth reject/pass controls, checking every returned pixel. Together
++with the RGBA surface sequence, twelve real commands, twenty-four ordered
++callbacks and thirteen complete readbacks pass; private stencil CPU reads and
++wrong-type state bindings refuse. All five current-candidate broker controls
++pass. Combined Depth32Float_Stencil8 also passes the corresponding real host
++GPU tests, but has no separate native combined-attachment qualification yet.
++Original RenderBox now reaches its inherited optional Apple pipeline-library
++loader and faults on a null internal object. No original renderer frame is
++qualified. An interrupted active encoder also exposes a host teardown assertion;
++both are retained explicit failures, to fix before progressing the renderer.
++
++Shared/default-cache buffers now have real host allocations and stable native
++contents mirrors. Bound buffers are retained by their command; their actual
++current bytes upload immediately before GPU commit, and actual buffer bytes
++download after completion. Thus CPU writes after encoding remain visible to
++the GPU. This is explicit copying, not shared physical GPU memory. Allocation
++is bounded at 64 MiB and each diagnostic session at 8192 operations; arbitrary
++large workloads/session combinations are not qualified. Other storage/options
++refuse. Vertex/fragment bindings, inline byte bindings, indexed draws and
++aligned nonoverlapping GPU buffer blits use actual corresponding Metal calls.
++
++The native resource/presentation instrument qualifies 84-byte original
++RenderBox uniforms and 12-byte indices. A real GPU blit replaces a distinct
++destination pattern, and that actual destination becomes the original
++accumulator_gradient_vertex input. Indexed triangles produce the right-half
++image, then a uniform update after encoding produces a full image. All pixels
++reach actual GOP and are read back. Exit 163 and absent/default controls pass;
++this does not establish complete Metal capabilities, system UI or Adreno.
++
++Original texture-read shaders now execute through real vertex/fragment
++texture bindings. Commands retain referenced textures and recheck real
++IOSurface generation seeds before commit. GPU blend pipelines carry actual
++per-attachment factors/operations; viewport, bounded scissor and constant
++blend color use real Metal state. Unsupported multisampling and invalid
++clipping refuse before issuing the unsupported GPU operation.
++
++The native composition instrument creates its two source images on the GPU,
++then uses unchanged read_surf_vert/read_surf_frag to copy and blend them. It
++qualifies full blue, clipped premultiplied composition and constant-factor
++composition through actual IOSurface and GOP, checking every pixel. Exit 167
++and both device/default controls pass. This is actual GPU composition, not a
++CPU-generated image or the original system desktop. Filtered samplers,
++function constants, complete resource/format/capability contracts, system
++discovery and original framebuffer swap integration remain incomplete.
++
++Basic nonplanar R32Float guest IOSurfaces now synchronize with host textures.
++BGRA8Unorm also supports the original framework's actual 32BGRA surfaces;
++descriptor/surface format mismatches and unsupported planes refuse. A genuine
++GPU clear and the unchanged original attachment_clear_frag_lpf shader operate
++on this format, with full native surface/readback hashes and actual ordered
++GPU timing. The BGRA instrument exits 151. The bounded host session allows
++8192 operations so full display-size surface uploads can fit; individual
++request/reply and texture extent limits remain unchanged. This does not add
++system device discovery, display presentation or physical Adreno execution.
++The frontend uses the original IOSurface framework's actual locks, mapped
++base/pitch/allocation and generation seed. Bounded byte uploads preserve
++existing native surface contents; actual completed GPU output is copied back
++before the frontend reports completion. This is explicit offline transfer,
++not shared guest/host GPU physical memory or deployment zero-copy. Unsupported
++planes/formats/extents refuse. Command buffers retain their surface targets.
++
++The parent native IOSurface instrument actually creates a 64x64 surface,
++exports/imports its real Mach port and verifies both references see the GPU
++output. Initial float-two pixels upload unchanged; a real GPU clear returns
++float-one to the surface, which becomes the next texture's actual upload.
++An original shader draw then returns zeros through that same original surface.
++The actual native exit is 149, with active CPU 4K and original AMFI/root
++retained. Full IOSurface cross-process/presentation semantics remain open.
++
++Libraries use a bounded content-addressed cache of the exact original
++QuartzCore and RenderBox files supplied to the host instrument. The guest
++hashes complete actual newLibraryWithData input. Unknown identities refuse;
++known input selects the already hash-qualified unchanged AIR slice of that
++same original file. Arbitrary named functions are obtained from the real
++host library. No function body or target metadata is rewritten. General
++library uploads, specialization constants and source compilation remain open.
++
++The parent native instrument performs an actual clear and an original
++QuartzCore shader draw using normal Metal API calls, checks every returned
++pixel and GPU timing, and exits 119. Unknown library/function controls refuse.
++Automatic original MTLCreateSystemDefaultDevice still returns nil: this
++explicit partial object is not advertised as a completed system driver.
++Active CPU translations remain native 4 KiB; original AMFI/root checks
++remain active. No active GPU SMMU geometry is inferred from host Metal.
++
++Not yet: full Metal feature/device capabilities, general texture formats,
++general render descriptors, cross-process resource sharing, normal
++bundle/service packaging, events/fences, heaps, argument buffers, indirect
++commands, drawables and presentation, or a native Adreno backend.
++Keep binary inputs, extracted shader files and observation artifacts outside
++this source repository.
++
++The separate version-3 offline session protocol adds independent real host
++object tables and per-session request ordering. Host resource identifiers
++are unique across sessions, but lookup/release/bind operations resolve only
++inside the selected table. Closing one session drops only its independent
++references; another session can still submit real GPU work and read its own
++output. Existing version-2 framing remains available without multiplexing.
++The bounded host instrument opens exactly two sessions and checks seven
++actual cross-session, stale/unknown-session and replay refusals, three real
++GPU completions and complete texture readbacks. Run the umbrella
++check-host-metal-originals.py followed by check-host-metal-sessions.py.
++
++Session selection belongs to the owned kernel broker, never caller-supplied
++Metal request bytes. The host-only checkpoint remains distinct from the
++native runtime evidence below. It establishes no guest display, active
++Adreno SMMU mapping, hardware execution or original desktop.
++
++NativeOfflineGPU.cpp is the explicit private kernel component of this
++partial offline stack. It holds a real exclusive byte-transport open,
++serializes each complete host request/reply and buffers replies separately
++for each actual native IOUserClient. The kernel selects an independent host
++namespace; public request bytes contain no selectable session identity.
++Framing, ordering, reply bounds, unread-reply ownership and teardown have
++real failure paths. A transport failure prevents reuse of a partial stream
++by another client. Closing a namespace releases only its own actual object
++references. This component registers only its private test class, not an
++IOAcceleratorES service or a system Metal device.
++
++The umbrella native instrument actually spawns two original-runtime child
++processes. Each uses the real Metal object/command frontend and a distinct
++original IOSurface. Three actual M1 GPU submissions complete, all surface
++pixels are checked, a foreign texture handle is refused, and one process
++continues GPU execution after the peer exits. At each actual userclient
++creation the broker records live TCR/TTBR0/TTBR1/SCTLR and the actual task/PID,
++and refuses nonnative-4K CPU contexts. Both workers report a 4096-byte ABI;
++their actual TTBR0/task identities differ. These are CPU observations, not
++active native-4K Adreno SMMU qualification.
++
++Only the own signed test process has the exact service/IOKit permissions
++required by the original Sandbox: no-container and an allowlist containing
++NativeOfflineGPUClient and IOSurfaceRootUserClient. Removing either
++permission genuinely refuses spawn or device access. Original Sandbox,
++AMFI, code signatures and both original trust modules remain unchanged.
++Run the umbrella build-offline-gpu-broker.py, Metal build/stage/probe helpers
++with --broker-processes, and check-offline-metal-processes.py. Authorized
++general concurrent IOSurface sharing/coherence, normal system discovery,
++complete Metal/presentation contracts, the original desktop and native Adreno
++execution remain open. Scoped synchronous sharing and explicit own bundle
++packaging are separately qualified below.
++
++## Explicit own bundle factory and normal-path offline view
++
++`OfflineMetalPlugin.mm` packages this partial frontend as an own signed bundle.
++Its real principal class derives from the target's original `_MTLDevice`.
++`initWithAcceleratorPort:` rejects null and unrelated services, requires the
++actual unique private NativeOfflineGPU registry entry, and opens that same
++service through the real frontend. The returned device reports the actual
++provided guest service registry ID; host metadata retains the separate backend
++identity. No original class implementation is replaced. This factory still
++uses the private diagnostic broker, not an IOAcceleratorES implementation.
++
++The umbrella addon instrument mounts an existing source-built XNU bindfs
++read-only union view at `/System/Library/Extensions`. Only own signed code is
++added; actual lower-volume AGX metadata remains accessible. Its backing is
++mutable own RAM Data, so it is not an immutable authenticated production addon
++volume. Original NSBundle loads the own bundle in two real original-runtime
++children, accepts its principal class and invokes the factory with real ports.
++Both children then perform genuine Mach-authorized original IOSurface sharing,
++seed-driven refresh, four actual GPU completions and peer execution after the
++creator exits. The own helper has only its scoped no-container/IOKit permissions
++and the original bindfs-allow permission; original applications retain theirs.
++
++`python3 scripts/check-offline-metal-addon.py` in the umbrella checks this
++checkpoint and two real controls. Identical own machine instructions lose
++mount access without bindfs-allow. A one-byte change to the own factory's code,
++retaining its original signature and explicitly trusted hash, triggers an
++actual bad code-page count and cs_invalid_page before any GPU access. Both
++original trust modules and every original executable remain unchanged.
++
++This is explicit offline factory/packaging qualification. It does not publish
++a normal Metal device, invoke normal Metal registry discovery, qualify ordinary
++application access, asynchronous shared fences or a desktop. Original default
++Metal remains nil. The complete Adreno backend and its active native-4K SMMU
++remain unqualified.
++
++
++## Actual file libraries and interrupted encoders
++
++The explicit device loads actual local file/URL/default-bundle libraries through
++its existing exact-input hash qualification. Successful loads clear stale errors;
++unreadable files, non-file URLs and readable non-library inputs fail honestly.
++The optional Apple-family pipeline-library directory is explicitly unsupported.
++Unchanged original RenderBox handles that error and genuinely loads its original
++portable AIR library, then requests actual function-constant specialization. That
++next interface remains absent at this checkpoint; no renderer frame is claimed.
++
++The host tracks actual open render/blit encoders. Ending an encoder invalidates
++further encoder calls; duplicate end, post-end draw/state/copy, concurrent encoder
++creation and commit with active encoding refuse before host Metal APIs. On actual
++session closure or transport loss, cleanup only ends abandoned encoding, without
++submitting the interrupted command or manufacturing GPU completion. The complete
++partial ledger survives with explicit failure. Host unfinished/ended/disconnect
++controls and native two-worker library/depth/stencil regressions pass. These are
++explicit offline results, not normal system discovery, desktop or Adreno proof.
++
++
++## Original function constants and RenderBox GPU drawing
++
++The explicit frontend reads a copy of the actual iOS17 constant-values object
++through its original typed array/data/type/index/name methods, with exact runtime
++class and ABI checks. It transfers bounded original bytes to actual host Metal
++specialization; it never substitutes an unspecialized function for that request.
++Scalar and two/four-component types have explicit bounded sizes; matrices,
++three-component alignment profiles and unsupported values refuse. The extension
++uses a distinct bounded payload on the existing function operation. The host
++checks exact lengths, counts, identities, types, sizes and duplicate keys before
++calling real Metal, and records actual values and compiler outcomes.
++
++Both actual native workers now run the unchanged original RenderBox renderer,
++which specializes original plane__vertex/plane_color_fragment for both shapes,
++binds real original buffer offsets and executes GPU indexed draws. Every pixel
++of each returned original image matches left-red/right-blue, independently of
++the complete host GPU readback hashes. Original surface uploads are all zero,
++so the shapes do not originate in CPU-painted texture data. Six real commands
++complete including the separate four-command surface-sharing/lifetime sequence.
++This qualifies the explicit original renderer path, not the system desktop.
++
++The native depth/stencil fixture additionally qualifies both original named and
++indexed constant accessors, source-object preservation, stale-error clearing,
++unknown-function refusal and unsupported-type refusal. An empty constants set
++and its pipeline are genuinely accepted by this exact host backend; this does
++not qualify unspecified shader-state semantics. Earlier incorrect negative-test
++expectations and actual observations remain retained separately. The host-only
++function-constants control compares indexed/named red output with white output
++after one real UInt4 bit changes, verifies every pixel and checks nine genuine
++argument/isolation/compiler refusals. Native buffer-offset methods retain the
++actual previously bound resource and rebind its real offset through the existing
++checked path. Complete normal discovery, asynchronous contracts, presentation,
++the original desktop, Adreno execution and active native-4K GPU SMMU remain open.
++
++
++## Unpublished original accelerator-base lifecycle
++
++OriginalAcceleratorABI.h declares only the exact supplied IOAcceleratorES base:
++136 bytes and the existing 168-entry IOService table, with no new operational
++methods. The umbrella audit derives its real protected-compatible constructor
++aliases, destructor and metaclass from the unchanged original IOGPU component.
++NativeOfflineAccelerator uses those genuine bodies and its own compiler-produced
++type metadata. No original class/vtable/method is replaced. This object is never
++attached, started or registered as a system service.
++
++The opt-in kernel lifecycle fixture actually allocates/initializes the own object,
++confirms its actual original parent and rejects unrelated IOGPU/private-broker
++ancestry, then releases it. Real instance counts go 0 -> 1 -> 0. Omitting original
++IOGPUFamily load genuinely refuses before allocation; default-off creates no
++object. The complete native table and exact base imports are independently audited.
++Both controls share the same immutable candidate. This is early CPU-4K/kernel ABI
++evidence before root acceptance or userland; no GPU client, backend response,
++normal Metal publication, original desktop or Adreno execution is qualified.
++Run the umbrella build-offline-gpu-broker.py --accelerator-abi and the dedicated
++probe-accelerator-abi.py / check-accelerator-abi.py tools. The build option defaults
++off. Complete normal device/client/resource/queue/surface/presentation contracts
++remain required before original system discovery can publish this partial stack.
++
++## Original CAMetalLayer drawable present requests
++
++The explicit frontend now retains each actual drawable through standard
++presentDrawable:, validates its protocol, method ABI, own-device IOSurface
++texture and bounded identity, and refuses duplicate or completed submissions.
++After real GPU completion and actual IOSurface downloads, commit invokes the
++original drawable's present method. It preserves real GPU completion callbacks
++if that original method raises. It creates no display timestamp or fake fence.
++
++The target's unchanged CAMetalLayer creates an actual CAMetalDrawable on this
++explicit device. Its original present implementation remains at its original
++cache offset. Two actual GPU commands produce the original RenderBox RGBA image
++and convert it to the drawable's BGRA texture. Every one of 4096 pixels and both
++independent full GPU readback hashes agree; all initial texture uploads are zero.
++Invalid-object, duplicate and post-completion requests refuse, and both actual
++command callbacks execute once. The actual first drawable ID and presentedTime
++are zero. This detached layer performs no framebuffer swap or retirement and
++qualifies a genuine present request only, not display completion. Time/duration
++presentation variants, normal system discovery, original desktop, Adreno and
++active native-4K GPU SMMU remain open. The umbrella --metal-layer fixture and
++check-original-metal-layer.py retain exact source, signed-input and CPU-4K evidence.
++
++## Genuine GPU fences and explicit texture hazard modes
++
++OfflineMetalFenceWire.h extends the bounded transport with real fence creation,
++render stage updates/waits and blit updates/waits. The frontend implements the
++complete MTLFence object protocol, owns the actual device identity and retains
++fence proxies through commands. Object labels use atomic copy semantics. The
++backend invokes real Metal fence APIs on actual per-session objects; it never
++marks a fence signaled in CPU state. It refuses foreign/released handles, wrong
++or ended encoders, unsupported stages, an update-then-wait cycle in one pass,
++missing producers and unsent cross-command dependencies. This synchronous subset
++accepts an earlier ended producer pass in the same command or a genuinely
++completed producer on another queue; asynchronous pending producers remain open.
++Producer bookkeeping releases with the independent fence handle or namespace.
++
++The texture extension preserves old request layouts and explicitly accepts
++Default/Tracked/Untracked descriptors. It queries and returns the actual backend
++mode and refuses an explicit mode mismatch. Texture resourceOptions reflect the
++actual storage/cache/hazard attributes. Default really resolves to Tracked on
++the observed backend. Neither resource attributes nor host Metal fences qualify
++Adreno residency, interrupts, fences or an active native-4K GPU SMMU context.
++
++The host-only check-host-metal-fences.py executes four explicitly Untracked
++resources through real render -> blit -> original QuartzCore shader rendering,
++then a real completed-producer dependency on another queue. Both full readbacks
++match all 8192 pixels, with no texture uploads. Eight actual fence calls and two
++GPU completions pass; twelve argument, namespace, lifetime and dependency controls
++refuse. An encoded but unsubmitted producer/control is never submitted by cleanup.
++The existing original function-specialization and ended-encoder regressions pass.
++
++The native --fences fixture uses an actual private Untracked GPU target, a real
++render-update -> blit-wait/update -> render-wait chain and unchanged original
++QuartzCore shaders. The private result is GPU-copied to the actual original
++CAMetalDrawable, then GPU-sampled in its final render pass. Both full readback
++hashes and all 4096 drawable pixels agree. Five native fence refusals, real
++protocol/copy-label behavior and existing drawable/callback controls pass.
++Normal present invokes the original implementation only after real completion
++and IOSurface visibility. The detached layer still has presentedTime zero and
++no framebuffer swap. This is explicit offline synchronization qualification,
++not a system desktop, asynchronous general queue contract or native Adreno proof.
++
++## Asynchronous host submission and real cross-queue GPU events
++
++OfflineMetalCommandWire.h adds separate submit/status operations. Submit invokes
++actual Metal commit and returns without waitUntilCompleted. Status reads the real
++command state; completion times remain unavailable until genuine completion.
++Completion records are unique even across repeated queries. Namespace close and
++transport-loss cleanup wait for already submitted work and record its real GPU
++result before releasing references. They never submit merely encoded controls.
++Transport loss remains unhealthy/unfinished even when its actual GPU work completes.
++
++An initial pending-producer cross-queue MTLFence experiment returned an all-zero
++copy while the original shader output was red; both buffers reported Completed.
++The exact failed source, executable, GPU readback and timing ledger are retained.
++This is a failed qualification, not successful asynchronous resource visibility.
++Cross-queue fence waits therefore still require a genuinely completed producer.
++Same-queue waits can consume actually committed producers. The supplied host
++profile uses actual MTLEvent timeline signals/waits for overlapping queues.
++
++OfflineMetalEventWire.h creates genuine per-session GPU events and encodes real
++command-buffer signals/waits. CPU state records only encoded producers; it never
++reports a signaled value. Missing, foreign, unsubmitted, same-command, zero/future
++and nonmonotonic dependencies refuse. No CPU fence or precomputed completion is
++substituted. The current bounded profile requires the producer already committed
++before encoding its consumer wait; future unsubmitted producers remain unsupported.
++
++check-host-metal-async.py --api-validation and its --disconnect-control execute
++three genuinely nonblocking submissions, six fence calls and five GPU timeline
++event calls on two actual queues. Initial real states are Committed; queries also
++observe Scheduled and Completed with actual GPU times. Every one of 8192 pixels
++matches after the original shader and cross-queue event dependency. Thirty-one
++argument, namespace, state and lifetime controls refuse. An independently released
++submitted command finishes during real cleanup; unsubmitted controls never gain
++GPU submissions. The disconnect case exits with failure and keeps its truthful
++incomplete transport ledger. Eight additional bounded API-validation runs pass
++24 GPU commands and 65536 pixels, including eight waits on actually in-flight
++producers and four disconnect cases, with no unaccounted validation messages.
++The original synchronous fence regression also passes.
++
++That initial checkpoint was host-only. The separate opt-in native integration
++below now qualifies its own visibility/callback/lifetime subset. It does not
++qualify system discovery, original desktop, native Adreno events/fences or active
++native-4K GPU SMMU state.
++
++## Opt-in original-runtime asynchronous commands
++
++The private broker now accepts the exact bounded command/event extensions. The
++frontend explicitly opts in through offline_metal_frontend_enable_async; default
++contexts retain synchronous commit. Each new command captures that mode. Actual
++submission returns independently of a dispatch worker that observes real GPU
++status, synchronizes actual IOSurface/buffer data, invokes the original drawable
++present and delivers callbacks. Event/fence/resource proxies stay retained through
++completion. Proxy seed/data access is synchronized across workers.
++
++Scheduling, resource visibility and callback completion have independent groups.
++waitUntilScheduled only waits for actually observed scheduling; it cannot wait
++for a callback while an original caller holds its lock. The original private
++commitAndWaitUntilSubmitted B16 ABI returns actual accepted submission in async
++mode. Successful completion waits include resource visibility and callback
++execution; callback reentrant waits use their actual worker identity. Scheduled
++callbacks remain deliberately late. Real transport/GPU failures retain errors;
++presentation/callback exceptions remain separate from real GPU completion.
++
++Context finish refuses an active callback caller, waits pending work and all its
++callbacks, then closes the actual namespace/userclient. Atomic lifecycle flags,
++a recursive transport lock and release/close handoff keep a proxy destructor
++from sending a stale release after namespace close. Finish never submits merely
++encoded work. It permits the real completion callback's readback while closing.
++
++The --async-commands native fixture enables the own device before unchanged
++original RenderBox initialization/drawing. All four actual GPU commands use
++nonblocking submit, including that original renderer. Native workers deliver
++five own callbacks away from the caller thread, two reentrant completion waits
++and one genuine callback-close refusal. An explicit caller-held lock blocks its
++scheduled callback while waitUntilScheduled still returns, qualifying the
++scheduling/callback separation. A final GPU clear has its caller reference
++released and no explicit wait; context finish waits its callback, which checks
++every one of 4096 real green pixels before close. Original drawable/peer images
++also match all pixels and independent GPU hashes. Both GPU event values execute
++on genuine commands; no CPU signal is substituted.
++
++The same kernel passes the existing default synchronous drawable/fence path and
++real default-off original launchd main, preserving actual root, original AMFI/
++signatures/trust and active native CPU 4K. Use the umbrella dedicated async probe
++and checker, including --default-off and --synchronous-control. This is explicit
++offline original-runtime integration, not normal device/client authorization,
++window-server composition, display timing, original desktop or native Adreno.
++The actual detached drawable presentedTime remains zero and no framebuffer swap
++occurs. Shared-event Mach export/import and complete concurrent/system contracts
++remain separate requirements before normal discovery publication.
++
++## Actual host shared events, listeners and exported Metal handles
++
++OfflineMetalSharedEventWire.h adds actual newSharedEvent, value access, labels,
++real listener registrations/polls and internal export/import/drop operations.
++Only original Metal callbacks mark a notification ready. Pending registrations
++are cancelled at namespace teardown without fabricating delivery. A separate CPU
++setter control is explicitly recorded and never drives the rendered dependencies.
++Shared-event aliases retain actual Metal handles and common producer metadata;
++closing an owner retires its producer references. Imported waits can use the real
++hardware counter or an actually committed producer, never a CPU signaled flag.
++
++The backend imports with actual newSharedEventWithHandle after the original
++namespace closes. Its imported object continues GPU work after the actual export
++handle is released. Export references keep the private transport alive until
++released. Internal control framing is distinct from client sequence accounting;
++a forbidden client control request refuses without desynchronizing its sequence.
++Public native raw submission must exclude these internal integer export IDs and
++mediate them through actual native Mach capabilities before this feature connects.
++At that host-only checkpoint the native broker still ended at ordinary GPU event operations.
++
++check-host-metal-shared-events.py --api-validation executes three GPU tasks,
++five shared GPU signals/waits, all 12288 original-shader/peer pixels and eighteen
++refusals. Three actual listener callbacks and two genuinely unfired cancellations
++pass. The hardware timeline reaches 1/2/3 from GPU commands; only an unrelated
++control event uses a real CPU setter to 7. Actual shared-event device metadata
++reports this owner device on the tested host; nil is never assumed from a type
++name. Its actual exported handle copies the label and has a real supported trace
++getter returning zero. Previous async and disconnect regressions still pass.
++
++The umbrella audit derives the unchanged target's original 16-byte secure handle,
++24-byte private data, typed eventPort/label/labelTraceID getters, label copy and
++real mach_port_mod_refs send-right increment. Its original listener construction
++ABI is also pinned. That is source analysis only: native Mach transfer, original
++handle construction/coding, recipient import and process-exit lifetime must be
++qualified separately. No raw host export ID is a native permission or completion.
++System desktop, native Adreno and active native-4K GPU SMMU remain unqualified.
++
++The native private broker now mediates shared-event export/import through real
++IKOT_IOKIT_IDENT OSObject Mach capabilities, with independent internal host and
++public request sequences. Raw host export identifiers are never accepted. Token
++no-senders destruction drops the actual retained host Metal handle exactly once,
++independently of creator userclient lifetime. Both custom selectors verify the
++actual owning task, genuine token class/controller and bounded metadata buffers.
++
++The frontend calls the unchanged original MTLSharedEventHandle constructor, whose
++real send-right reference count rises and falls 2 -> 3 -> 2. Host-derived event
++metadata preserves a genuine nil or owner device (which varies with actual host
++API validation). Counter reads, bounded waits, copied labels and GPU wait/signal
++encoding are backed by actual Metal operations. At this capability-only checkpoint native listeners explicitly
++refuse until independently qualified. No original code/methods are replaced.
++
++Run the umbrella build/stage --shared-events, probe-native-metal-shared-events.py
++and check-native-metal-shared-events.py. Two real original-runtime native-4K
++workers prove recipient import after creator waitpid/exit, three actual GPU tasks,
++all 12288 pixels with no texture uploads, and continued imported GPU execution
++after the final original handle/Mach right is destroyed. Wrong/stale Mach rights
++and guessed raw host imports refuse without breaking subsequent real requests.
++One export/import/drop and zero live tokens remain at finish. The own received-
++right adapter uses the actual original constructor; it does not qualify original
++NSXPC/NSSecureCoding serialization. System Metal/desktop and Adreno remain open.
++
++The native shared-notification extension now validates the unchanged original
++MTLSharedEventListenerInternal 24-byte class and real typed dispatchQueue getter.
++Only genuine host Metal listener ready records can schedule a native user block,
++on that original listener's actual queue, with exact event identity/counter.
++Bounded workers record failures separately. Pending/queued/running callbacks have
++distinct states under the lifecycle lock. Context finish cancels unfired or queued
++registrations, waits genuinely running callbacks and rejects reentrant finish from
++one of those callbacks. It never waits a queued block behind a caller-held queue.
++After close a cancelled queued block skips delivery; no new transport call escapes
++past namespace close. A cancelled or timed-out registration is never successful.
++
++Build/stage --shared-notifications, probe-native-metal-shared-events.py
++--notifications --api-validation, then the matching checker flags. Two callbacks
++run on distinct original listener queues away from the caller, reenter real
++counter access and refuse callback-local finish. Two value-99 registrations never
++fire. A third real host callback reaches a deliberately blocked original queue:
++finish cancels it without deadlock, and draining the queue confirms no user block.
++The host independently records three actual GPU-triggered notifications/two
++unfired ones; native counters record two delivered/three cancelled/zero failed.
++The existing creator-exit/Mach rights/12288-pixel GPU controls still pass. The new
++frontend and shared-event kernel also pass the full original RenderBox async
++primary path (four actual GPU tasks, original images, event/fence/callback controls).
++Original secure coding, normal system publication/authorization, desktop and
++native Adreno/SMMU remain independent unqualified work.
++
++The umbrella --shared-coding instrument independently qualifies genuine original
++same-process NSXPCListener/NSXPCConnection shared-handle coding and original
++non-NSXPC-coder refusal. --shared-cross-process additionally transports a genuine
++anonymous endpoint via original libxpc serialization and the original endpoint
++accessors, with real peer PID checks. It uses the supplied target's actual third
++receive flags argument, not an obsolete two-argument declaration. The peer's
++original NSXPCCoder decodes a real Mach send right; the native broker imports its
++actual event. After creator waitpid/exit, that NSXPC event executes the real blue
++GPU wait/signal task. A distinct genuine Mach import sees its hardware counter
++and continues with green GPU work after final handle destruction. All 12288 real
++GPU pixels, the original handle reference controls, wrong/stale/raw refusals,
++three real imports, exact final cleanup, native CPU 4K/root/AMFI and GPU API
++Validation pass. No new bootstrap or deployment authorization is implied.
++Normal system discovery/client policy, full compositor UI/desktop and actual
++Adreno/SMMU qualification remain open.
++
++The unpublished NativeIOGPUProviderProbe now derives from the actual abstract
++736-byte/215-entry IOGPU. Its real original protected C2/D2 and all inherited
++operational entry addresses remain intact. The ten required private hooks have
++non-returning register captures; a separate publication guard also never returns.
++Opaque tail declarations bind original entries directly without introducing C++
++callers or claiming recovered source signatures. It is an introspection object,
++not a system driver.
++
++Native QEMU observes original construction/init/free/D2 restoring instance count
++0 -> 1 -> 0. In the independent start observation, actual original IOGPU::start
++reaches required slot 195 with genuine this/provider and the exact original
++caller LR. The hook records live CPU translation registers, reports Unsupported
++and deliberately stops; startup does not return, and this start object remains
++live at the checkpoint. Missing original registration refuses before allocation;
++default-off executes original launchd with no probe object. No normal publication,
++successful provider startup, system Metal/UI, Adreno execution or active native
++GPU SMMU is qualified.
++
++## Original QuartzCore vertex attributes and real buffer geometry
++
++OfflineMetalVertexWire.h adds a 2104-byte, size-discriminated extension of the
++existing attachment-pipeline operation. No new kernel selector or permission is
++needed. The actual original vertex descriptor is serialized into 31 attributes
++and 31 static layouts; the host constructs real Metal descriptors and pipelines.
++Known scalar/vector/packed formats are bounded explicitly; unused entries must
++be zero. Dynamic strides, patch stepping and out-of-range formats/indices/extents
++refuse. No unsupported vertex layout is silently replaced with an empty one.
++
++The original unchanged QuartzCore std_vert0_lpf and attachment_clear_frag_lpf
++now execute through actual float4/float2 attributes, a 40-byte vertex stride,
++real MVP buffer and updated vertex bytes. Host API Validation qualifies two
++GPU draws/all 8192 pixels plus ten framing/layout/foreign-namespace refusals.
++Two actual native iPadOS workers then qualify four original-shader GPU draws,
++all 16384 geometry-dependent pixels, descriptor mutation independence and real
++shared-surface/foreign-resource lifetime controls. All 137 actual requests and
++144974 reply bytes reconcile independently; seven GPU submissions complete,
++and both workers exit zero with distinct native CPU 4K task/TTBR0 contexts.
++New geometry targets never receive uploaded CPU pixels.
++
++The original RenderBox asynchronous regression also passes on the same source
++kernel/frontend/backend: original GPU output, genuine events/callback visibility
++and cleanup remain intact. Nonempty static vertex input is newly supported;
++ordinary system discovery, full display-server composition, original desktop,
++Adreno execution and active native-4K GPU SMMU are still unqualified.
++
++## Original client absent-descriptor refusal and cleanup
++
++The unpublished original-provider instrument now declares slot170's actual
++descriptor return and uint32 output pointer. The supplied original concrete
++method writes a uint32 through x1 and returns its real descriptor through x0;
++the actual original client retains it and invokes native createMappingInTask.
++This register contract is derived from this target's unchanged code. Other
++opaque tail source signatures remain unqualified.
++
++The naked slot170 entry saves the same actual register frame before C++ code.
++Its normal observation remains non-returning. Only the explicit own
++client-refusal instrument returns NULL for the genuinely absent backend
++descriptor, restoring the original LR/SP. All other required callbacks and
++publication remain non-returning captures. No descriptor or device success is
++supplied, and no original method or class identity is replaced.
++
++The original client factory, custom owning-task/subtype initializer and client
++start now execute together. An absent descriptor returns through original error
++handling, cleanup, detach and release. QEMU checks actual type1 and high16
++subtype controls: the original client count rises by one at the real callback
++and returns to its baseline; the own provider count also returns to baseline.
++The original factory returns its actual failure with NULL output, no live
++attachment/publication and zero GPU protocol traffic. The read-only observer
++never dereferences freed client storage. Separate non-returning observations
++still inspect the real live original 304-byte client and its stored subtype.
++
++This is genuine refusal/lifetime qualification for the unpublished instrument.
++Real shared descriptors, device/resource/queue implementations, successful
++original startup, normal system discovery, desktop and native Adreno/SMMU
++remain required.
++
++## Native frontend over the bridge
++
++`NativeBridgeMetalFrontend.mm` is the Metal API frontend of the native path:
++the metal2vulkan runtime (`bridge/NativeMetalObjects.rs`, a C ABI of the
++runtime's device, resources, states, queues, command buffers and encoders)
++on Turnip and NativeAdreno. The device is a dynamic subclass of the target's
++_MTLDevice adding only its own methods, as in the offline frontend. Implemented:
++buffers (also no-copy), textures (also over buffers and over an IOSurface's
++own pages, without a copy), metallib and AIR libraries, function-constant
++specialization through the target's own accessors, compute and render
++pipelines with vertex descriptors and blending, samplers, depth/stencil states,
++queues, command buffers with scheduled/completed handlers and GPU times, and
++compute, render and blit encoders. An encoder call the runtime refuses fails
++its command buffer (status Error, handlers still run); an unimplemented
++selector is reported through a hook before the usual exception. Not yet:
++events/fences, heaps, argument buffers, indirect commands, drawables and
++presentation. No GPU family or feature set is claimed.
++
++`scripts/check-native-metal-frontend-host.py` (umbrella) qualifies it on the
++Mac through the public Metal API only, over MoltenVK as the runtime's Vulkan
++driver: compute, render with blit readback, rendering into a real IOSurface
++read by the CPU, sampling that surface into a second surface, texture compute,
++handler order, a refusal, function constants, and translation of the target's
++QuartzCore library. That is a host observation of the frontend and runtime;
++it does not qualify Turnip, the Adreno 740, its SMMU context or presentation.
++
++Compute descriptor creation and archive population use the same supported
++descriptor fields: function constants, thread limit/promise, indirect/binary
++function support, call stack depth and buffer mutability. Explicit archive
++lists and pipeline option bits reach the runtime for both compute and render
++creation. Nonempty compute stage inputs and linked/dynamic libraries are
++refused here; empty descriptors materialized by Metal retain their default
++meaning. A separate-process, empty-cache archive regression checks strict
++hits/misses, descriptor/function-constant identity and actual host GPU output.
++The archives contain translator artifacts, not Adreno machine code; later
++draw/dispatch variants and a complete cold UI shader pack remain unqualified.
++
++The default compute-function path is separately checked over Turnip and the
++software kernel peer in `bridge/driver_cache_host.cpp`. A cold process writes
++translation artifacts and a real driver-pipeline record. Another process with
++the same directory must report artifact/driver hits and no new misses. The C
++bridge exposes the two layers' separate counters for this check. Mesa disk
++shader caching is disabled. Commands retire through the software peer, and
++their output is unchecked; actual host GPU pixels have separate regressions.
++Matching these host caches does not qualify them for a different iOS driver
++build or cover every target UI function/constant/dispatch variant.
++
++Bound buffer/texture owners are retained separately from the runtime's GPU
++storage handles. The former owns no-copy deallocators, IOSurface references
++and buffer/view/heap ancestry. Compute/render bindings, blits, index buffers,
++pass attachments and visibility buffers retain those owners until real
++completion (or a local refusal which submitted no work). Completion also drops
++the IOSurface visibility set, so keeping a completed command does not keep its
++old frame storage pinned. Discarding an uncommitted command releases its owners.
++
++`bridge/resource_lifetime_host.mm` drops all caller-owned references while
++actual host GPU work is gated on an unsignaled event. It checks raw-buffer
++copies/fills, nested buffer-backed views, compute input and a clear-only render
++attachment, plus local refusal and uncommitted discard. The no-copy callback
++must remain pending and then run exactly once; successful work checks actual
++GPU output. The old frontend invokes the callback before submission in all
++seven cases. The test owns its mapping separately so that the old failure
++never submits a dangling pointer. This qualifies host ownership, not safe
++native GPU kernel resource leases, scanout-map reuse or 120 FPS.
++
++IOSurface cache maintenance deduplicates exact live CPU address/length pairs
++within each command phase. Independent imports and nested texture views of
++one surface previously repeated the same full-range operation before commit
++and after completion. Range sorting removes those duplicates, keeping every
++distinct range's maintenance and carrying no address identity across phases
++or frames. The command's retained owners keep all mappings live during each
++phase. No hardware coherence assumption or cross-frame mapping cache is added.
++
++`bridge/surface_flush_host.mm` forwards every intercepted maintenance call to
++libSystem and checks real host GPU writes, independent alias reads and shared
++surface bytes. For 128 aliases of one allocation the old code makes 256 calls
++covering 4 MiB; the new code makes two covering 32 KiB. Two distinct allocations
++require four calls. A single alias still requires both phases. Telemetry reports
++actual maintenance calls/bytes/time and removed duplicates; the plugin streams
++all 48 supported rows. Actual native workload frequency and hardware frame-time
++benefit remain unqualified.
++
++IOSurface texture creation now reuses a still-owned no-copy buffer for an exact
++surface ID, CPU base and rounded allocation size. The buffer retains the
++surface through its own release. A mutex covers lookup and first import; the
++cache has weak values and at most 256 associations, so it cannot keep an old
++frame's GPU allocation alive. An evicted association may be recreated while
++its original resources remain live. General caller-owned no-copy buffers keep
++their own objects and deallocators; no remap or rebind API is added.
++
++`bridge/surface_import_host.mm` counts actual frontend import/release calls
++while forwarding every call to the unmodified bridge. The separate host-test
++`import_count_loader.cpp` forwards all Vulkan requests to the real driver and
++counts successful external-host-memory allocations. These are distinct counts:
++the runtime already shares sequential live imports. For 128 aliases of one
++surface, frontend calls fall from 128 to one while actual Vulkan imports stay
++one. A 64-way concurrent first creation instead reproduced seven actual imports
++and stale host GPU texels on the previous frontend; the fixed path makes one
++and reads the correct GPU output. This also avoids the runtime's documented
++concurrent first-import window for this frontend's IOSurface path. The common
++native bridge also covers raw no-copy callers, as described below; direct
++runtime clients outside that C ABI still need their own synchronization.
++
++Distinct surfaces retain distinct imports. Parallel creation, owner expiry,
++work gated behind a real unsignaled GPU event and dropping the caller's last
++surface reference all pass. Completed commands release their owners even while
++retained. A 514-alias/257-surface case crosses the metadata bound: 258 frontend
++objects and 257 Vulkan imports, all GPU bytes correct and all owners released.
++The tests do not qualify Adreno timing, target UI concurrency, repeated-blur
++frame deadlines, or active native-4K GPU translation.
++
++The common `nmb_buffer_new_no_copy` entry now gates its runtime construction per
++device. This covers both `newBufferWithBytesNoCopy:` and IOSurface textures,
++including concurrent mixtures, while returning a separate buffer object for
++every raw call. The gate covers the live-import lookup, allocation and join;
++it ends before returning an object/error, and resource release, GPU work,
++completion waits and other APIs do not take it. The C ABI supplies neither a
++dma-buf source nor a user runtime deallocator. Frontend deallocators still run
++outside the bridge. No upstream runtime patch or shader cache identity change
++is introduced by this boundary fix. Distinct no-copy constructors on the same
++device share the CPU construction gate; this is not a claim about their timing.
++
++`bridge/no_copy_import_host.mm` starts sixteen simultaneous public Metal calls
++in each fresh process. The forwarding loader inserts a one-shot 25 ms delay
++before the first actual host-memory allocation to expose the lookup window,
++then calls the real driver unchanged. Old code makes sixteen imports for
++sixteen raw aliases and nine for eight raw buffers mixed with eight surface
++textures. Both now make one. The GPU producer completes before alias readback,
++so the check assumes no implicit synchronization for arbitrary raw Metal
++aliases. All GPU bytes match, every raw object remains distinct, and each
++deallocator runs exactly once. A separate callback creates a buffer from
++another thread and waits for it, qualifying release-time reentry without the
++construction gate held. These are host allocation/ownership controls, not
++Adreno timing or stable UI frame evidence.
++
++`bridge/quartzcore_blur_host.mm` separates bare-descriptor failures from valid
++pipeline coverage in the unchanged target library. Its 167 entries comprise
++41 vertex, 111 fragment and 15 kernel functions. Four ordinary compute entries
++compile; eleven report a tile-attachment requirement when incorrectly requested
++as ordinary compute. Of 22 name-matched render pairs, the bare probe's eight
++failures are six missing vertex descriptions and two missing MRT attachments.
++Compatible authored layouts/formats make all 22 pipelines, without changing
++the source library or advertising tile support. These are selected descriptor
++recipes, not the target UI's complete function-constant/format/state inventory.
++
++The same control executes the original float/half narrow-blur functions on the
++host GPU. An authored seven-tap binomial stencil provides an independent
++reference; horizontal and vertical passes run six times for each precision,
++checking every output component. No further pipeline making or cache miss is
++allowed during the repeated draws. The native frontend exposes structured
++work/cache counters for this qualification; cumulative creation diagnostics
++must also be positive so disabled logging cannot masquerade as reuse.
++
++The umbrella's `check-quartzcore-blur-host.py` runs cold producer, archive-only
++and provisioned-cache processes, with strict empty/changed-descriptor refusals.
++The archive contains 22 compatible pairs and the two blur recipes. Archive-only
++reload avoids translation but still reports 20 driver misses in the observed
++host run. Copying the matching producer cache reports 24 driver feedback hits
++and no translation or driver miss. All 24 pipeline objects still have to be
++created, and MoltenVK's feedback may describe cached stages; this is not proof
++of a native Adreno first-frame deadline. Archives, driver records and raw logs
++remain ignored. A different iOS/Adreno profile needs its own artifacts; the
++complete initial-image UI pack and stable 120 FPS remain unqualified.
++
++`bridge/quartzcore_cache.mm` runs the same 24 authored descriptor recipes over
++actual Turnip/IR3 and the explicitly required software peer. Its offline-only
++`graphics_cache_loader.cpp` forwards real calls, enables the queried Vulkan
++cache-control feature and can forbid compilation after device initialization.
++It independently records real compiler results and feedback. The negative
++UUID control mutates a private copy of loaded data; producer files stay intact.
++No draw is encoded. Device entry-point priming submits barriers/timestamps
++to the software peer, which executes no shader. This is compiler evidence,
++separate from the original-blur host GPU pixel control.
++
++The creating API can return a state even when a Vulkan prewarming attempt
++failed. Therefore nonnil states cannot qualify driver-cache readiness. In the
++observed Turnip graphics-library path, 24 states use 65 actual graphics
++creations, 33 with shader application caches. The strict consumer succeeds in
++all 65 and reports valid application hits in all 33; empty and UUID-mismatched
++caches produce actual compile-required results. The runtime's aggregate
++shader-cache hit statistics do not report this graphics-library branch, so the
++independent call counters are required. The umbrella records a separate Mesa
++feedback fix: its graphics hit flag's AND reduction previously began false,
++concealing successful cache hits.
++
++Device initialization itself makes a graphics pipeline before the strict UI
++scope and submits initialization work. It is explicitly outside the consumer's
++compile-forbidden claim. These checks do not qualify every actual draw variant,
++initial-image completeness, native iOS/Adreno shader execution, active GPU 4K
++translation or any frame deadline. The control loader is never deployed.
++
++`bridge/quartzcore_cache_ios.cpp` is an own QEMU-only PID 1 harness for this
++compiler instrument. It finds the exact own RAM Data UUID and NativeRamBlock
++ancestry, establishes the existing readonly union extension view, and spawns
++four separate normally linked workers. Actual original dyld/AMFI and 4K
++CodeDirectories remain in force. Parent and workers require the genuine 4096
++byte ABI; no page-size shim is used. The parent hashes the source library,
++archive and every sorted cache file, calls fsync/sync and stops at its own EL0
++checkpoint. Its small manifest and complete worker log fit the existing bounded
++saved-register captures. Existing bounded own-Data export supplies the full
++cache bytes without widening a user-memory read.
++
++The iOS Turnip build passes the same 24-recipe strict compiler controls: 65
++successful graphics creations and 33 real application shader-cache hits, with
++UUID/empty-cache refusals in separate workers. The actual selected pack has
++153 files; readonly extraction matches every byte against the paused iOS
++parent's independent manifest. The backing is mutable test Data, and these
++workers produce the pack during that boot. A fresh boot provisioned from these
++bytes, complete UI/draw variants, authenticated production packaging, Adreno
++execution/active GPU 4K translation and display deadlines remain unqualified.
++
++`bridge/quartzcore_cache_provisioned_ios.cpp` reuses the exact volume, manifest
++and checkpoint helpers with a consumer-only main. The staged image already
++holds the exported iOS archive/cache at the normal consumer paths. Before any
++worker starts, the parent hashes that initial pack. Only consumer, wrong-UUID
++and empty-driver workers run, in distinct processes; their final pack manifest
++must equal the initial one byte for byte. Actual iOS first-consumer checks pass
++all 65 compile-forbidden UI graphics creations and all 33 shader cache hits,
++with zero translation misses/writes or driver record saves and no boot producer.
++Original signing/AMFI/trust, native CPU4K and real worker page ABI checks pass.
++This qualifies the selected recipes in an owned test image only.
++
++The separately observed device initialization is exit-guard priming in the
++runtime's `device/prime.rs`: it calls the driver entry points before registering
++the teardown hook, makes an initially empty pipeline cache, and discards that
++cache's bytes. It includes compute and graphics pipeline creation and a
++barrier/timestamp submission. The render/compute recording is not submitted;
++this is not a semantic GPU probe or a source of measured shader output.
++Caching that startup work must preserve its complete priming and teardown
++ordering. Device initialization remains outside the UI consumer's strict scope;
++complete variant coverage, production authenticated packaging and native
++Adreno frame deadlines remain unqualified.
++
++`bridge/patches/0003-cache-device-entry-point-priming.patch` now keeps that
++startup cache after all priming succeeds and reloads it in later devices.
++Its raw disk/cache path creates no worker and enters no exit-guard section
++before priming. Every primed call, the barrier/timestamp batch, waits, failure
++cleanup and post-priming hook registration remain. Raw loader words are restored
++before each added cache entry point. The optional generated helper also uses
++the shared priming cache; generated-command execution is not qualified by the
++current controls.
++
++Records reuse the existing bounded, checksummed, atomic driver-cache format.
++Their keys include the driver/build UUID, compile profile, instance settings,
++priming implementation bytes and relevant feature/queue choices. Invalid or
++refused data starts empty; failed priming never persists partial cache data.
++An unchanged loaded record is not rewritten. This startup store has separate
++counters from the ordinary shader-cache store, so independent driver calls are
++used to qualify startup hits.
++
++`bridge/priming_cache_loader.cpp` extends the offline graphics-cache forwarding
++loader without changing its previously qualified source. It adds actual compute
++feedback and a compiler-forbidden device-open policy. `priming_cache_host.cpp`
++opens/closes the device without authored shader work. Both compute and graphics
++helpers now report real application-cache hits with compilation forbidden.
++Cold, wrong-UUID, truncated and bad-checksum controls refuse and leave zero live
++software-peer objects. An exact preserved pre-fix executable still fails during
++device open with the same populated cache. Every case retains the one real
++priming barrier/timestamp submission; no shader execution is claimed.
++
++The full host GPU/frontend and Turnip controls pass. The instrument and complete
++plugin cross-build for ordinary ARM64/iOS17 with own 4K signatures. New priming
++cache execution under iOS and a fresh initial image still need qualification.
++Earlier iOS UI packs remain evidence for their earlier runtime; regenerate and
++verify artifacts for this build rather than silently treating them as current.
++These results do not qualify all UI variants, native Adreno execution/4K SMMU,
++physical display deadlines or stable 120 FPS. The test loader is never deployed.
++
++`bridge/priming_cache_ios.cpp` now runs the exact priming instrument in actual
++iOS/QEMU workers. Four cold processes qualify empty-cache refusal, production,
++strict import and wrong-UUID refusal. A second fresh image prepopulates the
++actual native record and selects a consumer-only main path: its first worker
++hits both compute and graphics helpers while compilation is forbidden; no
++producer runs in that boot. The same bounded manifest helpers independently
++hash the initial/final record and the readonly exported Data snapshot. The
++8,977-byte native record has its actual iOS driver identity, not a relabelled
++host header. Original AMFI/signatures/trust/root, active CPU4K and real worker
++page ABI checks pass. Both positive and refused workers retain priming and
++release all software-peer resources. The peer executes no shader.
++
++This proves the runtime's public priming helper path only. A separate source
++audit finds Turnip device creation initializes fifteen clear/blit shader
++variants and its empty shaders before these public pipeline calls. Its IR3
++compiler is explicitly created with `disable_cache=true`, independent of the
++runtime's new cache. That path needs compiler-level measurement and separate
++optimization; public Vulkan compile-forbidden flags cannot qualify it. No
++complete startup-compilation, UI-variant, native GPU4K or frame-rate claim follows.
+diff --git a/kits/AdrenoFirmware/README.md b/kits/AdrenoFirmware/README.md
+new file mode 100644
+index 0000000..29366ec
+--- /dev/null
++++ b/kits/AdrenoFirmware/README.md
+@@ -0,0 +1,90 @@
++# AdrenoFirmware
++
++Freestanding C planning of the little-endian GMU block stream used by the
++Linux MSM Adreno driver. The caller supplies authoritative GMU address ranges;
++the planner checks complete records, alignment, address overflow, whole-block
++containment, disjoint regions and output capacity before publishing a plan.
++It performs no allocation, MMIO, GPU execution or CPU rendering.
++
++Zero-size metadata retains its opaque type/value. It does not authorize any
++allocation or hardware operation. Inputs and regions must remain immutable
++during a call, and output storage must not overlap inputs. A loader must bind
++the complete firmware hash/signature to its approved device before executing
++the plan. A structurally valid prefix is not authenticated firmware.
++
++Format reference: Linux `a6xx_gmu.c`, `struct block_header` and
++`a6xx_gmu_fw_load`. The host test consumes a separately hash-qualified
++original GMU file; no firmware or other build product is stored here. Host
++tests and ordinary ARM64/iOS 17 cross-compilation do not qualify GPU
++initialization, shaders, Metal or UI.
++
++## Modern GMU HFI transport
++
++AdrenoHfi is the nonlegacy firmware communication transport, separate from
++the firmware block planner. It initializes the actual three-queue shared
++wire layout in a caller-owned 16KiB extent (four native4K pages), serializes
++commands with the firmware sequence/header format and four-word padding,
++publishes indices with AArch64 outer-shareable barriers and calls a real
++platform notification callback. A full padded packet plus sentinel must fit
++before publication. It never truncates a 32-bit GMU IOVA or trusts a changed
++ring size/index. It supports one outstanding command, not concurrent queues.
++
++Poll accepts only a matching returned command header and zero-error ACK.
++Malformed, stale and firmware-error responses quarantine the session without
++publishing a consumed index or changing output payload. Notification failure
++after publication and bounded polling timeout also quarantine it: the command
++may already have executed, so automatic retry/reset or storage release would
++be unsafe. Success means matching wire exchange only. Poll budgets count
++iterations, not elapsed microseconds. The debug queue is not drained yet.
++
++The caller must prove coherent CPU/GMU memory, exclusive ownership, actual
++native4K mappings, live power/clocks, firmware state, interrupt notification
++and shutdown. Initialization is allowed only with the GMU stopped and unable
++to access the shared allocation. No function stops hardware or authorizes
++freeing/reusing the allocation. There are no device addresses or Linux runtime
++dependencies. This transport does not implement GMU power, firmware loading,
++performance/bandwidth-table setup, startup policy or shader submission.
++
++The umbrella check-adreno-hfi.py compares every initialized word and normal
++wrapped command/padding bytes with separately compiled original pinned HFI
++structs/initialization/write functions. That ignored single-thread software
++oracle replaces Linux locks/atomics and notification with test stand-ins;
++it is not a device backend. Tests cover matching replies, wrapped indices,
++sequence rollover, full-packet capacity, malformed/stale/error/timeout refusal
++and indeterminate notification. Native ARM64 subtype0/iOS17 cross-build and
++actual C++/C boundaries pass, with general registers only and standard stack
++protection retained. All replies in these tests come from a software peer.
++No actual GMU ACK, hardware mapping/coherency or GPU execution is qualified.
++
++## Modern startup and A7xx power-table construction
++
++`AdrenoHfiStartup` validates and serializes the complete modern startup
++sequence: performance table, bandwidth table, optional ACD enable/table,
++optional IFPC enable, core firmware start, and start. Every stage uses the
++actual transport and must receive its matching zero-error ACK. Per-command
++and total monotonic deadlines, a separate polling limit, and platform health
++callbacks bound failures, including stopped/backward clocks. An attempted
++sequence is never replayed after failure; resource retention remains required.
++The library does not issue a device reset or establish power/mapping ownership.
++
++`AdrenoHfiVotes` constructs ARC votes from explicit OPP levels and original
++little-endian command-db rail data, and A7xx BCM bandwidth votes from explicit
++auxiliary data/catalog policy. It handles secondary-rail saturation, commit
++boundaries, minimum/maximum proportional votes, fixed-performance thresholds,
++and the complete modern bandwidth wire layout. It never invents resource
++addresses, decides GMxC availability, or falls back after a discovery failure.
++The supported rail profile is ordered active levels after off=0, optionally
++followed by zero padding. Unsupported layouts and incomplete inputs refuse
++without publishing a partial output. These are arithmetic operations, not
++RPMh power transitions or firmware authenticity checks.
++
++The umbrella `check-adreno-hfi-startup.py` compares four startup profiles and
++66 stage-specific failures with separately compiled pinned original functions.
++`check-adreno-hfi-votes.py` compares 1000 ARC and 1000 BCM cases, including full
++wire layouts, against original source. Tests use software ACKs/rails/BCMs;
++none qualify actual hardware. Both implementations cross-compile for ordinary
++ARM64 subtype0/iOS17 with general registers only. Board command-db acquisition,
++OPP/catalog binding, coherent native4K storage, real register notifications,
++power/clock/SCM/AOSS prerequisites and deployment integration belong to the
++platform. All original-source oracles, firmware and build products stay
++outside this repository.
+diff --git a/kits/AdrenoPM4/README.md b/kits/AdrenoPM4/README.md
+new file mode 100644
+index 0000000..9019a44
+--- /dev/null
++++ b/kits/AdrenoPM4/README.md
+@@ -0,0 +1,159 @@
++# AdrenoPM4
++
++Freestanding native C type-4/type-7 PM4 header emission and transactional
++structural stream planning for the Adreno command processor. This is a
++foundation for native A7xx submission, not a GPU driver or Metal plugin.
++It has no Linux runtime dependency, allocation, MMIO or CPU rendering path.
++
++The emission profile supports 18-bit register indices with 1..127 values
++and 7-bit opcodes with 0..16383 payload words. Register ranges cannot cross
++the supported register-index limit. Invalid fields are refused, never masked.
++The decoder requires exactly this profile, including parity and zero reserved
++bits. This is a deliberately constrained software profile, not a claim about
++all hardware-supported packet variants. It does not recognize legacy packets.
++
++The planner checks every packet, complete payload extent and output capacity
++before publishing any record. Payload words are opaque, even if they resemble
++headers. On failure, the count is zero and output is untouched. Inputs must
++remain immutable, and inputs/outputs/count must not alias. Caller-provided
++memory extents must actually be accessible. Empty input succeeds.
++
++**A structurally valid stream is not safe to submit.** This module does not
++qualify opcodes, permissions, register effects, addresses, object residency,
++indirect-buffer recursion, synchronization, context identity, ordering or
++lifetime. A future driver needs explicit operation/resource policies and
++real 4-KiB SMMU contexts before it can use planned commands. No fence or GPU
++completion is fabricated here.
++
++Protocol references (inputs remain outside this repository):
++
++- Linux `adreno_gpu.h` PKT4/PKT7, revision
++  `42f3b40c702abbc37c3a04c95af008cd283aeaf3` of ianchb/sm8550-mainline.
++- Mesa `src/freedreno/common/freedreno_pm4.h`, revision
++  `85fda3b36405bcaea8bffc64aa4f2651dc90770d`, confirms count extraction,
++  parity and type-7 reserved fields. The owning umbrella pins full hashes.
++
++The native C tests exercise the entire 2,097,152 type-7 field domain,
++all 262,144 supported register indices, all 127 register counts, known wire
++vectors, 12,256 single-bit header corruptions, mixed opaque payloads,
++truncation, late invalid headers, capacity and argument refusals. Run with
++AddressSanitizer and UndefinedBehaviorSanitizer; cross-build separately for
++ordinary ARM64 / iOS 17. These checks establish CPU-side protocol behavior,
++not actual A740 execution, firmware acceptance, shader correctness or Metal.
++
++`AdrenoConstants.h/.c` adds a separate exact-A740 constant upload encoder.
++It accepts only the explicitly catalogued 64-bit A740 identities
++`0x43050a01` and `0xffff43050a01`, six explicit shader-stage identities and
++up to 64 disjoint, vec4-aligned destination spans within a shader's actual
++constant allocation (at most 512 vec4). Byte sources may be unaligned.
++Only declared intervals are copied into inline `CP_LOAD_STATE6_GEOM/FRAG`
++packets using `ST6_CONSTANTS`, `SS6_DIRECT` and zero external-source address.
++Internal/preamble/primitive gaps are never uploaded implicitly. It does not
++accept GPU addresses or encode indirect fetches. Profile, logical source
++bounds, destination overlap, capacity, pointer wrap and metadata/source/output
++alias checks complete before any output write; failure preserves output.
++
++This uses the pinned Mesa `fd6_const.cc` direct-upload path, `fd6_emit.h`
++stage selection and `adreno_pm4.xml` field definitions. Its byte transport
++is a real native encoder, not a GPU model. Successful command encoding still
++requires a driver to establish shader/context authorization, pipeline constant
++sharing, actual native-4KiB GPU SMMU residency, synchronization and resource
++lifetimes before real submission. No completion, rendering or Metal device
++is fabricated.
++
++`test_constants.c` checks 9,202 positive cases across all six stages and all
++512 destination offsets, full remaining extents, 64-packet streams, guarded
++source boundaries, unaligned byte sources and 31 transactional refusals.
++Define `MESA_REFERENCE` and provide the pinned generated register headers plus
++`freedreno_pm4.h` to compare every control/header against Mesa's actual encoder.
++The umbrella additionally packs and independently XML-decodes all fourteen
++currently accepted original AIR/IR3 layouts and cross-builds native ordinary
++ARM64/iOS17 C/C++ objects/archive with stack protection retained. These tests
++qualify parameter command transport, not actual A740 execution or a UI.
++
++The complete 64-bit chip identity is preserved. The existing sheng Linux driver
++reports `0xffff43050a01`; the fixed Mesa catalog names this exact value as its
++no-speedbin FD740 fallback. It selects the same encoding profile explicitly.
++A high-bit-corrupted ID whose low32 bits look correct is refused; an arbitrary
++kernel value must never silently truncate into an accepted chip identity.
++
++`AdrenoShader.h/.c` now encodes the native A740 shader-register binding subset
++for actual float32 vertex/fragment variants with no private memory or appended
++constant-data blob. It writes the 13 exact SP/TPL1 registers in 11 type-4
++packets (24 words), preserving actual register footprints, hardware branch
++stack, merged/early-preamble/thread mode and fragment helper requirements.
++Shader base uses a bounded immutable resource view in a declared native-4K
++context. A 16K view, bad extent/alignment/identity, unsupported half/private
++state, aliases, wraps and insufficient capacity refuse before output changes.
++An inactive view is not proof of real SMMU residency or context authorization;
++the caller must establish those and shader/pipeline/cache/lifetime ownership
++before submission. Only vertex/fragment binding is currently qualified.
++
++Unlike A6xx, the pinned A740 path does not emit a CP_LOAD_STATE6 instruction
++preload. TPL1's A8xx-only CLAMP_DISABLE bit is also excluded. SP instruction
++size follows the actual compiler's instruction groups, independently from the
++padded binary allocation size (which may contain an additional NOP group).
++Private-memory bases/size are zero for this explicit no-private-memory profile;
++there is no arbitrary GPU pointer or spill fallback.
++
++`test_shader.c` passes 16,644 ASan/UBSan cases across both full chip identities,
++all supported full-register/branch fields, vertex/fragment control combinations,
++NOP padding and resource extent boundaries. Forty-two transactional refusals
++pass. The host oracle uses actual generated Mesa register/header functions.
++The umbrella independently XML-decodes all 17 actual original IR3 binding states
++and cross-builds ordinary ARM64/iOS17 C/C++ objects/archive with stack protection.
++These are register encoding tests, not a complete pipeline, draw, active GPU
++mapping, completed submission, Metal device or desktop observation.
++
++## A740 vertex-to-VPC linkage
++
++`AdrenoVPC.h` / `AdrenoVPC.c` match exact generated varying identities to
++actual float32 IR3 VS registers and FS component masks/inloc. Declaration
++order is not used as an interstage identity. Required missing or mismatched
++varyings refuse; no value is synthesized. The profile has one float4 position,
++at most 15 active smooth-center fragment varyings, no other builtins and no
++half/view/aliased output metadata. Position follows the actual padded fragment
++footprint. Inputs are canonicalized by their actual interpolation location.
++
++The encoder emits the source A740 VS/VPC linkage register subset, including
++transfer masks, packed register/destination maps, position/stride/count,
++clip/cull/SIV disables and every smooth interpolation/replacement word.
++It clears stale state within that subset. Complete primitive/raster/input/
++resource/cache state, shader ownership and a live native-4K GPU context are
++still the driver's responsibility. These words do not submit or complete a
++draw and do not qualify GPU interpolation or a complete pipeline.
++
++The reference unit compiles Mesa's actual ir3_link_shaders/ir3_link_add and
++register-header functions as an independent oracle. It covers 16597 profiles
++and 36 transactional refusals under ASan/UBSan. Integration tests cover 42
++actual original VS/constant-FS pairs, an original VS with an authored fragment
++whose declarations are reordered, genuine missing-varying refusals and
++ordinary ARM64/iOS17 C/C++ plus a complete combined helper link. Vendor code,
++original shader inputs, binaries and generated reference headers stay outside
++this repository.
++
++## A740 rasterizer state
++
++`AdrenoRaster.h` / `AdrenoRaster.c` encode the pinned A740 rasterizer-state
++register set: depth clip controls, culling/front face, line and point sizes,
++polygon offset, both primitive-restart/provoking-vertex controls, all three
++polygon-mode controls and the default depth clamps for all 16 viewports.
++Disabling either depth clip plane requires the separate dynamic viewport
++path to supply the correct GRAS/RB clamp bounds. Per-vertex point size also
++requires a compatible shader/VPC export; this encoder does not supply it.
++
++Size fields use explicit hardware fixed-point units; polygon offsets retain
++exact finite binary32 bits. The encoder performs no floating-point arithmetic
++or allocation. Both complete A740 chip identities are checked. Invalid
++metadata, nonfinite offsets, field overflow, aliases, wrap and insufficient
++capacity refuse before any output changes. The result contains 24 or 60
++words; this state does not establish a complete pipeline or submit work.
++
++The umbrella compiles the actual pinned Mesa A740 rasterizer function and
++its generated pack functions, replacing only its register-output transport
++with a collector. All 114916 cases match every emitted register address and
++value under ASan/UBSan, including every flag combination/polygon mode for
++both IDs and all supported point/line field values. Forty-one transactional
++refusals pass. Ordinary ARM64/iOS17 C/C++ objects and the combined helper
++library link successfully. Actual target runtime execution of this raster
++suite and GPU execution have not been observed.
+diff --git a/kits/AirNir/README.md b/kits/AirNir/README.md
+new file mode 100644
+index 0000000..cccdbda
+--- /dev/null
++++ b/kits/AirNir/README.md
+@@ -0,0 +1,278 @@
++# AirNir
++
++Initial, strict host compiler frontend for AIR 2.6 vertex and fragment modules with the
++`air64-apple-ios17.7.0` triple. It parses an unchanged LLVM bitcode input,
++validates its module and AIR entry metadata, requires the qualified explicit
++fast-math/denorm-disabled options, and lowers supported instructions
++to real Mesa NIR. An optional host backend invokes actual IR3 for a caller-supplied
++generation-7 chip ID from Mesa's catalog. There are no board names, MMIO addresses,
++GPU device handles, page-table operations, guest execution or CPU UI renderer.
++
++This is an incomplete compiler, not a Metal implementation. Do not use successful
++compilation as evidence that the GPU executed the shader. Pipeline linking,
++live resource upload/layout, shader numerical execution on Adreno,
++hardware fragment interpolation/textures, compute stages and complete original-library support remain unqualified.
++
++## Supported and refused
++
++The vertex frontend accepts one straight-line function, a vertex ID
++(`ushort` or `uint`) or real float2/float4 vertex attributes, read-only constant
++buffers and float-vector position/varying outputs. Attributes retain their
++actual source location, including holes. Scalar/float2/float4 constant loads
++are lowered with source DataLayout offsets; subtraction is also supported. Supported operations include constant-offset GEPs,
++aligned scalar float loads, integer equality/unsigned-greater comparisons,
++boolean OR, integer AND, ushort zero extension, selects, vector insertion and
++shuffle, aggregate insertion, float addition/division (only division allowing reciprocals) and `air.fma.v2f32`.
++LLVM DataLayout computes offsets. Explicit `air.buffer_size` limits remain
++checked. When that field is absent, element type size is combined with the
++actual static load span and dereferenceable minimum to derive a required
++binding extent; an element type size alone is not the whole buffer length.
++The schema also records alignment required by metadata/IR loads. Runtime
++resource binding must independently enforce these requirements. Dynamic,
++negative or excessively large inferred spans refuse. Undefined lanes may be assembled and overwritten, but cannot reach
++arithmetic or output. Vertex ID's declared 16-bit width is retained explicitly.
++
++Unsupported instructions, stages, types, globals/function constants, metadata,
++nonconstant or invalid buffer accesses are refused. This is a bounded compiler
++qualification tool; its parser is not qualified as an untrusted-input service.
++
++Strong FMA is implemented by `FusedF32.h` as integer NIR instruction
++construction derived from pinned Berkeley SoftFloat 3e algorithms. The whole
++48-bit significand product is retained; exponent alignment uses sticky-bit
++shifts, cancellation is normalized, and round-to-nearest/ties-to-even happens
++once. Subnormals, signed zeros, overflow and infinity/NaN classification are
++handled. NaNs are canonicalized; exception flags and payload compatibility
++are not claimed. The compiler lowers 64-bit integer intermediates to real
++32-bit GPU arithmetic with the existing NIR integer lowering, validates the
++result, then runs actual IR3. These are GPU instructions, not CPU arithmetic
++or an unfused float MAD substitution. A remaining raw NIR `ffma` still refuses
++export rather than reaching the unsupported IR3 switch.
++
++For constant or selected 0/1 coefficients, calls with all three original
++`nnan`, `ninf` and `nsz` flags may use a proven identity: `fma(0,x,z)=z` and
++`fma(1,x,z)=x+z` within the finite/no-zero-sign contract. The product introduces
++no rounding. Generated additions retain NIR exact controls to prohibit further
++contraction or reassociation. Missing any flag or a nonbinary coefficient
++retains the generic single-rounding integer sequence. This does not permit an
++unfused replacement for arbitrary multiplication. `tests/check_coefficients.py`
++compares 4096 cases for this path and each of three missing-flag controls;
++required flags are read from the actual call, never inferred globally.
++
++Regular float addition and multiplication conservatively retain each source
++rounding step with NIR exact controls, even when the source permits more
++optimization. NaN, infinity and zero-sign permissions are copied from the
++individual LLVM instruction; module-wide fast-math never supplies them.
++Source-permitted `arcp` division remains exact in the pre-backend NIR used
++for numerical tests, then legalizes explicitly to reciprocal/multiply before
++IR3. Both `.nir` and `.backend.nir` are exported, and the actual legalized
++scalar count is reported. Strict division remains refused. This does not
++weaken the strong fused-FMA implementation. `tests/check_math_flags.py`
++checks separate versus fused rounding, strict/finite/fast operation controls
++and permitted versus refused division.
++
++The remaining generic sequence is large; correctness tests do not qualify real-time
++UI performance. Hardware execution, cache behavior and scheduling still need
++qualification. Varying slots follow metadata order and are provisional;
++matching cross-stage interfaces is required before a real pipeline can link.
++
++## Build integration and offline checks
++
++The owning umbrella pins Mesa commit
++`85fda3b36405bcaea8bffc64aa4f2651dc90770d` and LLVM 23.1.3. It supplies a small
++opt-in Meson integration and the existing host stream/build-ID corrections.
++`Frontend.cpp` uses LLVM; `MesaBackend.c` isolates the NIR/IR3 C API. The rendering
++drivers and Mesa's LLVM backend remain disabled; LLVM here only parses input IR
++and emits the explicit host test oracle.
++
++In the umbrella, run `python3 scripts/build-air-nir-host.py` after its target AIR
++audit. The script verifies original input hashes, builds the compiler, compares
++original-IR host oracles with NIR constant evaluation, checks actual IR3 assembly
++roundtrip and classifies every original module with explicit refusal outcomes.
++No original modules, firmware or generated code belong in this repository.
++
++Every successful lowering also writes `.interface.json` with source argument
++indices, attribute locations, constant buffer bindings, minimum extents/
++alignment, unused arguments and symbolic output identities. An unused marker
++contradicting actual SSA use refuses. This is a source/compiler schema, not
++qualified Metal descriptor formats, GPU constant upload state, pipeline linkage
++or actual runtime bindings.
++
++The compiled `.ir3.json` separately exports the actual IR3 variant state,
++including constant allocations/ranges, original NIR read spans, padded immediate
++values, raw allocated I/O registers/component masks, shader lengths/alignment,
++register/private-memory counts, constant limits and device-specific preamble
++policy. Fields are bytes unless explicitly suffixed with another unit. This
++export reads the live variant before it is destroyed; its source chip identity
++is owned by the compiler context rather than a temporary stack value.
++The file omits host pointers and does not claim qualified runtime bindings.
++
++## Native constant preparation
++
++`ConstantUploads.c/.h` is a portable C subroutine for the source/IR3 constant
++contract. It has no LLVM, NIR, allocation, device or OS dependency. Callers supply
++trusted readable metadata, source bindings with **logical** lengths/minimums,
++and a destination image. It copies only source-accessible bytes into declared
++promoted UBO intervals and zeros compiler-alignment tails beyond the logical
++length. Every recorded source read must remain within actual supplied data and
++be covered by a promoted range; padding never substitutes a required source
++byte. Required CPU immediate words are copied in little-endian order.
++
++All bounds/coverage/overlap/alias checks precede writes. Refusals return zero
++counts and preserve the destination. Other constant allocations, including
++GPU-written preamble values and primitive/driver state, are not modified.
++A later GPU uploader must submit **only** the declared range/immediate writes;
++the entire partially filled image is not a ready draw state. Runtime code still
++has to establish resource ownership/lifetimes, actual native-4K mappings,
++coherency, command authorization, primitive/pipeline state, fences and display.
++This subroutine prepares parameters; it computes no pixels or shader results.
++
++The actual pinned A740 catalog entry does not enable
++`load_shader_consts_via_preamble`, even though it is generation 7. Some immediate
++pools must therefore be uploaded separately from `.bin`. Source constant accesses
++also promote to 64-byte ranges on this device, including original buffers with
++only 8/16 logical bytes; copying that rounded range directly from the source
++would overread. Both properties are measured in actual compiler state and
++checked against retained disassembly, rather than inferred from generation.
++
++The umbrella's `scripts/check-adreno-constant-uploads.py` checks all fourteen
++compiled original layouts using inaccessible pages after actual source spans,
++verifies every required read/immediate and untouched internal allocation, runs
++33 sanitized guard/refusal controls, and cross-builds the C module/static archive
++and C++ call boundary for ordinary ARM64/iOS 17. The C++ consumer imports the
++same unmangled C symbol. These are host/cross-build observations, not XNU or
++GPU execution. Public API metadata must be copied into trusted memory by a
++future kernel driver before invoking the helper.
++
++The CLI takes `INPUT.bc CHIP_ID OUTPUT_PREFIX --compile`. It requires
++`IR3_SHADER_DEBUG=asmroundtrip` and never opens a GPU. Actual `.bin`, retained
++`.asm` and pre-backend `.nir` outputs are host build products. Exit 4 indicates
++frontend/target/check refusal; exit 5 indicates backend/export refusal.
++
++`--test-evaluate CASES.bin`, appended to `--compile`, is host verification only.
++`--test-evaluate-int32 CASES.bin` runs the same comparisons after integer
++lowering, independently of later reciprocal/float optimizations.
++Each case contains little-endian uint32 vertex ID followed by the declared
++binding-0 buffer bytes (or no bytes for a vertex-only shader), up to 65,536 cases.
++It replaces inputs in a NIR clone, uses NIR constant folding and writes float
++outputs in four-channel slots to `.eval`; unused channels are zero. The test
++mode accepts at most one buffer at argument 0 / binding 0.
++
++`INPUT.bc CHIP_ID OUTPUT.bc --test-oracle` emits a separate, retargeted host test
++copy of the original IR, with a stable C test wrapper and explicitly fused LLVM
++FMA replacing the named AIR intrinsic. The input file stays unchanged. Its FMA
++interpretation must still be checked against the AIR implementation; the oracle
++is not evidence of Apple GPU or Adreno instruction execution. It is never a
++runtime renderer or deployment fallback.
++
++
++`--test-resources CASES.bin` uses the actual source interface for a multi-resource
++host test. A case contains little-endian uint32 vertex ID, 16 attribute slots
++of four uint32 float words each, then each declared constant-buffer block in
++source argument order (sizes from the interface). It evaluates after real
++integer lowering. Missing bytes refuse; omitted resources are never replaced
++with zeros. This format is a test input, not a device command or Metal ABI.
++
++`--test-resource-oracle` writes a separate LLVM host wrapper accepting an
++attribute array, a binding-indexed pointer array, vertex ID and float output.
++The copy clears fast rewrite permissions and corresponding unsafe FP attributes
++to select the same conservative separate-rounding evaluation as the frontend;
++otherwise the host could legally fuse the original fast matrix operations.
++Mandatory FMA calls remain fused. The input bitcode is unchanged. The umbrella
++checks original input hashes and this chosen policy against generated NIR,
++using correctly aligned host buffers; generated A740 ISA is not executed.
++
++The authored `tests/fma_vertex.ll` and `tests/check_fma.py` qualify the fused
++operation separately from AIR library inputs. The host test checks 131,072
++results both before and after integer lowering against native `fmaf`. It
++covers the full Cartesian product of 32 chosen special values, random raw
++bits, product cancellation, halfway rounding and its neighbors. Two directed
++controls distinguish fused arithmetic from separately rounded multiply/add,
++including finite cancellation after a product that alone would overflow.
++NaN classification is compared; payloads/flags are excluded. This is bounded
++sampling/structured coverage, not exhaustive proof over all 2^96 inputs or
++execution of the generated GPU ISA.
++
++## License
++
++MIT except `FusedF32.h`, which derives from BSD-3-Clause Berkeley SoftFloat 3e.
++Retain and distribute the full notice in `licenses/SoftFloat-3e.txt` with source
++and binary derivatives. The owning umbrella records the exact upstream Git
++revision and source/license hashes. LLVM and Mesa remain separately licensed
++dependencies.
++
++The frontend also accepts strict float32 scalar/vector fragment render-target
++outputs and readonly constant buffers in the existing straight-line profile.
++Sparse target numbers and MRT return identities are preserved separately from
++dense return slots; duplicate/out-of-range targets, nonzero secondary indices,
++depth/half outputs, mixed stages and undefined lanes fail explicitly. The
++ordinary create API remains vertex; `air_nir_create_stage` selects vertex or
++fragment, and ABI/interface exports identify the actual stage. Struct constants
++are flattened without inventing values for undefined data. LLVM 23 vector splat
++constants must take the vector path even when `dyn_cast<ConstantFP/Int>` matches;
++scalar casts are now guarded by scalar type before lane expansion.
++
++Three unchanged original QuartzCore clears compile to A740 fragment code with
++actual internal encoding roundtrip, original-IR/NIR bitwise output equality,
++correct sparse color(2) and dual MRT identities. Authored nonzero controls cover
++all eight color targets and distinct MRT channels so zero clears cannot hide
++lane/target swaps. Ten independent refusal controls pass. This is compiler/output
++ABI qualification; no fragment rasterization, interpolator/texture state,
++render-pass/blend pipeline, live GPU execution or original UI is claimed.
++
++IR3 ABI exports also include actual hardware-rounded branch stack, merged
++register mode, input-word count, full-quad and pixel-LOD requirements. These are
++retained while the live variant exists, not guessed from assembly names or
++binary allocation size. Instruction groups remain separate from padded binary
++bytes: the actual code may require an extra aligned allocation group for safe
++trailing NOPs without increasing the SP instruction-size register value.
++
++## Bounded original-library input
++
++`Library.h` / `Library.c` provide an allocation-free C reader for the observed
++AIR-bearing MTLB profile, including a uniquely selected slice in a big-endian
++fat container. `air_library_open` validates all sections, tagged function
++records, ordered complete module extents, reflection trailer, LLVM wrappers
++and every complete module HASH through a trusted SHA256 callback before
++publishing a view. Identical adjacent module aliases reuse the already
++verified digest, so cumulative hashing stays within the 64-MiB input bound.
++There are at most 4096 functions and 16 tags per record. Pointer arithmetic,
++unaligned input, output aliasing and failure atomicity are checked.
++
++`air_library_get` returns original name/stage and exact bitcode/wrapper views
++by function index. The caller must keep the opened view and its backing
++immutable and alive. No contents are rewritten or copied. These hashes are
++integrity checks, not AMFI or signature authority. Unsupported container
++profiles refuse; accepting a container does not mean all its AIR compiles.
++
++The CLI accepts `INPUT.metallib CHIP_ID OUTPUT_PREFIX --compile-library INDEX`.
++It hashes the complete modules with the same LLVM Support implementation,
++parses the original selected bitcode and requires its actual entry name/stage
++to agree with the library record. The usual frontend refusals remain active.
++The two original UI libraries' 240 function views match the independent audit;
++the 17 currently supported entries produce identical A740 machine code,
++complete resource ABI and interface files via this direct library path.
++The sanitizer test exercises immutable original inputs next to a real final
++guard page, unaligned inputs, malformed containers and transactional failures.
++`tests/test_library.c` uses Darwin CommonCrypto only as the test hash callback;
++the reader itself has no crypto-library or OS dependency.
++
++## Float32 fragment varyings
++
++The frontend now accepts scalar/float-vector fragment varyings with explicit
++center sampling and perspective interpolation. It retains exact generated AIR
++identities, rejects duplicate/missing identities and assigns dense local input
++slots separately from those identities. Actual NIR uses smooth pixel
++barycentrics and load_interpolated_input; IR3 retains its real padded input
++locations and barycentric system value. Pipeline linking still has to match
++these identities to actual vertex exports. An unused float4 position with
++center/no-perspective metadata is accepted without inventing a position value;
++a used position remains a refusal.
++
++Scalar air.fast_saturate.f32 lowers only with that instruction's explicit
++nnan/ninf/nsz permissions. The host numerical oracle uses LLVM min/max on
++finite values; NIR tests consume supplied post-interpolation values. They do
++not compute barycentrics, rasterize primitives or qualify hardware interpolation.
++Five original QuartzCore path/stroke fragments each pass 4096 original-IR/NIR
++numerical cases and real IR3 assembler roundtrip, with exact original varying
++identities and component masks. Linear/flat/centroid/sample modes, half inputs,
++used positions and weaker math contracts remain unqualified/refused.
+diff --git a/kits/ArmSmmu4K/README.md b/kits/ArmSmmu4K/README.md
+new file mode 100644
+index 0000000..ac69849
+--- /dev/null
++++ b/kits/ArmSmmu4K/README.md
+@@ -0,0 +1,272 @@
++# ArmSmmu4K
++
++Freestanding C builder for inactive ARM LPAE stage-1 page tables. It supports
++low TTBR0 and canonical upper TTBR1 widths 32..48, output widths
++32/36/40/42/44/48 and only native
++4-KiB granules with level-3 4-KiB leaves. It selects the correct initial level
++and keeps every unmapped entry invalid. The upper builder uses the architectural
++partial-root index width, including the last page ending at 2^64. It refuses
++truncated low addresses; it does not convert another page size or remap an
++address region. Results retain their explicit lower/upper region identity.
++
++Callers provide a physically contiguous owned table pool, immutable sorted
++IOVA ranges, physical resource extents, explicit read/write/device-execute/privilege permissions,
++normal NC or WB/WA attributes, explicit inner/outer shareability and a
++leaf-work budget. The builder
++counts all needed tables and checks all input bounds/capacity before writing
++anything. Failure clears the result and leaves table storage untouched.
++Success writes only the used pool pages. Inputs, outputs and results must
++not alias. This requires real accessible storage and matching ownership;
++software cannot establish that a caller-supplied physical address is owned.
++
++Mapped resources cannot overlap the entire table pool. Physical aliases with
++conflicting cache, shareability or privilege policies refuse. Write-only, MMIO,
++wrong lower/upper address regions, unsupported widths, unsorted/overlapping IOVAs and non-4K
++extents refuse. All leaves are non-global and accessed. Permission values 1/3
++retain the existing unprivileged, PXN/UXN behavior. Explicit Execute and
++Privileged flags enable the device-stage1 permissions needed by native GMU
++firmware mappings. They do not change CPU permissions or authenticate code;
++the caller must bind actual firmware/resources to trusted platform policy.
++NC selects MAIR index 0=0x44; WB/WA selects index 1=0xff. Shareability is
++mandatory per range (2=outer, 3=inner); neither cache mode implies a domain. The result reports MAIR=0xff44 and the initial level.
++The caller must validate CPU attributes and perform real cache maintenance.
++
++**Inactive table construction is not active hardware mapping.** In the builder,
++no allocation,
++register writes, barriers, TLB invalidation, stream/context assignment, ASID
++management, translation activation, fault handling or GPU execution occurs.
++The separate context encoder generates a register image only.
++Before deployment, a driver must prove actual SMMU
++capabilities/address widths, stage/format, both granules, table residency,
++walk attributes, permissions, cache ordering, valid context ownership and
++real fault/refusal behavior. Live map/unmap for bounded single-region arenas is
++implemented separately below; context switching is not implemented. Optional register
++programming is a separate API described below, with mandatory driver preconditions.
++The two software table-pool tests are not hardware context isolation proof.
++
++Protocol reference: Linux io-pgtable-arm.c and arm-smmu headers, exact revision
++42f3b40c702abbc37c3a04c95af008cd283aeaf3 of ianchb/sm8550-mainline.
++Complete source hashes are pinned in `scripts/data/adreno-inputs.json`; no
++Linux code or vendor binaries are included in this kit.
++
++Host tests use an independent table graph and walker to check every generated
++leaf, permissions/attributes, absent gaps, no block descriptors, exact table
++use and untouched unused capacity. They cover 2-MiB/1-GiB/512-GiB boundaries,
++all 17 input widths, all six output widths, highest-address pages, two
++separate table pools for the same IOVA, consistent/conflicting cache/shareability aliases and
++transactional refusal paths. Run with AddressSanitizer/UndefinedBehaviorSanitizer.
++The C implementation also cross-builds for ordinary ARM64 / iOS 17. Standard
++stack-protector imports are preserved; no Linux runtime or heap is required.
++
++## SMMUv2 stage1 context encoding and readback comparison
++
++ArmSmmu4KContext accepts trusted lower/upper builder configs/results and raw
++ID0/ID2 values. It checks stage1/native4K support, recognized VA/PA widths,
++requested bounds, builder region identity and nonoverlapping physical table
++pools. It encodes AArch64 CBAR/CBA2R, TCR/TCR2, both TTBRs with the same explicit
++16-bit ASID, MAIR and SCTLR. Stage2 is bypassed. TG0/TG1 both select 4K even if
++one region is disabled; A1 remains zero. The caller explicitly chooses coherent
++inner WBWA or noncoherent outer NC walks and fault policies. Unknown width
++encodings or unsupported/malformed inputs refuse transactionally.
++
++ValidateContextReadback freshly derives the expected image and compares every
++supplied register field, including stage/format, translation enables, granules,
++ASID, root addresses and attributes. This does not read hardware. A caller
++must supply an actual consistent hardware snapshot, physically walk its actual
++TTBR tables and prove ownership/coherency/stream assignment and TLB lifetime.
++Matching a software fixture or inactive table never qualifies active mappings.
++Register programming must establish power/context ownership and preserve the
++required TCR-before-TTBR ordering; the encoder performs none of those operations.
++
++The umbrella checker compiles the actual two inline TCR helpers from the pinned
++original arm-smmu source into a separate ignored oracle. It checks 7344 lower,
++upper and split images across 17 input widths, six output widths, two walk
++policies, four fault policies and three ASIDs. All 2820096 individual stored-bit
++changes refuse readback comparison. Independent upper-table walks cover partial
++roots, 2MiB/1GiB/512GiB transitions and the last canonical page, with unchanged
++storage on refusal. Existing lower-table regression remains intact. Both C
++objects cross-build as ARM64 subtype0/iOS17 with general registers only, and a
++real C++ consumer imports the unmangled C interfaces. No hardware ID values,
++active context, MMIO, GPU execution or Metal are qualified by these checks.
++
++## Owned SMMUv2 context programming and disable
++
++ArmSmmu4KProgram performs actual register I/O through explicit callbacks.
++ArmSmmu4KMmio supplies aligned volatile 32/64-bit accesses and dsb sy barriers
++for an already mapped, powered, little-endian AArch64 Device window. It does
++not discover a device, map physical addresses or recover external bus aborts.
++There are no board addresses or synthesized hardware capability values.
++
++The caller must exclusively own the bank, ASID and streams, keep power/clocks
++on, quiesce/fault streams, establish global/platform/security configuration,
++install a fault handler and clean/publish physically owned native4K tables.
++This primitive does not establish those conditions. Actual ID0/ID1/ID2 reads
++determine capabilities and register spacing. 64K register spacing is supported
++independently of the mandatory 4K translation granule. An enabled bank refuses
++before writing. TCR2/TCR precede TTBR accesses; ASID invalidation and bounded
++TLB synchronization plus disabled readback precede enabling SCTLR last.
++Enabled readback and fault status must then match. No other bank or global
++configuration is written. Correct register readback alone is not proof of
++active stream translation, physical table ownership or actual GPU execution.
++
++Disable first compares the actual context's stage, format, ASID, roots and
++attributes with the expected owned context. Errors attempt disable and sync;
++the original failure remains visible. The caller must retain tables, bank
++and leases while active or uncertain. Only confirmed SCTLR=0 and completed
++TLB sync clear must_retain_tables; a timeout never authorizes recycling.
++No resources are released by this API. Unknown readback state is not success.
++
++The umbrella check-smmu4k-program.py compiles exact pinned source register
++definitions as a separate oracle, runs the real programmer against explicitly
++software I/O fixtures, injects errors before/after possible write effects,
++and checks ordering, corruption, busy banks, bounded timeout and cleanup
++failure. The direct adapter is tested on private host memory only. All four
++C objects cross-build for ARM64 subtype0/iOS17 with general registers only,
++no unexpected runtime imports and a real C++ caller. These tests perform no
++hardware MMIO and do not qualify active Adreno mappings or Metal.
++
++
++## Owned exact stream matching and live context observation
++
++ArmSmmu4KStreams binds explicitly leased SMR/S2CR slots to a real enabled
++native4K context, using actual ID0/global/context register reads. Both ordinary
++and EXIDS matching formats are supported. The global SMMU must already enable
++fault reporting and fault unmatched streams; indexing-only or bypass policy
++refuses. Only exact SIDs are attached. Every other valid mapping is inspected
++for matching-mask collisions and foreign SIDs targeting the owned bank.
++No unrelated bank, stream slot or global register is modified.
++
++All masters remain quiesced under an exclusive global configuration lease.
++Preflight requires owned S2CRs in FAULT. The writer checks S2CR before SMR,
++keeps EXIDVALID clear until the exact SID is read back, then validates the
++entire live context and stream set again. Any attempted mutation failure
++quarantines only the touched leased slots and permanently poisons the state.
++Quarantine verifies FAULT before restoring/publishing the exact SID, so a
++failed SMR write cannot activate a stale SID. A retained lease is mandatory.
++
++CheckFaultedStreams enables a board orchestrator to preflight streams before
++programming a context. ObserveOwnedContext and ObserveStreams perform only
++real register reads/barriers; matching flags supplied by a caller do not pass.
++FaultStreams requires the exact owned routes and puts them in FAULT, retaining
++valid SID matching. It does not drain bus transactions/TLBs, disable the bank,
++free tables or authorize retry. The board must fault streams before context
++disable, since disabling stage1 alone can permit bypass through that context.
++
++The umbrella source oracle compiles original pinned SMR/S2CR writers. Software
++register tests cover both layouts, 324 per-call I/O failure cases, 28 pre-write
++refusals and unrelated-route isolation. Board integration additionally tests
++actual context-program/attach/fault/disable ordering with GPU bank 0 and a
++separate GMU bank. Permission tests compare 544 lower/upper profiles against
++the original LPAE descriptor algorithm, including privileged executable device
++memory. No actual hardware mapping, physical table ownership/coherency or GPU
++execution is proven by these tests. The complete platform power/clock/interrupt/SCM lifecycle remains an
++integration requirement; physical traversal is implemented below.
++
++
++## Actual physical descriptor graph auditing
++
++ArmSmmu4KAudit walks the actual declared physical pools through descriptor
++reads. It does not rebuild reference tables. Every reachable page and all
++512 slots are inspected, including partial-root unused slots. Only 4K level-3
++leaves with exact declared physical resources, AP/XN/AF/nG/cache/shareability
++are accepted. Blocks, reserved bits, cycles, shared table pages, foreign table
++addresses, missing/extra mappings and empty intermediate tables refuse.
++All expected leaves must be consumed exactly once. A visited workspace,
++explicit read budget and at most four stack levels bound traversal.
++
++Both regions are validated before physical reads, including full pool
++capacities rather than only used pages, access to either table pool, and
++conflicting physical aliases across TTBR0/TTBR1. Owned tables may be physically
++reordered within their reserved pools; equality with builder allocation order
++is deliberately not required. Upper IOVAs retain native sign extension,
++including the final page ending at UINT64_MAX. No page-size conversion occurs.
++
++AuditDeclaredContext is an inactive preflight. ObserveAuditedContext obtains
++actual IDs and complete enabled context state, traverses its observed TTBR
++roots, then rechecks context/capabilities/faults. Its trusted caller must hold
++exclusive leases and keep masters quiesced and tables immutable/coherent.
++Two observations cannot detect an unowned writer changing/restoring state.
++Readback and declared ownership bounds are not physical provenance proofs.
++
++ArmSmmu4KTableMemory supplies actual aligned volatile 64-bit reads through
++one/two existing CPU mappings, checks CPU/physical range overlap and bounds,
++and has no shadow/fallback table. The platform must establish and retain the
++real VA-to-PA relationship, allocator ownership and cache visibility. This
++adapter does not allocate, map, clean caches or claim hardware observation.
++
++## Incremental mappings in an owned native4K arena
++
++ArmSmmu4KLive prepares a bounded inactive VA aperture with real preallocated
++intermediate tables and invalid 4KiB leaf slots. The fixed topology remains
++resident throughout the context lifetime. An empty arena is a valid context:
++the context encoder now accepts zero mapped leaves without disabling its
++translation region. The result retains its actual mapped-leaf count.
++LiveAudit checks every actual slot, including reserved empty intermediate
++tables. It is a separate contract from AuditTables, whose original compact
++nonempty-tree contract is unchanged. Board startup must use the appropriate
++auditor; existing ShengGpuSmmuStart does not accept these reserved arenas yet.
++
++LiveUpdate validates all declared resource extents and the complete actual
++descriptor graph, observes the exact enabled context before/after preflight,
++then directly stores aligned volatile 64-bit leaves into the owned CPU mapping.
++Only invalid-to-valid maps and matching valid-to-invalid unmaps are accepted.
++Replacement requires a completed unmap before mapping the new physical pages.
++No shadow tables, copied translations, blocks or 16K conversion are involved.
++Physical aliases require consistent cache/shareability/privilege policy;
++resources cannot overlap the entire table pool, including spare pages.
++
++Every changed leaf-table page passes an explicit platform cache-publication
++callback. SynchronizeOwnedContext then reads actual context/capability/fault
++state, issues an ordered ASID TLBI and bounded context TLBSYNC, and observes
++the context again. LiveUpdate checks the resulting complete physical graph
++and final context before committing metadata/generation. It never changes
++SCTLR, TTBRs, stream routes or another bank while updating mappings.
++Timeout, I/O error, publication failure or unexpected graph/context state
++poisons the arena. There is no automatic rollback/replay or unsafe release.
++
++The caller must retain a real exclusive bank/ASID/stream lease, power/clocks,
++fault IRQ handling, actual allocator-established CPU-to-PA mappings and every
++old/new memory object. All masters remain quiesced under queue serialization
++until the operation completes. Data-cache ordering is separate from table
++publication. Successful unmap removes translation; it does not signal a GPU
++fence, drain DMA, free an allocation or justify releasing context tables.
++The current API supports one enabled lower OR upper region per context and
++a contiguous physical extent per update. Discontiguous BOs require multiple
++owned range operations with higher-level transaction/lifetime management.
++
++Pinned original Linux arm_smmu_tlb_inv_context_s1 establishes the ordering
++and register protocol; its exact revision remains the one above. Host tests
++compare live descriptors with the actual original LPAE permission function.
++3264 lower/upper/VA-width/PA-width/permission/cache profiles, partial unmaps,
++highest canonical addresses and IOVA reuse pass. 313 I/O/publication/timeout/
++state-change controls and 5120 graph mutations refuse with retained resources
++and no replay. Production code cross-builds for ordinary ARM64/iOS17 and passes
++static analysis. These are software fixtures, not real cache visibility, live
++hardware TLB operation, physical allocation provenance or GPU execution proof.
++
++The umbrella audit test covers 1632 lower/upper/IAS/OAS/permission profiles,
++9704 descriptor mutations and 8192 per-read failures, with sanitizers and
++real volatile loads on host buffers labeled with synthetic physical addresses.
++Board lifecycle requires physical audit before writes and after attaching
++streams, and brackets active audit with complete stream observations. Its
++native ARM64/iOS17 archive includes the auditor and memory adapter, passes
++C++/C boundary and static analysis checks, and never authorizes hardware
++readiness from software fixtures.
++
++Physical-alias lookup uses the caller's scratch for sorted integer indices.
++Each pass compares one attribute class with its complement; every compared
++pair therefore has different cache/shareability/privilege attributes. After
++sorting by physical start, contained intervals are discarded so both retained
++starts and ends are monotonic. Binary search checks overlap without a backward
++scan whose extent depends on the longest interval. One distant long range
++therefore cannot make thousands of gap queries quadratic. Original ranges,
++descriptors, actual native4K tables and all context/TLB/publication checks are
++unchanged. Missing/insufficient scratch retains pairwise validation.
++
++The alias test compares 15000 self/cross profiles across up to eight attribute
++classes with an independent pairwise predicate, with full, absent and insufficient scratch.
++A mixed 16387-interval control includes one distant long interval and checks
++gaps and a true long-range conflict. Compiler basic-block coverage in the host
++test bounds work; the original longest-interval scan fails that bound. These
++test callbacks are absent from production builds. Host counts/timings are not
++hardware SMMU timing, GPU execution or display-deadline qualification.
+-- 
+2.43.0
+

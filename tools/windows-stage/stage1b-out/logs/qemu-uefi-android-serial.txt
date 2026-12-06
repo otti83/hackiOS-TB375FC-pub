@@ -1,0 +1,317 @@
+[    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    0.000000][    T0] Linux version 6.1.78-android14-11-gb6577b760481-ab12075023 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Jul 11 07:05:47 UTC 2024
+[    0.000000][    T0] random: crng init done
+[    0.000000][    T0] Machine model: linux,dummy-virt
+[    0.000000][    T0] Stack Depot is disabled
+[    0.000000][    T0] KVM is not available. Ignoring kvm-arm.mode
+[    0.000000][    T0] earlycon: pl11 at MMIO 0x0000000009000000 (options '')
+[    0.000000][    T0] printk: bootconsole [pl11] enabled
+[    0.000000][    T0] Enabling dynamic shadow call stack
+[    0.000000][    T0] efi: UEFI not found.
+[    0.000000][    T0] Zone ranges:
+[    0.000000][    T0]   DMA32    [mem 0x0000000040000000-0x00000000ffffffff]
+[    0.000000][    T0]   Normal   [mem 0x0000000100000000-0x00000001bfffffff]
+[    0.000000][    T0]   Device   empty
+[    0.000000][    T0] Movable zone start for each node
+[    0.000000][    T0] Early memory node ranges
+[    0.000000][    T0]   node   0: [mem 0x0000000040000000-0x00000001bfffffff]
+[    0.000000][    T0] Initmem setup node 0 [mem 0x0000000040000000-0x00000001bfffffff]
+[    0.000000][    T0] cma: Reserved 16 MiB at 0x00000000ff000000
+[    0.000000][    T0] psci: probing for conduit method from DT.
+[    0.000000][    T0] psci: PSCIv1.1 detected in firmware.
+[    0.000000][    T0] psci: Using standard PSCI v0.2 function IDs
+[    0.000000][    T0] psci: Trusted OS migration not required
+[    0.000000][    T0] psci: SMC Calling Convention v1.0
+[    0.000000][    T0] 'bootconfig' found on command line, but no bootconfig found
+[    0.000000][    T0] percpu: Embedded 30 pages/cpu s82152 r8192 d32536 u122880
+[    0.000000][    T0] pcpu-alloc: s82152 r8192 d32536 u122880 alloc=30*4096
+[    0.000000][    T0] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+[    0.000000][    T0] Detected PIPT I-cache on CPU0
+[    0.000000][    T0] CPU features: SYS_ID_AA64MMFR1_EL1[11:8]: forced to 0
+[    0.000000][    T0] CPU features: detected: GIC system register CPU interface
+[    0.000000][    T0] CPU features: detected: Hardware dirty bit management
+[    0.000000][    T0] CPU features: detected: Spectre-v4
+[    0.000000][    T0] CPU features: detected: Spectre-BHB
+[    0.000000][    T0] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000][    T0] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000][    T0] alternatives: applying boot alternatives
+[    0.000000][    T0] Built 1 zonelists, mobility grouping on.  Total pages: 1548288
+[    0.000000][    T0] Kernel command line: console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.page_alloc.sample=10 kasan.stacktrace=off kvm-arm.mode=protected bootconfig ioremap_guard console=ttyAMA0 earlycon=pl011,0x09000000 panic=-1 loglevel=8
+[    0.000000][    T0] cgroup: Disabling pressure control group feature
+[    0.000000][    T0] Dentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+[    0.000000][    T0] Inode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000][    T0] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000][    T0] software IO TLB: area num 4.
+[    0.000000][    T0] software IO TLB: mapped [mem 0x00000000fb000000-0x00000000ff000000] (64MB)
+[    0.000000][    T0] Memory: 6049752K/6291456K available (16384K kernel code, 2010K rwdata, 11612K rodata, 4160K init, 636K bss, 225320K reserved, 16384K cma-reserved)
+[    0.000000][    T0] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000][    T0] trace event string verifier disabled
+[    0.000000][    T0] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000][    T0] rcu: 	RCU event tracing is enabled.
+[    0.000000][    T0] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=4.
+[    0.000000][    T0] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+[    0.000000][    T0] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000][    T0] 	Tracing variant of Tasks RCU enabled.
+[    0.000000][    T0] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000][    T0] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.000000][    T0] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000][    T0] GICv3: 256 SPIs implemented
+[    0.000000][    T0] GICv3: 0 Extended SPIs implemented
+[    0.000000][    T0] Root IRQ handler: gic_handle_irq
+[    0.000000][    T0] GICv3: GICv3 features: 16 PPIs
+[    0.000000][    T0] GICv3: CPU0: found redistributor 0 region 0:0x00000000080a0000
+[    0.000000][    T0] ITS [mem 0x08080000-0x0809ffff]
+[    0.000000][    T0] ITS@0x0000000008080000: allocated 8192 Devices @1000e0000 (indirect, esz 8, psz 64K, shr 1)
+[    0.000000][    T0] ITS@0x0000000008080000: allocated 8192 Interrupt Collections @1000f0000 (flat, esz 8, psz 64K, shr 1)
+[    0.000000][    T0] GICv3: using LPI property table @0x0000000100100000
+[    0.000000][    T0] GICv3: CPU0: using allocated LPI pending table @0x0000000100110000
+[    0.000000][    T0] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000][    T0] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000][    T0] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000084][    T0] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.010166][    T0] kfence: initialized - using 524288 bytes for 63 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.021205][    T0] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.022060][    T0] pid_max: default: 32768 minimum: 301
+[    0.024117][    T0] LSM: Security Framework initializing
+[    0.025654][    T0] SELinux:  Initializing.
+[    0.029129][    T0] Mount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.029682][    T0] Mountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.080224][    T1] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.095230][    T1] cblist_init_generic: Setting adjustable number of callback queues.
+[    0.095572][    T1] cblist_init_generic: Setting shift to 2 and lim to 1.
+[    0.099668][    T1] cblist_init_generic: Setting adjustable number of callback queues.
+[    0.100042][    T1] cblist_init_generic: Setting shift to 2 and lim to 1.
+[    0.103959][    T1] rcu: Hierarchical SRCU implementation.
+[    0.104227][    T1] rcu: 	Max phase no-delay instances is 1000.
+[    0.114141][    T1] dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+[    0.115110][    T1] Platform MSI: its@8080000 domain created
+[    0.115940][    T1] PCI/MSI: /intc@8000000/its@8080000 domain created
+[    0.118275][    T1] EFI services will not be available.
+[    0.122572][    T1] smp: Bringing up secondary CPUs ...
+[    0.134263][    T0] Detected PIPT I-cache on CPU1
+[    0.136998][    T0] cacheinfo: Unable to detect cache hierarchy for CPU 1
+[    0.137533][    T0] GICv3: CPU1: found redistributor 1 region 0:0x00000000080c0000
+[    0.137972][    T0] GICv3: CPU1: using allocated LPI pending table @0x0000000100120000
+[    0.138623][    T0] CPU1: Booted secondary processor 0x0000000001 [0x414fd0b1]
+[    0.147491][    T0] Detected PIPT I-cache on CPU2
+[    0.147743][    T0] cacheinfo: Unable to detect cache hierarchy for CPU 2
+[    0.147809][    T0] GICv3: CPU2: found redistributor 2 region 0:0x00000000080e0000
+[    0.148005][    T0] GICv3: CPU2: using allocated LPI pending table @0x0000000100130000
+[    0.148502][    T0] CPU2: Booted secondary processor 0x0000000002 [0x414fd0b1]
+[    0.151972][    T0] Detected PIPT I-cache on CPU3
+[    0.152234][    T0] cacheinfo: Unable to detect cache hierarchy for CPU 3
+[    0.152313][    T0] GICv3: CPU3: found redistributor 3 region 0:0x0000000008100000
+[    0.152617][    T0] GICv3: CPU3: using allocated LPI pending table @0x0000000100140000
+[    0.153431][    T0] CPU3: Booted secondary processor 0x0000000003 [0x414fd0b1]
+[    0.154281][    T1] smp: Brought up 1 node, 4 CPUs
+[    0.159433][    T1] SMP: Total of 4 processors activated.
+[    0.159951][    T1] CPU features: detected: 32-bit EL0 Support
+[    0.160211][    T1] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.160598][    T1] CPU features: detected: Common not Private translations
+[    0.160833][    T1] CPU features: detected: CRC32 instructions
+[    0.161067][    T1] CPU features: detected: Data cache clean to Point of Persistence
+[    0.161536][    T1] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.161997][    T1] CPU features: detected: LSE atomic instructions
+[    0.162294][    T1] CPU features: detected: Privileged Access Never
+[    0.162536][    T1] CPU features: detected: RAS Extension Support
+[    0.162872][    T1] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.186576][    T1] CPU: All CPU(s) started at EL1
+[    0.187226][    T1] alternatives: applying system-wide alternatives
+[    0.287390][    T1] Registered cp15_barrier emulation handler
+[    0.288116][    T1] Registered setend emulation handler
+[    0.291211][    T1] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.293237][    T1] futex hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.300526][    T1] pinctrl core: initialized pinctrl subsystem
+[    0.325194][    T1] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.348590][    T1] DMA: preallocated 1024 KiB GFP_KERNEL pool for atomic allocations
+[    0.350477][    T1] DMA: preallocated 1024 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.351239][    T1] audit: initializing netlink subsys (disabled)
+[    0.354870][   T41] audit: type=2000 audit(0.264:1): state=initialized audit_enabled=0 res=1
+[    0.361134][    T1] thermal_sys: Registered thermal governor 'step_wise'
+[    0.361255][    T1] thermal_sys: Registered thermal governor 'user_space'
+[    0.361570][    T1] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.362295][    T1] cpuidle: using governor menu
+[    0.364531][    T1] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.366924][    T1] ASID allocator initialised with 32768 entries
+[    0.368900][    T1] Serial: AMBA PL011 UART driver
+[    0.410864][    T1] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.413554][    T1] printk: console [ttyAMA0] enabled
+[    0.413554][    T1] printk: console [ttyAMA0] enabled
+[    0.414288][    T1] printk: bootconsole [pl11] disabled
+[    0.414288][    T1] printk: bootconsole [pl11] disabled
+[    0.425178][    T1] KASLR enabled
+[    0.514434][    T1] iommu: Default domain type: Translated 
+[    0.514829][    T1] iommu: DMA domain TLB invalidation policy: strict mode 
+[    0.521683][    T1] SCSI subsystem initialized
+[    0.525011][    T1] usbcore: registered new interface driver usbfs
+[    0.526190][    T1] usbcore: registered new interface driver hub
+[    0.526929][    T1] usbcore: registered new device driver usb
+[    0.529332][    T1] mc: Linux media interface: v0.10
+[    0.530124][    T1] videodev: Linux video capture interface: v2.00
+[    0.531900][    T1] pps_core: LinuxPPS API ver. 1 registered
+[    0.532190][    T1] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.533021][    T1] PTP clock support registered
+[    0.534034][    T1] EDAC MC: Ver: 3.0.0
+[    0.543585][    T1] Advanced Linux Sound Architecture Driver Initialized.
+[    0.563294][    T1] clocksource: Switched to clocksource arch_sys_counter
+[    0.569105][    T1] VFS: Disk quotas dquot_6.6.0
+[    0.569656][    T1] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.579415][    T1] NET: Registered PF_INET protocol family
+[    0.584250][    T1] IP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.609170][    T1] tcp_listen_portaddr_hash hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.610048][    T1] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.613591][    T1] TCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.618957][    T1] TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+[    0.627422][    T1] TCP: Hash tables configured (established 65536 bind 65536)
+[    0.629955][    T1] UDP hash table entries: 4096 (order: 5, 131072 bytes, linear)
+[    0.631336][    T1] UDP-Lite hash table entries: 4096 (order: 5, 131072 bytes, linear)
+[    0.633991][    T1] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.635565][    T1] NET: Registered PF_XDP protocol family
+[    0.636114][    T1] PCI: CLS 0 bytes, default 64
+[    0.656802][    T1] kvm [1]: HYP mode not available
+[    0.670058][    T1] Initialise system trusted keyrings
+[    0.675566][    T1] workingset: timestamp_bits=46 max_order=21 bucket_order=0
+[    0.721865][    T1] fuse: init (API version 7.37)
+[    0.793430][    T1] Key type asymmetric registered
+[    0.793844][    T1] Asymmetric key parser 'x509' registered
+[    0.794664][    T1] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 239)
+[    0.797092][    T1] io scheduler mq-deadline registered
+[    0.797554][    T1] io scheduler kyber registered
+[    0.799061][    T1] io scheduler bfq registered
+[    0.809574][    T1] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.812094][    T1] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.813253][    T1] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.814239][    T1] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.814895][    T1] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.815898][    T1] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.816820][    T1] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.820525][    T1] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.821154][    T1] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.821528][    T1] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.821860][    T1] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.822111][    T1] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.824685][    T1] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000
+[    0.830119][    T1] pci 0000:00:01.0: [1af4:1000] type 00 class 0x020000
+[    0.831115][    T1] pci 0000:00:01.0: reg 0x10: [io  0x0000-0x001f]
+[    0.831432][    T1] pci 0000:00:01.0: reg 0x14: [mem 0x00000000-0x00000fff]
+[    0.831776][    T1] pci 0000:00:01.0: reg 0x20: [mem 0x00000000-0x00003fff 64bit pref]
+[    0.832183][    T1] pci 0000:00:01.0: reg 0x30: [mem 0x00000000-0x0007ffff pref]
+[    0.836941][    T1] pci 0000:00:01.0: BAR 6: assigned [mem 0x10000000-0x1007ffff pref]
+[    0.837597][    T1] pci 0000:00:01.0: BAR 4: assigned [mem 0x8000000000-0x8000003fff 64bit pref]
+[    0.838068][    T1] pci 0000:00:01.0: BAR 1: assigned [mem 0x10080000-0x10080fff]
+[    0.838538][    T1] pci 0000:00:01.0: BAR 0: assigned [io  0x1000-0x101f]
+[    0.848110][    T1] printk: console [ttynull0] enabled
+[    0.852828][   T21] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.929569][    T1] brd: module loaded
+[    0.974574][    T1] loop: module loaded
+[    1.007356][    T1] wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+[    1.007770][    T1] wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    1.011470][    T1] MACsec IEEE 802.1AE
+[    1.016797][    T1] tun: Universal TUN/TAP device driver, 1.6
+[    1.023912][    T1] usbcore: registered new interface driver uas
+[    1.024508][    T1] usbcore: registered new interface driver usb-storage
+[    1.031962][    T1] usbcore: registered new interface driver xpad
+[    1.050601][    T1] rtc-pl031 9010000.pl031: registered as rtc0
+[    1.051979][    T1] rtc-pl031 9010000.pl031: setting system clock to 2026-11-28T10:19:01 UTC (1795861141)
+[    1.057675][    T1] gspca_main: v2.14.0 registered
+[    1.058206][    T1] usbcore: registered new interface driver uvcvideo
+[    1.059946][    T1] device-mapper: uevent: version 1.0.3
+[    1.061448][    T1] device-mapper: ioctl: 4.47.0-ioctl (2022-07-28) initialised: dm-devel@redhat.com
+[    1.069017][    T1] sdhci: Secure Digital Host Controller Interface driver
+[    1.069301][    T1] sdhci: Copyright(c) Pierre Ossman
+[    1.069516][    T1] sdhci-pltfm: SDHCI platform and OF driver helper
+[    1.071674][    T1] hid: raw HID events driver (C) Jiri Kosina
+[    1.076943][    T1] usbcore: registered new interface driver usbhid
+[    1.077210][    T1] usbhid: USB HID core driver
+[    1.079269][    T1] ashmem: initialized
+[    1.089824][    T1] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    1.094865][    T1] gnss: GNSS driver registered with major 504
+[    1.097753][    T1] usbcore: registered new interface driver snd-usb-audio
+[    1.103113][    T1] GACT probability NOT on
+[    1.103605][    T1] Mirror/redirect action on
+[    1.104328][    T1] netem: version 1.3
+[    1.104846][    T1] u32 classifier
+[    1.104996][    T1]     input device check on
+[    1.105142][    T1]     Actions configured
+[    1.221336][    T1] xt_time: kernel timezone is -0000
+[    1.222115][    T1] ipip: IPv4 and MPLS over IPv4 tunneling driver
+[    1.229845][    T1] gre: GRE over IPv4 demultiplexor driver
+[    1.230194][    T1] ip_gre: GRE over IPv4 tunneling driver
+[    1.235742][    T1] IPv4 over IPsec tunneling driver
+[    1.240413][    T1] Initializing XFRM netlink socket
+[    1.240962][    T1] IPsec XFRM device driver
+[    1.243806][    T1] NET: Registered PF_INET6 protocol family
+[    1.264622][    T1] Segment Routing with IPv6
+[    1.265900][    T1] In-situ OAM (IOAM) with IPv6
+[    1.267777][    T1] mip6: Mobile IPv6
+[    1.272700][    T1] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.278075][    T1] ip6_gre: GRE over IPv6 tunneling driver
+[    1.281148][    T1] NET: Registered PF_PACKET protocol family
+[    1.281683][    T1] NET: Registered PF_KEY protocol family
+[    1.283604][    T1] NET: Registered PF_VSOCK protocol family
+[    1.289541][    T1] registered taskstats version 1
+[    1.290205][    T1] Loading compiled-in X.509 certificates
+[    1.308664][   T72] cryptomgr_probe (72) used greatest stack depth: 15056 bytes left
+[    1.313826][    T1] Loaded X.509 cert 'Build time autogenerated kernel key: dc5a16335c71613e70a9ee608fc3babff8b116fb'
+[    1.314846][    T1] page_owner is disabled
+[    1.318999][    T1] Key type .fscrypt registered
+[    1.319324][    T1] Key type fscrypt-provisioning registered
+[    1.341605][    T1] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    1.353682][    T1] ALSA device list:
+[    1.354043][    T1]   No soundcards found.
+[    1.360782][    T1] uart-pl011 9000000.pl011: no DMA platform data
+[    1.368755][    T1] /dev/root: Can't open blockdev
+[    1.369349][    T1] VFS: Cannot open root device "(null)" or unknown-block(0,0): error -6
+[    1.369671][    T1] Please append a correct "root=" boot option; here are the available partitions:
+[    1.370245][    T1] 0100            8192 ram0 
+[    1.370599][    T1]  (driver?)
+[    1.370981][    T1] 0101            8192 ram1 
+[    1.371001][    T1]  (driver?)
+[    1.371249][    T1] 0102            8192 ram2 
+[    1.371261][    T1]  (driver?)
+[    1.371493][    T1] 0103            8192 ram3 
+[    1.371505][    T1]  (driver?)
+[    1.371738][    T1] 0104            8192 ram4 
+[    1.371768][    T1]  (driver?)
+[    1.372037][    T1] 0105            8192 ram5 
+[    1.372051][    T1]  (driver?)
+[    1.372287][    T1] 0106            8192 ram6 
+[    1.372299][    T1]  (driver?)
+[    1.372534][    T1] 0107            8192 ram7 
+[    1.372546][    T1]  (driver?)
+[    1.372826][    T1] 0108            8192 ram8 
+[    1.372842][    T1]  (driver?)
+[    1.373088][    T1] 0109            8192 ram9 
+[    1.373100][    T1]  (driver?)
+[    1.373364][    T1] 010a            8192 ram10 
+[    1.373377][    T1]  (driver?)
+[    1.373673][    T1] 010b            8192 ram11 
+[    1.373691][    T1]  (driver?)
+[    1.373931][    T1] 010c            8192 ram12 
+[    1.373945][    T1]  (driver?)
+[    1.374181][    T1] 010d            8192 ram13 
+[    1.374193][    T1]  (driver?)
+[    1.374885][    T1] 010e            8192 ram14 
+[    1.374906][    T1]  (driver?)
+[    1.375152][    T1] 010f            8192 ram15 
+[    1.375164][    T1]  (driver?)
+[    1.375687][    T1] Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)
+[    1.376209][    T1] CPU: 1 PID: 1 Comm: swapper/0 Not tainted 6.1.78-android14-11-gb6577b760481-ab12075023 #1
+[    1.376716][    T1] Hardware name: linux,dummy-virt (DT)
+[    1.377076][    T1] Call trace:
+[    1.377267][    T1]  dump_backtrace+0xf4/0x118
+[    1.378127][    T1]  show_stack+0x18/0x24
+[    1.378409][    T1]  dump_stack_lvl+0x60/0x7c
+[    1.378591][    T1]  dump_stack+0x18/0x38
+[    1.378767][    T1]  panic+0x16c/0x388
+[    1.378917][    T1]  mount_block_root+0x19c/0x274
+[    1.379083][    T1]  mount_root+0x64/0x88
+[    1.379224][    T1]  prepare_namespace+0x10c/0x188
+[    1.379385][    T1]  kernel_init_freeable+0x10c/0x15c
+[    1.379700][    T1]  kernel_init+0x20/0x1a4
+[    1.379884][    T1]  ret_from_fork+0x10/0x20
+[    1.380272][    T1] SMP: stopping secondary CPUs
+[    1.381304][    T1] Kernel Offset: 0x1339e00000 from 0xffffffc008000000
+[    1.381592][    T1] PHYS_OFFSET: 0x40000000
+[    1.381795][    T1] CPU features: 0x00,00000000,00170084,6601720b
+[    1.382464][    T1] Memory Limit: none

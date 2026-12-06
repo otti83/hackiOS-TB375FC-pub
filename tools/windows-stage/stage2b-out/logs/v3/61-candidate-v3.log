@@ -1,0 +1,26 @@
+== repo: mt6897-uefi cd05863eeb38610d9d28c4016234c767e7b7a8c4
+ M loader/chainboot.py
+ M loader/mtkloader.c
+ M loader/start.S
+ M loader/uefipl.h
+ M tests/chainboot_test.py
+ M tests/uefipl_test.c
+?? loader/avbfooter.py
+?? loader/lzma/
+== stock: 0cdc21211eaefc90115a5d2e8ab55e050a82d23da437d3de1cc7b81f71116f05
+== FD: d25704e2edfeef38f4c54b998687e6912d29c58cb918047aa3761f77d84c9cc1
+== payload: f782847b30ab907f588b3f449a87dd179f9fb480bdd14502b836268ba5b40a1e
+build.sh: tb375fc: 60604 bytes in build/loader/mtkloader.bin
+== loader: 5bb8419ae0bc405eb66740a112b5f0b3b27ea89c82e364c905004b6bb5f60dae
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-v3.img: header v4, 21016576 bytes (program 60604, Image 35154432, payload 629280, UEFI payload 6465232 at 0x2261000 -> 0x66f00000, inflated 42518224, kernel gz 21012193)
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/loader-payload-boot_a-full-v3.bin: 67108864 bytes: image 21016576, vbmeta 1664 at 0x140b000 (stock: image 16433152, vbmeta at 0xfac000), footer v1.0
+== verify: == ALL PASSED
+INFO  display variant: -alpha (per-pixel alpha switched off in SEC)
+ M loader/chainboot.py
+ M loader/mtkloader.c
+ M loader/start.S
+ M loader/uefipl.h
+ M tests/chainboot_test.py
+ M tests/uefipl_test.c
+?? loader/avbfooter.py
+?? loader/lzma/

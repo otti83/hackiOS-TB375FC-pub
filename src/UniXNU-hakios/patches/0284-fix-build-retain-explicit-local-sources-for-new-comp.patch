@@ -1,0 +1,56 @@
+From 2692d7f3554af071499169492e68bc2d261d4eca Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 5 Nov 2026 06:11:55 +0800
+Subject: [PATCH 284/319] fix(build): retain explicit local sources for new
+ components
+
+---
+ scripts/check-unixnu.py      | 15 +++++++++++++++
+ scripts/unixnu/components.py |  5 ++++-
+ 2 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/check-unixnu.py b/scripts/check-unixnu.py
+index 988ec15..103093f 100755
+--- a/scripts/check-unixnu.py
++++ b/scripts/check-unixnu.py
+@@ -89,6 +89,21 @@ def main():
+             expect(False, 'missing --local directory accepted')
+         except Error:
+             pass
++        # Explicit new modules remain available while their catalog entry is
++        # under development. Unselected catalog entries remain unselected.
++        (root / 'components.toml').write_text('component\nid = "Both"\nkind = "driver"\n')
++        parsed = cli.parser().parse_args(['status', '-D', str(root / 'dev'), '--out', str(root / 'out'),
++            '--local-module', f'driver:Draft={root / "one"}',
++            '--local-module', f'driver:Both={root / "one"}'])
++        ctx = Context(parsed)
++        ctx.schema_version = 2
++        ctx.root = root
++        ctx.board['components'] = {'include': []}
++        found = feeds.resolve(ctx)
++        expect(('driver', 'Draft') in found and found[('driver', 'Draft')].path == (root / 'one').resolve(),
++               'explicit new component survives format 2 selection')
++        expect(('driver', 'Both') not in found and ('driver', 'DevOnly') not in found,
++               'format 2 still filters unselected catalog and implicit modules')
+     expect(payload.check_args(['-v', 'a=1', 'b=x,y']) == '-v a=1 b=x,y', 'kernel arguments')
+     with tempfile.TemporaryDirectory() as name:
+         root = Path(name)
+diff --git a/scripts/unixnu/components.py b/scripts/unixnu/components.py
+index 6d17038..ece8fc2 100644
+--- a/scripts/unixnu/components.py
++++ b/scripts/unixnu/components.py
+@@ -99,7 +99,10 @@ def resolve(ctx, modules):
+     """Select catalog components while retaining explicit device sources."""
+     from .feeds import Module
+     ctx.component_specs = selected(ctx, modules)
+-    result = {key: value for key, value in modules.items() if key[0] in ('refer', 'patch', 'package', 'script')}
++    entries = catalog(ctx)
++    result = {key: value for key, value in modules.items()
++              if key[0] in ('refer', 'patch', 'package', 'script') or
++              (value.origin == 'local (--local-module)' and key[1] not in entries)}
+     for spec in ctx.component_specs:
+         identifier, kind = spec['id'], spec['kind']
+         key = (kind, identifier)
+-- 
+2.43.0
+

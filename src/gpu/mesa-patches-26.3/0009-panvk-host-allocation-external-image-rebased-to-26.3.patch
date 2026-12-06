@@ -1,0 +1,59 @@
+From 94c3a056b5d294da86ad4bc2e299ed258cd02d0d Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:57:28 +0900
+Subject: panvk-host-allocation-external-image (rebased to 26.3)
+
+MaliMetal mesa-patches/0009-panvk-host-allocation-external-image.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+---
+ src/panfrost/vulkan/panvk_physical_device.c | 35 +++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+diff --git a/src/panfrost/vulkan/panvk_physical_device.c b/src/panfrost/vulkan/panvk_physical_device.c
+index 34ad89d..07c5b39 100644
+--- a/src/panfrost/vulkan/panvk_physical_device.c
++++ b/src/panfrost/vulkan/panvk_physical_device.c
+@@ -1552,6 +1552,41 @@ panvk_get_external_image_format_properties(
+    VkExternalMemoryHandleTypeFlagBits handleType,
+    VkExternalMemoryProperties *external_properties)
+ {
++#ifdef __APPLE__
++   /* VK_EXT_external_memory_host: a linear 2D image can be bound to the
++    * caller's own pages (the Metal front end's textures over IOSurfaces and
++    * no-copy buffers), so the framebuffer is rendered in place instead of
++    * through a shadow image copied in and out around every pass. Import only,
++    * and only for a linear layout: the pages hold the caller's rows, at the
++    * driver's pitch (VK_IMAGE_TILING_LINEAR) or at the caller's
++    * (DRM_FORMAT_MOD_LINEAR with an explicit plane layout). */
++   if (handleType == VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT) {
++      const VkPhysicalDeviceImageDrmFormatModifierInfoEXT *mod_info =
++         vk_find_struct_const(
++            pImageFormatInfo->pNext,
++            PHYSICAL_DEVICE_IMAGE_DRM_FORMAT_MODIFIER_INFO_EXT);
++      const bool linear_layout =
++         pImageFormatInfo->tiling == VK_IMAGE_TILING_LINEAR ||
++         (pImageFormatInfo->tiling == VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT &&
++          mod_info && mod_info->drmFormatModifier == DRM_FORMAT_MOD_LINEAR);
++
++      if (pImageFormatInfo->type != VK_IMAGE_TYPE_2D || !linear_layout) {
++         return panvk_errorf(
++            physical_device, VK_ERROR_FORMAT_NOT_SUPPORTED,
++            "host allocations back only linear 2D images (VkImageTiling(%d))",
++            pImageFormatInfo->tiling);
++      }
++
++      *external_properties = (VkExternalMemoryProperties){
++         .externalMemoryFeatures = VK_EXTERNAL_MEMORY_FEATURE_IMPORTABLE_BIT,
++         .exportFromImportedHandleTypes = 0,
++         .compatibleHandleTypes =
++            VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT,
++      };
++      return VK_SUCCESS;
++   }
++#endif
++
+    const VkExternalMemoryHandleTypeFlags supported_handle_types =
+       VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT |
+       VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
+-- 
+2.43.0
+

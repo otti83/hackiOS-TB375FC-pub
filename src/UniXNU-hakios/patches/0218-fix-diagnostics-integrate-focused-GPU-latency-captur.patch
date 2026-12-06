@@ -1,0 +1,121 @@
+From 4ba53505b6b896f5a1f26ba4c274c560c83f6fb8 Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Mon, 2 Nov 2026 23:35:21 +0800
+Subject: [PATCH 218/319] fix(diagnostics): integrate focused GPU latency
+ capture
+
+---
+ components.toml                             | 6 +++---
+ drivers/Adreno740                           | 2 +-
+ drivers/AdrenoMetal                         | 2 +-
+ drivers/GopFramebuffer                      | 2 +-
+ patches/mesa/turnip-frame-diagnostics.patch | 5 +++--
+ scripts/build-adreno-metal-bridge.py        | 3 ++-
+ scripts/build-sheng-source-storage.py       | 2 +-
+ 7 files changed, 12 insertions(+), 10 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index a215ab2..17be398 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "dea9ad9754dafeafa5757330f262f5fce88f5303"
++revision = "581c20e307ce03ad939f6c16acca505517ada4e5"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "9abfca8ddebd2a2fbc04bc97821b4de1c0f5fc19"
++revision = "4050bded0a682bb63f467b96cc1fff5b9cd9aca9"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+@@ -211,7 +211,7 @@ kind = "driver"
+ function = "UEFI GOP framebuffer and MobileFramebuffer integration"
+ scope = "display"
+ repository = "https://github.com/UniXNU/GopFramebuffer.git"
+-revision = "5edfc66952c4e0e3260426f213515f5620ce01e1"
++revision = "aabd4eb31788a979b16d8b256e38c25800200d6a"
+ path = "drivers/GopFramebuffer"
+ hardware = ["UEFI GOP framebuffer"]
+ os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
+diff --git a/drivers/Adreno740 b/drivers/Adreno740
+index dea9ad9..581c20e 160000
+--- a/drivers/Adreno740
++++ b/drivers/Adreno740
+@@ -1 +1 @@
+-Subproject commit dea9ad9754dafeafa5757330f262f5fce88f5303
++Subproject commit 581c20e307ce03ad939f6c16acca505517ada4e5
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 9abfca8..4050bde 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 9abfca8ddebd2a2fbc04bc97821b4de1c0f5fc19
++Subproject commit 4050bded0a682bb63f467b96cc1fff5b9cd9aca9
+diff --git a/drivers/GopFramebuffer b/drivers/GopFramebuffer
+index 5edfc66..aabd4eb 160000
+--- a/drivers/GopFramebuffer
++++ b/drivers/GopFramebuffer
+@@ -1 +1 @@
+-Subproject commit 5edfc66952c4e0e3260426f213515f5620ce01e1
++Subproject commit aabd4eb31788a979b16d8b256e38c25800200d6a
+diff --git a/patches/mesa/turnip-frame-diagnostics.patch b/patches/mesa/turnip-frame-diagnostics.patch
+index 7eb48c4..783bb86 100644
+--- a/patches/mesa/turnip-frame-diagnostics.patch
++++ b/patches/mesa/turnip-frame-diagnostics.patch
+@@ -1,7 +1,7 @@
+ diff --git a/src/freedreno/vulkan/tu_frame_diagnostic.h b/src/freedreno/vulkan/tu_frame_diagnostic.h
+ --- /dev/null
+ +++ b/src/freedreno/vulkan/tu_frame_diagnostic.h
+-@@ -0,0 +1,15 @@
++@@ -0,0 +1,16 @@
+ +/* SPDX-License-Identifier: MIT */
+ +#pragma once
+ +#include <stdint.h>
+@@ -10,7 +10,8 @@ diff --git a/src/freedreno/vulkan/tu_frame_diagnostic.h b/src/freedreno/vulkan/t
+ +extern "C" bool tu_darwin_frame_diagnostic(uint32_t,const void *,uint32_t);
+ +static inline void tu_frame_event(uint32_t event,uint64_t a=0,uint64_t b=0,uint64_t c=0,uint64_t d=0,uint64_t e=0,uint64_t f=0,uint64_t g=0,uint64_t h=0,uint64_t i=0,uint64_t j=0,uint64_t k=0,uint64_t l=0) {
+ +   static const bool on=getenv("SHENG_GPU_TRACE")!=nullptr;
+-+   if(!on)return;
+++   if(!on || (event!=36 && event!=38 && event!=42 && event!=43 && event!=50))return;
+++   /* Colour-transfer sites are outside frame-latency capture. */
+ +   struct {uint64_t seq,us;uint32_t event,pid;uint64_t v[12];} rec={0,0,event,0,{a,b,c,d,e,f,g,h,i,j,k,l}};
+ +   (void)tu_darwin_frame_diagnostic(0x7102,&rec,sizeof(rec));
+ +}
+diff --git a/scripts/build-adreno-metal-bridge.py b/scripts/build-adreno-metal-bridge.py
+index 79470b4..7be1c09 100644
+--- a/scripts/build-adreno-metal-bridge.py
++++ b/scripts/build-adreno-metal-bridge.py
+@@ -71,7 +71,8 @@ PATCHES = [ROOT / 'drivers/AdrenoMetal/bridge/patches' / name for name in [
+     '0025-specialized-links-shared-constants-and-allocation-size.patch',
+     '0026-frame-diagnostic-links.patch',
+     '0027-bounded-image-reuse-and-retired-release.patch',
+-    '0028-guard-memory-release-test-worker.patch']]
++    '0028-guard-memory-release-test-worker.patch',
++    '0029-latency-stage-selection.patch']]
+ 
+ 
+ def git_tree(*steps):
+diff --git a/scripts/build-sheng-source-storage.py b/scripts/build-sheng-source-storage.py
+index 6c58b12..93561cf 100644
+--- a/scripts/build-sheng-source-storage.py
++++ b/scripts/build-sheng-source-storage.py
+@@ -231,7 +231,7 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
+         objects.append(output)
+         inputs[str(source)] = build.sha(source)
+     if latency:
+-        for name in ('BootLatencyStore.h','BootLatencyUnwind.h','BootLatencyTrace.h'):
++        for name in ('BootLatencyStore.h','BootLatencyUnwind.h','BootLatencyTrace.h','BootLatencyIpc.h','BootLatencyFiles.h'):
+             inputs[str(latency.with_name(name))] = build.sha(latency.with_name(name))
+     archive = out / 'libShengSourceStorage.a'
+     archive.unlink(missing_ok=True)
+-- 
+2.43.0
+

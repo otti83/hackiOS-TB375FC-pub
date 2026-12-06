@@ -1,0 +1,9 @@
+30:#define TB375FC_DISPLAY_ALPHA_OFF  1
+Tb375fcPsciResetSystemLib in tb375fc.dsc: 2
+diff lines: 0
+build rc=0
+- Done -
+Build end time: 23:56:22, Nov.28 2026
+Build total time: 00:01:12
+
+e94299975a0c096c311273b8de0dae29ebf80ca6b59cabfcdbecc49500128df1  /root/stage2b/work-repro/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd

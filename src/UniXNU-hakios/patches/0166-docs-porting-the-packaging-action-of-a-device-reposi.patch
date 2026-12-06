@@ -1,0 +1,110 @@
+From 8f5c79983a27a2b352c4aaee8a8d4c7ce4404859 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Sun, 1 Nov 2026 08:45:40 +0800
+Subject: [PATCH 166/319] docs(porting): the packaging action of a device
+ repository
+
+---
+ docs/porting/device-repository.md    |  2 ++
+ docs/porting/packaging.md            | 16 ++++++++++++++++
+ docs/zh/porting/device-repository.md |  2 ++
+ docs/zh/porting/packaging.md         | 16 ++++++++++++++++
+ 4 files changed, 36 insertions(+)
+
+diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
+index 70e8164..f6e2154 100644
+--- a/docs/porting/device-repository.md
++++ b/docs/porting/device-repository.md
+@@ -15,6 +15,7 @@ UniXNU-<device>/
+   board.toml
+   porting.toml
+   .github/workflows/porting-record.yml
++  .github/workflows/package.yml
+   feeds.toml
+   configs/<device>_defconfig
+   dts/<device>.dts
+@@ -53,6 +54,7 @@ and update existing files in place. Review these groups:
+ | `package/`, board code and build recipes | Selected components and board services have build recipes, startup integration and required OS ABI inputs |
+ | `proprietary-files.txt`, firmware configuration | Required firmware sources and hashes, DSC/FDF integration, partition geometry and image inputs |
+ | `porting.toml`, `.github/workflows/porting-record.yml` | Every selected component and dependency covered by an area; actual source, host and device results; record check enabled |
++| `.github/workflows/package.yml` | The packaging action of [the packaging script](/porting/packaging) |
+ | `README.md`, `AGENTS.md` | Board scope, prerequisites, build commands and links to the common guides and device record |
+ | `.gitignore`, `local.toml.example` | Local override file and generated output directories ignored; example paths documented |
+ 
+diff --git a/docs/porting/packaging.md b/docs/porting/packaging.md
+index c7d0fde..f9352b4 100644
+--- a/docs/porting/packaging.md
++++ b/docs/porting/packaging.md
+@@ -52,6 +52,22 @@ Any other `unixnu` option (`--uefi`, `--kernelcache`, `--dtb`, `--out`, `-j`) is
+ Local inputs that are not in a repository come from `unixnu.local.toml`.
+ The platform seed (`--unique-chip-id HEX` or `UNIXNU_UNIQUE_CHIP_ID`) and the firmware checkout (`--uefi DIR` or `UNIXNU_UEFI`) are not stored in any repository; the firmware step passes `UNIXNU_UEFI` to the board's preflight scripts.
+ 
++## On GitHub
++
++The device repository carries `.github/workflows/package.yml`. It runs
++`scripts/package.sh` on a macOS runner, with the UniXNU and uefi-sheng
++checkouts beside the device repository, and offers `boot.img`, `payload.img`,
++`kernel.macho` and `package.manifest.json` as the run's artifacts.
++
++Run it in a fork of the device repository:
++
++1. Fork the device repository and set its secret `UNIXNU_UNIQUE_CHIP_ID` to the
++   platform seed of the device (8 hex digits). The seed is in no repository and
++   the images bake it, so they serve that device alone.
++2. Actions, package, Run workflow, and pick the OS profile.
++3. Download the artifacts, then delete the run (`gh run delete`). The artifacts
++   are boot images of one device and are not kept.
++
+ ## board.toml keys
+ 
+ ```toml
+diff --git a/docs/zh/porting/device-repository.md b/docs/zh/porting/device-repository.md
+index 7d6f307..6f34219 100644
+--- a/docs/zh/porting/device-repository.md
++++ b/docs/zh/porting/device-repository.md
+@@ -14,6 +14,7 @@ UniXNU-<device>/
+   board.toml
+   porting.toml
+   .github/workflows/porting-record.yml
++  .github/workflows/package.yml
+   feeds.toml
+   configs/<device>_defconfig
+   dts/<device>.dts
+@@ -48,6 +49,7 @@ UniXNU-<device>/
+ | `package/`、板级代码和构建配方 | 所选组件与板级服务具备构建配方、启动接入和所需 OS ABI 输入 |
+ | `proprietary-files.txt`、固件配置 | 固件来源与哈希、DSC/FDF 集成、分区几何和镜像输入完整 |
+ | `porting.toml`、`.github/workflows/porting-record.yml` | 每个所选组件及依赖都有对应区域；记录实际源码、主机和设备结果；启用记录检查 |
++| `.github/workflows/package.yml` | [设备打包脚本](/zh/porting/packaging)的打包 action |
+ | `README.md`、`AGENTS.md` | 设备范围、前置条件、构建命令，以及通用指南和设备记录链接 |
+ | `.gitignore`、`local.toml.example` | 忽略本机覆盖文件与生成目录；说明示例路径 |
+ 
+diff --git a/docs/zh/porting/packaging.md b/docs/zh/porting/packaging.md
+index ab57be5..679fd46 100644
+--- a/docs/zh/porting/packaging.md
++++ b/docs/zh/porting/packaging.md
+@@ -39,6 +39,22 @@ scripts/package.sh [--os 17|26|27|PROFILE] [--no-deps] [--check] [unixnu 选项]
+ 其他 `unixnu` 选项（`--uefi`、`--kernelcache`、`--dtb`、`--out`、`-j`）原样传递。不在仓库中的本地输入来自 `unixnu.local.toml`。
+ 平台种子（`--unique-chip-id HEX` 或 `UNIXNU_UNIQUE_CHIP_ID`）和固件检出（`--uefi DIR` 或 `UNIXNU_UEFI`）不保存在任何仓库中；固件步骤把 `UNIXNU_UEFI` 传给板级的 preflight 脚本。
+ 
++## 在 GitHub 上
++
++设备仓库带有 `.github/workflows/package.yml`。它在 macOS runner 上运行
++`scripts/package.sh`，UniXNU 和 uefi-sheng 检出在设备仓库旁边，并把
++`boot.img`、`payload.img`、`kernel.macho` 和 `package.manifest.json` 作为
++运行的产物。
++
++在设备仓库的 fork 中运行：
++
++1. fork 设备仓库，把它的 secret `UNIXNU_UNIQUE_CHIP_ID` 设为设备的平台
++   种子（8 位十六进制）。种子不在任何仓库中，镜像会把它编入，只对这台
++   设备有效。
++2. 在 Actions 的 package 中 Run workflow，选择 OS 配置。
++3. 下载产物后删除该运行（`gh run delete`）。产物是一台设备的启动镜像，
++   不保留。
++
+ ## board.toml 键
+ 
+ ```toml
+-- 
+2.43.0
+

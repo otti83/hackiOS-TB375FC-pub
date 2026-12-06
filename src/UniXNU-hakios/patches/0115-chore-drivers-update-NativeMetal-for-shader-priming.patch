@@ -1,0 +1,21 @@
+From a6b1df5c96bb17e9cbf4d0f872d330806e538b4a Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 12:29:41 +0800
+Subject: [PATCH 115/319] chore(drivers): update NativeMetal for shader priming
+
+NativeMetal a396d14 primes every Metal library of the OS in the render
+server and keeps the result in the persistent pipeline cache.
+---
+ drivers/NativeMetal | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index ff0c70d..a396d14 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit ff0c70d7249a04ee381d9854c214069324a34d5c
++Subproject commit a396d14d03d702a747661ad73d62cb594ced72a4
+-- 
+2.43.0
+

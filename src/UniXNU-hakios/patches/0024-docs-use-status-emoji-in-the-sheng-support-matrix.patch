@@ -1,0 +1,65 @@
+From bd4e2564938410376cd596196f4b0e288c350371 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:35:29 +0800
+Subject: [PATCH 024/319] docs: use status emoji in the sheng support matrix
+
+---
+ docs/devices/index.md    | 2 +-
+ docs/devices/sheng.md    | 1 -
+ docs/zh/devices/index.md | 2 +-
+ docs/zh/devices/sheng.md | 1 -
+ 4 files changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index eef129a..15d5c53 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -4,7 +4,7 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ | Device | SoC | Support | Device repository | Firmware |
+ | --- | --- | --- | --- | --- |
+-| Xiaomi Pad 6S Pro (sheng) | SM8550 | Touch, Charging | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| Xiaomi Pad 6S Pro (sheng) | SM8550 | Touch | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 2acb75a..606d399 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -270,7 +270,6 @@ The boot chain reaches XNU. This table records user-facing device support from t
+ | USB | ❌ | |
+ | Audio | ❌ | |
+ | Sensors | ❌ | |
+-| Charging | ✅ | |
+ | Battery driver | ❌ | |
+ | MiPPS | ❌ | |
+ | Suspend and resume | ❌ | |
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 45746ca..a73b5fe 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -4,7 +4,7 @@
+ 
+ | 设备 | SoC | 支持功能 | 设备仓库 | 固件 |
+ | --- | --- | --- | --- | --- |
+-| 小米平板 6S Pro（sheng） | SM8550 | 触控、充电 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| 小米平板 6S Pro（sheng） | SM8550 | 触控 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index a123949..f781cd2 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -270,7 +270,6 @@ fastboot boot out/sheng/boot/boot.img
+ | USB | ❌ | |
+ | 音频 | ❌ | |
+ | 传感器 | ❌ | |
+-| 充电 | ✅ | |
+ | 电池驱动 | ❌ | |
+ | MiPPS | ❌ | |
+ | 休眠与唤醒 | ❌ | |
+-- 
+2.43.0
+

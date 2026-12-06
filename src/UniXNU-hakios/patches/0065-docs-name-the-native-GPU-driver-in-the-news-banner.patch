@@ -1,0 +1,39 @@
+From 0597c81b4d571f4706f7bbcf03ca51fe5b6e868b Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 02:02:44 +0800
+Subject: [PATCH 065/319] docs: name the native GPU driver in the news banner
+
+---
+ README.md       | 2 +-
+ README.zh-CN.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index 0f68a99..c4c03d4 100644
+--- a/README.md
++++ b/README.md
+@@ -18,7 +18,7 @@
+ 
+ # UniXNU
+ 
+-🎉 **News:** Native Metal is now fully working on the Xiaomi Pad 6S Pro (sheng). The render server composites the system UI through the Adreno 740, and listed processes get their own Metal devices. See the [Adreno 740 driver documentation](https://unixnu.com/drivers/native-adreno).
++🎉 **News:** The native Metal GPU driver is now fully working on the Xiaomi Pad 6S Pro (sheng). The render server composites the system UI through the Adreno 740, and listed processes get their own Metal devices. See the [Adreno 740 driver documentation](https://unixnu.com/drivers/native-adreno).
+ 
+ An independent project to run iOS and macOS on non-Apple ARM64 hardware through UEFI.
+ 
+diff --git a/README.zh-CN.md b/README.zh-CN.md
+index 7addf2f..80183b5 100644
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -18,7 +18,7 @@
+ 
+ # UniXNU
+ 
+-🎉 **News:** 原生 Metal 已完全工作在小米平板 6S Pro（sheng）上。render server 通过 Adreno 740 合成系统界面，列入白名单的进程会获得各自的 Metal 设备。详见 [Adreno 740 驱动文档](https://unixnu.com/zh/drivers/native-adreno)。
++🎉 **News:** 原生 Metal GPU 驱动已完全工作在小米平板 6S Pro（sheng）上。render server 通过 Adreno 740 合成系统界面，列入白名单的进程会获得各自的 Metal 设备。详见 [Adreno 740 驱动文档](https://unixnu.com/zh/drivers/native-adreno)。
+ 
+ 一个独立项目，通过 UEFI 在非 Apple ARM64 硬件上运行 iOS 与 macOS。
+ 
+-- 
+2.43.0
+

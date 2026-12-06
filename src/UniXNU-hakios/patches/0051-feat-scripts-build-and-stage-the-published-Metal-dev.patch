@@ -1,0 +1,446 @@
+From 6440a94141239c552a6e6e3619a43ad6ca4c882b Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 23:18:57 +0800
+Subject: [PATCH 051/319] feat(scripts): build and stage the published Metal
+ device
+
+build-native-metal-bridge.py applies translator patches 0004 and 0005.
+The host checks cover the frontend journal, families and Turnip changes.
+add-gpu-plugin-data.py gains --publish, which hands the native device to
+the render server and turns off its deep and compressed framebuffers,
+and --clients, which lists the other processes that get one.
+---
+ scripts/add-gpu-plugin-data.py              |  42 ++++-
+ scripts/audit-metal-api-surface.py          |   3 +-
+ scripts/build-native-metal-bridge.py        |  32 +++-
+ scripts/check-native-metal-frontend-host.py | 198 ++++++++++++++++++++
+ scripts/check-turnip-darwin-host.py         |  30 +++
+ 5 files changed, 298 insertions(+), 7 deletions(-)
+
+diff --git a/scripts/add-gpu-plugin-data.py b/scripts/add-gpu-plugin-data.py
+index 12a067f..489615a 100644
+--- a/scripts/add-gpu-plugin-data.py
++++ b/scripts/add-gpu-plugin-data.py
+@@ -1,7 +1,12 @@
+ #!/usr/bin/env python3
+ """Stage the owner-built Adreno Metal plugin into a copy of a packed Data seed.
+ 
+-  add-gpu-plugin-data.py BASE.dbr OUTPUT.dbr
++  add-gpu-plugin-data.py [--publish] [--clients NAME,...] BASE.dbr OUTPUT.dbr
++
++With --publish the seed also carries /private/var/ngpu/addons/NativeAdrenoMetal.publish: the plugin then returns the native Metal device to the original
++discovery in backboardd (NativeAdrenoMetalPlugin.mm), so the render server composites through it. Without the file the plugin only runs its tests.
++With --clients the seed also carries /private/var/ngpu/addons/NativeAdrenoMetal.clients: the processes besides backboardd that get their own native
++Metal device ("*" = every process); any other process keeps the software renderer.
+ 
+ Adds /private/var/ngpu/addons/NativeAdrenoMetal.bundle, /private/var/ngpu/bin/adrenoprobed and /private/var/ngpu/daemons/*.plist (from build/adreno-metal-plugin, see build-adreno-metal-plugin.py). The
+ kernel's boot-time addon mount (sheng-gpu-addon=1) presents that directory as a read-only union view over
+@@ -24,9 +29,18 @@ BUNDLE = ROOT / 'build/adreno-metal-plugin/NativeAdrenoMetal.bundle'
+ 
+ 
+ def main():
+-    if len(sys.argv) != 3:
++    args = [a for a in sys.argv[1:] if a != '--publish']
++    publish = len(args) != len(sys.argv) - 1
++    clients = None
++    if '--clients' in args:
++        at = args.index('--clients')
++        clients = [name for name in args[at + 1].split(',') if name]
++        del args[at:at + 2]
++        if not clients or any(not all(c.isalnum() or c in '._-*' for c in name) for name in clients):
++            sys.exit('--clients takes process names separated by commas')
++    if len(args) != 2:
+         sys.exit(__doc__)
+-    base, output = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
++    base, output = Path(args[0]).resolve(), Path(args[1]).resolve()
+     if output.exists():
+         sys.exit('Refuse to overwrite ' + str(output))
+     if not (BUNDLE / 'NativeAdrenoMetal').is_file():
+@@ -56,6 +70,13 @@ def main():
+             for directory in (mount / 'ngpu', mount / 'ngpu/addons'):
+                 os.chmod(directory, 0o755)
+             shutil.copytree(BUNDLE, target, symlinks=False)
++            if clients:
++                (mount / 'ngpu/addons/NativeAdrenoMetal.clients').write_text('\n'.join(clients) + '\n')
++                os.chmod(mount / 'ngpu/addons/NativeAdrenoMetal.clients', 0o644)
++            marker = mount / 'ngpu/addons/NativeAdrenoMetal.publish'
++            if publish:
++                marker.write_text('1\n')
++                os.chmod(marker, 0o644)
+             daemon_dir, bin_dir = mount / 'ngpu/daemons', mount / 'ngpu/bin'
+             for directory in (daemon_dir, bin_dir):
+                 if directory.exists():
+@@ -69,6 +90,19 @@ def main():
+                     continue   # build input, not a launchd job
+                 shutil.copyfile(plist, daemon_dir / plist.name)
+                 os.chmod(daemon_dir / plist.name, 0o644)
++            if publish:
++                # The render server (backboardd) picks a 10-bit "deep" framebuffer unless told not to; the preference is read when the process
++                # starts, before any plugin code can run, so the seed carries it for the process's user (mobile) and for root.
++                # Both the process's own domain and the global one (the lookup falls back to it), in case the process name is not the domain.
++                for home, name in [(h, n) for h in ('mobile', 'root') for n in ('backboardd.plist', '.GlobalPreferences.plist')]:
++                    directory = mount / home / 'Library/Preferences'
++                    directory.mkdir(parents=True, exist_ok=True)
++                    file = directory / name
++                    values = plistlib.loads(file.read_bytes()) if file.exists() else {}
++                    values.update({'CAEnableDeepFramebuffer': False, 'CAEnableFramebufferCompression': False,
++                                   'CAEnableIOSurfaceCompression': False})
++                    file.write_bytes(plistlib.dumps(values, fmt=plistlib.FMT_BINARY))
++                    os.chmod(file, 0o644)
+             for path in [target, *target.rglob('*')]:
+                 os.chmod(path, 0o755 if path.is_dir() or path.name in ('NativeAdrenoMetal', 'libvulkan_freedreno.dylib') else 0o644)
+             print('staged', target.relative_to(mount), sorted(p.name for p in target.iterdir()))
+@@ -77,7 +111,7 @@ def main():
+         if raw.read_bytes()[32:36] != b'NXSB':
+             sys.exit('The edited image is no APFS container any more')
+         metadata = packed_ramdisk.pack(raw, output)
+-    report = dict(base_sha256=packed_ramdisk.inspect(base)[0]['sha256'], output=metadata,
++    report = dict(base_sha256=packed_ramdisk.inspect(base)[0]['sha256'], output=metadata, publish=publish, clients=clients,
+                   plugin=json.loads((ROOT / 'build/adreno-metal-plugin/trust.json').read_text()))
+     output.with_suffix('.json').write_text(json.dumps(report, indent=2) + '\n')
+     print(json.dumps(report, indent=2))
+diff --git a/scripts/audit-metal-api-surface.py b/scripts/audit-metal-api-surface.py
+index b2fc037..039a8a3 100644
+--- a/scripts/audit-metal-api-surface.py
++++ b/scripts/audit-metal-api-surface.py
+@@ -158,4 +158,5 @@ def main():
+     print('PASS: Metal API surface audit (static); written to build/gpu-analysis/metal-api-surface.json')
+ 
+ 
+-main()
++if __name__ == '__main__':
++    main()
+diff --git a/scripts/build-native-metal-bridge.py b/scripts/build-native-metal-bridge.py
+index 1512704..c67472b 100644
+--- a/scripts/build-native-metal-bridge.py
++++ b/scripts/build-native-metal-bridge.py
+@@ -7,6 +7,7 @@ is committed. Output: build/native-metal-bridge/<target>/libnative_metal_bridge.
+ import argparse
+ import json
+ import os
++import re
+ from pathlib import Path
+ import shutil
+ import subprocess
+@@ -19,8 +20,32 @@ parser.add_argument('--target', choices=['ios', 'host'], default='ios')
+ args = parser.parse_args()
+ if subprocess.check_output(['git', '-C', str(SOURCE), 'rev-parse', 'HEAD'], text=True).strip() != PIN:
+     raise SystemExit('Translator revision differs from the qualified source pin')
+-if subprocess.check_output(['git', '-C', str(SOURCE), 'diff', 'HEAD', '--'], text=True):
+-    raise SystemExit('Translator source must be unmodified')
++PATCHES = [ROOT / 'drivers/NativeMetal/bridge/patches' / name for name in [
++    '0001-optional-constant-output-members.patch', '0002-resource-wait-storage-dependencies.patch',
++    '0003-cache-device-entry-point-priming.patch', '0004-fold-constant-global-field-loads.patch',
++    '0005-keep-module-decodes-and-profile-fingerprints.patch']]
++tree_diff = subprocess.check_output(['git', '-C', str(SOURCE), 'diff', 'HEAD', '--'], text=True)
++def canonical_diff(diff):
++    # Independent patches touch disjoint files; Git orders the combined diff by
++    # filename, rather than by the order the patches were applied.
++    blocks = [block for block in re.split(r'(?=^diff --git )', diff, flags=re.M) if block]
++    names = [block.splitlines()[0] for block in blocks]
++    if len(set(names)) != len(names):
++        raise SystemExit('Overlapping recorded patches require an explicit combined-source update')
++    return ''.join(sorted(blocks, key=lambda block: block.splitlines()[0]))
++
++
++expected = ''
++states = [expected]
++for patch in PATCHES:
++    expected += patch.read_text()
++    states.append(canonical_diff(expected))
++if tree_diff not in states:
++    raise SystemExit('Translator source differs from the pinned revision plus its recorded patches')
++for patch in PATCHES[states.index(tree_diff):]:
++    subprocess.run(['git', '-C', str(SOURCE), 'apply', str(patch)], check=True)
++if subprocess.check_output(['git', '-C', str(SOURCE), 'diff', 'HEAD', '--'], text=True) != canonical_diff(expected):
++    raise SystemExit('Translator patch result differs from its exact recorded source')
+ out = ROOT / 'build/native-metal-bridge'
+ out.mkdir(parents=True, exist_ok=True)
+ llvm_as = next((p for p in ['/opt/homebrew/opt/llvm/bin/llvm-as', shutil.which('llvm-as') or ''] if p and Path(p).exists()), None)
+@@ -38,6 +63,9 @@ manifest.write_text('\n'.join([
+     'metal2vulkan = { path = ' + json.dumps(str(SOURCE / 'crates/metal2vulkan')) + ', features = ["ash"] }',
+     'metal2vulkan-runtime = { path = ' + json.dumps(str(SOURCE / 'crates/metal2vulkan-runtime')) + ' }',
+     'libc = "0.2"',
++    # The runtime hashes every shader-cache key and entry; without asm, sha2 0.10 on aarch64 is the portable software rounds, not the
++    # ARMv8 SHA-256 instructions every target CPU has (cpufeatures answers sha2 true on Apple platforms).
++    'sha2 = { version = "0.10", features = ["asm"] }',
+     '[profile.release]', 'panic = "unwind"', 'debug = 1', '',
+ ]))
+ triple = 'aarch64-apple-ios' if args.target == 'ios' else 'aarch64-apple-darwin'
+diff --git a/scripts/check-native-metal-frontend-host.py b/scripts/check-native-metal-frontend-host.py
+index b01b7a8..e94b776 100644
+--- a/scripts/check-native-metal-frontend-host.py
++++ b/scripts/check-native-metal-frontend-host.py
+@@ -9,6 +9,7 @@ import os
+ from pathlib import Path
+ import subprocess
+ import sys
++import tempfile
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ OUT = ROOT / 'build/native-metal-frontend-host'
+@@ -36,12 +37,199 @@ lines = [l for l in result.stdout.splitlines() if l.startswith(('PASS', 'FAIL',
+ print('\n'.join(lines))
+ if result.returncode or not any(l.startswith('PASS') for l in lines):
+     sys.exit('native Metal frontend host check failed (exit %d); see %s' % (result.returncode, OUT / 'frontend_host.log'))
++# Qualify compatible original UI descriptors, actual repeated blur pixels and
++# independent cold archive versus driver-cache provisioning.
++if QUARTZCORE.is_file():
++    subprocess.run([sys.executable, ROOT / 'scripts/check-quartzcore-blur-host.py'], check=True,
++                   env=dict(os.environ, NMB_HOST_LOADER=loader), timeout=660)
++# A nil resource in a blit call fails the command buffer; it must not raise (an exception escaping the plugin's worker thread aborted SpringBoard).
++nilargs = OUT / 'nil_args_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/nil_args_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', nilargs], check=True)
++run = subprocess.run([str(nilargs), loader, str(cache)], capture_output=True, text=True, timeout=600)
++(OUT / 'nil_args_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('the nil-resource blit check failed; see %s' % (OUT / 'nil_args_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# Interleaved encoding must be attributed to its own command buffer, regardless of commit order.
++telemetry = OUT / 'telemetry_host'
++subprocess.run(['xcrun', 'clang++', *flags, '-Wno-unused-function', KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/telemetry_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', telemetry], check=True)
++run = subprocess.run([str(telemetry), loader, str(cache)], capture_output=True, text=True, timeout=60)
++(OUT / 'telemetry_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('per-buffer telemetry failed; see %s' % (OUT / 'telemetry_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# Render descriptors must consume binaryArchives and the strict-miss option. Use separate
++# processes and initially empty caches to keep a producer's memo/disk cache out of the consumer.
++archive_test = OUT / 'archive_host'
++subprocess.run(['xcrun', 'clang++', *flags, '-Wno-unused-function', KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/archive_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', archive_test], check=True)
++archive_log = ''
++with tempfile.TemporaryDirectory(prefix='render-archive-', dir=OUT) as temporary:
++    work = Path(temporary)
++    for mode in ['produce', 'consume']:
++        run = subprocess.run([str(archive_test), loader, str(work / (mode + '-cache')), str(work / 'render.bin'), mode],
++                             capture_output=True, text=True, timeout=120)
++        archive_log += run.stdout + run.stderr
++        (OUT / 'archive_host.log').write_text(archive_log)
++        if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++            sys.exit('render archive %s failed; see %s' % (mode, OUT / 'archive_host.log'))
++        print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# Compute creation must keep options and the same descriptor used for archive population.
++compute_archive = OUT / 'compute_archive_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/compute_archive_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', compute_archive], check=True)
++archive_log = ''
++with tempfile.TemporaryDirectory(prefix='compute-archive-', dir=OUT) as temporary:
++    work = Path(temporary)
++    for mode in ['produce', 'consume']:
++        run = subprocess.run([str(compute_archive), loader, str(work / (mode + '-cache')), str(work / 'compute.bin'), mode],
++                             capture_output=True, text=True, timeout=120)
++        archive_log += run.stdout + run.stderr
++        (OUT / 'compute_archive_host.log').write_text(archive_log)
++        if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++            sys.exit('compute archive %s failed; see %s' % (mode, OUT / 'compute_archive_host.log'))
++        print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# Scheduling must allow the caller to proceed before completed handlers return. A blocked handler
++# makes the old waitUntilScheduled -> waitUntilCompleted alias fail deterministically, with bounded waits.
++scheduled = OUT / 'scheduled_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/scheduled_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', scheduled], check=True)
++run = subprocess.run([str(scheduled), loader, str(cache)], capture_output=True, text=True, timeout=30)
++(OUT / 'scheduled_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('scheduling/completion separation failed; see %s' % (OUT / 'scheduled_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++resource_wait = OUT / 'resource_wait_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/resource_wait_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', resource_wait], check=True)
++run = subprocess.run([str(resource_wait), loader, str(cache)], capture_output=True, text=True, timeout=60)
++(OUT / 'resource_wait_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('storage-specific resource waits failed; see %s' % (OUT / 'resource_wait_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# No-copy owners and texture ancestry must survive all actual pending uses,
++# then release on completion/refusal/discard even if the command is retained.
++resource_lifetime = OUT / 'resource_lifetime_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/resource_lifetime_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', resource_lifetime], check=True)
++run = subprocess.run([str(resource_lifetime), loader, str(cache)], capture_output=True, text=True, timeout=30)
++(OUT / 'resource_lifetime_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('no-copy owner lifetime failed; see %s' % (OUT / 'resource_lifetime_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# Independent IOSurface imports and views must not repeat the same CPU cache
++# range in one phase. The instrument forwards every real cache operation.
++surface_flush = OUT / 'surface_flush_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/surface_flush_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', surface_flush], check=True)
++run = subprocess.run([str(surface_flush), loader, str(cache)], capture_output=True, text=True, timeout=30)
++(OUT / 'surface_flush_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('surface cache maintenance deduplication failed; see %s' % (OUT / 'surface_flush_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# Forward every real no-copy import/release through a counting wrapper. The
++# production bridge is unchanged; independently check weak reuse, GPU bytes,
++# parallel creation and release after real pending completion.
++surface_import_object = OUT / 'surface-import-instrumented.o'
++subprocess.run(['xcrun', 'clang++', *flags, '-Dnmb_buffer_new_no_copy=tracked_surface_import',
++                '-Dnmb_buffer_release=tracked_buffer_release', '-c', KIT / 'NativeBridgeMetalFrontend.mm',
++                '-o', surface_import_object], check=True)
++surface_import = OUT / 'surface_import_host'
++subprocess.run(['xcrun', 'clang++', *flags, surface_import_object, KIT / 'bridge/surface_import_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', surface_import], check=True)
++count_loader = OUT / 'libImportCountLoader.dylib'
++subprocess.run(['xcrun', 'clang++', '-std=c++17', '-O1', '-Wall', '-Wextra', '-Werror', '-dynamiclib',
++                '-I', ROOT / '.cache/mesa-work/include', KIT / 'bridge/import_count_loader.cpp', '-o', count_loader], check=True)
++import_environment = dict(os.environ, NMB_TEST_REAL_VULKAN_LOADER=loader)
++run = subprocess.run([str(surface_import), str(count_loader), str(cache)], env=import_environment, capture_output=True, text=True, timeout=30)
++(OUT / 'surface_import_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('live IOSurface import reuse failed; see %s' % (OUT / 'surface_import_host.log'))
++print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++no_copy_import = OUT / 'no_copy_import_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/no_copy_import_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', no_copy_import], check=True)
++# Cold process per mode. A bounded real-driver delay exposes the first-import
++# window; raw owners and mixtures with IOSurface textures must share one import
++# while retaining separate callbacks, including cross-thread callback reentry.
++for mode in ('raw', 'mixed', 'reentry'):
++    run = subprocess.run([str(no_copy_import), str(count_loader), str(cache), mode], env=import_environment,
++                         capture_output=True, text=True, timeout=30)
++    (OUT / ('no_copy_import_host-' + mode + '.log')).write_text(run.stdout + run.stderr)
++    if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++        sys.exit('native no-copy import ' + mode + ' failed; see ' + str(OUT / ('no_copy_import_host-' + mode + '.log')))
++    print([l for l in run.stdout.splitlines() if l.startswith('PASS')][0])
++# The system's own registration (MTLAddDevice, as the target's discovery calls it for a plugin's device) accepts the device and lists it.
++registered = OUT / 'register_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/register_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', registered], check=True)
++run = subprocess.run([str(registered), loader, str(cache)], capture_output=True, text=True, timeout=600)
++(OUT / 'register_host.log').write_text(run.stdout + run.stderr)
++verdict = [l for l in run.stdout.splitlines() if l.startswith(('PASS', 'SKIP'))]
++if run.returncode or not verdict:
++    sys.exit('the system device registration rejected the frontend device; see %s' % (OUT / 'register_host.log'))
++print(verdict[0])
++# Every Metal method the target's QuartzCore references (scripts/audit-quartzcore-metal-calls.py writes the list from the unchanged target) is answered by
++# the frontend's objects. Skipped when that audit has not been run on this machine (it needs the target's dyld cache, which is not in Git).
++CALLS = ROOT / 'build/gpu-analysis/quartzcore-metal-calls.json'
++if CALLS.is_file():
++    coverage = OUT / 'selector_coverage_host'
++    subprocess.run(['xcrun', 'clang++', *flags, '-Wno-unused-function', KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/selector_coverage_host.mm',
++                    ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                    '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', coverage], check=True)
++    run = subprocess.run([str(coverage), loader, str(cache), str(CALLS)], capture_output=True, text=True, timeout=600)
++    (OUT / 'selector_coverage_host.log').write_text(run.stdout + run.stderr)
++    verdict = [l for l in run.stdout.splitlines() if l.startswith(('PASS', 'GAPS'))]
++    print(verdict[0] if verdict else 'selector coverage: no verdict')
++    if run.returncode or not verdict or not verdict[0].startswith('PASS'):
++        sys.exit('the frontend lacks Metal methods the target QuartzCore references; see %s' % (OUT / 'selector_coverage_host.log'))
++# The GPU scanout presenter (GpuScanoutPresenter.h): the GPU copies a frame into scanout stand-in pages, every pixel compared, on the native frontend.
++presenter = OUT / 'present_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/present_host.mm',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', presenter], check=True)
++run = subprocess.run([str(presenter), loader, str(cache)], capture_output=True, text=True, timeout=600)
++(OUT / 'present_host.log').write_text(run.stdout + run.stderr)
++if run.returncode or not any(l.startswith('PASS') for l in run.stdout.splitlines()):
++    sys.exit('the GPU scanout presenter host check failed; see %s' % (OUT / 'present_host.log'))
++print('PASS: GPU scanout presenter over the native frontend: ' + ', '.join(l.split(' ', 1)[1] for l in run.stdout.splitlines() if l.startswith('ok')))
+ # The plugin's bridge phase in order over the host simulation (scripts/check-turnip-darwin-host.py builds it): self-test, then the frontend on
+ # a second Turnip device. Results are not checked there (the software CP executes nothing); every step must run and retire.
+ HOSTSIM = ROOT / 'build/turnip-darwin-host/libhostiokit.dylib'
+ HOST_TURNIP = ROOT / 'build/mesa-tu/src/freedreno/vulkan/libvulkan_freedreno.dylib'
+ if not HOSTSIM.is_file() or not HOST_TURNIP.is_file():
+     sys.exit('Build the host simulation first: python3 scripts/check-turnip-darwin-host.py')
++# The target's default compute-function path must reuse both translated artifacts
++# and real Turnip application pipeline records across processes, with no archive.
++driver_cache = OUT / 'driver_cache_host'
++subprocess.run(['xcrun', 'clang++', '-std=c++17', '-O1', '-Wall', '-Wextra', '-Werror',
++                '-I', KIT / 'bridge', KIT / 'bridge/driver_cache_host.cpp',
++                ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-o', driver_cache], check=True)
++cache_env = {k: v for k, v in os.environ.items() if not k.startswith(('IR3_', 'FD_MESA_', 'NIR_', 'TU_', 'HOSTSIM_', 'MESA_', 'METAL2VULKAN_'))}
++cache_env.update(DYLD_INSERT_LIBRARIES=str(HOSTSIM), MESA_SHADER_CACHE_DISABLE='true', MESA_LOG='')
++with tempfile.TemporaryDirectory(prefix='runtime-driver-cache-', dir=OUT) as temporary:
++    for mode in ['produce', 'consume']:
++        run = subprocess.run([str(driver_cache), str(HOST_TURNIP), temporary, mode], env=cache_env,
++                             capture_output=True, text=True, timeout=180)
++        log = OUT / ('runtime-driver-cache-' + mode + '.log')
++        log.write_text(run.stdout + run.stderr)
++        if run.returncode or not any(l.startswith('PASS:') for l in run.stdout.splitlines()):
++            sys.exit('default compute cache %s failed; see %s' % (mode, log))
++        print(run.stdout, end='')
+ sequence = OUT / 'plugin_sequence_host'
+ subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/plugin_sequence_host.mm',
+                 ROOT / 'build/native-metal-bridge/host/libnative_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
+@@ -57,3 +245,13 @@ print('\n'.join(summary))
+ if run.returncode or not any(l.startswith('selftest code 0 ') for l in summary) or not any(l.endswith('last 660f') for l in summary):
+     sys.exit('the plugin bridge phase did not run through on the host simulation; see %s' % (OUT / 'plugin_sequence_host.log'))
+ print('PASS: plugin bridge phase over the host simulation: self-test, second device, every frontend step submitted and retired (results unchecked)')
++# As the tablet allocates: every non-contiguous BO one physical page per span, and no contiguous run above 8 MiB, so the runtime's 64 MiB
++# blocks come back scattered (int-070 failed the render step there with OutOfMemory(Device) when the VM's span table was full).
++scatter_env = dict(env, HOSTSIM_SCATTER='1', HOSTSIM_CONTIGUOUS_MAX=str(8 << 20))
++run = subprocess.run([str(sequence), str(HOST_TURNIP), str(hostcache)], env=scatter_env, capture_output=True, text=True, timeout=1800)
++(OUT / 'plugin_sequence_scatter.log').write_text(run.stdout + run.stderr)
++summary = [l for l in run.stdout.splitlines() if l.startswith(('selftest', 'frontend'))]
++print('\n'.join(summary))
++if run.returncode or not any(l.startswith('selftest code 0 ') for l in summary) or not any(l.endswith('last 660f') for l in summary):
++    sys.exit('the plugin bridge phase failed with scattered BOs; see %s' % (OUT / 'plugin_sequence_scatter.log'))
++print('PASS: the same phase with scattered single-page spans and no contiguous run above 8 MiB (results unchecked)')
+diff --git a/scripts/check-turnip-darwin-host.py b/scripts/check-turnip-darwin-host.py
+index 9d3845f..6deaed9 100644
+--- a/scripts/check-turnip-darwin-host.py
++++ b/scripts/check-turnip-darwin-host.py
+@@ -8,6 +8,7 @@ import os
+ from pathlib import Path
+ import subprocess
+ import sys
++import tempfile
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ kit = ROOT / 'drivers/NativeAdreno'
+@@ -67,6 +68,35 @@ if result.stderr.strip():
+     print(result.stderr[-3000:], end='')
+ if result.returncode or 'PASS' not in result.stdout:
+     sys.exit('Turnip darwin host smoke failed (exit %d); see %s' % (result.returncode, out / 'smoke.log'))
++# Keep a software ring fence pending while freeing an unrelated mapped allocation.
++# The actual KMD must defer native handle/view/IOVA retirement, bound pressure waits,
++# and preserve ownership on failures. This exercises real transport code, not pixels.
++deferred = out / 'deferred_bo'
++subprocess.run(['xcrun', 'clang++', '-std=c++23', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter',
++                '-I', '/opt/homebrew/include', '-I', kit, sim / 'deferred_bo.cpp', '-o', deferred], check=True)
++deferred_env = dict(env, TU_DARWIN_RETIRE_TRACE='1')
++deferred_env.pop('HOSTSIM_FAIL_USER_UNMAP', None)
++for mode in ['normal', 'busy', 'fence-error', 'free-error', 'lease-error', 'view-error', 'map-cleanup-error', 'pressure']:
++    test = subprocess.run([str(deferred), str(library), mode], env=deferred_env, capture_output=True, text=True, timeout=60)
++    (out / ('deferred-' + mode + '.log')).write_text(test.stdout + test.stderr)
++    verdict = [line for line in test.stdout.splitlines() if line.startswith('PASS:')]
++    if test.returncode or not verdict:
++        sys.exit('Deferred BO %s failed (exit %d); see %s' % (mode, test.returncode, out / ('deferred-' + mode + '.log')))
++    if mode == 'pressure' and 'pressure=1' not in test.stderr:
++        sys.exit('Deferred BO pressure control did not reach its bounded queue limit')
++    print(verdict[0])
++# Driver cache controls compile Adreno code but submit/execute no shader.
++subprocess.run([sys.executable, ROOT / 'scripts/check-turnip-pipeline-cache-host.py'], check=True)
++# Original UI recipes additionally cover graphics-library caches, strict driver
++# feedback and genuine UUID/empty-cache refusals. The software peer runs no shader.
++with tempfile.TemporaryDirectory(prefix='quartzcore-driver-cache-', dir=out) as temporary:
++    subprocess.run([sys.executable, ROOT / 'scripts/check-quartzcore-turnip-cache-host.py',
++                    '--output', Path(temporary) / 'control'], check=True, timeout=660)
++
++with tempfile.TemporaryDirectory(prefix='priming-driver-cache-', dir=out) as temporary:
++    subprocess.run([sys.executable, ROOT / 'scripts/check-priming-cache-host.py',
++                    '--output', Path(temporary) / 'control'], check=True, timeout=360)
++
+ env_plugin = dict(env)
+ plugin = subprocess.run([str(plugin_smoke), str(library)], env=env_plugin, capture_output=True, text=True, timeout=300)
+ (out / 'plugin_smoke.log').write_text(plugin.stdout + plugin.stderr)
+-- 
+2.43.0
+

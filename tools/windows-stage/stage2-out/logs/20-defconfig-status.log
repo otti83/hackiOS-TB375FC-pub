@@ -1,0 +1,12 @@
++ ./unixnu defconfig -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+tb375fc_defconfig
++ ./unixnu defconfig tb375fc_defconfig -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== configuration tb375fc_defconfig -> /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/.config
++ ./unixnu status -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+unixnu: /root/stage2/UniXNU/profiles/os/ipados-17.7.11-21H461/patches/xnu/series:2: patch missing: /root/stage2/UniXNU/kits/XnuPrelink/patches/xnu-10063.141.1-security-init.patch
++ ./unixnu status --json -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+unixnu: /root/stage2/UniXNU/profiles/os/ipados-17.7.11-21H461/patches/xnu/series:2: patch missing: /root/stage2/UniXNU/kits/XnuPrelink/patches/xnu-10063.141.1-security-init.patch

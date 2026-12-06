@@ -1,0 +1,29 @@
++ ./unixnu build payload -D /root/stage2/device-tb375fc-17 --owner-trust-cache /root/stage2/rootfs-out/trustcache.bundle --data-ramdisk /root/stage2/rootfs-out/root.img --unique-chip-id <seed> --uefi /root/stage1d/work-alpha/Mu-Silicium
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== submodules /root/stage2/UniXNU
+== tree /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree
+== payload
+== kernel args: -v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/patch-xnu-entry-probe.py /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/stage/EFI/UniXNU/Payloads/kernel.macho --panic-screen --no-reset
++ /usr/bin/dtc -I dts -O dtb -o /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/device-tree/hardware.dtb -i /root/stage2/device-tb375fc-17/soc/mt6897/dts /root/stage2/device-tb375fc-17/dts/tb375fc.dts
+== payload: /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/payload.img (64 MiB)
+== next: run ./unixnu bootimg to pack this payload into the boot image
+payload rc=0
+{
+  "kernel_sha256": "5f9cd5c5747ff3c5319083195c3dc05d274bdab7f82461fdaae1c3d6aa90e530",
+  "payload_kernel_sha256": "a11c1cd4eb37cb3d3a53d154faab5716b995fe0bbb01dd2124d3c258b3a875c8",
+  "adt_sha256": "febc76d80d9a5853eabe754930fc9df39f026c7011486083fffd74ebf25777b1",
+  "kernel_args": "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150",
+  "trust_cache_sha256": "f2bbc322252ef5e9d3c63e70597289ae6cc23c495c509be6af042b9012f7e3ff",
+  "gpu_addon_sha256": null,
+  "data_ramdisk_sha256": "3d1449412ae4f4e8d893d2a3b514fe60f10ceb3fa16f6d0338acc776a3c8d41c",
+  "skip_setup": false,
+  "panic_screen": true,
+  "payload_sha256": "856440ec7c1832ea3c5d64534a724a8ee291344845fec3f08d6e01439535e60d",
+  "payload_bytes": 67108864,
+  "hardware_tested": false
+}
+== patcher log
+patched kernel.macho: stage 1 blue bar, stage 2 magenta bar, no reset probe, panic screen (0x9b0 bytes at 0xfffffff0074155c0; common funnel at 0xfffffff00727ad14)
+== seal log
+panic screen: device override in the tree

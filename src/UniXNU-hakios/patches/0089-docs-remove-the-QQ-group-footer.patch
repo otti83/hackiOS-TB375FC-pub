@@ -1,0 +1,67 @@
+From f8b5191b4e3198ad6ef2e08356b0f494c329c791 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 01:07:17 +0800
+Subject: [PATCH 089/319] docs: remove the QQ group footer
+
+---
+ docs/.vitepress/theme/CommunityFooter.vue | 30 -----------------------
+ docs/.vitepress/theme/index.ts            |  9 +------
+ 2 files changed, 1 insertion(+), 38 deletions(-)
+ delete mode 100644 docs/.vitepress/theme/CommunityFooter.vue
+
+diff --git a/docs/.vitepress/theme/CommunityFooter.vue b/docs/.vitepress/theme/CommunityFooter.vue
+deleted file mode 100644
+index 32c9b01..0000000
+--- a/docs/.vitepress/theme/CommunityFooter.vue
++++ /dev/null
+@@ -1,30 +0,0 @@
+-<script setup lang="ts">
+-import { useData } from 'vitepress'
+-
+-const { lang } = useData()
+-const qq = 'https://qun.qq.com/universal-share/share?ac=1&authKey=Pubz23DOCY76nxjlGuSms2zesk4jRvas4zrXJRYk7omf7CprXbGQigLEI%2BCoYR8D&busi_data=eyJncm91cENvZGUiOiIxMTI2MTE2NzU5IiwidG9rZW4iOiJwSHJsUDN1UnN2Vi8yM210TjJRbzBIcERmcUpyOS9lb0hHVVpadWdvVFdScVpSYUFLT1YzTk5TWC9mN2xWYmtIIiwidWluIjoiMzE1MTEwOTc0MSJ9&data=_cJgr-jX9yJ2-GXwVjRN5FOhDyk5B-HAfIk5LSunbW_XkkmKqNXbpH33wzP93J0p9DI1fbjgBUrUfTVhwDcxjg&svctype=4&tempid=h5_group_info'
+-</script>
+-
+-<template>
+-  <div class="community-footer">
+-    <a :href="qq" target="_blank" rel="noopener">{{ lang.startsWith('zh') ? '加入 QQ 群' : 'Join the QQ group' }}</a>
+-  </div>
+-</template>
+-
+-<style scoped>
+-.community-footer {
+-  border-top: 1px solid var(--vp-c-gutter);
+-  padding: 18px 24px;
+-  text-align: center;
+-  font-size: 14px;
+-}
+-
+-.community-footer a {
+-  color: var(--vp-c-brand-1);
+-  text-decoration: none;
+-}
+-
+-.community-footer a:hover {
+-  text-decoration: underline;
+-}
+-</style>
+diff --git a/docs/.vitepress/theme/index.ts b/docs/.vitepress/theme/index.ts
+index 1679ca1..42fe9a9 100644
+--- a/docs/.vitepress/theme/index.ts
++++ b/docs/.vitepress/theme/index.ts
+@@ -1,11 +1,4 @@
+-import { h } from 'vue'
+ import DefaultTheme from 'vitepress/theme'
+-import CommunityFooter from './CommunityFooter.vue'
+ import './custom.css'
+ 
+-export default {
+-  extends: DefaultTheme,
+-  Layout: () => h(DefaultTheme.Layout, null, {
+-    'layout-bottom': () => h(CommunityFooter)
+-  })
+-}
++export default DefaultTheme
+-- 
+2.43.0
+

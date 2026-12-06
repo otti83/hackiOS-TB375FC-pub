@@ -1,0 +1,34 @@
+From 8d96e320996cdf33aa739ad8bf336cff0459a268 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Sat, 7 Nov 2026 13:50:31 +0800
+Subject: [PATCH 314/319] build(metal): pin AdrenoMetal with the optional
+ metal2vulkan paths off
+
+---
+ components.toml     | 2 +-
+ drivers/AdrenoMetal | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index e80530d..98943a5 100644
+--- a/components.toml
++++ b/components.toml
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "ce637016441143cb0ec65f2a17a3d070a033ae70"
++revision = "a722f998f0d2db79bc111ac5a6d29570b6e6e703"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index ce63701..a722f99 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit ce637016441143cb0ec65f2a17a3d070a033ae70
++Subproject commit a722f998f0d2db79bc111ac5a6d29570b6e6e703
+-- 
+2.43.0
+

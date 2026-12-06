@@ -1,0 +1,40 @@
+From 0f3b787ea73b7d70011d3376fb4a6b54cc136bb2 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Wed, 4 Nov 2026 19:22:29 +0800
+Subject: [PATCH 264/319] docs: describe the sheng icon service comparison
+ profile
+
+---
+ docs/guide/skip-setup.md    | 2 ++
+ docs/zh/guide/skip-setup.md | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index 7b6dce1..e5b1928 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -89,6 +89,8 @@ Setup depends on services that do not run on this platform. The board disables t
+ sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
+ ```
+ 
++For a sheng icon service comparison, `sheng-lite=2` extends the usual `sheng-lite=1` job list with `com.apple.iconservices.iconservicesagent`. The board writes the policy before launchd starts. This can leave uncached app icons blank.
++
+ `com.apple.CommCenter` is the cellular service. The list is board specific. Keep the services the userland needs and remove the ones that block the first boot.
+ 
+ ## Output
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index 69f5aa9..43d0151 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -89,6 +89,8 @@ Setup 依赖的服务在这个平台上不运行。板级文件用启动参数
+ sheng-disable-jobs=com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,com.apple.iconservices.iconservicesagent
+ ```
+ 
++在 sheng 上对比图标服务时，`sheng-lite=2` 会在 `sheng-lite=1` 的作业名单中额外停用 `com.apple.iconservices.iconservicesagent`。板级代码在 launchd 启动前写入策略。没有缓存的应用图标可能显示为空白。
++
+ `com.apple.CommCenter` 是蜂窝服务。列表是板级配置。保留用户态需要的服务，移除阻塞首次启动的服务。
+ 
+ ## 输出
+-- 
+2.43.0
+

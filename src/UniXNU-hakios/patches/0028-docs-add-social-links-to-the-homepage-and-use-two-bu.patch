@@ -1,0 +1,100 @@
+From e59113e6b33a1457fdc8244345f15bd5d85ab3ee Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:48:55 +0800
+Subject: [PATCH 028/319] docs: add social links to the homepage and use two
+ buttons per row
+
+---
+ docs/.vitepress/config.mts       |  6 ++++++
+ docs/.vitepress/theme/custom.css | 22 ++++++++++++++++++++++
+ docs/index.md                    |  6 ++++++
+ docs/zh/index.md                 |  6 ++++++
+ 4 files changed, 40 insertions(+)
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 31bcf59..4c6d308 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -159,6 +159,12 @@ export default defineConfig({
+     socialLinks: [
+       { icon: 'github', link: 'https://github.com/UniXNU/UniXNU' },
+       { icon: 'x', link: 'https://x.com/unixnu' },
++      {
++        icon: {
++          svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>',
++        },
++        link: 'https://t.me/unixnu',
++      },
+     ],
+     footer: {
+       message: 'Released under the BSD-2-Clause-Patent License.',
+diff --git a/docs/.vitepress/theme/custom.css b/docs/.vitepress/theme/custom.css
+index d489330..4e77da1 100644
+--- a/docs/.vitepress/theme/custom.css
++++ b/docs/.vitepress/theme/custom.css
+@@ -37,6 +37,28 @@
+   border-radius: 6px;
+ }
+ 
++.VPHero .actions {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 12px;
++  max-width: 420px;
++}
++
++.VPHero .action {
++  width: 100%;
++}
++
++.VPHero .action .VPButton {
++  width: 100%;
++  justify-content: center;
++}
++
++@media (max-width: 480px) {
++  .VPHero .actions {
++    grid-template-columns: 1fr;
++  }
++}
++
+ :root {
+   --docsearch-key-gradient: #ebedf0;
+ }
+diff --git a/docs/index.md b/docs/index.md
+index 97b65f2..bc1d60b 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -19,6 +19,12 @@ hero:
+     - theme: alt
+       text: GitHub
+       link: https://github.com/UniXNU/UniXNU
++    - theme: alt
++      text: X
++      link: https://x.com/unixnu
++    - theme: alt
++      text: Telegram
++      link: https://t.me/unixnu
+ ---
+ 
+ ::: info Documentation status
+diff --git a/docs/zh/index.md b/docs/zh/index.md
+index d77369a..d19aac9 100644
+--- a/docs/zh/index.md
++++ b/docs/zh/index.md
+@@ -19,6 +19,12 @@ hero:
+     - theme: alt
+       text: GitHub
+       link: https://github.com/UniXNU/UniXNU
++    - theme: alt
++      text: X
++      link: https://x.com/unixnu
++    - theme: alt
++      text: Telegram
++      link: https://t.me/unixnu
+ ---
+ 
+ ::: info 文档状态
+-- 
+2.43.0
+

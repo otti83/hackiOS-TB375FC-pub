@@ -1,0 +1,65 @@
+2026-11-28T12:25:47Z
++ ./unixnu ipsw info -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== ipsw: remote https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw
+17.7.11 (21H461) j120ap  remote
+      557517  AOP                            Firmware/AOP/aopfw-ipad7aop.RELEASE.im4p
+     1094225  AVE                            Firmware/ave/AppleAVE2FW_H9.im4p
+    24102932  Ap,SystemVolumeCanonicalMetadata Firmware/044-76040-038.dmg.mtree
+       21591  AppleLogo                      Firmware/all_flash/applelogo@2732~ipad.im4p
+        9454  BatteryCharging0               Firmware/all_flash/batterycharging0@2732~ipad.im4p
+       34598  BatteryCharging1               Firmware/all_flash/batterycharging1@2732~ipad.im4p
+       98970  BatteryFull                    Firmware/all_flash/batteryfull@2732~ipad.im4p
+      119712  BatteryLow0                    Firmware/all_flash/batterylow0@2732~ipad.im4p
+        3831  BatteryLow1                    Firmware/all_flash/batterylow1@2732~ipad.im4p
+       34153  BatteryPlugin                  Firmware/all_flash/glyphplugin@2732~ipad-lightning.im4p
+    10485760  Cryptex1,AppOS                 044-75188-038.dmg
+         767  Cryptex1,AppTrustCache         Firmware/044-75188-038.dmg.trustcache
+         229  Cryptex1,AppVolume             Firmware/044-75188-038.dmg.root_hash
+  3303014400  Cryptex1,SystemOS              044-76034-038.dmg
+        1871  Cryptex1,SystemTrustCache      Firmware/044-76034-038.dmg.trustcache
+         229  Cryptex1,SystemVolume          Firmware/044-76034-038.dmg.root_hash
+       35260  DeviceTree                     Firmware/all_flash/DeviceTree.j120ap.im4p
+    16238580  KernelCache                    kernelcache.release.ipad7
+      596304  LLB                            Firmware/all_flash/LLB.j120.RELEASE.im4p
+  5157406069  OS                             044-76040-038.dmg
+     2825369  RecoveryMode                   Firmware/all_flash/recoverymode@2732~ipad-lightning.im4p
+       35260  RestoreDeviceTree              Firmware/all_flash/DeviceTree.j120ap.im4p
+    16238580  RestoreKernelCache             kernelcache.release.ipad7
+       21591  RestoreLogo                    Firmware/all_flash/applelogo@2732~ipad.im4p
+   184549403  RestoreRamDisk                 044-75545-038.dmg
+     1403150  RestoreSEP                     Firmware/all_flash/sep-firmware.j120.RELEASE.im4p
+        5921  RestoreTrustCache              Firmware/044-75545-038.dmg.trustcache
+     1403150  SEP                            Firmware/all_flash/sep-firmware.j120.RELEASE.im4p
+       59519  StaticTrustCache               Firmware/044-76040-038.dmg.trustcache
+         229  SystemVolume                   Firmware/044-76040-038.dmg.root_hash
+      596304  iBEC                           Firmware/dfu/iBEC.j120.RELEASE.im4p
+      596304  iBSS                           Firmware/dfu/iBSS.j120.RELEASE.im4p
+      596304  iBoot                          Firmware/all_flash/iBoot.j120.RELEASE.im4p
+rc=0
++ ./unixnu ipsw fetch DeviceTree StaticTrustCache Cryptex1,SystemTrustCache -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== ipsw: remote https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw
+== ipsw: extracting DeviceTree (Firmware/all_flash/DeviceTree.j120ap.im4p, 0 MiB)
+/root/stage2/UniXNU/out/ipsw/21H461/DeviceTree.j120ap.im4p
+== ipsw: extracting StaticTrustCache (Firmware/044-76040-038.dmg.trustcache, 0 MiB)
+/root/stage2/UniXNU/out/ipsw/21H461/044-76040-038.dmg.trustcache
+== ipsw: extracting Cryptex1,SystemTrustCache (Firmware/044-76034-038.dmg.trustcache, 0 MiB)
+/root/stage2/UniXNU/out/ipsw/21H461/044-76034-038.dmg.trustcache
+rc=0
+total 120
+drwxr-xr-x 2 root root  4096 Nov 28 21:25 .
+drwxr-xr-x 3 root root  4096 Nov 28 21:25 ..
+-rw-r--r-- 1 root root  1871 Nov 28 21:25 044-76034-038.dmg.trustcache
+-rw-r--r-- 1 root root   218 Nov 28 21:25 044-76034-038.dmg.trustcache.json
+-rw-r--r-- 1 root root 59519 Nov 28 21:25 044-76040-038.dmg.trustcache
+-rw-r--r-- 1 root root   210 Nov 28 21:25 044-76040-038.dmg.trustcache.json
+-rw-r--r-- 1 root root 35260 Nov 28 21:25 DeviceTree.j120ap.im4p
+-rw-r--r-- 1 root root   208 Nov 28 21:25 DeviceTree.j120ap.im4p.json
+9742f3d566369e6c48f63b3dc0740b06c243d13c6650e25bbf44616e13d6d097  out/ipsw/21H461/044-76034-038.dmg.trustcache
+570af3d4719b80660318b03762c14cb76a162ff6f4ad89ea5b71d114eb45d432  out/ipsw/21H461/044-76034-038.dmg.trustcache.json
+4563bdbf6ed8f72237d45dbba3ccde432634338f95c10d79d5d4631678a97c7c  out/ipsw/21H461/044-76040-038.dmg.trustcache
+2fed142429b4975f44930ae48a2be86b1f71fce3efb1ba014cafb8f85924d632  out/ipsw/21H461/044-76040-038.dmg.trustcache.json
+3f612f64819fbf6a8aacc03fabeda08ba897c4bf5385df995c59815c0c80c8f0  out/ipsw/21H461/DeviceTree.j120ap.im4p
+5f82fb3a36821869e43889f4530cf87d2b167d68ddbc9338a5a5f8dd599cc553  out/ipsw/21H461/DeviceTree.j120ap.im4p.json
+2026-11-28T12:25:55Z

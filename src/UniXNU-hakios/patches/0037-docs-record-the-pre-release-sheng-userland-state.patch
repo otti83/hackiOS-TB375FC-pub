@@ -1,0 +1,47 @@
+From a2c606b6c393b3a6410b9f67a8e985b5ff786667 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Tue, 20 Oct 2026 00:22:05 +0800
+Subject: [PATCH 037/319] docs: record the pre-release sheng userland state
+
+---
+ docs/devices/sheng.md    | 6 ++++--
+ docs/zh/devices/sheng.md | 6 ++++--
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index e8888fc..42b9e87 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -266,8 +266,10 @@ The current support table is in the [UniXNU-sheng README](https://github.com/Uni
+ | Stock ABL loads the boot image and BootShim starts the UEFI firmware | works |
+ | Silicium UEFI and UniXNU start | works; Silicium stalls at random and a retry of the same image starts it |
+ | UniXNU reads the payload volume | works |
+-| XNU and userland | reached with images from the earlier workflow |
+-| Touch driver | staged probe with the NT36532E controller |
++| XNU and userland | the original iPadOS userland runs from the IPSW; Setup and Hello can be skipped, and SpringBoard, the lock screen, the home screen and Settings are reached |
++| Touch | accepted by SpringBoard and backboardd |
++| Desktop rendering | CPU-rendered; icons are absent |
++| GPU | not enabled |
+ 
+ The touch driver is documented in [Touch driver example](/devices/sheng-touch-driver).
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index 4e7e7b7..06743f0 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -266,8 +266,10 @@ fastboot boot out/sheng/boot/boot.img
+ | 原有 ABL 加载启动镜像，BootShim 启动 UEFI 固件 | 工作 |
+ | Silicium UEFI 和 UniXNU 启动 | 工作；Silicium 偶尔停住，再次启动同一镜像可继续 |
+ | UniXNU 读取负载卷 | 工作 |
+-| XNU 与用户态 | 早期工作流的镜像已到达 |
+-| 触控驱动 | NT36532E 控制器的分阶段探针 |
++| XNU 与用户态 | 原始 iPadOS 用户态从 IPSW 运行；可跳过 Setup 和 Hello，进入 SpringBoard、锁屏、主屏幕和 Settings |
++| 触控 | SpringBoard 和 backboardd 接受触控事件 |
++| 桌面渲染 | CPU 渲染；图标缺失 |
++| GPU | 未启用 |
+ 
+ 触控驱动见[触控驱动示例](/zh/devices/sheng-touch-driver)。
+ 
+-- 
+2.43.0
+

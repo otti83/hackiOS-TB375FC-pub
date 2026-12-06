@@ -1,0 +1,17 @@
+== FD e5c88fcb534932da11c093f9aae24e4d8967c8d27de16b5f3f9905925b508ae1
+== payload 2391a03d9bfbf405c45b06b6cecc3b4d4b245d3b418988bb56c6216a4d0bb4f6
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
++   10s DARWINBOOT: hand-off to the kernel
++   10s [HAKIOS-XNU] K-entry: first kernel instruction (MMU off)
++   10s [HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
++   10s [HAKIOS-XNU] K2 boot CPU: MMU and caches on next
++   10s [HAKIOS-XNU] test 3: a panic before the panic area is valid (the panic screen's own reset)
+== QEMU RESET (PSCI SYSTEM_RESET) at +25s: the VM paused on its reset request
+== stopped after 30s (QEMU reset at +25s)
+== qemu -d guest_errors,unimp lines: 0
+== ring: XNU lines
+750
+750:[HAKIOS-XNU] K-entry: first kernel instruction (MMU off)
+752:[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+753:[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+755:[HAKIOS-XNU] test 3: a panic before the panic area is valid (the panic screen's own reset)

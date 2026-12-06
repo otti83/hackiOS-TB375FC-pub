@@ -1,0 +1,46 @@
+From 0db7e01a823af5a894e3064f890d828311e365f0 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 10:15:59 +0800
+Subject: [PATCH 171/319] fix(adreno): hash the ABI header from the renamed
+ module
+
+build-adreno740-accelerator hashed drivers/NativeMetal/OriginalAcceleratorABI.h,
+the repository's old name, and failed on a clean tree beside the driver's fix
+of the include itself.
+---
+ components.toml                        | 2 +-
+ scripts/build-adreno740-accelerator.py | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 9469615..2bbfd70 100644
+--- a/components.toml
++++ b/components.toml
+@@ -83,7 +83,7 @@ kind = "driver"
+ function = "A740 kernel GPU driver"
+ scope = "gpu"
+ repository = "https://github.com/UniXNU/Adreno740.git"
+-revision = "149ef6d8ac1ea050918c42eb030024a5d623c9fd"
++revision = "a9a2cbb43b89d672e2921e19721a6438b738b17f"
+ path = "drivers/Adreno740"
+ hardware = ["Adreno 740", "SM8550"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/scripts/build-adreno740-accelerator.py b/scripts/build-adreno740-accelerator.py
+index cdd1b6d..061101d 100644
+--- a/scripts/build-adreno740-accelerator.py
++++ b/scripts/build-adreno740-accelerator.py
+@@ -136,9 +136,9 @@ native = ROOT / 'build/adreno740/libAdreno740.a'
+ if native.exists():
+     run(['xcrun', 'ar', 'rcs', native, late, *binding_objects])
+ (OUT / 'build-report.json').write_text(json.dumps(dict(
+-    # The header the source includes (#include "../NativeMetal/OriginalAcceleratorABI.h", beside the driver's own checkout).
++    # The header the source includes (#include "../AdrenoMetal/OriginalAcceleratorABI.h", beside the driver's own checkout).
+     source_sha256={str(source.relative_to(ROOT)): sha(source),
+-                   'OriginalAcceleratorABI.h': sha(source.resolve().parent.parent / 'NativeMetal/OriginalAcceleratorABI.h')},
++                   'OriginalAcceleratorABI.h': sha(source.resolve().parent.parent / 'AdrenoMetal/OriginalAcceleratorABI.h')},
+     archive_sha256=sha(archive), original_abi_sha256=sha(plan_path), bindings={n: hex(a) for n, a in bindings.items()},
+     original_instructions_modified=False, runtime_qualified=False), indent=2) + '\n')
+ print('PASS: staged AGXAccelerator builds against the audited original IOAcceleratorES imports')
+-- 
+2.43.0
+

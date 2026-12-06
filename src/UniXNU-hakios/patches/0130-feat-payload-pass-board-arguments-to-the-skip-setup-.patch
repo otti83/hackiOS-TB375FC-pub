@@ -1,0 +1,221 @@
+From 4d6870ce9cbc2d7401c3017db698c2e5d6bd5503 Mon Sep 17 00:00:00 2001
+From: xVanTuring <xVanTuring@foxmail.com>
+Date: Thu, 22 Oct 2026 19:04:37 +0800
+Subject: [PATCH 130/319] feat(payload): pass board arguments to the skip-setup
+ tool, add --no-auto-dim
+
+[payload] skip_setup_args (optional) is passed to skip_setup_tool after
+the two paths, and the edited seed is cached by the hash of the base and
+of those arguments.
+
+seed-data-skip-setup.py --no-auto-dim also sets SBDisableAutoDim,
+SBDontDimOrLockOnAC and SBDisableIdleSleep in com.apple.springboard, as
+UniXNU-qemu's build-os-root.py does: a board without buttons or a working
+idle timer otherwise turns its display off about 30 seconds after
+SpringBoard starts and puts the system to sleep.
+---
+ docs/guide/skip-setup.md             |  7 +++++--
+ docs/porting/device-repository.md    |  1 +
+ docs/zh/guide/skip-setup.md          |  7 +++++--
+ docs/zh/porting/device-repository.md |  1 +
+ scripts/seed-data-skip-setup.py      | 16 +++++++++++-----
+ scripts/unixnu/payload.py            | 13 ++++++++-----
+ 6 files changed, 31 insertions(+), 14 deletions(-)
+
+diff --git a/docs/guide/skip-setup.md b/docs/guide/skip-setup.md
+index e1d8eb8..aa8a3c0 100644
+--- a/docs/guide/skip-setup.md
++++ b/docs/guide/skip-setup.md
+@@ -17,9 +17,10 @@ A fresh Data seed starts the Setup app on first boot. The payload can mark Setup
+ ```toml
+ [payload]
+ skip_setup_tool = "scripts/seed-data-skip-setup.py"
++skip_setup_args = ["--no-auto-dim"]
+ ```
+ 
+-The original seed stays unchanged. The payload uses the edited copy as `Payloads/scratch-data.img`.
++`skip_setup_args` is optional and passed to the tool after the two paths. The original seed stays unchanged. The payload uses the edited copy as `Payloads/scratch-data.img`.
+ 
+ Grow the seed first with `scripts/seed-data-grow.py` when the tablet's storage is larger than the seed. The payload edits the grown seed and keeps its size.
+ 
+@@ -35,6 +36,8 @@ Grow the seed first with `scripts/seed-data-grow.py` when the tablet's storage i
+ | `com.apple.springboard` | `BKNoWatchdogs = true`, `FBLaunchWatchdogExceptions = { com.apple.purplebuddy: 100 }`, `MCForceShowCloudConfigurationUI = false` |
+ | `com.apple.migration` | `LastSystemVersion = 21H461`, `DMUserDataDisposition = { SyntheticDidUpgrade = false, buildVersion = 21H461 }` |
+ 
++`--no-auto-dim` also sets `SBDisableAutoDim`, `SBDontDimOrLockOnAC` and `SBDisableIdleSleep` in `com.apple.springboard`, as UniXNU-qemu's root builder does. A board without buttons or a working idle timer otherwise turns its display off about 30 seconds after SpringBoard starts and puts the system to sleep.
++
+ The tool also creates these directories under `/private/var/containers`:
+ 
+ ```
+@@ -97,7 +100,7 @@ out/<board>/payload/payload.json
+ | `skip_setup` | `true` |
+ | `payload_sha256` | Payload image hash |
+ 
+-The edited seed is cached by the hash of the original. A different seed produces a new file.
++The edited seed is cached by the hash of the original and of `skip_setup_args`. A different seed or different arguments produce a new file.
+ 
+ ## Verify
+ 
+diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
+index 236eae6..13647d2 100644
+--- a/docs/porting/device-repository.md
++++ b/docs/porting/device-repository.md
+@@ -208,6 +208,7 @@ unique_chip_id = "required"
+ | `dram_size` | DRAM size passed to the ADT tool |
+ | `panic_screen` | Patches the panic screen into the payload copy of the kernel |
+ | `skip_setup_tool` | Script used by `--skip-setup` |
++| `skip_setup_args` | Extra arguments for that script, such as `["--no-auto-dim"]` |
+ | `trust_cache_sha256` | Accepted trust cache bundle hashes |
+ | `timeout` | Menu timeout in seconds |
+ | `kernel_args` | Default kernel command line |
+diff --git a/docs/zh/guide/skip-setup.md b/docs/zh/guide/skip-setup.md
+index 3f89714..195bed2 100644
+--- a/docs/zh/guide/skip-setup.md
++++ b/docs/zh/guide/skip-setup.md
+@@ -17,9 +17,10 @@
+ ```toml
+ [payload]
+ skip_setup_tool = "scripts/seed-data-skip-setup.py"
++skip_setup_args = ["--no-auto-dim"]
+ ```
+ 
+-原始种子保持不变。负载使用修改后的副本作为 `Payloads/scratch-data.img`。
++`skip_setup_args` 可选，接在两个路径参数之后传给工具。原始种子保持不变。负载使用修改后的副本作为 `Payloads/scratch-data.img`。
+ 
+ 平板存储大于种子时，先用 `scripts/seed-data-grow.py` 增长种子。负载编辑增长后的种子并保留其大小。
+ 
+@@ -35,6 +36,8 @@ skip_setup_tool = "scripts/seed-data-skip-setup.py"
+ | `com.apple.springboard` | `BKNoWatchdogs = true`、`FBLaunchWatchdogExceptions = { com.apple.purplebuddy: 100 }`、`MCForceShowCloudConfigurationUI = false` |
+ | `com.apple.migration` | `LastSystemVersion = 21H461`、`DMUserDataDisposition = { SyntheticDidUpgrade = false, buildVersion = 21H461 }` |
+ 
++`--no-auto-dim` 还会在 `com.apple.springboard` 里设置 `SBDisableAutoDim`、`SBDontDimOrLockOnAC` 和 `SBDisableIdleSleep`，与 UniXNU-qemu 的根文件系统构建脚本相同。没有按键或空闲计时不可用的板子，否则会在 SpringBoard 启动约 30 秒后关闭屏幕并让系统休眠。
++
+ 工具还会在 `/private/var/containers` 下创建目录：
+ 
+ ```
+@@ -97,7 +100,7 @@ out/<board>/payload/payload.json
+ | `skip_setup` | `true` |
+ | `payload_sha256` | 负载镜像哈希 |
+ 
+-修改后的种子按原始种子的哈希缓存。换一个种子会生成新文件。
++修改后的种子按原始种子和 `skip_setup_args` 的哈希缓存。换一个种子或换一组参数会生成新文件。
+ 
+ ## 验证
+ 
+diff --git a/docs/zh/porting/device-repository.md b/docs/zh/porting/device-repository.md
+index e4ccf63..fafc7f2 100644
+--- a/docs/zh/porting/device-repository.md
++++ b/docs/zh/porting/device-repository.md
+@@ -206,6 +206,7 @@ unique_chip_id = "required"
+ | `dram_size` | 传给 ADT 工具的 DRAM 大小 |
+ | `panic_screen` | 把 panic 屏幕打进负载内核副本 |
+ | `skip_setup_tool` | `--skip-setup` 使用的脚本 |
++| `skip_setup_args` | 传给该脚本的额外参数，例如 `["--no-auto-dim"]` |
+ | `trust_cache_sha256` | 接受的 trust cache 哈希 |
+ | `timeout` | 菜单超时 |
+ | `kernel_args` | 默认内核命令行 |
+diff --git a/scripts/seed-data-skip-setup.py b/scripts/seed-data-skip-setup.py
+index c878520..e0d03b9 100755
+--- a/scripts/seed-data-skip-setup.py
++++ b/scripts/seed-data-skip-setup.py
+@@ -2,7 +2,7 @@
+ """Make a Data seed that boots to SpringBoard instead of Setup: the preference changes github.com/dipa-studio/ios-sweet
+ (tools/sweet-root-tweaks.py) established on hardware, applied to a copy of an existing packed Data seed.
+ 
+-  seed-data-skip-setup.py BASE.dbr OUTPUT.dbr
++  seed-data-skip-setup.py BASE.dbr OUTPUT.dbr [--no-auto-dim]
+ 
+ BASE is a DBRDISK1 packed APFS container (drivers/DarwinBoot/Test/packed_ramdisk.py format). It is expanded to a raw image, attached
+ read-write on this Mac, the preference files below are merged into /private/var/mobile/Library/Preferences, and the result is packed
+@@ -13,6 +13,9 @@ again. The volume UUID is unchanged. Nothing is written to Git or to the OS inpu
+   com.apple.springboard            BKNoWatchdogs, FBLaunchWatchdogExceptions{com.apple.purplebuddy: 100}, MCForceShowCloudConfigurationUI false
+   com.apple.migration              LastSystemVersion (no data migration on every boot)
+ and the container directories under /private/var/containers that on a device live on the data volume.
++--no-auto-dim also sets com.apple.springboard SBDisableAutoDim, SBDontDimOrLockOnAC and SBDisableIdleSleep (as UniXNU-qemu's
++build-os-root.py does): a board without input would otherwise turn its display off about 30 seconds after SpringBoard starts
++and put the system to sleep.
+ """
+ import hashlib, json, os, plistlib, subprocess, sys, tempfile
+ from pathlib import Path
+@@ -34,9 +37,11 @@ def merge_pref(var, name, values):
+     print('pref', name, sorted(values))
+ 
+ def main():
+-    if len(sys.argv) != 3:
++    no_auto_dim = '--no-auto-dim' in sys.argv[1:]
++    positional = [arg for arg in sys.argv[1:] if arg != '--no-auto-dim']
++    if len(positional) != 2:
+         sys.exit(__doc__)
+-    base, output = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
++    base, output = Path(positional[0]).resolve(), Path(positional[1]).resolve()
+     if output.exists():
+         sys.exit('Refuse to overwrite ' + str(output))
+     blob = base.read_bytes()
+@@ -63,7 +68,8 @@ def main():
+             merge_pref(mount, 'com.apple.springboard', {
+                 'BKNoWatchdogs': True,
+                 'FBLaunchWatchdogExceptions': {'com.apple.purplebuddy': 100.0},
+-                'MCForceShowCloudConfigurationUI': False})
++                'MCForceShowCloudConfigurationUI': False,
++                **({'SBDisableAutoDim': True, 'SBDontDimOrLockOnAC': True, 'SBDisableIdleSleep': True} if no_auto_dim else {})})
+             merge_pref(mount, 'com.apple.purplebuddy', {
+                 'SetupDone': True, 'SetupFinishedAllSteps': True, 'SetupVersion': 11, 'daemonizeNeedsToRun': False})
+             merge_pref(mount, 'com.apple.purplebuddy.notbackedup', {
+@@ -86,7 +92,7 @@ def main():
+     report = dict(base_sha256=packed_ramdisk.inspect(base)[0]['sha256'], output=metadata,
+                   preferences=['com.apple.migration', 'com.apple.springboard', 'com.apple.purplebuddy',
+                                'com.apple.purplebuddy.notbackedup', 'com.apple.managedconfiguration.notbackedup'],
+-                  build=BUILD, source='github.com/dipa-studio/ios-sweet tools/sweet-root-tweaks.py')
++                  no_auto_dim=no_auto_dim, build=BUILD, source='github.com/dipa-studio/ios-sweet tools/sweet-root-tweaks.py')
+     output.with_suffix('.json').write_text(json.dumps(report, indent=2) + '\n')
+     print(json.dumps(report, indent=2))
+ 
+diff --git a/scripts/unixnu/payload.py b/scripts/unixnu/payload.py
+index 6a1b8cf..f3447fe 100644
+--- a/scripts/unixnu/payload.py
++++ b/scripts/unixnu/payload.py
+@@ -8,6 +8,7 @@ Inputs that are not in a repository are options: the prelinked kernel (default:
+ "build kernel"), --trust-cache, --data-ramdisk and the platform seed --unique-chip-id.
+ The volume is written with mtools, without mounting, so it is the same on every run.
+ """
++import hashlib
+ import json
+ import os
+ import re
+@@ -63,18 +64,20 @@ def write_volume(stage, image, label, size_mib):
+         run(['mcopy', '-i', image, '-s', '-Q', '-m', entry, '::/'], env=env, capture=True)
+ 
+ 
+-def skip_setup_seed(ctx, base, tool_path):
+-    """A copy of the Data seed whose preferences mark Setup (the Hello pages) as done; cached by the hash of the base."""
++def skip_setup_seed(ctx, base, tool_path, tool_args=()):
++    """A copy of the Data seed whose preferences mark Setup (the Hello pages) as done; cached by the hash of the base and the
++    tool's extra arguments (board.toml [payload] skip_setup_args)."""
+     tool('hdiutil')
+     out = paths(ctx)[0]
+     out.mkdir(parents=True, exist_ok=True)
+-    seed = out / f'data-skip-setup-{sha256_file(base)[:12]}.dbr'
++    key = sha256_file(base)[:12] + (('-' + hashlib.sha256(' '.join(tool_args).encode()).hexdigest()[:8]) if tool_args else '')
++    seed = out / f'data-skip-setup-{key}.dbr'
+     if not seed.is_file():
+         log('payload: marking Setup as done in a copy of the Data seed (mounts the seed read-write, no root needed)')
+         for stale in out.glob('data-skip-setup-*'):
+             stale.unlink()
+         (ctx.tree / 'build').mkdir(exist_ok=True)
+-        run(['python3', ctx.tree / tool_path, base, seed], cwd=ctx.tree, log_file=ctx.logs / 'payload-skip-setup.log')
++        run(['python3', ctx.tree / tool_path, base, seed, *tool_args], cwd=ctx.tree, log_file=ctx.logs / 'payload-skip-setup.log')
+     return seed
+ 
+ 
+@@ -109,7 +112,7 @@ def build(ctx, kernel=None):
+             raise Error('--skip-setup edits the Data seed: pass the original one with --data-ramdisk FILE')
+         if not spec.get('skip_setup_tool'):
+             raise Error('board.toml [payload] has no skip_setup_tool')
+-        data = skip_setup_seed(ctx, data, spec['skip_setup_tool'])
++        data = skip_setup_seed(ctx, data, spec['skip_setup_tool'], [str(arg) for arg in spec.get('skip_setup_args', [])])
+     addon = expand(args.gpu_addon) if getattr(args, 'gpu_addon', None) else None
+     if addon and (not addon.is_file() or addon.read_bytes()[:8] != b'NGPUADD2'):
+         raise Error(f'GPU addon not found or not made by scripts/make-gpu-addon.py: {addon}')
+-- 
+2.43.0
+

@@ -1,0 +1,30 @@
+# Board patch paths, one per line in application order.
+# v5: XNU's console into a ramoops zone (boot-args hakios-prz, hakios-prz-size, hakios-panic-reset) and the
+# ESR/FAR of an implementation-specific (SError) error. Made by ../make-hakios-ramoops-console.py.
+hakios-ramoops-console.patch
+# v27: hakios-gpu-exec=1 (test entry g only): the owner's GPU test files from the kernel to /private/var/evb10 of the Data volume, the first
+# one as the init program, mmap(PROT_EXEC) of that directory. Ported from Ken-u/UniXNU-evb10 8ae5c74 (evb10-exec, evb10-mmap-grant).
+# Made by ../make-hakios-gpu-exec.py from ../tools/hakios-gpu-exec.c.inc.
+hakios-gpu-exec.patch
+# v27: SCTLR_EL1.UCT (EL0 reads CTR_EL0). Ken-u/UniXNU-rk3588-common 10df4ce rk3588-sctlr-uct.patch, only the comment changed.
+hakios-sctlr-uct.patch
+# v37: two clusters (E = cpu0..3 A510, P = cpu4..7 A715) and the Edge scheduler's defaults without a performance controller.
+# FFT-infra/UniXNU-sm8250-common a67a9bf patches/xnu/native-smp-type-clusters.patch (BSD-2-Clause-Patent), byte-identical; the same
+# iPadOS 17.7.11 (xnu-10063) profile, used on alioth (SM8250, 4 + 4 cores).
+native-smp-type-clusters.patch
+hakios-freeze-diag.patch
+# v90: stall dump: processor / cluster type / bucket per thread and the last interrupted pcs per core; hsch = Edge scheduler P->E edge (bit 1 no steal by E, 2 no migration)
+hakios-sched-ui.patch
+# v91: hitch timeline sampler (log only): SpringBoard main thread state, what each core runs, for hht=N
+hakios-hitch-trace.patch
+# v92: staged system apps over /Applications (widget extensions), LaunchServices rebuild each boot
+hakios-staged-apps.patch
+# v93: keyword lines of a text file to the console (log only)
+hakios-file-dump.patch
+# v96: /private/var/ngpu/usrbin over /usr/bin (hosl=1), launchd iomfb_fdr_loader job -> hk-oslogd
+hakios-usrbin-union.patch
+# v97: bindfs returns the lower volume UUID (LaunchServices FSNode on the /Applications union; white widgets)
+hakios-bindfs-uuid.patch
+# v114: /private/var/ngpu/usrsbin over /usr/sbin (hosl bit 1, hosl=3 = both unions): bluetoothd with the two VM-mode patches, rebuilt
+# at boot from the sealed one + the addon delta (btdelta/bluetoothd.hkdelta); hosl becomes a bit mask. After hakios-usrbin-union.patch.
+hakios-usrsbin-union.patch

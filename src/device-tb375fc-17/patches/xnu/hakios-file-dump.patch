@@ -1,0 +1,381 @@
+# HakiOS v93g (log only): hakios_dump_file_lines (keyword lines of a text file to the console), the os_log mirror files pre-created at every
+# boot in the root-owned /private/var/hk-ulog (hakios_ulog_reset) and capped at 16 MiB by a kernel thread (hakios_ulog_cap_thread).
+--- a/bsd/kern/kern_exec.c	2026-12-03 23:32:48.633266659 +0900
++++ b/bsd/kern/kern_exec.c	2026-12-03 23:32:48.635187966 +0900
+@@ -8325,6 +8325,7 @@
+ 	}
+ }
+ 
++static void hakios_ulog_reset(proc_t p, user_addr_t scratch);   /* HakiOS v93b, at the end of this file */
+ static int
+ native_owner_data_prepare(proc_t p, user_addr_t scratch)
+ {
+@@ -8388,6 +8389,7 @@
+ 	if (!error) native_gpu_addon_prepare(p, scratch);
+ 	if (!error) native_staged_apps_prepare(p, scratch, data_mount);
+ 	if (!error) hakios_ls_drop(p, scratch);   /* HakiOS v92 */
++	if (!error) hakios_ulog_reset(p, scratch);   /* HakiOS v93b */
+ done:
+ 	if (data_root) vnode_put(data_root);
+ 	native_owner_data_status = error;
+@@ -10002,3 +10004,360 @@
+ }
+ 
+ EXPERIMENT_FACTOR_PROC(_kern, libmalloc_experiments, CTLTYPE_QUAD | CTLFLAG_RW, 0, 0, &sysctl_libmalloc_experiments, "A", "");
++
++/* HakiOS v93 (log only): print the lines of a text file that contain one of the keywords (ASCII case-insensitive): at most max_lines lines,
++ * each cut to 200 characters, from the last 256 KiB of the file. Read only. The last component is not followed through a link; regular
++ * files only. Used for the os_log mirror (OS_ACTIVITY_DT_MODE) of chronod and pkd that their launchd jobs write to /private/var/tmp.
++ * Returns the number of matching lines (printed or not), or -errno. */
++int hakios_dump_file_lines(const char *tag, const char *path, const char *const *keys, unsigned nkeys, unsigned max_lines);
++static int
++hakios_dump_has_key(const char *line, size_t length, const char *const *keys, unsigned nkeys)
++{
++	for (unsigned k = 0; k < nkeys; ++k) {
++		const size_t kl = strlen(keys[k]);
++		for (size_t at = 0; kl && at + kl <= length; ++at) {
++			size_t i = 0;
++			for (; i < kl; ++i) {
++				char c = line[at + i];
++				if (c >= 'A' && c <= 'Z') {
++					c = (char)(c - 'A' + 'a');
++				}
++				if (c != keys[k][i]) {
++					break;
++				}
++			}
++			if (i == kl) {
++				return 1;
++			}
++		}
++	}
++	return 0;
++}
++int
++hakios_dump_file_lines(const char *tag, const char *path, const char *const *keys, unsigned nkeys, unsigned max_lines)
++{
++	enum { HK_DUMP_WINDOW = 256 * 1024 };
++	vfs_context_t ctx = vfs_context_current();
++	vnode_t vp = NULLVP;
++	int error = vnode_lookup(path, VNODE_LOOKUP_NOFOLLOW, &vp, ctx);
++	if (error) {
++		printf("K-ulog: %s: %s: lookup error %d\n", tag, path, error);
++		return -error;
++	}
++	if (vnode_vtype(vp) != VREG) {
++		vnode_put(vp);
++		printf("K-ulog: %s: not a regular file\n", tag);
++		return -EINVAL;
++	}
++	struct vnode_attr va;
++	VATTR_INIT(&va);
++	VATTR_WANTED(&va, va_data_size);
++	error = vnode_getattr(vp, &va, ctx);
++	const off_t size = (!error && VATTR_IS_SUPPORTED(&va, va_data_size)) ? (off_t)va.va_data_size : 0;
++	const off_t from = size > HK_DUMP_WINDOW ? size - HK_DUMP_WINDOW : 0;
++	const int want = (int)(size - from);
++	char *buffer = want > 0 ? kalloc_data((vm_size_t)want + 1, Z_WAITOK) : NULL;
++	int matched = 0, printed = 0, length = 0;
++	if (buffer && !error && !(error = VNOP_OPEN(vp, FREAD, ctx))) {
++		int resid = 0;
++		error = vn_rdwr(UIO_READ, vp, (caddr_t)buffer, want, from, UIO_SYSSPACE, IO_NOAUTH, vfs_context_ucred(ctx), &resid,
++		    vfs_context_proc(ctx));
++		length = error ? 0 : want - resid;
++		VNOP_CLOSE(vp, FREAD, ctx);
++	}
++	vnode_put(vp);
++	for (int at = 0; at < length;) {
++		int end = at;
++		while (end < length && buffer[end] != '\n') {
++			end++;
++		}
++		if (hakios_dump_has_key(buffer + at, (size_t)(end - at), keys, nkeys)) {
++			matched++;
++			if ((unsigned)printed < max_lines) {
++				const int cut = end - at > 200 ? 200 : end - at;
++				char line[204];
++				for (int i = 0; i < cut; ++i) {
++					const char c = buffer[at + i];
++					line[i] = (c >= 0x20 && c < 0x7f) ? c : '.';
++				}
++				line[cut] = 0;
++				printf("K-ulog: %s %s\n", tag, line);
++				printed++;
++			}
++		}
++		at = end + 1;
++	}
++	printf("K-ulog: %s: %s size %lld read %d (from %lld) error %d, lines matched %d printed %d\n", tag, path, (long long)size, length,
++	    (long long)from, error, matched, printed);
++	if (buffer) {
++		kfree_data(buffer, (vm_size_t)want + 1);
++	}
++	return error ? -error : matched;
++}
++
++/* HakiOS v93c: the os_log mirror files are bounded and cannot be swapped. At every boot, after the Data mount and before launchd, the
++ * directory /private/var/hk-ulog is made (or kept) and must be a real directory (not reached through a link) owned by root; it is set to
++ * 0755. Both files are removed whatever they are and created again empty with O_EXCL and O_NOFOLLOW: pkd.log root 0600 (pkd is a root
++ * job), chronod.log uid/gid 501 0600 (chronod runs as mobile; mobile can append to it but cannot rename, replace or add entries in a
++ * root 0755 directory). A kernel thread then checks every 10 s and truncates either file above 16 MiB (launchd opens them for appending).
++ * Any failure leaves the files absent (launchd then cannot open the job's output; the status says why). Status: files made, or -errno. */
++static const char *const hakios_ulog_files[] = {"/private/var/hk-ulog/pkd.log", "/private/var/hk-ulog/chronod.log"};
++static const uid_t hakios_ulog_owner[] = {0, 501};
++volatile int hakios_ulog_reset_status = -1;
++volatile int hakios_ulog_truncations = 0;
++volatile int hakios_ulog_union_down = 0;   /* 1: the LaunchDaemons union was taken down (double failure), -1: it could not be */
++static int hakios_ulog_ready = 0;
++static int
++hakios_ulog_dir_ok(vfs_context_t ctx)
++{
++	/* /private/var/hk-ulog is a real directory (the last component not followed) owned by root, not writable by group or others */
++	vnode_t dv = NULLVP;
++	if (vnode_lookup("/private/var/hk-ulog", VNODE_LOOKUP_NOFOLLOW, &dv, ctx)) {
++		return 0;
++	}
++	struct vnode_attr va;
++	VATTR_INIT(&va);
++	VATTR_WANTED(&va, va_uid);
++	VATTR_WANTED(&va, va_mode);
++	const int ok = vnode_vtype(dv) == VDIR && !vnode_getattr(dv, &va, ctx) && VATTR_IS_SUPPORTED(&va, va_uid) &&
++	    VATTR_IS_SUPPORTED(&va, va_mode) && va.va_uid == 0 && !(va.va_mode & 022);
++	vnode_put(dv);
++	return ok;
++}
++static int
++hakios_ulog_cap(uint64_t max)
++{
++	vfs_context_t ctx = vfs_context_kernel();
++	int truncated = 0;
++	if (!hakios_ulog_dir_ok(ctx)) {
++		return 0;
++	}
++	for (size_t i = 0; i < sizeof(hakios_ulog_files) / sizeof(hakios_ulog_files[0]); ++i) {
++		vnode_t vp = NULLVP;
++		if (vnode_lookup(hakios_ulog_files[i], VNODE_LOOKUP_NOFOLLOW, &vp, ctx)) {
++			continue;
++		}
++		if (vnode_vtype(vp) == VREG) {
++			struct vnode_attr va;
++			VATTR_INIT(&va);
++			VATTR_WANTED(&va, va_data_size);
++			if (!vnode_getattr(vp, &va, ctx) && VATTR_IS_SUPPORTED(&va, va_data_size) && va.va_data_size > max) {
++				VATTR_INIT(&va);
++				VATTR_SET(&va, va_data_size, 0);
++				if (!vnode_setattr(vp, &va, ctx)) {
++					truncated++;
++				}
++			}
++		}
++		vnode_put(vp);
++	}
++	return truncated;
++}
++static void
++hakios_ulog_cap_thread(void *param __unused, wait_result_t wr __unused)
++{
++	static int event;
++	for (;;) {
++		assert_wait_timeout((event_t)&event, THREAD_UNINT, 10, 1000 * NSEC_PER_MSEC);
++		thread_block(THREAD_CONTINUE_NULL);
++		hakios_ulog_truncations += hakios_ulog_cap(16ull << 20);
++	}
++}
++/* Copies a small file (under 64 KiB) to a new file (O_EXCL, O_NOFOLLOW, root 0644). */
++static int
++hakios_ulog_copy(const char *from, const char *to, vfs_context_t ctx)
++{
++	enum { HK_COPY_MAX = 64 * 1024 };
++	vnode_t sv = NULLVP, dv = NULLVP;
++	int error = vnode_lookup(from, VNODE_LOOKUP_NOFOLLOW, &sv, ctx);
++	if (error) {
++		return error;
++	}
++	char *buffer = vnode_vtype(sv) == VREG ? kalloc_data(HK_COPY_MAX, Z_WAITOK) : NULL;
++	int length = 0;
++	if (!buffer) {
++		error = vnode_vtype(sv) == VREG ? ENOMEM : EINVAL;
++	} else if (!(error = VNOP_OPEN(sv, FREAD, ctx))) {
++		int resid = 0;
++		error = vn_rdwr(UIO_READ, sv, (caddr_t)buffer, HK_COPY_MAX, 0, UIO_SYSSPACE, IO_NOAUTH, vfs_context_ucred(ctx), &resid,
++		    vfs_context_proc(ctx));
++		length = HK_COPY_MAX - resid;
++		if (!error && (resid == 0 || length <= 0)) {
++			error = EFBIG;   /* empty, or not known to be complete */
++		}
++		VNOP_CLOSE(sv, FREAD, ctx);
++	}
++	vnode_put(sv);
++	if (!error) {
++		error = vnode_open(to, O_CREAT | O_EXCL | O_NOFOLLOW | FWRITE, 0644, 0, &dv, ctx);
++		if (!error) {
++			int resid = 0;
++			error = vn_rdwr(UIO_WRITE, dv, (caddr_t)buffer, length, 0, UIO_SYSSPACE, IO_NOAUTH | IO_UNIT, vfs_context_ucred(ctx), &resid,
++			    vfs_context_proc(ctx));
++			if (!error && resid) {
++				error = EIO;
++			}
++			if (!error) {
++				error = VNOP_FSYNC(dv, MNT_WAIT, ctx);
++			}
++			const int ce = vnode_close(dv, FWRITE, ctx);
++			if (!error) {
++				error = ce;
++			}
++		}
++	}
++	if (buffer) {
++		kfree_data(buffer, HK_COPY_MAX);
++	}
++	return error;
++}
++static int
++hakios_ulog_rename(proc_t p, user_addr_t scratch, const char *from, const char *to)
++{
++	struct rename_args request = {.from = scratch + 0xc00, .to = scratch + 0xd00};
++	int32_t result = 0;
++	int error = copyout(from, request.from, strlen(from) + 1);
++	if (!error) {
++		error = copyout(to, request.to, strlen(to) + 1);
++	}
++	if (!error) {
++		error = rename(p, &request, &result);
++	}
++	return error;
++}
++static int
++hakios_ulog_unlink(proc_t p, user_addr_t scratch, const char *path)
++{
++	struct unlink_args request = {.path = scratch + 0xc00};
++	int32_t result = 0;
++	int error = copyout(path, request.path, strlen(path) + 1);
++	if (!error) {
++		error = unlink(p, &request, &result);
++	}
++	return error;
++}
++/* Every boot (after the Data mount, before launchd): the original chronod / pkd jobs are the default. The override jobs that a
++ * previous boot published into the LaunchDaemons union's upper layer (/private/var/ngpu/daemons) are removed first; if one cannot be
++ * removed (other than ENOENT), nothing else is done. The GPU addon carries the overrides in /private/var/ngpu/ulog, which launchd does
++ * not read. Only when the root-owned directory /private/var/hk-ulog is verified, both log files are freshly made in it and the cap
++ * thread runs, the two overrides are copied into the upper layer; if a copy fails, the copies made are removed again. On a failure only
++ * the files this call itself made are removed. Status: 2 published, or -errno. */
++static const char *const hakios_ulog_override_src[] = {"/private/var/ngpu/ulog/com.apple.chronod.plist",
++	                                               "/private/var/ngpu/ulog/com.apple.pluginkit.pkd.plist"};
++static const char *const hakios_ulog_override_dst[] = {"/private/var/ngpu/daemons/com.apple.chronod.plist",
++	                                               "/private/var/ngpu/daemons/com.apple.pluginkit.pkd.plist"};
++/* private temporary copies (the GPU addon's own directory, same Data volume, not read by launchd) */
++static const char *const hakios_ulog_override_tmp[] = {"/private/var/ngpu/ulog/.publish-chronod",
++	                                               "/private/var/ngpu/ulog/.publish-pkd"};
++static void
++hakios_ulog_reset(proc_t p, user_addr_t scratch)
++{
++	vfs_context_t ctx = vfs_context_current();
++	int error = 0, withdraw = 0, made[2] = {0, 0}, published[2] = {0, 0};
++	for (size_t i = 0; i < 2; ++i) {
++		const int e = hakios_ulog_unlink(p, scratch, hakios_ulog_override_dst[i]);
++		if (e && e != ENOENT) {
++			withdraw = e;   /* an earlier override stays: nothing new is published, but its log is made and bounded below */
++		}
++	}
++	{
++		struct mkdir_args request = {.path = scratch + 0xa00, .mode = 0755};
++		int32_t result = 0;
++		error = copyout("/private/var/hk-ulog", request.path, sizeof("/private/var/hk-ulog"));
++		if (!error) {
++			error = mkdir(p, &request, &result);
++			if (error == EEXIST) {
++				error = 0;
++			}
++		}
++	}
++	if (!error) {
++		vnode_t dv = NULLVP;
++		error = vnode_lookup("/private/var/hk-ulog", VNODE_LOOKUP_NOFOLLOW, &dv, ctx);
++		if (!error) {
++			struct vnode_attr va;
++			VATTR_INIT(&va);
++			VATTR_WANTED(&va, va_uid);
++			if (vnode_vtype(dv) != VDIR) {
++				error = ENOTDIR;
++			} else if ((error = vnode_getattr(dv, &va, ctx)) == 0 && (!VATTR_IS_SUPPORTED(&va, va_uid) || va.va_uid != 0)) {
++				error = EPERM;
++			}
++			if (!error) {
++				VATTR_INIT(&va);
++				VATTR_SET(&va, va_mode, 0755);
++				error = vnode_setattr(dv, &va, ctx);
++			}
++			vnode_put(dv);
++		}
++	}
++	/* from here the directory is a verified real root directory: names below it resolve inside it */
++	for (size_t i = 0; !error && i < 2; ++i) {
++		(void)hakios_ulog_unlink(p, scratch, hakios_ulog_files[i]);
++		vnode_t vp = NULLVP;
++		int e = vnode_open(hakios_ulog_files[i], O_CREAT | O_EXCL | O_NOFOLLOW | FWRITE, 0600, 0, &vp, ctx);
++		if (!e) {
++			made[i] = 1;
++			struct vnode_attr va;
++			VATTR_INIT(&va);
++			VATTR_SET(&va, va_uid, hakios_ulog_owner[i]);
++			VATTR_SET(&va, va_gid, hakios_ulog_owner[i]);
++			VATTR_SET(&va, va_mode, 0600);
++			e = vnode_setattr(vp, &va, ctx);
++			const int ce = vnode_close(vp, FWRITE, ctx);
++			if (!e) {
++				e = ce;
++			}
++		}
++		error = e;
++	}
++	if (!error && !hakios_ulog_ready) {
++		thread_t thread = THREAD_NULL;
++		if (kernel_thread_start(hakios_ulog_cap_thread, NULL, &thread) == KERN_SUCCESS) {
++			thread_deallocate(thread);
++			hakios_ulog_ready = 1;
++		} else {
++			error = ENOMEM;
++		}
++	}
++	if (!error && withdraw) {
++		error = withdraw;
++	}
++	for (size_t i = 0; !error && i < 2; ++i) {
++		(void)hakios_ulog_unlink(p, scratch, hakios_ulog_override_tmp[i]);
++		error = hakios_ulog_copy(hakios_ulog_override_src[i], hakios_ulog_override_tmp[i], ctx);
++		if (!error) {
++			error = hakios_ulog_rename(p, scratch, hakios_ulog_override_tmp[i], hakios_ulog_override_dst[i]);
++		}
++		if (!error) {
++			published[i] = 1;
++		} else {
++			(void)hakios_ulog_unlink(p, scratch, hakios_ulog_override_tmp[i]);
++		}
++	}
++	if (error) {
++		int stuck = withdraw != 0;   /* an override still in place keeps its log file (bounded by the cap thread) */
++		if (stuck && !hakios_ulog_ready) {
++			/* an override that could not be withdrawn and no cap thread: take the LaunchDaemons union down, so launchd reads only the
++			 * original jobs (the GPU addon's other job overlays are lost for this boot); its logs are then not needed */
++			struct unmount_args request = {.path = scratch + 0xe00, .flags = MNT_FORCE};
++			int32_t result = 0;
++			static const char point[] = "/System/Library/LaunchDaemons";
++			if (!copyout(point, request.path, sizeof(point)) && !unmount(p, &request, &result)) {
++				stuck = 0;
++			}
++			hakios_ulog_union_down = stuck ? -1 : 1;
++		}
++		for (size_t i = 0; i < 2; ++i) {
++			if (published[i] && hakios_ulog_unlink(p, scratch, hakios_ulog_override_dst[i])) {
++				stuck = 1;
++			}
++		}
++		for (size_t i = 0; i < 2 && !stuck; ++i) {
++			if (made[i]) {
++				(void)hakios_ulog_unlink(p, scratch, hakios_ulog_files[i]);
++			}
++		}
++	}
++	hakios_ulog_reset_status = error ? -error : 2;
++}

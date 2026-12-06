@@ -1,0 +1,33 @@
+From f1d037e9581ce35475d14bf03e8eb38497cc68c0 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Mon, 2 Nov 2026 14:19:36 +0800
+Subject: [PATCH 203/319] docs: describe prepared display trace addresses
+
+---
+ docs/drivers/gop-framebuffer.md    | 2 ++
+ docs/zh/drivers/gop-framebuffer.md | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/docs/drivers/gop-framebuffer.md b/docs/drivers/gop-framebuffer.md
+index 0584fa6..ce2b48b 100644
+--- a/docs/drivers/gop-framebuffer.md
++++ b/docs/drivers/gop-framebuffer.md
+@@ -19,3 +19,5 @@ The catalog records implementation scope, hardware and OS requirements, board de
+ [Component catalog](/reference/components)
+ 
+ Frame diagnostics record explicit GPU/display links and completed raw pixel samples. See [GPU frame diagnostics](/porting/gpu-diagnostics).
++
++Frame diagnostics read physical addresses from prepared direct-display slots. Validation reports zero until mapping, and the flip records the mapped address. Diagnostic observers do not prepare descriptors or query their physical segments.
+diff --git a/docs/zh/drivers/gop-framebuffer.md b/docs/zh/drivers/gop-framebuffer.md
+index 760bede..594c786 100644
+--- a/docs/zh/drivers/gop-framebuffer.md
++++ b/docs/zh/drivers/gop-framebuffer.md
+@@ -19,3 +19,5 @@
+ [组件目录](/zh/reference/components)
+ 
+ 帧诊断记录 GPU 与显示的明确关联，以及完成后的原始像素。使用方法见 [GPU 帧诊断](/zh/porting/gpu-diagnostics)。
++
++帧诊断从已准备好的直接显示槽位读取物理地址。验证阶段尚未映射时记录零地址，提交切换时补充映射地址。诊断观察代码不准备描述符，也不查询其物理段。
+-- 
+2.43.0
+

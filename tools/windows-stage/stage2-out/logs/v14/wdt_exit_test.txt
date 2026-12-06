@@ -1,0 +1,12 @@
+kernel: 35 of our functions disassembled: _hakios_after_wfi _hakios_before_wfi _hakios_bp_active _hakios_bp_bind _hakios_bp_critical_exit _hakios_bp_exit _hakios_bp_irq _hakios_bp_process_stage _hakios_bp_stage _hakios_bp_user_fault _hakios_early_mark _hakios_idle_uniproc _hakios_mark _hakios_panic_finish _hakios_prz_hex _hakios_prz_init _hakios_prz_putc _hakios_prz_puts _hakios_pulse_start _hakios_scr_putc _hk_cat _hk_cat_dec _hk_cat_hex _hk_exit _hk_panic_column _hk_prog_add _hk_prog_store _hk_ptext_putc _hk_pulse _hk_reset _hk_ring_recent _hk_row _hk_status_draw _hk_text _start_first_cpu
+PASS K1: [0x1c00a004]=0xf808/32, [0x1c00a008]=0x1971/32, [0x1c00a000]=0x2200007d/32
+PASS K81: 0x22000081 stores in our kernel functions: []
+PASS BACK: sequence in ['_hakios_panic_finish', '_hk_exit', '_hk_reset', '_start_first_cpu']; reached from _hk_exit=True, _hk_reset=True, _hakios_panic_finish=True
+PASS OFF: 0x22000000 stores [], wfi/wfe in exit/reset [], bare 0x2200<<16 builds []
+PASS SMC: smc count 1, 0x84000009 built True, x1..x3 zeroed {'1': True, '2': True, '3': True}, kicks after smc 0, self-branch spin True
+PASS PULSE: kick (RESTART store) at insn [760]; deadline branches before it: 0xfffffff0079aa9b0 -> hk_exit, 0xfffffff0079aa9f0 -> hk_exit, 0xfffffff0079aaa30 -> hk_exit, 0xfffffff0079aaa80 -> panic (4 reach the exit, 4 expected)
+PASS MARK: kick at [178], a conditional branch before it True
+PASS PARK: range 0xfffffff0074155c0+0x9b0: 612 insns, smc 1, CNTPCT read True, wfe 0, wfi 0
+PASS DB: TOPRGU arm sequences at ['0x2870'], called 2 times (uses 2, 2 expected); 0x22000000 stores []
+PASS KENTRY: __start 0xfffffff007415488 (file 0x411488): words ['0x14000001', '0x10000090', '0x10000051', '0x140007db', '0x1400001a'], string present True
+== ALL PASSED

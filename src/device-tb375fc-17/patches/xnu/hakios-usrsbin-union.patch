@@ -1,0 +1,277 @@
+# HakiOS v114 (hosl bit 1): /private/var/ngpu/usrsbin as a read-only union over /usr/sbin with a patched bluetoothd rebuilt from the sealed one + the addon delta; hosl becomes a bit mask (bit 0 = the v96 /usr/bin union, unchanged for hosl=1).
+--- a/bsd/kern/kern_exec.c
++++ b/bsd/kern/kern_exec.c
+@@ -8327,6 +8327,7 @@
+ 
+ static void hakios_ulog_reset(proc_t p, user_addr_t scratch);   /* HakiOS v93b, at the end of this file */
+ static void hakios_usrbin_union(proc_t p, user_addr_t scratch);   /* HakiOS v96, at the end of this file */
++static void hakios_usrsbin_union(proc_t p, user_addr_t scratch);   /* HakiOS v114, at the end of this file */
+ static int
+ native_owner_data_prepare(proc_t p, user_addr_t scratch)
+ {
+@@ -8392,6 +8393,7 @@
+ 	if (!error) hakios_ls_drop(p, scratch);   /* HakiOS v92 */
+ 	if (!error) hakios_ulog_reset(p, scratch);   /* HakiOS v93b */
+ 	if (!error) hakios_usrbin_union(p, scratch);   /* HakiOS v96 */
++	if (!error) hakios_usrsbin_union(p, scratch);   /* HakiOS v114 */
+ done:
+ 	if (data_root) vnode_put(data_root);
+ 	native_owner_data_status = error;
+@@ -10377,11 +10379,11 @@
+  * directory (last component not followed) owned by root without group/other write, holding exactly two entries besides . and .. (any
+  * other entry, whatever its name length, refuses), IOMFB_FDR_Loader and .hk-usrbin, both regular root-owned files (not followed).
+  * Returns 0 or an errno (EEXIST: other or missing entries). */
++/* v114: the directory and the two names are arguments (the /usr/sbin union uses the same check); the two files must also be
++ * without group/other write. */
+ static int
+-hakios_usrbin_check(void)
++hakios_upper_check(const char *dir, const char *const want[2])
+ {
+-	static const char dir[] = "/private/var/ngpu/usrbin";
+-	static const char *const want[] = {"IOMFB_FDR_Loader", ".hk-usrbin"};
+ 	vfs_context_t ctx = vfs_context_current();
+ 	vnode_t vp = NULLVP;
+ 	int error = vnode_lookup(dir, VNODE_LOOKUP_NOFOLLOW, &vp, ctx);
+@@ -10475,9 +10477,11 @@
+ 		if (!error) {
+ 			VATTR_INIT(&va);
+ 			VATTR_WANTED(&va, va_uid);
++			VATTR_WANTED(&va, va_mode);
+ 			if (vnode_vtype(fv) != VREG) {
+ 				error = EFTYPE;
+-			} else if ((error = vnode_getattr(fv, &va, ctx)) == 0 && (!VATTR_IS_SUPPORTED(&va, va_uid) || va.va_uid != 0)) {
++			} else if ((error = vnode_getattr(fv, &va, ctx)) == 0 && (!VATTR_IS_SUPPORTED(&va, va_uid) ||
++			    !VATTR_IS_SUPPORTED(&va, va_mode) || va.va_uid != 0 || (va.va_mode & 022))) {
+ 				error = EPERM;
+ 			}
+ 			vnode_put(fv);
+@@ -10489,10 +10493,11 @@
+ hakios_usrbin_union(proc_t p, user_addr_t scratch)
+ {
+ 	uint32_t enabled = 0;
+-	if (!PE_parse_boot_argn("hosl", &enabled, sizeof(enabled)) || enabled != 1) {
++	if (!PE_parse_boot_argn("hosl", &enabled, sizeof(enabled)) || !(enabled & 1)) {   /* v114: bit 0 */
+ 		return;
+ 	}
+-	const int check = hakios_usrbin_check();
++	static const char *const want[2] = {"IOMFB_FDR_Loader", ".hk-usrbin"};
++	const int check = hakios_upper_check("/private/var/ngpu/usrbin", want);
+ 	if (check) {
+ 		hakios_usrbin_union_stage = -9;   /* the upper directory is not exactly what the addon writes: no mount */
+ 		hakios_usrbin_union_status = check;
+@@ -10509,3 +10514,215 @@
+ 		hakios_usrbin_union_stage = -stage;
+ 	}
+ }
++
++/* HakiOS v114 (boot-arg hosl bit 1, i.e. hosl=2 or hosl=3): iPadOS 17.7.11's bluetoothd with two one-word patches (initChip reports
++ * success in VM mode; the real CBStackControllerBTStack; notes/wireless/bluetoothd-unsupported.md) as a read-only union of
++ * /private/var/ngpu/usrsbin over /usr/sbin, mounted right after the /usr/bin union. launchd's built-in job com.apple.bluetoothd runs
++ * /usr/sbin/bluetoothd, so the upper file replaces the sealed one; every other /usr/sbin file stays visible below.
++ * The patched file (9.9 MB) does not fit the payload volume, so the GPU addon carries a delta (/private/var/ngpu/btdelta/
++ * bluetoothd.hkdelta, ~0.1 MB: the two words, the load-command sizes and the new ad hoc signature). The kernel rebuilds the file
++ * from the sealed /usr/sbin/bluetoothd (read before the union is mounted), checks the sha256 of the source and of the result against
++ * the delta, and writes it only when it differs from what is on Data (native_gpu_addon_write). Its cdhash is in the owner trust
++ * module (pinned bundle), so AMFI accepts it as a platform binary; any other content is refused by AMFI, never by this code.
++ * Any failure while building means no mount (stage -8, an older upper file is never used); the upper directory must then hold
++ * exactly bluetoothd and the addon's marker .hk-usrsbin (hakios_upper_check, stage -9). The mount must show a sealed lower entry
++ * (/usr/sbin/notifyd, stage 4) and the marker (stage 5), or it is taken down again (stage -3 / -4). Never panics.
++ * The scratch page region 0xe00..0xfff is used for the mount arguments. Build stage: 1 delta read, 2 header valid, 3 source read,
++ * 4 source sha256 equal, 5 records applied, 6 result sha256 equal, 7 written (status 0) or already equal (status 1); else status =
++ * errno at that stage. */
++volatile int hakios_usrsbin_build_stage = 0;
++volatile int hakios_usrsbin_build_status = -1;
++volatile int hakios_usrsbin_union_stage = 0;
++volatile int hakios_usrsbin_union_status = -1;
++#define HAKIOS_DELTA_HEAD 96u
++#define HAKIOS_DELTA_MAX (2ull << 20)
++#define HAKIOS_DELTA_OUT_MAX (32ull << 20)
++#define HAKIOS_DELTA_RECORDS 4096u
++#define HAKIOS_DELTA_RECORD_MAX (1u << 20)
++/* Opens a regular file (last component not followed) owned by root without group/other write, 1..max bytes long. */
++static int
++hakios_open_owned(const char *path, uint64_t max, vnode_t *vpp, uint64_t *size, vfs_context_t ctx)
++{
++	vnode_t vp = NULLVP;
++	int error = vnode_open(path, FREAD | O_NOFOLLOW, 0, 0, &vp, ctx);
++	if (error) {
++		return error;
++	}
++	struct vnode_attr va;
++	VATTR_INIT(&va);
++	VATTR_WANTED(&va, va_uid);
++	VATTR_WANTED(&va, va_mode);
++	VATTR_WANTED(&va, va_data_size);
++	if (vnode_vtype(vp) != VREG) {
++		error = EFTYPE;
++	} else if ((error = vnode_getattr(vp, &va, ctx)) == 0 && (!VATTR_IS_SUPPORTED(&va, va_uid) || !VATTR_IS_SUPPORTED(&va, va_mode) ||
++	    !VATTR_IS_SUPPORTED(&va, va_data_size) || va.va_uid != 0 || (va.va_mode & 022))) {
++		error = EPERM;
++	} else if (!error && (!va.va_data_size || va.va_data_size > max)) {
++		error = EFBIG;
++	}
++	if (error) {
++		vnode_close(vp, FREAD, ctx);
++		return error;
++	}
++	*vpp = vp;
++	*size = va.va_data_size;
++	return 0;
++}
++static int
++hakios_read_all(vnode_t vp, uint8_t *buffer, uint64_t size, vfs_context_t ctx)
++{
++	const uint64_t chunk = 1024 * 1024;
++	for (uint64_t at = 0; at < size; at += chunk) {
++		int length = (int)(size - at < chunk ? size - at : chunk), resid = 0;
++		int error = vn_rdwr(UIO_READ, vp, (caddr_t)(buffer + at), length, (off_t)at, UIO_SYSSPACE, IO_NOAUTH, vfs_context_ucred(ctx),
++		    &resid, vfs_context_proc(ctx));
++		if (error) {
++			return error;
++		}
++		if (resid) {
++			return EIO;
++		}
++	}
++	return 0;
++}
++static int
++hakios_sha256_equal(const uint8_t *data, uint64_t size, const uint8_t *want)
++{
++	uint8_t digest[32];
++	SHA256_CTX context;
++	SHA256_Init(&context);
++	SHA256_Update(&context, data, (size_t)size);
++	SHA256_Final(digest, &context);
++	return !memcmp(digest, want, sizeof(digest));
++}
++/* Returns 0 (written), -1 (already equal) or an errno; hakios_usrsbin_build_stage tells how far it got. */
++static int
++hakios_usrsbin_build(vfs_context_t ctx)
++{
++	static const char delta_path[] = "/private/var/ngpu/btdelta/bluetoothd.hkdelta", source_path[] = "/usr/sbin/bluetoothd",
++	    out_path[] = "/private/var/ngpu/usrsbin/bluetoothd";
++	vnode_t vp = NULLVP;
++	uint8_t *delta = NULL, *out = NULL;
++	uint64_t delta_size = 0, source_size = 0, want_source = 0, out_size = 0, out_bytes = 0;
++	uint32_t count = 0, zero = 0;
++	int error = hakios_open_owned(delta_path, HAKIOS_DELTA_MAX, &vp, &delta_size, ctx);
++	if (!error) {
++		delta = delta_size >= HAKIOS_DELTA_HEAD ? kalloc_data(delta_size, Z_WAITOK) : NULL;
++		error = delta_size < HAKIOS_DELTA_HEAD ? EINVAL : !delta ? ENOMEM : hakios_read_all(vp, delta, delta_size, ctx);
++		vnode_close(vp, FREAD, ctx);
++		vp = NULLVP;
++	}
++	if (!error) {
++		hakios_usrsbin_build_stage = 1;
++		memcpy(&want_source, delta + 8, 8);
++		memcpy(&out_size, delta + 48, 8);
++		memcpy(&count, delta + 88, 4);
++		memcpy(&zero, delta + 92, 4);
++		if (memcmp(delta, "HKDELTA1", 8) || !want_source || want_source > HAKIOS_DELTA_OUT_MAX || !out_size ||
++		    out_size > HAKIOS_DELTA_OUT_MAX || !count || count > HAKIOS_DELTA_RECORDS || zero) {
++			error = EINVAL;
++		}
++	}
++	if (!error) {
++		hakios_usrsbin_build_stage = 2;
++		error = hakios_open_owned(source_path, HAKIOS_DELTA_OUT_MAX, &vp, &source_size, ctx);
++	}
++	if (!error) {
++		out_bytes = source_size > out_size ? source_size : out_size;
++		out = source_size == want_source ? kalloc_data(out_bytes, Z_WAITOK | Z_ZERO) : NULL;
++		error = source_size != want_source ? ERANGE : !out ? ENOMEM : hakios_read_all(vp, out, source_size, ctx);
++		vnode_close(vp, FREAD, ctx);
++		vp = NULLVP;
++	}
++	if (!error) {
++		hakios_usrsbin_build_stage = 3;
++		if (!hakios_sha256_equal(out, source_size, delta + 16)) {
++			error = EBADMACHO;   /* not the 21H461 bluetoothd the delta was made from */
++		}
++	}
++	if (!error) {
++		hakios_usrsbin_build_stage = 4;
++		/* The result is the source truncated or zero-extended to out_size, then the records copied in. */
++		if (out_size < source_size) {
++			memset(out + out_size, 0, (size_t)(source_size - out_size));
++		}
++		uint64_t at = HAKIOS_DELTA_HEAD, end = 0;
++		for (uint32_t i = 0; !error && i < count; ++i) {
++			uint64_t offset = 0;
++			uint32_t length = 0, pad = 0;
++			if (delta_size - at < 16) {
++				error = EINVAL;
++				break;
++			}
++			memcpy(&offset, delta + at, 8);
++			memcpy(&length, delta + at + 8, 4);
++			memcpy(&pad, delta + at + 12, 4);
++			at += 16;
++			const uint64_t padded = ((uint64_t)length + 7) & ~7ULL;
++			if (pad || !length || length > HAKIOS_DELTA_RECORD_MAX || offset < end || offset > out_size || length > out_size - offset ||
++			    delta_size - at < padded) {
++				error = EINVAL;
++				break;
++			}
++			memcpy(out + offset, delta + at, length);
++			at += padded;
++			end = offset + length;
++		}
++		if (!error && at != delta_size) {
++			error = EINVAL;   /* bytes after the last record */
++		}
++	}
++	if (!error) {
++		hakios_usrsbin_build_stage = 5;
++		if (!hakios_sha256_equal(out, out_size, delta + 56)) {
++			error = EBADMACHO;
++		}
++	}
++	if (!error) {
++		hakios_usrsbin_build_stage = 6;
++		error = native_gpu_addon_write(out_path, out, out_size, 0755, ctx);
++		if (error <= 0) {
++			hakios_usrsbin_build_stage = 7;
++		}
++	}
++	if (out) {
++		kfree_data(out, out_bytes);
++	}
++	if (delta) {
++		kfree_data(delta, delta_size);
++	}
++	return error;
++}
++static void
++hakios_usrsbin_union(proc_t p, user_addr_t scratch)
++{
++	uint32_t enabled = 0;
++	if (!PE_parse_boot_argn("hosl", &enabled, sizeof(enabled)) || !(enabled & 2)) {
++		return;
++	}
++	const int built = hakios_usrsbin_build(vfs_context_current());
++	hakios_usrsbin_build_status = built < 0 ? 1 : built;
++	if (built > 0) {
++		hakios_usrsbin_union_stage = -8;   /* the patched bluetoothd was not (re)built: no mount, the sealed one runs */
++		hakios_usrsbin_union_status = built;
++		return;
++	}
++	static const char *const want[2] = {"bluetoothd", ".hk-usrsbin"};
++	const int check = hakios_upper_check("/private/var/ngpu/usrsbin", want);
++	if (check) {
++		hakios_usrsbin_union_stage = -9;   /* the upper directory is not exactly bluetoothd + marker: no mount */
++		hakios_usrsbin_union_status = check;
++		return;
++	}
++	static const char source[] = "/private/var/ngpu/usrsbin", point[] = "/usr/sbin";
++	native_gpu_addon_mount(p, scratch, 0xe00, source, sizeof(source), point, sizeof(point), "/usr/sbin/notifyd", "/usr/sbin/.hk-usrsbin",
++	    &hakios_usrsbin_union_stage, &hakios_usrsbin_union_status);
++	if (hakios_usrsbin_union_stage == 3 || hakios_usrsbin_union_stage == 4) {
++		struct unmount_args request = {.path = scratch + 0xe00 + 0x20, .flags = 0};
++		int32_t result = 0;
++		const int stage = hakios_usrsbin_union_stage;
++		hakios_usrsbin_union_status = unmount(p, &request, &result);
++		hakios_usrsbin_union_stage = -stage;
++	}
++}

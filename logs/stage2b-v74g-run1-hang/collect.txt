@@ -1,0 +1,14 @@
+saving to /data/local/tmp/ps10-20261203-090618-5797
+expdb full: 134217728 B
+run id: 1ea68dbc6656; bootreason: reboot; expdb head nonzero hex digits: 2897
+records of run 1ea68dbc6656 from: pmsg (pstore) (1159 lines)
+last markers:
+[HAKIOS-XNU] K7 PE_init_printf returned
+[HAKIOS-XNU] K8 machine_startup
+[HAKIOS-XNU] K9 kernel_bootstrap
+[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+[HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
+[HAKIOS-XNU] K11 PE_init_iokit
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] K13 bsd_init
+END: UNKNOWN (no reset line in this run's records: early-panic reset, watchdog, or a hang)

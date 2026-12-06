@@ -1,0 +1,239 @@
+From f8a70db3bc945633a5dbe5ea1db0e2000e84b731 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 5 Nov 2026 05:12:37 +0800
+Subject: [PATCH 281/319] feat(bluetooth): integrate native services into
+ runtime assembly
+
+---
+ scripts/build-boot-runtime.py  | 105 ++++++++++++++++++++++++---------
+ scripts/test-runtime-inputs.py |  21 +++++++
+ scripts/unixnu/devicetree.py   |   2 +-
+ scripts/unixnu/runtime.py      |   4 +-
+ 4 files changed, 102 insertions(+), 30 deletions(-)
+
+diff --git a/scripts/build-boot-runtime.py b/scripts/build-boot-runtime.py
+index 5165fec..1af1c24 100644
+--- a/scripts/build-boot-runtime.py
++++ b/scripts/build-boot-runtime.py
+@@ -136,7 +136,7 @@ def addon_hashes(path, work):
+     return sorted(set(hashes))
+ 
+ 
+-def merge_launchd_cache(source, daemons, destination, job_environment=None):
++def merge_launchd_cache(source, daemons, destination, job_environment=None, job_overrides=None):
+     """Add owner jobs and board-selected environment values to the OS launchd cache."""
+     original = plistlib.loads(source.read_bytes())
+     merged = plistlib.loads(source.read_bytes())
+@@ -151,8 +151,8 @@ def merge_launchd_cache(source, daemons, destination, job_environment=None):
+             raise ValueError('OS launchd cache already owns ' + key)
+         jobs[key] = job
+         added.append(key)
+-    if not added:
+-        raise ValueError('no owner launchd jobs')
++    if not added and not job_environment and not job_overrides:
++        raise ValueError('no owner launchd jobs or selected OS job changes')
+     assert all(merged[key] == value for key, value in original.items() if key != 'LaunchDaemons')
+     assert all(jobs[key] == value for key, value in original['LaunchDaemons'].items())
+     for label, environment in (job_environment or {}).items():
+@@ -162,6 +162,20 @@ def merge_launchd_cache(source, daemons, destination, job_environment=None):
+         if not isinstance(environment, dict) or not all(isinstance(value, str) for value in environment.values()):
+             raise ValueError(f'launchd environment values for {label} must be strings')
+         matches[0].setdefault('EnvironmentVariables', {}).update(environment)
++    fields = {'UserName': str, 'EnableTransactions': bool, 'EnablePressuredExit': bool,
++              'ThrottleInterval': int}
++    for label, changes in (job_overrides or {}).items():
++        matches = [jobs[key] for key, job in original['LaunchDaemons'].items() if job.get('Label') == label]
++        if len(matches) != 1:
++            raise ValueError(f'expected one OS launchd job for {label}, found {len(matches)}')
++        if not changes or not isinstance(changes, dict) or not set(changes) <= fields.keys():
++            raise ValueError('unsupported OS launchd job override: ' + label)
++        for key, value in changes.items():
++            if type(value) is not fields[key] or (key == 'ThrottleInterval' and value < 0):
++                raise ValueError(f'invalid {key} for OS launchd job {label}')
++            if key == 'UserName' and not re.fullmatch('[a-z_][a-z0-9_-]*', value):
++                raise ValueError('invalid launchd user for ' + label)
++        matches[0].update(changes)
+     destination.parent.mkdir(parents=True, exist_ok=True)
+     # This dictionary is consumed by launchd's private cached-plist parser.
+     # Use the platform serializer for its binary representation.
+@@ -171,7 +185,8 @@ def merge_launchd_cache(source, daemons, destination, job_environment=None):
+     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                 output_sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),
+                 original_jobs=len(original['LaunchDaemons']), added_jobs=added,
+-                original_entries_preserved=not job_environment, job_environment=job_environment or {}, serializer='Apple plutil binary1')
++                original_entries_preserved=not job_environment and not job_overrides,
++                job_environment=job_environment or {}, job_overrides=job_overrides or {}, serializer='Apple plutil binary1')
+ 
+ 
+ def sign_launchd_cache(path):
+@@ -219,6 +234,26 @@ def main():
+                         candidate = combined
+                     addon = out / 'gpuaddon.bin'
+                     candidate.replace(addon)
++        bluetooth_report = None
++        if request.get('bluetooth_tool'):
++            bluetooth = work / 'bluetooth'
++            mount_work = work / 'bluetooth-os'
++            mount_work.mkdir()
++            with os_mount(request['os_image'], mount_work) as mount:
++                run(sys.executable, Path(request['device']) / request['bluetooth_tool'],
++                    bluetooth, request['bluetooth_target'], '--os-root', mount)
++            bluetooth_report = json.loads((bluetooth / 'report.json').read_text())
++            directories = []
++            for prefix, relative in bluetooth_report['directories'].items():
++                if (not prefix or Path(prefix).is_absolute() or '..' in Path(prefix).parts or
++                    Path(relative).is_absolute() or '..' in Path(relative).parts):
++                    raise ValueError('invalid Bluetooth runtime directory')
++                directories += [prefix, bluetooth / relative]
++            candidate = work / 'bluetooth-addon.bin'
++            script('addon-add-dir.py', addon, candidate, *directories)
++            addon = out / 'bluetooth-addon.bin'
++            candidate.replace(addon)
++            (out / 'bluetooth-service.json').write_bytes((bluetooth / 'report.json').read_bytes())
+         if request.get('wifi_tool'):
+             wifi = work / 'wifi'
+             run(sys.executable, Path(request['device']) / request['wifi_tool'], wifi, request['wifi_target'])
+@@ -226,12 +261,13 @@ def main():
+             wifi_report = json.loads((wifi / 'report.json').read_text())
+             if wifi_report.get('firmware_prefix'):
+                 extra += [wifi_report['firmware_prefix'], wifi / 'firmware']
+-            if request.get('wifi_launchd_cache'):
++            if request.get('wifi_launchd_cache') or bluetooth_report is not None:
+                 cache_work = work / 'launchd-cache'
+                 cache_work.mkdir()
+                 with os_mount(request['os_image'], cache_work) as mount:
+                     cache_report = merge_launchd_cache(mount / 'System/Library/xpc/launchd.plist',
+-                        wifi / 'daemons', wifi / 'xpc/launchd.plist', request.get('launchd_job_environment'))
++                        wifi / 'daemons', wifi / 'xpc/launchd.plist', request.get('launchd_job_environment'),
++                        bluetooth_report['launchd_job_overrides'] if bluetooth_report else None)
+                 cache_report.update(sign_launchd_cache(wifi / 'xpc/launchd.plist'))
+                 extra += ['xpc', wifi / 'xpc']
+                 (out / 'wifi-launchd-cache.json').write_text(json.dumps(cache_report, indent=2) + '\n')
+@@ -241,27 +277,42 @@ def main():
+             addon = out / 'wifi-addon.bin'
+             candidate.replace(addon)
+             (out / 'wifi-service.json').write_bytes((wifi / 'report.json').read_bytes())
+-            if trust is not None:
+-                # Keep every original module intact. Append only absent hashes;
+-                # rebuilding from a previously integrated addon stays idempotent.
+-                hashes = addon_hashes(addon, work / 'signed-addon')
+-                data = trust.read_bytes()
+-                count = struct.unpack_from('<I', data)[0]
+-                offsets = list(struct.unpack_from(f'<{count}I', data, 4)) + [len(data)]
+-                known = set()
+-                for index in range(count):
+-                    module = data[offsets[index]:offsets[index + 1]]
+-                    version, _, entries = struct.unpack_from('<I16sI', module)
+-                    stride = {0: 20, 1: 22, 2: 24}.get(version)
+-                    if stride is None or len(module) != 24 + entries * stride:
+-                        raise SystemExit('invalid original trust module')
+-                    known.update(module[24 + i * stride:44 + i * stride].hex() for i in range(entries))
+-                missing = sorted(set(hashes) - known)
+-                if missing:
+-                    candidate = work / 'wifi-trust.bundle'
+-                    script('trust-append-module.py', trust, candidate, *missing)
+-                    trust = out / 'wifi-owner-trust.bundle'
+-                    candidate.replace(trust)
++        elif bluetooth_report is not None:
++            daemons = work / 'empty-daemons'
++            daemons.mkdir()
++            cache_work = work / 'bluetooth-cache'
++            cache_work.mkdir()
++            cache = work / 'bluetooth-xpc/launchd.plist'
++            with os_mount(request['os_image'], cache_work) as mount:
++                cache_report = merge_launchd_cache(mount / 'System/Library/xpc/launchd.plist',
++                    daemons, cache, request.get('launchd_job_environment'), bluetooth_report['launchd_job_overrides'])
++            cache_report.update(sign_launchd_cache(cache))
++            candidate = work / 'bluetooth-cache-addon.bin'
++            script('addon-add-dir.py', addon, candidate, 'xpc', cache.parent)
++            addon = out / 'bluetooth-addon.bin'
++            candidate.replace(addon)
++            (out / 'bluetooth-launchd-cache.json').write_text(json.dumps(cache_report, indent=2) + '\n')
++        if trust is not None and (request.get('wifi_tool') or bluetooth_report is not None):
++            # Keep every original module intact. Append only absent hashes;
++            # rebuilding from a previously integrated addon stays idempotent.
++            hashes = addon_hashes(addon, work / 'signed-addon')
++            data = trust.read_bytes()
++            count = struct.unpack_from('<I', data)[0]
++            offsets = list(struct.unpack_from(f'<{count}I', data, 4)) + [len(data)]
++            known = set()
++            for index in range(count):
++                module = data[offsets[index]:offsets[index + 1]]
++                version, _, entries = struct.unpack_from('<I16sI', module)
++                stride = {0: 20, 1: 22, 2: 24}.get(version)
++                if stride is None or len(module) != 24 + entries * stride:
++                    raise SystemExit('invalid original trust module')
++                known.update(module[24 + i * stride:44 + i * stride].hex() for i in range(entries))
++            missing = sorted(set(hashes) - known)
++            if missing:
++                candidate = work / 'runtime-trust.bundle'
++                script('trust-append-module.py', trust, candidate, *missing)
++                trust = out / ('bluetooth-owner-trust.bundle' if bluetooth_report else 'wifi-owner-trust.bundle')
++                candidate.replace(trust)
+         if trust is None:
+             original = work / 'apple-trust.bundle'
+             script('bundle-ipsw-trust.py', original, *request['trust_modules'])
+diff --git a/scripts/test-runtime-inputs.py b/scripts/test-runtime-inputs.py
+index 5a59bcc..75a6e0b 100644
+--- a/scripts/test-runtime-inputs.py
++++ b/scripts/test-runtime-inputs.py
+@@ -53,6 +53,27 @@ class RuntimeInputs(unittest.TestCase):
+             self.assertEqual(Path(ctx.args.data_ramdisk).read_bytes(), before)
+             self.assertEqual(runtime.seed_uuid(ROOT, Path(ctx.args.data_ramdisk)), IDENTITY)
+ 
++    def test_bluetooth_rebuilds_explicit_runtime_with_original_seed(self):
++        with tempfile.TemporaryDirectory() as td:
++            ctx = self.context(Path(td))
++            ctx.logs = ctx.work / 'logs'
++            ctx.logs.mkdir()
++            ctx.board['payload']['runtime']['bluetooth_tool'] = 'scripts/build-bluetooth-userspace.py'
++            original_seed = Path(ctx.args.data_ramdisk).read_bytes()
++            captured = {}
++            def build(command, **kwargs):
++                request = json.loads(Path(command[-1]).read_text())
++                captured.update(request)
++                result = dict(data_ramdisk=request['data_ramdisk'], gpu_addon=request['gpu_addon'],
++                              trust_cache=request['trust_cache'])
++                (Path(request['output']) / 'generated.json').write_text(json.dumps(result))
++            with patch.object(runtime, 'Ipsw') as source, patch.object(runtime, 'run', side_effect=build):
++                source.return_value.disk_image.return_value = Path('/original-os.dmg')
++                runtime.prepare(ctx, kernel_build=True)
++            self.assertEqual(captured['os_image'], '/original-os.dmg')
++            self.assertFalse(captured['init_data'])
++            self.assertEqual(Path(ctx.args.data_ramdisk).read_bytes(), original_seed)
++
+     def test_missing_cache_requires_first_install(self):
+         with tempfile.TemporaryDirectory() as td:
+             ctx = self.context(Path(td), explicit=False)
+diff --git a/scripts/unixnu/devicetree.py b/scripts/unixnu/devicetree.py
+index bbb1fe6..dd4839f 100644
+--- a/scripts/unixnu/devicetree.py
++++ b/scripts/unixnu/devicetree.py
+@@ -203,7 +203,7 @@ def arm_io_window(hardware):
+ 
+ 
+ STRINGS = {'compatible', 'device_type', 'reg-names', 'interrupt-names', 'clock-names', 'method'}
+-U32 = {'phandle', 'linux,phandle', '#interrupt-cells', '#iommu-cells', '#clock-cells', 'clock-frequency', 'timebase-frequency'}
++U32 = {'phandle', 'linux,phandle', '#interrupt-cells', '#iommu-cells', '#clock-cells', 'clock-frequency', 'timebase-frequency', 'transport-encoding', 'transport-speed'}
+ U64 = {'redistributor-stride'}
+ FLAGS = {'interrupt-controller', 'dma-coherent'}
+ REFERENCES = {'interrupt-parent': None, 'iommus': '#iommu-cells', 'clocks': '#clock-cells'}
+diff --git a/scripts/unixnu/runtime.py b/scripts/unixnu/runtime.py
+index e62fdbb..f442b2c 100644
+--- a/scripts/unixnu/runtime.py
++++ b/scripts/unixnu/runtime.py
+@@ -70,9 +70,9 @@ def prepare(ctx, kernel_build=False):
+                    data_ramdisk=str(seed), init_data=init,
+                    gpu_addon=str(Path(addon).expanduser().resolve()) if addon else None,
+                    trust_cache=str(Path(trust).expanduser().resolve()) if trust else None)
+-    if not seed.is_file() or not trust or not addon or spec.get('wifi_tool'):
++    if not seed.is_file() or not trust or not addon or spec.get('wifi_tool') or spec.get('bluetooth_tool'):
+         source = Ipsw(ctx)
+-        if not seed.is_file() or not addon or spec.get('wifi_launchd_cache'):
++        if not seed.is_file() or not addon or spec.get('wifi_launchd_cache') or spec.get('bluetooth_tool'):
+             request['os_image'] = str(source.disk_image('OS'))
+         if not trust:
+             request['trust_modules'] = [str(source.extract(name)) for name in spec['trust_components']]
+-- 
+2.43.0
+

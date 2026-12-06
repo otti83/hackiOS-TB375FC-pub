@@ -1,0 +1,8 @@
+﻿14:03:27 expdb head:  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+14:03:27 flag written, adb reboot
+14:03:45 usb: []
+14:05:04 ANDROID UP after 91 s
+14:05:05 saved console-ramoops-0
+14:05:05 saved pmsg-ramoops-0
+14:05:09 expdb saved
+14:05:09 bootreason: reboot

@@ -1,0 +1,1 @@
+upstream https://github.com/UniXNU/UniXNU base dc8e5deba57889e38b63fd2f87ea5c13cadb04fc branch hakios/userdata-partition

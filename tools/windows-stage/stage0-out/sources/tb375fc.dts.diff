@@ -1,0 +1,44 @@
+--- /root/stage0/inputs/liim/uefi-tb375fc/Resources/DTBs/dts/tb375fc.dts	2026-11-28 14:10:07.000000000 +0900
++++ /root/stage0/work/Mu-Silicium/Resources/DTBs/dts/tb375fc.dts	2026-11-28 16:40:41.485281913 +0900
+@@ -3,6 +3,16 @@
+ /*
+  * TB375FC firmware device tree (published as the EFI DTB configuration table and
+  * appended to the boot image). Values: live FDT from /sys/firmware/fdt on the unit.
++ *
++ * Stage 0 (HakiOS) changes against liimagination tb375fc-ipados27-progress 9ec6f2b:
++ *  - framebuffer geometry 1840x2944/stride 7360 -> 2944x1840/stride 11776 (landscape scanout,
++ *    matches tb375fc.dsc PcdFrameBufferWidth/Height and our own fbdiag pitch 11776).
++ *    reg is left at the LK-reported window (atag,videolfb-fb_base_l 0xfc16f000,
++ *    vramSize 0x3e90000). The GOP itself (SimpleFbDxe) does NOT use this node; it draws to
++ *    the "Display Reserved" region of MemoryMapLib.c (0xFD619000, frame 1).
++ *  - /chosen linux,initrd-start/end removed: this image has no ramdisk, and the values were
++ *    the Android ramdisk of the author's unit (ours ends at 0x68a7955b). UniXNURamDiskDxe takes
++ *    the initrd from the LK device tree pointer (entry HOB), not from this tree.
+  */
+ 
+ /include/ "mt6897.dtsi"
+@@ -19,21 +29,15 @@
+ 	};
+ 
+ 	chosen {
+-		linux,initrd-start = <0x66f00000>;
+-		linux,initrd-end = <0x68b246ed>;
+-	};
+-
+-	cpus {
+-		timebase-frequency = <13000000>;
+ 	};
+ 
+ 	/* Framebuffer handed over by LK (atag,videolfb-fb_base_l + atag,videolfb-vramSize). */
+ 	framebuffer@fc16f000 {
+ 		compatible = "simple-framebuffer";
+ 		reg = <0x00 0xfc16f000 0x00 0x3e90000>;
+-		width = <1840>;
+-		height = <2944>;
+-		stride = <7360>;
++		width = <2944>;
++		height = <1840>;
++		stride = <11776>;
+ 		format = "a8r8g8b8";
+ 	};
+ };

@@ -1,0 +1,9 @@
+== FD 96f47be83139e487a8b76b5a5ed99f5315aa9daeffab299f37f6bdf2ca444ff4
+== payload cb56affe09f4f330a1dcab6075349642d868df9d894dd05c083fb4a0f54a8140
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
+== stopped after 56s
+== qemu -d guest_errors,unimp lines: 2
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+== ring: XNU lines
+716

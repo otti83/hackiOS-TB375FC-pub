@@ -1,0 +1,33 @@
+From 37987aea410691df3c1e0e146a1bfd6127932149 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 00:40:30 +0800
+Subject: [PATCH 061/319] feat(tree): share the device's proprietary files with
+ the build tree
+
+The tree's .cache/firmware links to .cache/firmware of the device repository, where scripts/extract-files.py puts them, so every tree sees the same files and none is copied into a repository.
+---
+ scripts/unixnu/tree.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/scripts/unixnu/tree.py b/scripts/unixnu/tree.py
+index 9ad5a17..ff5eafe 100644
+--- a/scripts/unixnu/tree.py
++++ b/scripts/unixnu/tree.py
+@@ -46,6 +46,14 @@ def assemble(ctx, modules):
+         (tree / folder).mkdir(exist_ok=True)
+     for name in ('build', '.cache'):
+         (tree / name).mkdir(exist_ok=True)
++    # Proprietary files (device repository: scripts/extract-files.py) stay in the device repository and are shared by every tree.
++    firmware = ctx.device / '.cache/firmware'
++    firmware.mkdir(parents=True, exist_ok=True)
++    link = tree / '.cache/firmware'
++    if link.is_symlink():
++        link.unlink()
++    if not link.exists():
++        link.symlink_to(firmware)
+     kit = ctx.board.get('board', {}).get('kit', ctx.name)
+     for (kind, name), module in sorted(modules.items()):
+         if module.path is None:
+-- 
+2.43.0
+

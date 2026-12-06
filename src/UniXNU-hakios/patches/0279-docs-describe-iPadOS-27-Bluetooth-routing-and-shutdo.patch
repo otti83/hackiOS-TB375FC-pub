@@ -1,0 +1,52 @@
+From ab408fea4acbd06f7faa709bcedb4ee91a7aee62 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 04:03:57 +0800
+Subject: [PATCH 279/319] docs: describe iPadOS 27 Bluetooth routing and
+ shutdown
+
+---
+ docs/drivers/qca-bluetooth.md    | 9 +++++++++
+ docs/zh/drivers/qca-bluetooth.md | 7 +++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index 571cd46..0651704 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -69,6 +69,15 @@ concurrent registration and UART/audio clock ownership. UART14, ArmCpu, touch,
+ audio and boot-log sources compile for the selected target; the build recipe
+ compiles eight protocol and SoC objects into the board archive inputs.
+ 
++The version-locked native routing stage selects controller type zero, clears
++vendor hooks and retains standard HCI initialization. Optional command 0x0c5b
++uses its real support bit. H4 pre-stop skips its empty extension while retaining
++native close. The patch passes 76 AArch64 instruction cases at two
++ASLR slides; PAC operations are modeled without device keys. The inspector reads
++USERLAND24 fixups and identifies ten native capability slots. The generated
++stage reports `adapter_ready=false` until capability publication is
++integrated.
++
+ Runtime payload installation and the iPadOS 27 native controller adapter remain
+ in development. Hardware scanning, pairing, audio, power and
+ Wi-Fi coexistence measurements are pending.
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index b635538..de96950 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -60,6 +60,13 @@ python3 UniXNU-sheng/scripts/check-bluetooth-board.py /path/to/assembled/tree
+ 模型检查中断分发、并发注册和串口与音频的时钟归属。UART14、ArmCpu、触摸、音频
+ 与启动日志代码通过目标编译，构建脚本为板级归档编译八个协议和 SoC 对象。
+ 
++原生路由补丁固定匹配目标二进制，选择控制器类型零，清除厂商钩子并保留标准 HCI
++初始化。可选命令 0x0c5b 根据真实支持位执行，H4 预关闭跳过空钩子并保留原生关闭。
++补丁通过两种 ASLR 偏移下的 76 项
++AArch64 指令模拟，PAC 操作按无设备密钥模型处理。检查器读取 USERLAND24 指针
++修正链，定位十个原生能力槽位。能力发布接通前，生成结果标记为
++`adapter_ready=false`。
++
+ 运行时安装和 iPadOS 27 控制器适配仍在开发。扫描、配对、音频、
+ 功耗及 Wi-Fi 共存等待上机验证。
+ 
+-- 
+2.43.0
+

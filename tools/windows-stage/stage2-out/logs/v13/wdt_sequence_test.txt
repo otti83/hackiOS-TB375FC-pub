@@ -1,0 +1,6 @@
+TOPRGU 0x1c00a000; fbdiag (WDT_SECONDS 10): [0x1c00a004] = ((WDT_SECONDS * 32768u / 512u) << 5) | 0x8u, [0x1c00a008] = TOPRGU_RESTART_KEY, [0x1c00a000] = TOPRGU_MODE_KEY | 0x80u | 0x1u
+kernel: [0x1c00a004] = 0x0000f808, [0x1c00a008] = 0x00001971, [0x1c00a000] = 0x2200007d
+  LENGTH 0xf808: 31 s, formula gives 0xf808 for that time, fbdiag 0x5008 for 10 s -> OK
+  [0x1c00a008] 0x00001971 vs fbdiag 0x00001971 -> OK
+  MODE [0x1c00a000] 0x2200007d vs the explicit expectation 0x2200007d (fbdiag 0x22000081) -> OK
+== WDT sequence matches the 2026-11-27 fbdiag arm

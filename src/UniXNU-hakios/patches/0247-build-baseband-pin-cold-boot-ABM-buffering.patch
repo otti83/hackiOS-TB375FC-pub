@@ -1,0 +1,33 @@
+From 4ce6738d6d1c66f8e8cfc69a6bc50b3f3dc364f5 Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Tue, 3 Nov 2026 16:12:52 +0800
+Subject: [PATCH 247/319] build(baseband): pin cold-boot ABM buffering
+
+---
+ components.toml      | 2 +-
+ drivers/QcomBaseband | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 406b9bf..795296a 100644
+--- a/components.toml
++++ b/components.toml
+@@ -518,7 +518,7 @@ kind = "driver"
+ function = "Qualcomm baseband IOKit bridge, QMUX/QRTR and IPA v4.2"
+ scope = "modem"
+ repository = "https://github.com/UniXNU/QcomBaseband.git"
+-revision = "8514b0a872c06a393739b6d43a610600233b90f4"
++revision = "51d2f90c516ae21b4b9618294fcaa2e83cbfdeb5"
+ path = "drivers/QcomBaseband"
+ hardware = ["Qualcomm QMI over QRTR", "SC7180 IPA v4.2 reference"]
+ os_abi = ["ipados-17.7.11-21H461 AppleBaseband IOUserClient"]
+diff --git a/drivers/QcomBaseband b/drivers/QcomBaseband
+index 8514b0a..51d2f90 160000
+--- a/drivers/QcomBaseband
++++ b/drivers/QcomBaseband
+@@ -1 +1 @@
+-Subproject commit 8514b0a872c06a393739b6d43a610600233b90f4
++Subproject commit 51d2f90c516ae21b4b9618294fcaa2e83cbfdeb5
+-- 
+2.43.0
+

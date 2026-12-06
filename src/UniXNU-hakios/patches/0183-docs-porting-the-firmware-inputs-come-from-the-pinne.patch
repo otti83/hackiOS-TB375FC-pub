@@ -1,0 +1,47 @@
+From c96b29975645b711dc06bc435c3ad27321ce817c Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Sun, 1 Nov 2026 22:04:10 +0800
+Subject: [PATCH 183/319] docs(porting): the firmware inputs come from the
+ pinned official archive
+
+---
+ docs/porting/packaging.md    | 6 ++++--
+ docs/zh/porting/packaging.md | 5 +++--
+ 2 files changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/docs/porting/packaging.md b/docs/porting/packaging.md
+index 2db7160..6cb3e79 100644
+--- a/docs/porting/packaging.md
++++ b/docs/porting/packaging.md
+@@ -60,8 +60,10 @@ checkouts beside the device repository, and offers `boot.img`, `payload.img`,
+ `kernel.macho` and `package.manifest.json` as the run's artifacts.
+ 
+ The run installs its tools itself (Homebrew dtc, llvm, lld, cmake, mtools and
+-the ipsw tap for the AEA keys) and asserts them before the build; the firmware
+-checkout comes with its submodules, the binary modules the volume builds from.
++the ipsw tap for the AEA keys) and asserts them before the build. The board
++names the official firmware archive in board.toml `[firmware.image]`; the run
++downloads it with concurrent HTTP ranges, keeps only the named inputs, deletes
++the archive and generates the binary modules the firmware volume builds from.
+ 
+ Run it in a fork of the device repository:
+ 
+diff --git a/docs/zh/porting/packaging.md b/docs/zh/porting/packaging.md
+index c0c7136..b4b43f2 100644
+--- a/docs/zh/porting/packaging.md
++++ b/docs/zh/porting/packaging.md
+@@ -47,8 +47,9 @@ scripts/package.sh [--os 17|26|27|PROFILE] [--no-deps] [--check] [unixnu 选项]
+ 运行的产物。
+ 
+ 运行自行安装工具（Homebrew 的 dtc、llvm、lld、cmake、mtools 和取 AEA 密钥的
+-ipsw tap），并在构建前断言齐全；固件检出连同其子模块，固件卷从子模块里的
+-二进制模块构建。
++ipsw tap），并在构建前断言齐全。板级在 board.toml 的 `[firmware.image]` 钉住
++官方固件包；运行用并发 HTTP 分段下载，只保留列出的输入，删除源包，并生成
++固件卷构建所需的二进制模块。
+ 
+ 在设备仓库的 fork 中运行：
+ 
+-- 
+2.43.0
+

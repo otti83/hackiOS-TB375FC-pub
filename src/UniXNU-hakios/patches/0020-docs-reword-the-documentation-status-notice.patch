@@ -1,0 +1,43 @@
+From a2b6fbf82738853dc95d42b39401540d6defbbe2 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:19:39 +0800
+Subject: [PATCH 020/319] docs: reword the documentation status notice
+
+---
+ docs/index.md    | 4 ++--
+ docs/zh/index.md | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/index.md b/docs/index.md
+index b3fb34b..c858f0e 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -21,8 +21,8 @@ hero:
+       link: https://github.com/UniXNU/UniXNU
+ ---
+ 
+-::: warning Documentation status
+-The documentation is under active maintenance. Some pages may be incomplete or contain inaccurate details. Check the source repository and the build reports when a detail matters.
++::: info Documentation status
++The documentation is revised with the source. For a specific detail, check the linked build report or repository.
+ :::
+ 
+ ## What UniXNU provides
+diff --git a/docs/zh/index.md b/docs/zh/index.md
+index a961644..ac4b500 100644
+--- a/docs/zh/index.md
++++ b/docs/zh/index.md
+@@ -21,8 +21,8 @@ hero:
+       link: https://github.com/UniXNU/UniXNU
+ ---
+ 
+-::: warning 文档状态
+-文档仍在维护中，部分页面可能不完整或存在不准确之处。涉及具体细节时，请以源码仓库和构建报告为准。
++::: info 文档状态
++文档随源码修订。具体细节以构建报告和仓库为准。
+ :::
+ 
+ ## UniXNU 提供什么
+-- 
+2.43.0
+

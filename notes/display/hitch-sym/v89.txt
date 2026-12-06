@@ -1,0 +1,62 @@
+##### /mnt/c/Users/<user>/Desktop/HakiOS/logs/stage2b-v89-run1/run-records.txt slide 0xb0bc000
+3854 K-freeze: dump (stall: no frame for 49 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+3855 K-freeze: task SpringBoard pid 27 threads 27
+3856 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 pc 0x1d683cc48 lr 0x192fc9f58
+      pc libsystem_kernel.dylib`_mk_timer_arm+0x8
+      lr CoreFoundation`___CFArmNextTimerInMode+0x1e4
+3883 K-freeze: task backboardd pid 56 threads 34
+3887 K-freeze: backboardd tid 815 st 0x4 ev 0 hint 0/0 pri 55 pc 0x1d6841910 lr 0x1e86de3b4
+      pc libsystem_kernel.dylib`___bsdthread_ctl+0x8
+      lr libsystem_pthread.dylib`__pthread_set_properties_self+0x74
+3919 K-freeze: backboardd tid 3167 st 0x1 ev 0xfffffff46a2475e0 hint 15/0 pri 31 pc 0 lr 0 sp 0
+3920 K-freeze: backboardd tid 3168 st 0x1 ev 0xfffffff46a2486a0 hint 15/0 pri 31 pc 0 lr 0 sp 0
+3921 K-freeze: dump done
+4120 K-freeze: dump (stall: no frame for 49 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+4121 K-freeze: task SpringBoard pid 27 threads 25
+4147 K-freeze: task backboardd pid 56 threads 35
+4163 K-freeze: backboardd tid 846 st 0x4 ev 0 hint 0/0 pri 37 pc 0x1d6843648 lr 0x1e86e5478
+      pc libsystem_kernel.dylib`___psynch_cvbroad+0x8
+      lr libsystem_pthread.dylib`_pthread_cond_broadcast$VARIANT$armv81+0x2c4
+4180 K-freeze: backboardd tid 3167 st 0x1 ev 0xfffffff46a2475e0 hint 15/0 pri 31 pc 0 lr 0 sp 0
+4181 K-freeze: backboardd tid 3168 st 0x1 ev 0xfffffff46a2486a0 hint 15/0 pri 31 pc 0 lr 0 sp 0
+4183 K-freeze: dump done
+4369 K-freeze: dump (stall: no frame for 50 ms (the one before came 16 ms after its predecessor)), vm_kernel_slide 0
+4370 K-freeze: task SpringBoard pid 27 threads 25
+4371 K-freeze: SpringBoard tid 484 st 0x4 ev 0 hint 0/0 pri 47 pc 0x1950fb15c lr 0x1950e4e04
+      pc UIKitCore`-[UIViewController _nonModalAncestorViewControllerStopAtIsPresentationContext:]+0x4
+      lr UIKitCore`-[UIViewController _rootAncestorViewControllerInWindow:]+0x1c
+4396 K-freeze: task backboardd pid 56 threads 36
+4401 K-freeze: backboardd tid 824 st 0x4 ev 0 hint 0/0 pri 93 pc 0x1d683cb58 lr 0x1d6840224
+      pc libsystem_kernel.dylib`_mach_msg2_trap+0x8
+      lr libsystem_kernel.dylib`_mach_msg2_internal+0x4c
+4431 K-freeze: backboardd tid 3167 st 0x1 ev 0xfffffff46a2475e0 hint 15/0 pri 31 pc 0 lr 0 sp 0
+4432 K-freeze: backboardd tid 3168 st 0x1 ev 0xfffffff46a2486a0 hint 15/0 pri 31 pc 0 lr 0 sp 0
+4435 K-freeze: dump done
+##### /mnt/c/Users/<user>/Desktop/HakiOS/logs/stage2b-v89q-run1/run-records.txt slide None
+##### /mnt/c/Users/<user>/Desktop/HakiOS/logs/stage2b-v88b-run1/run-records.txt slide 0x14e18000
+4053 K-freeze: dump (backboardd: no GPU submit for 30063 ms, HID +5 in 5 s), vm_kernel_slide 0
+4054 K-freeze: task SpringBoard pid 27 threads 21
+4055 K-freeze: SpringBoard tid 483 st 0x4 ev 0 hint 0/0 pri 47 pc 0x1e05989cc lr 0x1e059ce80
+      pc libsystem_kernel.dylib`__kernelrpc_mach_vm_deallocate_trap+0x8
+      lr libsystem_kernel.dylib`_mach_vm_deallocate+0x54
+4075 K-freeze: SpringBoard tid 2992 st 0x1 ev 0xfffffff542364d80 hint 15/0 pri 31 pc 0 lr 0 sp 0
+4076 K-freeze: task backboardd pid 56 threads 28
+4105 K-freeze: dump done
+##### /mnt/c/Users/<user>/Desktop/HakiOS/logs/stage2b-v84-run1/run-records.txt slide 0xabd4000
+5968 K-freeze: dump (backboardd: no GPU submit for 29055 ms, HID +7 in 5 s), vm_kernel_slide 0
+5969 K-freeze: task SpringBoard pid 27 threads 24
+5970 K-freeze: SpringBoard tid 482 st 0x4 ev 0 hint 0/0 pri 47 pc 0x1d6359c34 lr 0x1a1d1cb90
+      pc libsystem_kernel.dylib`_posix_madvise+0x8
+      lr libsystem_malloc.dylib`_mvm_madvise_free_plat+0x84
+5990 K-freeze: SpringBoard tid 3197 st 0x4 ev 0 hint 0/0 pri 37 pc 0x1d6354a8c lr 0x19ab9bf48
+      pc libsystem_kernel.dylib`_host_self_trap+0x8
+      lr IOKit`_IOMasterPort+0x1c
+5992 K-freeze: SpringBoard tid 3583 st 0x4 ev 0 hint 0/0 pri 20 pc 0x1d6354b58 lr 0x1d6358224
+      pc libsystem_kernel.dylib`_mach_msg2_trap+0x8
+      lr libsystem_kernel.dylib`_mach_msg2_internal+0x4c
+5993 K-freeze: SpringBoard tid 3584 st 0x1 ev 0xfffffff6dca6c220 hint 15/0 pri 31 pc 0 lr 0 sp 0
+5994 K-freeze: task backboardd pid 56 threads 30
+6010 K-freeze: backboardd tid 1093 st 0x4 ev 0 hint 0/0 pri 37 pc 0x10477fec0 lr 0x10477fe58
+      pc nonDSC
+      lr nonDSC
+6025 K-freeze: dump done

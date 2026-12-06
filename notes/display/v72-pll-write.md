@@ -1,0 +1,6 @@
+# v72 / v72g: MFG PLL write (2026-12-03)
+- 0x13fa0000 +0xc (CON1) decode = coordinator's: pcw[21:0], posdiv[26:24], bit31 pcw_chg, 26 MHz, 14 fractional bits -> 265.0 MHz. buntOS patch 0013 gives the same layout for the apmixedsys PLLs (CON1 pcw 0..21, posdiv shift 24); it has no MFG PLL driver, so CON0 +8 / CON1 +0xc of the MFG controller are checked at run time (CON0 bit0, CON1 255..275 MHz) instead of assumed.
+- Risk: GPUEB has an "fhctl" mailbox channel (buntOS 0071/0072): the frequency hopper may drive the real pcw, and CON1 would be stale. The write verifies only the latch; the watchdog compares the Mali cycle counter with the target.
+- Sequence (hgpll=820, only after a good COMMIT, voltage above the pre-COMMIT value and 700..1200 mV, MFG1 on, fmeter within 10 %): save CON1; per PLL (MFG, then MFGSC) pcw with the old posdiv (output ~205 MHz), 100 us, read back, then posdiv 1 (VCO 1640 MHz, 820 MHz), 100 us, read back. Failure: restore (mirror), retried 3 times.
+- Thermal (85 C): flag under the shared IOLock, PLLs back first, then mux, then the COMMIT of OPP 64; a failed restore skips the voltage drop.
+- Full dump first (mclk bit 3); the write waits for it. Read-only; a bus error in a hole would stop the run before any write.

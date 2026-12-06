@@ -1,0 +1,93 @@
+From b480b502fcc61ebcc60168e2dce6d31e89cdb84d Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Thu, 5 Nov 2026 13:50:15 +0800
+Subject: [PATCH 289/319] docs: describe cache snapshots and shared UART DMA
+ mapping
+
+---
+ docs/drivers/qca-bluetooth.md    | 26 ++++++++++++++------------
+ docs/zh/drivers/qca-bluetooth.md | 16 +++++++++-------
+ 2 files changed, 23 insertions(+), 19 deletions(-)
+
+diff --git a/docs/drivers/qca-bluetooth.md b/docs/drivers/qca-bluetooth.md
+index 2f63930..31b18b1 100644
+--- a/docs/drivers/qca-bluetooth.md
++++ b/docs/drivers/qca-bluetooth.md
+@@ -27,8 +27,9 @@ The board stages hashed firmware under `firmware/qca` in the Data addon.
+ 
+ `sheng-bluetooth=1` starts the UART14 worker after addon installation. The board
+ binds GENI SE6 at 0x898000, IRQ 493 and QUP2 DMA SID 0x423. SM8550 operations
+-select the exact 51.2 MHz source for 3.2 Mbaud and map a 32 KiB DMA aperture
+-with native 4 KiB pages. Configuration locks coordinate clock votes and SMMU
++select the exact 51.2 MHz source for 3.2 Mbaud. The board maps its 32 KiB DMA
++buffers through the firmware-managed bypass bank shared with touch and audio,
++using 64-bit physical addresses. Configuration locks coordinate clock votes and SMMU
+ allocation with touch and audio. GPIO79 wakes the gated UART through the shared
+ TLMM IRQ. The UART requires protocol-2 microcode from the boot firmware.
+ 
+@@ -110,16 +111,17 @@ contains the Bluetooth exports, H4/baud properties, signed runtime and preserved
+ Data seed, with automatic reset disabled. Device scanning, pairing, audio,
+ power and coexistence measurements are pending.
+ 
+-The current device boot reaches the overlays, then launchd reports `No service cache`.
+-The loader trusts and sends both the Bluetooth cache and the Wi-Fi baseline;
+-launchd rejects both at its cache parser. All 715 system jobs remain present.
+-The opt-in `sheng-cache-log=1` diagnostic records the actual parser input length
+-and hash on a matched 24A446 failure stack.
+-
+-Bluetooth DMA allocation reports context-bank ENOSPC with 98 free stream slots.
+-The allocator accepts disabled banks by SCTLR.M and retains selection evidence
+-without extra MMIO scans. Register simulation and target compilation pass;
+-device startup, feature and performance measurements remain pending.
++The device reaches the overlays, then launchd reports `No service cache`.
++Its parser input is 55 bytes longer than the packed cache and has a different
++hash; all 715 system jobs remain present in the packed dictionary. Under
++`sheng-cache-log=1`, the matched 24A446 failure stack publishes a bounded
++snapshot. A cache-only diagnostic export contains that input, both filesystem
++cache paths and the loader log. GPU and latency capture stay disabled.
++
++The UART uses the board's shared firmware bypass route after private-context
++register readback fails. This removes 16 KiB of private tables and shared-bank
++fault polling. The shared-bank fixture and target compilation pass. Device
++UART startup, native features, power and coexistence measurements are pending.
+ 
+ Select the local component from the UniXNU checkout:
+ 
+diff --git a/docs/zh/drivers/qca-bluetooth.md b/docs/zh/drivers/qca-bluetooth.md
+index 685b3f5..af7dcfe 100644
+--- a/docs/zh/drivers/qca-bluetooth.md
++++ b/docs/zh/drivers/qca-bluetooth.md
+@@ -23,7 +23,8 @@ GENI 使用四块 2048 字节接收缓冲和一块 4096 字节发送缓冲。硬
+ 
+ `sheng-bluetooth=1` 在插件安装后启动 UART14 工作线程。板级代码绑定 0x898000 的
+ GENI SE6、中断 493 和 QUP2 DMA 流 0x423。SM8550 代码使用精确的 51.2 MHz 时钟
+-生成 3.2 Mbaud，并以原生 4 KiB 页映射 32 KiB DMA 区域。配置锁协调触摸、音频
++生成 3.2 Mbaud。32 KiB DMA 缓冲使用 64 位物理地址，通过与触摸、音频共用的
++固件管理直通上下文。配置锁协调触摸、音频
+ 与蓝牙的时钟票和 SMMU 分配。GPIO79 通过共享 TLMM 中断唤醒已关时钟的串口。
+ UART 需要启动固件提供协议号为 2 的微码。
+ 
+@@ -90,13 +91,14 @@ BlueTool 保留原有 Mach 服务，以 root 身份运行并启用事务。Wi-Fi
+ 临时启动镜像均构建成功。实际载荷包含蓝牙入口、H4/波特率属性、签名运行时和
+ 原有 Data 种子，并关闭自动重启。扫描、配对、音频、功耗和共存的上机验证待完成。
+ 
+-当前设备启动已完成覆盖挂载，随后 launchd 报 `No service cache`。加载器信任并
+-发送了蓝牙缓存及 Wi-Fi 基线缓存，两者均在原生解析阶段失败；715 个系统任务全部
+-保留。`sheng-cache-log=1` 在匹配的 24A446 失败栈上记录实际解析输入的长度与哈希。
++当前设备已完成覆盖挂载，随后 launchd 报 `No service cache`。实际解析输入比打包
++缓存多 55 字节，哈希也不同；打包字典中的 715 个系统任务全部保留。开启
++`sheng-cache-log=1` 后，匹配的 24A446 失败栈会保存有界快照，专用导出包含解析
++输入、两个文件系统路径下的缓存及加载器日志。GPU 和延迟采样保持关闭。
+ 
+-蓝牙 DMA 分配在上下文选择阶段报 ENOSPC，流匹配槽仍有 98 个空位。分配器按
+-SCTLR.M 判断上下文是否关闭，诊断复用原有读取结果。寄存器模拟和目标编译通过，
+-实际启动、功能及性能验证待完成。
++私有上下文的寄存器读回失败后，UART 改用板上的共享固件直通映射，减少 16 KiB
++私有页表和共享上下文故障轮询。共享映射模型和目标编译通过；设备 UART 启动、
++原生功能、功耗和共存验证待完成。
+ 
+ 在 UniXNU 仓库显式选择本地源码：
+ 
+-- 
+2.43.0
+

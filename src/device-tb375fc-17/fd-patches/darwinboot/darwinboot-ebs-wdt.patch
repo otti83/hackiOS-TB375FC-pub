@@ -1,0 +1,48 @@
+--- a/DarwinBootPkg/Driver/DarwinBoot.c	2026-11-30 10:51:09.809665950 +0900
++++ b/DarwinBootPkg/Driver/DarwinBoot.c	2026-11-30 10:51:09.889873967 +0900
+@@ -41,6 +41,29 @@
+ UINT64 EFIAPI DarwinCurrentEl (VOID);
+ VOID EFIAPI DarwinEnter (UINT64 Args, UINT64 Entry, UINT64 Memory, UINT64 Size, UINT64 VideoBase, UINT64 VideoBytes);
+ 
++//
++// HakiOS v10 (TB375FC): the MT6897 TOPRGU watchdog at 0x1C00A000 (the FD maps it as "WatchDog Timer", device memory).
++// The loader/fbdiag sequence that reset this board: LENGTH (+4) = 31 s (0xF808), RESTART (+8) = 0x1971, MODE (+0) =
++// key | 0x80 | EN (0x22000081, IRQ off: a direct reset), then dsb. Nothing in DarwinBoot kicks it afterwards: the
++// kernel's K1 re-arms it at its first instructions. A hang from here to K1 (the v5/v6/v8b failures) resets the board.
++//
++#define HAKIOS_TOPRGU  0x1C00A000UL
++
++STATIC
++VOID
++HakiosArmWatchdog (
++  IN CONST CHAR8  *Where
++  )
++{
++  volatile UINT32  *Wdt = (volatile UINT32 *)(UINTN)HAKIOS_TOPRGU;
++
++  Wdt[1] = 0xF808;
++  Wdt[2] = 0x1971;
++  Wdt[0] = 0x22000081;
++  __asm__ volatile ("dsb sy" ::: "memory");
++  DEBUG ((DEBUG_ERROR, "[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (%a)\n", Where));
++}
++
+ #define READ_SYSREG(Name)  ({ UINT64 Value_; __asm__ volatile ("mrs %0, " #Name : "=r" (Value_)); Value_; })
+ 
+ STATIC UINT32 U32 (CONST VOID *P) { return ReadUnaligned32 ((CONST UINT32 *)P); }
+@@ -601,6 +624,7 @@
+   UINT64                          Video[6];
+ 
+   (VOID)This;
++  HakiosArmWatchdog ("boot request: a hang or a refusal from here resets to Android");
+   if ((Request == NULL) || (Request->Volume == NULL) || (Request->KernelPath == NULL)) { return EFI_INVALID_PARAMETER; }
+   if ((Request->KextCount != 0) || (Request->DeviceTree != NULL) || (Request->DeviceTreeSize != 0) ||
+       (DarwinCurrentEl () != 4)) {
+@@ -809,6 +833,7 @@
+           READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
+   DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
+   DEBUG ((DEBUG_ERROR, "\nExiting boot services. A green bar across the top\nmarks the loader handoff before the kernel branch.\n"));
++  HakiosArmWatchdog ("before ExitBootServices; K1 re-arms it");
+   for (Attempt = 0; Attempt < 3; Attempt++) {
+     MapSize = Capacity;
+     Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);

@@ -1,0 +1,29 @@
+From a4419c8af72999d97df6b18505326b60b06aeb00 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 2 Nov 2026 00:05:35 +0800
+Subject: [PATCH 184/319] fix(tree): script copies refresh by content
+
+Size and mtime miss a change that keeps the size and looks older than the
+stale tree copy; the copy now compares the bytes.
+---
+ scripts/unixnu/tree.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/unixnu/tree.py b/scripts/unixnu/tree.py
+index 6241409..8b7d016 100644
+--- a/scripts/unixnu/tree.py
++++ b/scripts/unixnu/tree.py
+@@ -35,7 +35,9 @@ def _copy_scripts(source, destination):
+         target = destination / relative
+         if target.is_symlink():
+             target.unlink()
+-        if target.exists() and target.stat().st_size == path.stat().st_size and target.stat().st_mtime >= path.stat().st_mtime:
++        # Content, not size and mtime: a pure move of code keeps the size, and a checkout can make
++        # the source look older than a stale tree copy.
++        if target.exists() and target.read_bytes() == path.read_bytes():
+             continue
+         target.parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy2(path, target)
+-- 
+2.43.0
+

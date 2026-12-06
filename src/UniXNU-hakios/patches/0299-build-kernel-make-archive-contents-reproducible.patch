@@ -1,0 +1,27 @@
+From d03390fee2246828b86086d221f2056e02dd068d Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 23:28:00 +0800
+Subject: [PATCH 299/319] build(kernel): make archive contents reproducible
+
+Set ZERO_AR_DATE. ar stamped member times into four archives, which changed the
+release reference key on every build and rebuilt it.
+---
+ scripts/unixnu/kernel.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/scripts/unixnu/kernel.py b/scripts/unixnu/kernel.py
+index ac2723c..08f85a8 100644
+--- a/scripts/unixnu/kernel.py
++++ b/scripts/unixnu/kernel.py
+@@ -173,6 +173,8 @@ def build(ctx, modules):
+     if not script.is_file():
+         raise Error(f'{script} missing')
+     env = dict(os.environ)
++    # ar records each member's mtime; without this the archives change on every build and the release reference never hits its cache.
++    env['ZERO_AR_DATE'] = '1'
+     if platform.system() == 'Linux':
+         for name in ('git', 'make', 'cmake', 'ninja', 'unifdef'):
+             tool(name, 'run sudo scripts/linux/setup-toolchain.py')
+-- 
+2.43.0
+

@@ -1,0 +1,19 @@
+26:		timebase-frequency = <62500000>;
+107:		clock-frequency = <62500000>;
+117:		reg = <0x0 0x08000000 0x0 0x10000>,
+118:		      <0x0 0x080a0000 0x0 0xf60000>;
+QEMU ADT 14080 bytes
+ Volume in drive : is TB375FC    
+ Volume Serial Number is 5348-4E47
+Directory for ::/EFI/UniXNU/Payloads
+
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+KERNEL~1 ADT     14080 2026-11-30  16:30  kernel.macho.adt
+SCRATC~1 IMG     49152 1980-01-01   0:00  scratch-data.img
+KERNEL~1 MAC  51081216 1980-01-01   0:00  kernel.macho
+KERNEL~1 TRU        56 1980-01-01   0:00  kernel.macho.trustcache
+        6 files          51 144 504 bytes
+                         14 910 976 bytes free
+
+1983ded979c3e5a3e13107f19c49c6fce8bf6ef9bdbf6177d42da6e21092ba6c  /root/stage2/v14-qemu-base.img

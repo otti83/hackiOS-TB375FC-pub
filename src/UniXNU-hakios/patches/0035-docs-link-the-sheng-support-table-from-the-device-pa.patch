@@ -1,0 +1,74 @@
+From ceb94b324fffaf5f333de258ff785c6814f75651 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:59:56 +0800
+Subject: [PATCH 035/319] docs: link the sheng support table from the device
+ page
+
+---
+ docs/devices/sheng.md    | 19 +------------------
+ docs/zh/devices/sheng.md | 19 +------------------
+ 2 files changed, 2 insertions(+), 36 deletions(-)
+
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index b4bfe3c..e8888fc 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -257,24 +257,7 @@ The board file points at an iPadOS restore image. To boot macOS on the same boar
+ 
+ ## Device support
+ 
+-The boot chain reaches XNU. This table records user-facing device support from the operating system.
+-
+-| Feature | State | Notes |
+-| --- | --- | --- |
+-| Touch | ✅ | Novatek NT36532E |
+-| Display | ✅ | |
+-| Wi-Fi | ❌ | |
+-| Bluetooth | ❌ | |
+-| Camera | ❌ | |
+-| GPU | ❌ | |
+-| USB | ❌ | |
+-| Audio | ❌ | |
+-| Sensors | ❌ | |
+-| Battery driver | ❌ | |
+-| MiPPS | ❌ | |
+-| Suspend and resume | ❌ | |
+-
+-✅ available, ❌ not available.
++The current support table is in the [UniXNU-sheng README](https://github.com/UniXNU/UniXNU-sheng#device-support).
+ 
+ ## Observed state
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index d851690..4e7e7b7 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -257,24 +257,7 @@ fastboot boot out/sheng/boot/boot.img
+ 
+ ## 设备支持
+ 
+-启动链可以到达 XNU。下表记录操作系统中用户可见的设备支持。
+-
+-| 功能 | 状态 | 说明 |
+-| --- | --- | --- |
+-| 触控 | ✅ | Novatek NT36532E |
+-| 显示 | ✅ | |
+-| Wi-Fi | ❌ | |
+-| 蓝牙 | ❌ | |
+-| 相机 | ❌ | |
+-| GPU | ❌ | |
+-| USB | ❌ | |
+-| 音频 | ❌ | |
+-| 传感器 | ❌ | |
+-| 电池驱动 | ❌ | |
+-| MiPPS | ❌ | |
+-| 休眠与唤醒 | ❌ | |
+-
+-✅ 可用，❌ 不可用。
++当前支持列表见 [UniXNU-sheng README](https://github.com/UniXNU/UniXNU-sheng#device-support)。
+ 
+ ## 观察状态
+ 
+-- 
+2.43.0
+

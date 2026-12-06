@@ -1,0 +1,22 @@
+From e398fec860dca979d83f16dae350a4b1e4689c89 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 19:15:56 +0800
+Subject: [PATCH 073/319] chore(drivers): update the NativeHidInput pointer
+ (#9)
+
+Take the touch sink change: the touch thread notifies NativeHidInput
+after each published frame, so the 8 ms seqlock timer is gone.
+---
+ drivers/NativeHidInput | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeHidInput b/drivers/NativeHidInput
+index d16d219..588c96f 160000
+--- a/drivers/NativeHidInput
++++ b/drivers/NativeHidInput
+@@ -1 +1 @@
+-Subproject commit d16d21922fd422740e25ee5c481ffc51de9cfd41
++Subproject commit 588c96fe3b1bf079d4d9a9f1847456d2c9e76793
+-- 
+2.43.0
+

@@ -1,0 +1,172 @@
+2026-11-28T12:23:30Z
++ ./unixnu fetch -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== submodules /root/stage2/UniXNU
+== fetch https://github.com/apple-oss-distributions/xnu.git d8b80295118e
++ git -C /root/stage2/UniXNU/out/feeds/xnu-b7545ced fetch -q --depth 1 origin d8b80295118ef25ac3a784134bcf95cd8e88109f
+== fetch https://github.com/apple-oss-distributions/libplatform.git a00a4cc36da2
++ git -C /root/stage2/UniXNU/out/feeds/libplatform-0f31118b fetch -q --depth 1 origin a00a4cc36da2110578bcf3b8eeeeb93dcc7f4e11
+== fetch https://github.com/apple-oss-distributions/libdispatch.git 30fe6a7d9453
++ git -C /root/stage2/UniXNU/out/feeds/libdispatch-d8f167ce fetch -q --depth 1 origin 30fe6a7d945340ce69cef121132f049e810089a5
+== fetch https://github.com/apple-oss-distributions/AvailabilityVersions.git 933f9360f1b7
++ git -C /root/stage2/UniXNU/out/feeds/AvailabilityVersions-6928d18a fetch -q --depth 1 origin 933f9360f1b70dfbda5548386a3d65e0358b4f7d
+== fetch https://github.com/microsoft/mu_basecore.git cfb93724a06f
++ git -C /root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c fetch -q --depth 1 origin cfb93724a06ff86ff5ba971413368a7809ee42a5
++ git -C /root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c submodule update --init --depth 1 -- MdePkg/Library/BaseFdtLib/libfdt MdePkg/Library/MipiSysTLib/mipisyst BaseTools/Source/C/BrotliCompress/brotli MdeModulePkg/Library/BrotliCustomDecompressLib/brotli SecurityPkg/DeviceSecurity/SpdmLib/libspdm
+Submodule 'BaseTools/Source/C/BrotliCompress/brotli' (https://github.com/google/brotli) registered for path 'BaseTools/Source/C/BrotliCompress/brotli'
+Submodule 'MdeModulePkg/Library/BrotliCustomDecompressLib/brotli' (https://github.com/google/brotli) registered for path 'MdeModulePkg/Library/BrotliCustomDecompressLib/brotli'
+Submodule 'MdePkg/Library/BaseFdtLib/libfdt' (https://github.com/devicetree-org/pylibfdt.git) registered for path 'MdePkg/Library/BaseFdtLib/libfdt'
+Submodule 'MdePkg/Library/MipiSysTLib/mipisyst' (https://github.com/MIPI-Alliance/public-mipi-sys-t.git) registered for path 'MdePkg/Library/MipiSysTLib/mipisyst'
+Submodule 'SecurityPkg/DeviceSecurity/SpdmLib/libspdm' (https://github.com/DMTF/libspdm.git) registered for path 'SecurityPkg/DeviceSecurity/SpdmLib/libspdm'
+Cloning into '/root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c/BaseTools/Source/C/BrotliCompress/brotli'...
+Cloning into '/root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c/MdeModulePkg/Library/BrotliCustomDecompressLib/brotli'...
+Cloning into '/root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/BaseFdtLib/libfdt'...
+Cloning into '/root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/MipiSysTLib/mipisyst'...
+Cloning into '/root/stage2/UniXNU/out/feeds/mu_basecore-8f10084c/SecurityPkg/DeviceSecurity/SpdmLib/libspdm'...
+From https://github.com/google/brotli
+ * branch            e230f474b87134e8c6c85b630084c612057f253e -> FETCH_HEAD
+Submodule path 'BaseTools/Source/C/BrotliCompress/brotli': checked out 'e230f474b87134e8c6c85b630084c612057f253e'
+From https://github.com/google/brotli
+ * branch            e230f474b87134e8c6c85b630084c612057f253e -> FETCH_HEAD
+Submodule path 'MdeModulePkg/Library/BrotliCustomDecompressLib/brotli': checked out 'e230f474b87134e8c6c85b630084c612057f253e'
+From https://github.com/devicetree-org/pylibfdt
+ * branch            cfff805481bdea27f900c32698171286542b8d3c -> FETCH_HEAD
+Submodule path 'MdePkg/Library/BaseFdtLib/libfdt': checked out 'cfff805481bdea27f900c32698171286542b8d3c'
+From https://github.com/MIPI-Alliance/public-mipi-sys-t
+ * branch            370b5944c046bab043dd8b133727b2135af7747a -> FETCH_HEAD
+Submodule path 'MdePkg/Library/MipiSysTLib/mipisyst': checked out '370b5944c046bab043dd8b133727b2135af7747a'
+From https://github.com/DMTF/libspdm
+ * branch            f55cf6d48ec69b4ac60a63903e9c6a2cb0fd155d -> FETCH_HEAD
+Submodule path 'SecurityPkg/DeviceSecurity/SpdmLib/libspdm': checked out 'f55cf6d48ec69b4ac60a63903e9c6a2cb0fd155d'
+== fetch https://github.com/apple-oss-distributions/libpthread.git c0e60fb5ecfc
++ git -C /root/stage2/UniXNU/out/feeds/libpthread-9e5201bd fetch -q --depth 1 origin c0e60fb5ecfc54cf379c261d3f9572cc22ded891
+== fetch https://github.com/ONLYA/corecrypto-2023.git 11fba65b12d8
++ git -C /root/stage2/UniXNU/out/feeds/corecrypto-2023-c0651bae fetch -q --depth 1 origin 11fba65b12d8830630e248dfa8344caf8b065f26
+== fetch https://github.com/apple-oss-distributions/IOStorageFamily.git e45fbe30a787
++ git -C /root/stage2/UniXNU/out/feeds/IOStorageFamily-67f9003c fetch -q --depth 1 origin e45fbe30a7879e0b16e26dddb78538f1b00e0bff
+== wrote /root/stage2/device-tb375fc-17/unixnu.lock
+
+real	1m45.726s
+user	0m20.483s
+sys	0m10.153s
+fetch rc=0
++ git submodule status
+ 6fa7bae2a5b3b523e790eb3e0348af4d98969e4d drivers/Adreno740 (6fa7bae)
+ 6d7f73437087c57ee54a41adceb1735daaea405e drivers/AdrenoMetal (6d7f734)
+ 58e5461ed3b751e4c91426b72d8686419abe9550 drivers/AppleKeyStoreState (58e5461)
+ 696e09214b37640b9245b917de5d6d237222207b drivers/ArmCpu (696e092)
+ 417ff95d6a6e8607ddea9309ec45c3bfd4a67c60 drivers/ArmDTPlatform (417ff95)
+ d1423a8bceac4be0478a93d9173587111c040084 drivers/ArmVirtPlatform (heads/main)
+ 3c75734014cdab0acd9541e88057b7606ee7ae08 drivers/DarwinBoot (3c75734)
+ e47c1b8de169cd2bd0b885c7d85e433010e3cdf2 drivers/GopFramebuffer (e47c1b8)
+ dd0199cf3300764ed52b23f4a47761f91fab21a2 drivers/QcomBaseband (heads/main)
+ eac47baefe6a5d2368a70351e6ad1b6361bedbe2 drivers/QcomGeniSpi (heads/main)
+ 4be2d7eb05ef5a98126c91e0302c149140c0e3e1 drivers/RamBlock (4be2d7e)
+ 4a45326da5c2cd6fe6813d79ee43db20805628af drivers/SoftwareAES (4a45326)
+ 4e1013eb8c45077b57f8d38d61b389fe899ea1c3 drivers/VirtioMmioBlock (heads/main)
+ 70253216890b2afcaa6333948726f896f84fc757 drivers/VirtioMmioConsole (heads/main)
+ 20ad3d7aca14bd46aecab6335c780f5413fa054b kits/AdrenoFirmware (heads/main)
+ 282606b528b2595bc4274ea7490b62b323f35a5f kits/AdrenoPM4 (heads/main)
+ b356371a74cd158c2902f4886f373ebb0f833a36 kits/AirNir (heads/main)
+ 83969cd874503e65997ff7639f7dcf3d0a92cd17 kits/ArmSmmu4K (heads/main)
+ 974f043d0c71ba2e60331483a41c6c6d35274ee3 kits/VerifiedRoot (heads/main)
+ c645d76bb0ab8c506a76840ddf93a2276d419a0e kits/XnuPrelink (c645d76)
++ ./unixnu status -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+device   /root/stage2/device-tb375fc-17 (tb375fc)
+output   /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc
+config   /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/.config
+profile  arch                     /root/stage2/UniXNU/profiles/arch/arm64
+profile  soc                      /root/stage2/device-tb375fc-17/soc/mt6897
+profile  os                       /root/stage2/UniXNU/profiles/os/ipados-17.7.11-21H461
+profile  device                   /root/stage2/device-tb375fc-17
+component ArmCpu                  arm64
+component ArmDTPlatform           arm64
+component DarwinBoot              firmware
+component SoftwareAES             os
+component XnuPrelink              tool
+patch    01 /root/stage2/UniXNU/patches/xnu/apple-only-cpu-tunables.patch
+patch    02 /root/stage2/UniXNU/patches/xnu/architectural-timer-entry.patch
+patch    03 /root/stage2/UniXNU/patches/xnu/armvirt-platform-personality.patch
+patch    04 /root/stage2/UniXNU/patches/xnu/cxx-flag-dependencies.patch
+patch    05 /root/stage2/UniXNU/patches/xnu/disabled-deferred-reclaim.patch
+patch    06 /root/stage2/UniXNU/patches/xnu/external-archive-dependencies.patch
+patch    07 /root/stage2/UniXNU/patches/xnu/kernel-sdk-root.patch
+patch    08 /root/stage2/UniXNU/patches/xnu/local-availability.patch
+patch    09 /root/stage2/UniXNU/patches/xnu/mockfs-intermediate-lookup.patch
+patch    10 /root/stage2/UniXNU/patches/xnu/mockfs-memory-device-width.patch
+patch    11 /root/stage2/UniXNU/patches/xnu/mockfs-statfs.patch
+patch    12 /root/stage2/UniXNU/patches/xnu/mockfs-test-file.patch
+patch    13 /root/stage2/UniXNU/patches/xnu/mockfs-typed-allocation.patch
+patch    14 /root/stage2/UniXNU/patches/xnu/native-4k-bootstrap-capacity.patch
+patch    15 /root/stage2/UniXNU/patches/xnu/native-4k-signature-hash-cache.patch
+patch    16 /root/stage2/UniXNU/patches/xnu/native-4k-user-abi.patch
+patch    17 /root/stage2/UniXNU/patches/xnu/native-aes-personality.patch
+patch    18 /root/stage2/UniXNU/patches/xnu/native-arm-pan.patch
+patch    19 /root/stage2/UniXNU/patches/xnu/native-dt-panic-region.patch
+patch    20 /root/stage2/UniXNU/patches/xnu/native-lookup-trace.patch
+patch    21 /root/stage2/UniXNU/patches/xnu/native-priv-work-interval.patch
+patch    22 /root/stage2/UniXNU/patches/xnu/native-quiet-managed-page-report.patch
+patch    23 /root/stage2/UniXNU/patches/xnu/native-text-fixup.patch
+patch    24 /root/stage2/UniXNU/patches/xnu/native-trust-cache-runtime.patch
+patch    25 /root/stage2/UniXNU/patches/xnu/native-union-getattrlistbulk.patch
+patch    26 /root/stage2/UniXNU/patches/xnu/native-union-lower-directory.patch
+patch    27 /root/stage2/UniXNU/patches/xnu/native-work-interval-soft-fail.patch
+patch    28 /root/stage2/UniXNU/patches/xnu/native-work-interval-trace.patch
+patch    29 /root/stage2/UniXNU/patches/xnu/native-work-interval-instance.patch
+patch    30 /root/stage2/UniXNU/patches/xnu/non-apple-cache-monitor.patch
+patch    31 /root/stage2/UniXNU/patches/xnu/non-apple-iommu-bootstrap.patch
+patch    32 /root/stage2/UniXNU/patches/xnu/non-apple-pmap-field.patch
+patch    33 /root/stage2/UniXNU/patches/xnu/null-root-media.patch
+patch    34 /root/stage2/UniXNU/patches/xnu/offline-component-load-probes.patch
+patch    35 /root/stage2/UniXNU/patches/xnu/offline-legacy-start.patch
+patch    36 /root/stage2/UniXNU/patches/xnu/offline-native-gpu-broker.patch
+patch    37 /root/stage2/UniXNU/patches/xnu/offline-owner-boot-manifest.patch
+patch    38 /root/stage2/UniXNU/patches/xnu/offline-owner-cache-carrier.patch
+patch    39 /root/stage2/UniXNU/patches/xnu/offline-owner-root-binding-audit.patch
+patch    40 /root/stage2/UniXNU/patches/xnu/offline-owner-root-crypto-probe.patch
+patch    41 /root/stage2/UniXNU/patches/xnu/offline-owner-systemos-mount.patch
+patch    42 /root/stage2/UniXNU/patches/xnu/offline-owner-z-air-init.patch
+patch    43 /root/stage2/UniXNU/patches/xnu/offline-pgz-alignment-probe.patch
+patch    44 /root/stage2/UniXNU/patches/xnu/pgz-aligned-validation.patch
+patch    45 /root/stage2/UniXNU/patches/xnu/public-entitlements-header.patch
+patch    46 /root/stage2/UniXNU/patches/xnu/published-freezer-condition.patch
+patch    47 /root/stage2/UniXNU/patches/xnu/source-corecrypto14-bootstrap.patch
+patch    48 /root/stage2/UniXNU/patches/xnu/source-machine-layer.patch
+patch    49 /root/stage2/UniXNU/patches/xnu/source-pthread-bootstrap.patch
+patch    50 /root/stage2/UniXNU/patches/xnu/zzw-native-adreno-sandbox-grant.patch
+patch    51 /root/stage2/UniXNU/patches/xnu/zzwb-native-sandbox-grant-set-properties.patch
+patch    52 /root/stage2/UniXNU/patches/xnu/zzx-pmap-sync-64bit-pa.patch
+patch    53 /root/stage2/UniXNU/patches/xnu/zzy-native-gpu-addon-mount.patch
+patch    54 /root/stage2/UniXNU/patches/xnu/zzy-staged-system-apps.patch
+patch    55 /root/stage2/UniXNU/patches/xnu/zzyb-native-cryptex-os-view.patch
+patch    56 /root/stage2/UniXNU/patches/xnu/zzyc-owner-skip-launch-constraints.patch
+patch    57 /root/stage2/UniXNU/patches/xnu/zzz-boot-progress.patch
+patch    58 /root/stage2/UniXNU/kits/XnuPrelink/patches/xnu-10063.141.1-security-init.patch
+patch    59 /root/stage2/UniXNU/kits/XnuPrelink/patches/xnu-10063.141.1-sparse-index.patch
+driver   ArmCpu                   base
+driver   ArmDTPlatform            base
+driver   DarwinBoot               base
+driver   SoftwareAES              base
+kit      XnuPrelink               base
+package  device                   device
+package  main                     base
+patch    libpthread               base
+patch    mesa                     base
+patch    xnu                      device
+patch    xnu-12377                base
+refer    AvailabilityVersions     git pinned 933f9360f1b7
+refer    IOStorageFamily          git pinned e45fbe30a787
+refer    corecrypto-2023          git pinned 11fba65b12d8
+refer    edk2                     git pinned cfb93724a06f
+refer    libdispatch              git pinned 30fe6a7d9453
+refer    libplatform              git pinned a00a4cc36da2
+refer    libpthread               git pinned c0e60fb5ecfc
+refer    xnu                      git pinned d8b80295118e
+soc      mt6897                   local (feeds) (not a git work tree)
+
+not reproducible: 1 local source(s) are not pinned by unixnu.lock
++ ./unixnu status --json -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+status rc=0
+2026-11-28T12:25:21Z

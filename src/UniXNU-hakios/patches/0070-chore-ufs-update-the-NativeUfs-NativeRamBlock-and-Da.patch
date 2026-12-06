@@ -1,0 +1,39 @@
+From 2e61915392bbb7cb1550af70066e2e6c98153c7a Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 03:33:10 +0800
+Subject: [PATCH 070/319] chore(ufs): update the NativeUfs, NativeRamBlock and
+ DarwinBoot pointers
+
+The persistent Data store writes through with forced unit access, serves
+the disk from the store window, takes a seed of up to 1 TiB and keeps an
+end-of-disk reserve.
+---
+ drivers/DarwinBoot     | 2 +-
+ drivers/NativeRamBlock | 2 +-
+ drivers/NativeUfs      | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/DarwinBoot b/drivers/DarwinBoot
+index 12bc9e2..85332b3 160000
+--- a/drivers/DarwinBoot
++++ b/drivers/DarwinBoot
+@@ -1 +1 @@
+-Subproject commit 12bc9e23fb5f9a7d2715a9e30c021a883db0a310
++Subproject commit 85332b317ee80898fc78939ea64e6ca52d3837a3
+diff --git a/drivers/NativeRamBlock b/drivers/NativeRamBlock
+index ae25c0a..7194961 160000
+--- a/drivers/NativeRamBlock
++++ b/drivers/NativeRamBlock
+@@ -1 +1 @@
+-Subproject commit ae25c0ab180ebfdb6b730eabc55b089f83b8c7ab
++Subproject commit 7194961a668e59018323b626be4fd7ce0a91e78f
+diff --git a/drivers/NativeUfs b/drivers/NativeUfs
+index 04b748e..af785c1 160000
+--- a/drivers/NativeUfs
++++ b/drivers/NativeUfs
+@@ -1 +1 @@
+-Subproject commit 04b748e613d6d34f6e7868d714db36184722924d
++Subproject commit af785c1777161a62931425c2faaa536ce0bebd5b
+-- 
+2.43.0
+

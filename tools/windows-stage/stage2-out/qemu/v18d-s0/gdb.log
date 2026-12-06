@@ -1,0 +1,10 @@
+The target architecture is set to "aarch64".
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x0000000000000000 in ?? ()
+Restoring binary file /root/stage2b/work-qemu-v10db/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd into memory (0x40000000 to 0x40800000)
+Restoring binary file /root/stage2/qemu-xnu-v18d-s0/patched.dtb into memory (0x47c80000 to 0x47c8078a)
+Restoring binary file /root/stage2/v18d-qemu-s0.img into memory (0x66f00000 to 0x6af00000)
+Restoring binary file /root/stage2/qemu-xnu-v18d-s0/zone.bin into memory (0x480f0000 to 0x48170000)
+Restoring binary file /root/stage2/el2shim.bin into memory (0x4a000000 to 0x4a001008)
+[Inferior 1 (process 1) detached]

@@ -1,0 +1,15 @@
+build rc=0
+Generating FVMAIN FV
+##################
+GUID cross reference file can be found at /root/stage1c/work/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/Guid.xref
+
+FV Space Information
+FVMAIN [99%Full] 2981888 (0x2d8000) total, 2981800 (0x2d7fa8) used, 88 (0x58) free
+FVMAIN_COMPACT [7%Full] 8388608 (0x800000) total, 635272 (0x9b188) used, 7753336 (0x764e78) free
+
+- Done -
+Build end time: 20:12:21, Nov.28 2026
+Build total time: 00:01:21
+
+-rw-r--r-- 1 root root 8388608 Nov 28 20:12 /root/stage1c/work/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
+8ef4050f903a6d9173f8e46c371d8bd4c8f1de692c24f3d3f31d4dfb781943c6  /root/stage1c/work/Mu-Silicium/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd

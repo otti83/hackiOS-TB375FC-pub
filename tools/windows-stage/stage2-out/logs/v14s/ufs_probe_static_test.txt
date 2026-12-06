@@ -1,0 +1,11 @@
+PASS BLOCK: probe block found
+PASS NOWRITE: none
+PASS NOFLAGW: ['dlen ? 0x40 : 0x00']
+PASS DDREAD: ['(1u << 28) | ((dlen ? 2u : 0u) << 25)']
+PASS NOCE: ['(1u << 28) | ((dlen ? 2u : 0u) << 25)']
+PASS NORESET: register writes: ['HKU_BA', 'HKU_BAU', 'HKU_CLR', 'HKU_CNR', 'HKU_DBR', 'HKU_IS', 'HKU_RSR']
+PASS GATE: hku_arg != 1 -> return
+PASS LUN: ['2u']
+PASS VER
+PASS SYM: hku_probe, hku_cmd in the kernel
+ALL PASSED

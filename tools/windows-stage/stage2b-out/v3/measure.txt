@@ -1,0 +1,28 @@
+== tools: xz (XZ Utils) 5.4.5; /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/v3/measure.sh: line 10: lz4: command not found; /mnt/c/Users/<user>/Desktop/HakiOS/stage2b-out/v3/measure.sh: line 10: zstd: command not found; /opt/unixnu-linux/bin/lzfse
+payload.img raw 67108864  gzip-9 9706565  lzma-alone-9e 6465219  xz-9e 6466372  lz4-12 0  zstd-19-long 0
+SILICIUM_UEFI-2b-alpha.fd raw 8388608  gzip-9 597086  lzma-alone-9e 594104  xz-9e 587632  lz4-12 0  zstd-19-long 0
+kernel.macho raw 51007488  gzip-9 9408657  lzma-alone-9e 6404147  xz-9e 6405240  lz4-12 0  zstd-19-long 0
+FD: 8388608 bytes, its tail is byte 0xff from 0x999f2 (629234 bytes used, 7759374 of fill)
+FD: FV length field 0x800000; erase polarity attr 0xcfeff
+FAT: 67108864 bytes, 6636 non-zero 4 KiB blocks = 27181056 bytes, last non-zero block at 0x3fff000
+kernel.macho lzfse 9321173
+ Volume in drive : is TB375FC    
+ Volume Serial Number is 5348-4E47
+Directory for ::/
+EFI          <DIR>     1980-01-01   0:00 
+        1 file                    0 bytes
+Directory for ::/EFI
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+UNIXNU       <DIR>     1980-01-01   0:00  UniXNU
+        3 files                   0 bytes
+Directory for ::/EFI/UniXNU
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+UNIXNU~1 TOM       435 1980-01-01   0:00  unixnu.toml
+PAYLOADS     <DIR>     1980-01-01   0:00  Payloads
+        4 files                 435 bytes
+Directory for ::/EFI/UniXNU/Payloads
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+KERNEL~1 ADT     14080 1980-01-01   0:00  kernel.macho.adt

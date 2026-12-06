@@ -1,0 +1,32 @@
+33:			enable-method = "psci";
+40:			reg = <0x1>;
+41:			enable-method = "psci";
+48:			reg = <0x2>;
+49:			enable-method = "psci";
+56:			reg = <0x3>;
+57:			enable-method = "psci";
+65:			enable-method = "psci";
+73:			enable-method = "psci";
+81:			enable-method = "psci";
+90:			enable-method = "psci";
+97:		method = "hvc";
+26:		timebase-frequency = <62500000>;
+107:		clock-frequency = <62500000>;
+117:		reg = <0x0 0x08000000 0x0 0x10000>,
+118:		      <0x0 0x080a0000 0x0 0xf60000>;
+QEMU ADT 14540 bytes
+ Volume in drive : is TB375FC    
+ Volume Serial Number is 5348-4E47
+Directory for ::/EFI/UniXNU/Payloads
+
+.            <DIR>     1980-01-01   0:00 
+..           <DIR>     1980-01-01   0:00 
+KERNEL~1 TRU     61480 1980-01-01   0:00  kernel.macho.trustcache
+KERNEL~1 GPU   9898904 1980-01-01   0:00  kernel.macho.gpuaddon
+SCRATC~1 IMG   1048704 1980-01-01   0:00  scratch-data.img
+KERNEL~1 MAC  52285440 1980-01-01   0:00  kernel.macho
+KERNEL~1 ADT     14540 2026-12-02   2:34  kernel.macho.adt
+        7 files          63 309 068 bytes
+                          2 745 856 bytes free
+
+211b9bfc0a005ccada6d20b858c9968cdb65f46fc9fb48eea8f065132dcaf027  /root/stage2/v35-qemu-smp-base.img

@@ -1,0 +1,45 @@
+From d336e74ab5ec0d2cadd6a6f7fa5571a8d93973b0 Mon Sep 17 00:00:00 2001
+From: HakiOS <hakios@localhost>
+Date: Mon, 30 Nov 2026 22:23:12 +0900
+Subject: [PATCH 319/319] HakiOS local: XNU_HAKIOS_OWNER_UFS_UNVERIFIED gate
+ for owner root from UUID-only NATIVE_UFS windows (R3 development stage)
+
+Accepts OWNER_ROOT_AUDIT/TRUST without the VerifiedRoot probe or SOURCE_STORAGE only when the board asks for it explicitly and
+CONFIG_XNU_NATIVE_UFS=y. Prints a notice. Local branch, never pushed.
+
+---
+ scripts/build-xnu-4k-baseline.sh | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
+index 8f9d3cf..46804e2 100755
+--- a/scripts/build-xnu-4k-baseline.sh
++++ b/scripts/build-xnu-4k-baseline.sh
+@@ -286,7 +286,14 @@ if [ "$OWNER_ROOT_AUDIT" != 0 ] && [ "$OWNER_ROOT_AUDIT" != 1 ]; then
+   exit 1
+ fi
+ # Source storage verifies its root windows with the source corecrypto adapter instead of the probe.
+-if [ "$OWNER_ROOT_AUDIT" = 1 ] && [ "$OWNER_ROOT_PROBE" != 1 ] && [ "${XNU_SOURCE_STORAGE:-0}" != 1 ]; then
++# HakiOS (TB375FC, local): XNU_HAKIOS_OWNER_UFS_UNVERIFIED=1 with NATIVE_UFS is the R3 development stage on purpose: the board's
++# UFS windows authenticate by volume UUID only (no VerifiedRoot probe, no per-block hashes). It is accepted only when asked for.
++HAKIOS_UFS_UNVERIFIED=0
++if [ "${XNU_HAKIOS_OWNER_UFS_UNVERIFIED:-0}" = 1 ] && [ "${XNU_NATIVE_UFS:-0}" = 1 ]; then
++  HAKIOS_UFS_UNVERIFIED=1
++  echo 'HakiOS: owner root accepted from UUID-only UFS windows (XNU_HAKIOS_OWNER_UFS_UNVERIFIED=1, development stage)' >&2
++fi
++if [ "$OWNER_ROOT_AUDIT" = 1 ] && [ "$OWNER_ROOT_PROBE" != 1 ] && [ "${XNU_SOURCE_STORAGE:-0}" != 1 ] && [ "$HAKIOS_UFS_UNVERIFIED" != 1 ]; then
+   echo 'The root-binding audit requires real owner-verified block crypto' >&2
+   exit 1
+ fi
+@@ -296,7 +303,7 @@ if [ "$OWNER_ROOT_TRUST" != 0 ] && [ "$OWNER_ROOT_TRUST" != 1 ]; then
+   exit 1
+ fi
+ if [ "$OWNER_ROOT_TRUST" = 1 ] && { [ "$OWNER_ROOT_AUDIT" != 1 ] || \
+-   { [ "${XNU_NATIVE_VIRTIO_BLOCK:-0}" != 1 ] && [ "${XNU_SOURCE_STORAGE:-0}" != 1 ]; }; }; then
++   { [ "${XNU_NATIVE_VIRTIO_BLOCK:-0}" != 1 ] && [ "${XNU_SOURCE_STORAGE:-0}" != 1 ] && [ "$HAKIOS_UFS_UNVERIFIED" != 1 ]; }; }; then
+   echo 'Owner root acceptance requires actual mounted-media binding and verified block storage' >&2
+   exit 1
+ fi
+-- 
+2.43.0
+

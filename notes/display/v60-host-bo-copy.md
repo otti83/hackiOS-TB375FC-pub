@@ -1,0 +1,6 @@
+# v60: host BOs copied instead of pinned (fix B), K-freeze object decode
+- Boot-arg `mhcopy` (default 1): 0 = pin (v59), 1 = copy every host range and refresh from the owner's memory at each of its submits (copyin, 4 MiB/submit round robin; file-backed / submap ranges never), 2 = copy only file-backed or sole-reference ranges (kernel hakios_vm_range_info classes 2/3), shared objects stay pinned.
+- Why copy-all is only a test: the bridge imports IOSurfaces and CoreAnimation shared memory the same way (no-copy buffers), so a copy goes stale if the owner rewrites it faster than the refresh budget, and GPU writes into a copy (render targets over host memory, e.g. SpringBoard's) are not copied back. If v60 stops the freeze, narrow with mhcopy=2 or move to a deferred unpin.
+- Logs: `mali: host bos: mhcopy=N`, the first 40 `mali: host bo ... COPIED/pinned: ptr size pid object refs class flags`, K-z5 second line with live/copied/pinned bytes and refresh counters, `K-freeze: tid N waits on vm_object ...` (ref, paging, activity, pager name, size) plus `K-freeze: Mali host buffers over that object`.
+- K-z5 process list now shows `conn n NO CALLS` for processes that only connected (WidgetRenderer).
+- v60p = v60 with mhcopy=0.

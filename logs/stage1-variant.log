@@ -1,0 +1,7 @@
+﻿17:05:13 waiting for fastboot (15 min)
+17:11:19 connected: current-slot: a
+17:14:44   Sending 'boot_a' (65536 KB)                        OKAY [204.261s]
+17:14:45   Writing 'boot_a'                                   OKAY [  0.492s]
+17:14:45   Finished. Total time: 205.468s
+17:14:45   Rebooting                                          OKAY [  0.114s]
+17:14:46   Finished. Total time: 0.515s

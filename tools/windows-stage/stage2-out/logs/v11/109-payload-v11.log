@@ -1,0 +1,56 @@
+0cfa345fc1733edcb4543f0778ee3540b09345ba6408ce90616866d7a719e0f7  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/kernel-v11/kernel.macho
++ ./unixnu build payload -D /root/stage2/device-tb375fc-17 --owner-trust-cache /root/stage2/rootfs-out/trustcache.bundle --data-ramdisk /root/stage2/rootfs-out/root.img --unique-chip-id <seed> --uefi /root/stage1d/work-alpha/Mu-Silicium
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== submodules /root/stage2/UniXNU
+== tree /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree
+== payload
+== kernel args: -v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/patch-xnu-entry-probe.py /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/stage/EFI/UniXNU/Payloads/kernel.macho --panic-screen --no-reset
++ /usr/bin/dtc -I dts -O dtb -o /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/device-tree/hardware.dtb -i /root/stage2/device-tb375fc-17/soc/mt6897/dts /root/stage2/device-tb375fc-17/dts/tb375fc.dts
+== payload: /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/payload/payload.img (64 MiB)
+== next: run ./unixnu bootimg to pack this payload into the boot image
+payload rc=0
+{
+  "kernel_sha256": "0cfa345fc1733edcb4543f0778ee3540b09345ba6408ce90616866d7a719e0f7",
+  "payload_kernel_sha256": "1183faebde10f058353dc2abff78954a4cbecb7b1e9440e718b36fda75e71ee9",
+  "adt_sha256": "1d0d9d5005df6edf2a06df4e15f69f12f39bdabaa11d1e2f8d12eb46b1eba005",
+  "kernel_args": "-v serial=3 debug=0x14e use_contiguous_hint=0 rd=md0 cpus=1 hakios-prz=0x480f0000 hakios-prz-size=0x80000 hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150",
+  "trust_cache_sha256": "f2bbc322252ef5e9d3c63e70597289ae6cc23c495c509be6af042b9012f7e3ff",
+  "gpu_addon_sha256": null,
+  "data_ramdisk_sha256": "3d1449412ae4f4e8d893d2a3b514fe60f10ceb3fa16f6d0338acc776a3c8d41c",
+  "skip_setup": false,
+  "panic_screen": true,
+  "payload_sha256": "3da9e8ca2bbe8f760605ee6f408a74d235023c55faa355a7387e8e01b34f8161",
+  "payload_bytes": 67108864,
+  "hardware_tested": false
+}
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11/payload.img: 9 files, 99827/129022 clusters
+default = "n"
+8b010cc1105464b3779225cd0683642e58006cf79bcd0e1a1df52a6ef46922b5  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11/payload.img
+1183faebde10f058353dc2abff78954a4cbecb7b1e9440e718b36fda75e71ee9  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11/payload-kernel.macho
+/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11b/payload.img: 9 files, 99827/129022 clusters
+default = "b"
+a9a14128bf0f4e57d90e9d61e224af99fff455ac317ead521e18be5c7fe1aca1  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11b/payload.img
+1183faebde10f058353dc2abff78954a4cbecb7b1e9440e718b36fda75e71ee9  /mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/payload-v11b/payload-kernel.macho
+== v11 vs v10, per file
+file list identical
+DIFFERS ::/EFI/UniXNU/Payloads/kernel.macho
+DIFFERS ::/EFI/UniXNU/Payloads/kernel.macho.adt
+same    ::/EFI/UniXNU/Payloads/kernel.macho.trustcache
+same    ::/EFI/UniXNU/Payloads/scratch-data.img
+DIFFERS ::/EFI/UniXNU/unixnu.toml
+== v11b vs v10, per file
+file list identical
+DIFFERS ::/EFI/UniXNU/Payloads/kernel.macho
+DIFFERS ::/EFI/UniXNU/Payloads/kernel.macho.adt
+same    ::/EFI/UniXNU/Payloads/kernel.macho.trustcache
+same    ::/EFI/UniXNU/Payloads/scratch-data.img
+DIFFERS ::/EFI/UniXNU/unixnu.toml
+9c9
+< title = "HakiOS v10 (normal, back to Android after ~75 s)"
+---
+> title = "HakiOS v11 (normal, back to Android after ~75 s)"
+4c4
+< default = "n"
+---
+> default = "b"

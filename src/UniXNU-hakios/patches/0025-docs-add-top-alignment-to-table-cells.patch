@@ -1,0 +1,28 @@
+From 5048b6f34026061ba83ffcbe5cc0e2fcb85d2549 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:38:19 +0800
+Subject: [PATCH 025/319] docs: add top alignment to table cells
+
+---
+ docs/.vitepress/theme/custom.css | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/docs/.vitepress/theme/custom.css b/docs/.vitepress/theme/custom.css
+index 93aecd1..d489330 100644
+--- a/docs/.vitepress/theme/custom.css
++++ b/docs/.vitepress/theme/custom.css
+@@ -60,6 +60,11 @@
+   width: 100%;
+ }
+ 
++.vp-doc table td,
++.vp-doc table th {
++  vertical-align: top;
++}
++
+ .vp-doc code {
+   white-space: pre-wrap;
+ }
+-- 
+2.43.0
+

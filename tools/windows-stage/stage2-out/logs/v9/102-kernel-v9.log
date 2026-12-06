@@ -1,0 +1,128 @@
+start 2026-11-29T08:29:17Z
++ /usr/bin/llvm-config --bindir
++ /usr/bin/llvm-config --libdir
++ /usr/bin/llvm-config --includedir
++ /usr/lib/llvm-18/bin/clang -print-resource-dir
++ /usr/lib/llvm-18/bin/clang++ -x c++ - -o /tmp/unixnu-host-check-dn19one3/probe -I/usr/lib/llvm-18/include -L/usr/lib/llvm-18/lib -Wl,-rpath,/usr/lib/llvm-18/lib -lclang -lbsd -luuid -lssl -lz
++ /tmp/unixnu-host-check-dn19one3/probe
+host dependencies ready: /usr/lib/llvm-18/bin/clang, /usr/bin/llvm-config
+clang version 24.0.0git (/var/tmp/unixnu-toolchain-pzhp_f25/llvm-project/clang 58c46bae21181fb4240cf964461bea738d96d50e)
+Target: unknown
+@(#)PROGRAM:ld  PROJECT:ld64-956.6
+BUILD 23:06:13 Nov 28 2026
+configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em riscv32 (tvOS)
++ ./unixnu defconfig tb375fc_defconfig -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== configuration tb375fc_defconfig -> /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/.config
++ ./unixnu ipsw fetch KernelCache -D /root/stage2/device-tb375fc-17
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== ipsw: remote https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw
+/root/stage2/UniXNU/out/ipsw/21H461/kernelcache.decompressed
+ipsw KernelCache rc=0 1s
+total 45448
+drwxr-xr-x 2 root root     4096 Nov 28 23:07 .
+drwxr-xr-x 3 root root     4096 Nov 28 21:25 ..
+-rw-r--r-- 1 root root     1871 Nov 28 21:25 044-76034-038.dmg.trustcache
+-rw-r--r-- 1 root root      218 Nov 28 21:25 044-76034-038.dmg.trustcache.json
+-rw-r--r-- 1 root root    59519 Nov 28 21:25 044-76040-038.dmg.trustcache
+-rw-r--r-- 1 root root      210 Nov 28 21:25 044-76040-038.dmg.trustcache.json
+-rw-r--r-- 1 root root    35260 Nov 28 21:25 DeviceTree.j120ap.im4p
+-rw-r--r-- 1 root root      208 Nov 28 21:25 DeviceTree.j120ap.im4p.json
+-rw-r--r-- 1 root root 46415872 Nov 28 23:07 kernelcache.decompressed
++ ./unixnu build kernel -D /root/stage2/device-tb375fc-17 -j 4
+unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil
+== submodules /root/stage2/UniXNU
+== tree /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree
+== kernel: XNU
+== kernel: prepare XNU d8b80295118e
++ git clone --quiet --shared --no-checkout /root/stage2/UniXNU/out/feeds/xnu-b7545ced /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/.cache/xnu-work
+== kernel: patch apple-only-cpu-tunables.patch
+== kernel: patch architectural-timer-entry.patch
+== kernel: patch armvirt-platform-personality.patch
+== kernel: patch cxx-flag-dependencies.patch
+== kernel: patch disabled-deferred-reclaim.patch
+== kernel: patch external-archive-dependencies.patch
+== kernel: patch kernel-sdk-root.patch
+== kernel: patch local-availability.patch
+== kernel: patch mockfs-intermediate-lookup.patch
+== kernel: patch mockfs-memory-device-width.patch
+== kernel: patch mockfs-statfs.patch
+== kernel: patch mockfs-test-file.patch
+== kernel: patch mockfs-typed-allocation.patch
+== kernel: patch native-4k-bootstrap-capacity.patch
+== kernel: patch native-4k-signature-hash-cache.patch
+== kernel: patch native-4k-user-abi.patch
+== kernel: patch native-aes-personality.patch
+== kernel: patch native-arm-pan.patch
+== kernel: patch native-dt-panic-region.patch
+== kernel: patch native-lookup-trace.patch
+== kernel: patch native-priv-work-interval.patch
+== kernel: patch native-quiet-managed-page-report.patch
+== kernel: patch native-text-fixup.patch
+== kernel: patch native-trust-cache-runtime.patch
+== kernel: patch native-union-getattrlistbulk.patch
+== kernel: patch native-union-lower-directory.patch
+== kernel: patch native-work-interval-soft-fail.patch
+== kernel: patch native-work-interval-trace.patch
+== kernel: patch native-work-interval-instance.patch
+== kernel: patch non-apple-cache-monitor.patch
+== kernel: patch non-apple-iommu-bootstrap.patch
+== kernel: patch non-apple-pmap-field.patch
+== kernel: patch null-root-media.patch
+== kernel: patch offline-component-load-probes.patch
+== kernel: patch offline-legacy-start.patch
+== kernel: patch offline-native-gpu-broker.patch
+== kernel: patch offline-owner-boot-manifest.patch
+== kernel: patch offline-owner-cache-carrier.patch
+== kernel: patch offline-owner-root-binding-audit.patch
+== kernel: patch offline-owner-root-crypto-probe.patch
+== kernel: patch offline-owner-systemos-mount.patch
+== kernel: patch offline-owner-z-air-init.patch
+== kernel: patch offline-pgz-alignment-probe.patch
+== kernel: patch pgz-aligned-validation.patch
+== kernel: patch public-entitlements-header.patch
+== kernel: patch published-freezer-condition.patch
+== kernel: patch source-corecrypto14-bootstrap.patch
+== kernel: patch source-machine-layer.patch
+== kernel: patch source-pthread-bootstrap.patch
+== kernel: patch zzw-native-adreno-sandbox-grant.patch
+== kernel: patch zzwb-native-sandbox-grant-set-properties.patch
+== kernel: patch zzx-pmap-sync-64bit-pa.patch
+== kernel: patch zzy-native-gpu-addon-mount.patch
+== kernel: patch zzy-staged-system-apps.patch
+== kernel: patch zzyb-native-cryptex-os-view.patch
+== kernel: patch zzyc-owner-skip-launch-constraints.patch
+== kernel: patch native-smp-secondary.patch
+== kernel: patch sheng-platform-power.patch
+== kernel: patch zzz-boot-progress.patch
+== kernel: patch xnu-10063.141.1-security-init.patch
+== kernel: patch xnu-10063.141.1-sparse-index.patch
+== kernel: patch hakios-ramoops-console.patch
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/prepare-xnu-source.py
+Restored 26 omitted public headers from Apple; blob hashes verified
+== kernel: prepare storage headers
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/prepare-storage-headers.py
+== kernel: archive-01-build-corecrypto-14
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-corecrypto-14.py
+== kernel: archive-02-build-corecrypto-14
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-corecrypto-14.py --namespace
+== kernel: component-ArmDTPlatform
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-arm-driver.py ArmDTPlatform
+== kernel: component-ArmCpu
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-arm-driver.py ArmCpu
+== kernel: component-SoftwareAES
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-arm-driver.py SoftwareAES
+== kernel: archive-06-build-software-aes-bindings
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-software-aes-bindings.py
+== kernel: archive-07-build-mockfs-fixture
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-mockfs-fixture.py
+== kernel: archive-08-build-libpthread-kernel
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-libpthread-kernel.py
++ bash /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/scripts/build-xnu-4k-baseline.sh
+== kernel: prelink
+== ipsw: remote https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw
++ python3 /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/kits/XnuPrelink/emit_prelink.py --kernel /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf --prelinked /root/stage2/UniXNU/out/ipsw/21H461/kernelcache.decompressed --slide=-0x1000000 --root com.apple.AppleFSCompression.AppleFSCompressionTypeZlib --root com.apple.driver.AppleARMPlatform --root com.apple.driver.AppleARMWatchdogTimer --root com.apple.driver.AppleAudioClockLibs --root com.apple.driver.AppleEffaceableStorage --root com.apple.driver.AppleIISController --root com.apple.driver.AppleM2ScalerCSCDriver --root com.apple.driver.AppleMobileFileIntegrity --root com.apple.driver.ApplePMGR --root com.apple.driver.IODARTFamily --root com.apple.filesystems.apfs --root com.apple.iokit.CoreAnalyticsFamily --root com.apple.iokit.IOAVFamily --root com.apple.iokit.IOAudio2Family --root com.apple.iokit.IOCECFamily --root com.apple.iokit.IOCryptoAcceleratorFamily --root com.apple.iokit.IOGPUFamily --root com.apple.iokit.IOHDCPFamily --root com.apple.iokit.IOMobileGraphicsFamily --root com.apple.iokit.IOReportFamily --root com.apple.iokit.IOSlowAdaptiveClockingFamily --root com.apple.iokit.IOStorageFamily --root com.apple.iokit.IOSurface --root com.apple.kec.Libm --root com.apple.kec.corecrypto --root com.apple.kext.AppleMatch --root com.apple.kext.CoreTrust --root com.apple.security.AppleImage4 --root com.apple.security.sandbox --root com.apple.iokit.IOHIDFamily --root com.apple.iokit.IOHIDEventDriver --early-security-init com.apple.driver.AppleMobileFileIntegrity=0xfffffff005ab4ae0 --output /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/kernel/.prelink-unwfvjxz/kernel.macho
+== kernel: /root/stage2/UniXNU/out/tb375fc/ipados-17.7.11-21H461/tb375fc/kernel/kernel.macho sha256 8d8950ca190d756087208152adb7e0fd373f33d7bcb98c43539c3bdef5aeac23
+build kernel rc=0 elapsed=513s
+end 2026-11-29T08:37:56Z
+done rc=0

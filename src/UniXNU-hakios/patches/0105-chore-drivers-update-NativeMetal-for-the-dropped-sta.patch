@@ -1,0 +1,20 @@
+From 2b88cfc914d17cce988761b5c3976128596d4d34 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 05:20:04 +0800
+Subject: [PATCH 105/319] chore(drivers): update NativeMetal for the dropped
+ start-up benchmark
+
+---
+ drivers/NativeMetal | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index 6dcd4cb..ff0c70d 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit 6dcd4cbb69eb5625988706de42aa8ad3009b8ee7
++Subproject commit ff0c70d7249a04ee381d9854c214069324a34d5c
+-- 
+2.43.0
+

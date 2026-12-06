@@ -1,0 +1,31 @@
+From f7dba77eb3c2fedd798ecf1c1ad4e3a9e39915a3 Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:56:29 +0900
+Subject: panvk-no-host-copy-for-compressed (rebased to 26.3)
+
+MaliMetal mesa-patches/0007-panvk-no-host-copy-for-compressed.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+---
+ src/panfrost/vulkan/panvk_physical_device.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/panfrost/vulkan/panvk_physical_device.c b/src/panfrost/vulkan/panvk_physical_device.c
+index 9d8ee9f..34ad89d 100644
+--- a/src/panfrost/vulkan/panvk_physical_device.c
++++ b/src/panfrost/vulkan/panvk_physical_device.c
+@@ -967,7 +967,12 @@ get_image_plane_format_features(struct panvk_physical_device *physical_device,
+    if (fmt.bind & PAN_BIND_DEPTH_STENCIL)
+       features |= VK_FORMAT_FEATURE_2_DEPTH_STENCIL_ATTACHMENT_BIT;
+ 
+-   if (features != 0)
++   /* Block-compressed formats stay off the host copy path: on the Mali-G610 the
++    * CPU store into an ASTC 6x6 image's smaller mip levels (7x7 texels, 2x2
++    * blocks) ran past the end of the memory mapping (SIGSEGV in memmove,
++    * AegirPoster's atlas, gpu38); they are copied by a command like any other
++    * image that has no host transfer feature. */
++   if (features != 0 && !util_format_is_compressed(pfmt))
+       features |= VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT;
+ 
+    return features;
+-- 
+2.43.0
+

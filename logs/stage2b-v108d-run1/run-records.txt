@@ -1,0 +1,1758 @@
+---------------------------------
+[HAKIOS-UEFI] SEC: _ModuleEntryPoint reached (first instruction, MMU off)
+
+[HAKIOS-UEFI] boot #1 -- TB375FC UEFI logging FD (stage 1c), DEBUG build Sep 13 2026 14:18:09
+[HAKIOS-UEFI] SEC: PlatformInitialize (vectors set), disabling watchdog at 0x1c00a000
+[HAKIOS-UEFI] SEC: watchdog disabled
+[HAKIOS-UEFI] display: OVL0 as LK left it: L0_CON 0x000021ff (bit8 per-pixel alpha)  SRC_CON 0x00000003  L0_ADDR 0xfc16f000  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] display: OVL1(pipe 1) as LK left it: L0_CON 0x000021ff (bit8 per-pixel alpha)  SRC_CON 0x00000003  L0_ADDR 0xfc1706d4  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] display: switching per-pixel alpha off (loader display_alpha_off sequence)
+[HAKIOS-UEFI] display: OVL0 now: L0_CON 0x000020ff (bit8 per-pixel alpha)  SRC_CON 0x00000001  L0_ADDR 0xfc16f000  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] display: OVL1(pipe 1) now: L0_CON 0x000020ff (bit8 per-pixel alpha)  SRC_CON 0x00000001  L0_ADDR 0xfc1706d4  L0_PITCH 0x00002e00
+[HAKIOS-UEFI] SEC: entering SecMain
+
+Project Silicium for Lenovo Lenovo TB375FC
+Firmware Version 3.9 Build at 14:18:09 on Sep 13 2026
+
+[HAKIOS-UEFI] SEC: InitializeMemory (HOB list, MemoryPeim = MMU on)
+MMU In[HAKIOS-UEFI] SEC: memory map and MMU ready
+[HAKIOS-UEFI] SEC: entry x0 0x47C80000 kept in the entry-argument HOB
+[HAKIOS-UEFI] SEC: constructors done, decompressing FVMAIN
+[HAKIOS-UEFI] SEC: FVMAIN decompressed, loading DXE core
+Loading DxeCore at 0x00475E6000 EntryPoint=0x00475E72E4
+CoreInitializeMemoryServices:
+  BaseAddress - 0x40843000 Length - 0x6DA3000 MinimalMemorySizeNeeded - 0x1D2000
+AllocateMemoryTypeInformationBins: Allocated 0x47423000 - 0x475E4FFF for memory bins
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4760D0D8
+ProtectUefiImage - 0x4760D0D8
+  - 0x00000000475E6000 - 0x000000000002D000
+InstallProtocolInterface: 434F695C-EF26-4A12-9EBA-DDEF0097497C 4760CA10
+DxeCoreAdvancedLoggerLibConstructor Initialized. mLoggerInfo = 4731B000, Container=4760CA10
+ProcessProtocolRegistration: Registering for 27CFAC87-46CC-11D4-9A38-0090273FC14D
+DxeMemoryProtectionHobLibConstructor - Unable to fetch memory protection HOB. Zero-ing memory protection settings
+DxeMain: MemoryBaseAddress=0x40843000 MemoryLength=0x6DA3000
+HOBLIST address in DXE = 0x4741B018
+Memory Allocation 0x00000003 0x40000000 - 0x407FFFFF
+Memory Allocation 0x00000004 0x40800000 - 0x4083FFFF
+Memory Allocation 0x00000007 0x40840000 - 0x47BFFFFF
+Memory Allocation 0x00000007 0x47C00000 - 0x47C7FFFF
+Memory Allocation 0x00000007 0x48180000 - 0x483FFFFF
+Memory Allocation 0x00000007 0x48402000 - 0x487FFFFF
+Memory Allocation 0x00000007 0x48A00000 - 0x4AFFFFFF
+Memory Allocation 0x00000007 0x4B001000 - 0x66EFFFFF
+Memory Allocation 0x00000007 0x6AF00000 - 0x6FEFDFFF
+Memory Allocation 0x00000007 0x6FFFF000 - 0x6FFFFFFF
+Memory Allocation 0x00000007 0x75000000 - 0x7BFFFFFF
+Memory Allocation 0x00000007 0x7D230000 - 0x7DFFFFFF
+Memory Allocation 0x00000007 0x7E800000 - 0x7EBFFFFF
+Memory Allocation 0x00000007 0x7FE00000 - 0x7FE6FFFF
+Memory Allocation 0x00000007 0x7FFF0000 - 0x7FFFAFFF
+Memory Allocation 0x00000007 0x80100000 - 0x8CBFFFFF
+Memory Allocation 0x00000007 0x8ED20000 - 0x8ED4FFFF
+Memory Allocation 0x00000007 0x8F898000 - 0x8F8FFFFF
+Memory Allocation 0x00000007 0x90000000 - 0x9F06EFFF
+Memory Allocation 0x00000007 0x9FFFF000 - 0xBEAFFFFF
+Memory Allocation 0x00000007 0xC0000000 - 0xF7FFFFFF
+Memory Allocation 0x00000007 0xF8530000 - 0xF93FFFFF
+Memory Allocation 0x00000007 0xF9700000 - 0xF97FFFFF
+Memory Allocation 0x00000007 0xF9A80000 - 0xF9DFFFFF
+Memory Allocation 0x00000007 0xFC000000 - 0xFC12EFFF
+Memory Allocation 0x00000007 0xFFFFF000 - 0xFFFFFFFF
+Memory Allocation 0x00000007 0x100000000 - 0x23BBFFFFF
+Memory Allocation 0x00000004 0x47BFF000 - 0x47BFFFFF
+Memory Allocation 0x00000004 0x47BFE000 - 0x47BFEFFF
+Memory Allocation 0x00000004 0x47BFD000 - 0x47BFDFFF
+Memory Allocation 0x00000004 0x47BFC000 - 0x47BFCFFF
+Memory Allocation 0x00000004 0x47BFB000 - 0x47BFBFFF
+Memory Allocation 0x00000004 0x47BFA000 - 0x47BFAFFF
+Memory Allocation 0x00000004 0x47BF9000 - 0x47BF9FFF
+Memory Allocation 0x00000004 0x47BF8000 - 0x47BF8FFF
+Memory Allocation 0x00000004 0x47BF7000 - 0x47BF7FFF
+Memory Allocation 0x00000004 0x47BF6000 - 0x47BF6FFF
+Memory Allocation 0x00000004 0x47BF5000 - 0x47BF5FFF
+Memory Allocation 0x00000004 0x47BF4000 - 0x47BF4FFF
+Memory Allocation 0x00000004 0x47BF3000 - 0x47BF3FFF
+Memory Allocation 0x00000004 0x47BF2000 - 0x47BF2FFF
+Memory Allocation 0x00000004 0x47BF1000 - 0x47BF1FFF
+Memory Allocation 0x00000004 0x47BF0000 - 0x47BF0FFF
+Memory Allocation 0x00000004 0x47BEF000 - 0x47BEFFFF
+Memory Allocation 0x00000004 0x47BEE000 - 0x47BEEFFF
+Memory Allocation 0x00000004 0x47BED000 - 0x47BEDFFF
+Memory Allocation 0x00000004 0x47BEC000 - 0x47BECFFF
+Memory Allocation 0x00000004 0x47BEB000 - 0x47BEBFFF
+Memory Allocation 0x00000004 0x47BEA000 - 0x47BEAFFF
+Memory Allocation 0x00000004 0x47BE9000 - 0x47BE9FFF
+Memory Allocation 0x00000004 0x47BE8000 - 0x47BE8FFF
+Memory Allocation 0x00000004 0x47BE7000 - 0x47BE7FFF
+Memory Allocation 0x00000004 0x47BE6000 - 0x47BE6FFF
+Memory Allocation 0x00000004 0x47BE5000 - 0x47BE5FFF
+Memory Allocation 0x00000004 0x47BE4000 - 0x47BE4FFF
+Memory Allocation 0x00000004 0x47BE3000 - 0x47BE3FFF
+Memory Allocation 0x00000004 0x47BE2000 - 0x47BE2FFF
+Memory Allocation 0x00000004 0x47BE1000 - 0x47BE1FFF
+Memory Allocation 0x00000004 0x47BE0000 - 0x47BE0FFF
+Memory Allocation 0x00000004 0x47BDF000 - 0x47BDFFFF
+Memory Allocation 0x00000004 0x47BDE000 - 0x47BDEFFF
+Memory Allocation 0x00000004 0x47BDD000 - 0x47BDDFFF
+Memory Allocation 0x00000004 0x47BDC000 - 0x47BDCFFF
+Memory Allocation 0x00000004 0x47BDB000 - 0x47BDBFFF
+Memory Allocation 0x00000004 0x47BDA000 - 0x47BDAFFF
+Memory Allocation 0x00000004 0x47BD9000 - 0x47BD9FFF
+Memory Allocation 0x00000004 0x47BD8000 - 0x47BD8FFF
+Memory Allocation 0x00000004 0x47BD7000 - 0x47BD7FFF
+Memory Allocation 0x00000004 0x47BD6000 - 0x47BD6FFF
+Memory Allocation 0x00000004 0x40840000 - 0x4087FFFF
+Memory Allocation 0x00000004 0x47BC6000 - 0x47BD5FFF
+Memory Allocation 0x00000004 0x478EC000 - 0x47BC5FFF
+Memory Allocation 0x00000004 0x47613000 - 0x478EBFFF
+Memory Allocation 0x00000003 0x475E6000 - 0x47612FFF
+Memory Allocation 0x00000003 0x475E6000 - 0x47612FFF
+FV Hob            0x40000000 - 0x407FFFFF
+FV Hob            0x47613000 - 0x478EAFFF
+FV2 Hob           0x47613000 - 0x478EAFFF
+                  00000000-0000-0000-0000-000000000000 - 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792
+FV3 Hob           0x47613000 - 0x478EAFFF - 0x0 - 0x1
+                  00000000-0000-0000-0000-000000000000 - 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792
+InstallProtocolInterface: D8117CFE-94A6-11D4-9A3A-0090273FC14D 4760C670
+InstallProtocolInterface: 8F644FA9-E850-4DB1-9CE2-0B44698E8DA4 473183B0
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47318698
+InstallProtocolInterface: 8F644FA9-E850-4DB1-9CE2-0B44698E8DA4 4730EB30
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4730EE98
+InstallProtocolInterface: 220E73B6-6BDB-4413-8405-B974B108619A 4730E8B0
+InstallProtocolInterface: 220E73B6-6BDB-4413-8405-B974B108619A 4730E230
+Evaluate DXE DEPEX for FFS(80CF7257-87AB-47F9-A3FE-D50B76D89541)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(D93CE3D8-A7EB-4730-8C8E-CC466A9ECC3C)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6C2004EF-4E0E-4BE4-B14C-340EB4AA5891)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B601F8C4-43B7-4784-95B1-F4226CB40CEE)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B8D9777E-D72A-451F-9BDB-BAFB52A68415)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(DE371F7C-DEC4-4D21-ADF1-593ABCC15882)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(4C6E0267-C77D-410D-8100-1495911A989D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(49EA041E-6752-42CA-B0B1-7344FE2546B7)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(75CA63AD-FBAE-4A06-92A0-F937C671251D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6B38F7B4-AD98-40E9-9093-ACA2B5A253C4)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(1FA1F39E-FEFF-4AAE-BD7B-38A070A3B609)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(961578FE-B6B7-44C3-AF35-6BC705CD2B1F)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(CD3BAFB6-50FB-4FE8-8E4E-AB74D2C1A600)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(CBD2E4D5-7068-4FF5-B462-9822B4AD8D60)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(4B28E4C7-FF36-4E10-93CF-A82159E777C5)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(F099D67F-71AE-4C36-B2A3-DCEB0EB2B7D8)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(FCABE6A7-7953-4A84-B7EC-D29E89B62E87)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B336F62D-4135-4A55-AE4E-4971BBF0885D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(79E4A61C-ED73-4312-94FE-E3E7563362A9)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(9B680FCE-AD6B-4F3A-B60B-F59899003443)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(42857F0A-13F2-4B21-8A23-53D3F714B840)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(348C4D62-BFBD-4882-9ECE-C80BB1C4783B)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6D33944A-EC75-4855-A54D-809C75241F6C)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(DCFD1E6D-788D-4FFC-8E1B-CA2F75651A92)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(9A5163E7-5C29-453F-825C-837A46A81E15)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(6696936D-3637-467C-87CB-14EA8248948C)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(51CCF399-4FDF-4E55-A45B-E123F84D456A)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(408EDCEC-CF6D-477C-A5A8-B4844E3DE281)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(CCCB0C28-4B24-11D5-9A5A-0090273FC14D)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(F5D8B2E6-27B7-4F5C-9E4F-7B5CC81DB3D3)
+  RESULT = TRUE (Apriori)
+Evaluate DXE DEPEX for FFS(B112AD46-5986-4E5B-98EA-AF7451CF486E)
+  RESULT = TRUE (Apriori)
+Loading driver 80CF7257-87AB-47F9-A3FE-D50B76D89541
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47197340
+Loading driver at 0x00047184000 EntryPoint=0x00047185008 PcdDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47197598
+ProtectUefiImage - 0x47197340
+  - 0x0000000047184000 - 0x000000000000B000
+InstallProtocolInterface: 11B34006-D85B-4D0A-A290-D5A571310EF7 4718C1B0
+InstallProtocolInterface: 13A3F0F6-264A-3EF0-F2E0-DEC512342F34 4718C120
+InstallProtocolInterface: 5BE40F57-FA68-4610-BBBF-E9C5FCDAD365 4718C100
+InstallProtocolInterface: FD0F4478-0EFD-461D-BA2D-E58C45FD5F5E 4718C030
+Loading driver D93CE3D8-A7EB-4730-8C8E-CC466A9ECC3C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 471962C0
+Loading driver at 0x00047450000 EntryPoint=0x00047460104 ReportStatusCodeRouterRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47193F18
+ProtectUefiImage - 0x471962C0
+  - 0x0000000047450000 - 0x0000000000060000
+InstallProtocolInterface: 86212936-0E76-41C8-A03A-2AF2FC1C39E2 47480038
+InstallProtocolInterface: D2B2B828-0826-48A7-B3DF-983C006024F0 47480020
+Loading driver 6C2004EF-4E0E-4BE4-B14C-340EB4AA5891
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 471931C0
+Loading driver at 0x00047130000 EntryPoint=0x00047140104 StatusCodeHandlerRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47193418
+ProtectUefiImage - 0x471931C0
+  - 0x0000000047130000 - 0x0000000000050000
+Loading driver B601F8C4-43B7-4784-95B1-F4226CB40CEE
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47195CC0
+Loading driver at 0x000470B0000 EntryPoint=0x000470C0104 RuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47195B18
+ProtectUefiImage - 0x47195CC0
+  - 0x00000000470B0000 - 0x0000000000060000
+InstallProtocolInterface: B7DFB4E1-052F-449F-87BE-9818FC91B733 470E0040
+Loading driver B8D9777E-D72A-451F-9BDB-BAFB52A68415
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 471952C0
+Loading driver at 0x00047095000 EntryPoint=0x0004709616C ArmCpuDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47194F18
+ProtectUefiImage - 0x471952C0
+  - 0x0000000047095000 - 0x0000000000010000
+DxeMemoryProtectionHobLibConstructor - Unable to fetch memory protection HOB. Zero-ing memory protection settings
+InstallProtocolInterface: 26BACCB1-6F42-11D4-BCE7-0080C73C8881 470A00D0
+---Currently Protected Images---
+---Final Bitmap---
+Bitmap: 1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+---Memory Map with Populated Access Attributes---
+Memory Range: 0xC400000 - 0xC640000. Type:11, Attributes: 0x0
+Memory Range: 0x10000000 - 0x10002000. Type:11, Attributes: 0x0
+Memory Range: 0x10005000 - 0x10006000. Type:11, Attributes: 0x0
+Memory Range: 0x10219000 - 0x1021A000. Type:11, Attributes: 0x0
+Memory Range: 0x11001000 - 0x11003000. Type:11, Attributes: 0x0
+Memory Range: 0x112B0000 - 0x112B3000. Type:11, Attributes: 0x0
+Memory Range: 0x112B8000 - 0x112B9000. Type:11, Attributes: 0x0
+Memory Range: 0x112BB000 - 0x112BC000. Type:11, Attributes: 0x0
+Memory Range: 0x14000000 - 0x14020000. Type:11, Attributes: 0x0
+Memory Range: 0x1C00A000 - 0x1C00B000. Type:11, Attributes: 0x0
+Memory Range: 0x1C00E000 - 0x1C00F000. Type:11, Attributes: 0x0
+Memory Range: 0x1CC04000 - 0x1CC05000. Type:11, Attributes: 0x0
+Memory Range: 0x40000000 - 0x40800000. Type:3, Attributes: 0x0
+Memory Range: 0x40800000 - 0x40840000. Type:4, Attributes: 0x0
+Memory Range: 0x40840000 - 0x47000000. Type:7, Attributes: 0x0
+Memory Range: 0x47000000 - 0x47001000. Type:4, Attributes: 0x0
+Memory Range: 0x47001000 - 0x47095000. Type:7, Attributes: 0x0
+Memory Range: 0x47095000 - 0x470A5000. Type:3, Attributes: 0x0
+Memory Range: 0x470A5000 - 0x470AF000. Type:7, Attributes: 0x0
+Memory Range: 0x470AF000 - 0x470B0000. Type:5, Attributes: 0x0
+Memory Range: 0x470B0000 - 0x47110000. Type:5, Attributes: 0x0
+Memory Range: 0x47110000 - 0x4711F000. Type:5, Attributes: 0x0
+Memory Range: 0x4711F000 - 0x47121000. Type:7, Attributes: 0x0
+Memory Range: 0x47121000 - 0x47124000. Type:4, Attributes: 0x0
+Memory Range: 0x47124000 - 0x47130000. Type:5, Attributes: 0x0
+Memory Range: 0x47130000 - 0x47180000. Type:5, Attributes: 0x0
+Memory Range: 0x47180000 - 0x47184000. Type:5, Attributes: 0x0
+Memory Range: 0x47184000 - 0x4718F000. Type:3, Attributes: 0x0
+Memory Range: 0x4718F000 - 0x47190000. Type:7, Attributes: 0x0
+Memory Range: 0x47190000 - 0x47192000. Type:4, Attributes: 0x0
+Memory Range: 0x47192000 - 0x47193000. Type:7, Attributes: 0x0
+Memory Range: 0x47193000 - 0x4731B000. Type:4, Attributes: 0x0
+Memory Range: 0x4731B000 - 0x4741B000. Type:0, Attributes: 0x0
+Memory Range: 0x4741B000 - 0x47423000. Type:4, Attributes: 0x0
+Memory Range: 0x47423000 - 0x47450000. Type:5, Attributes: 0x0
+Memory Range: 0x47450000 - 0x474B0000. Type:5, Attributes: 0x0
+Memory Range: 0x474B0000 - 0x474B9000. Type:5, Attributes: 0x0
+Memory Range: 0x474B9000 - 0x475E5000. Type:6, Attributes: 0x0
+Memory Range: 0x475E5000 - 0x475E6000. Type:4, Attributes: 0x0
+Memory Range: 0x475E6000 - 0x47613000. Type:3, Attributes: 0x0
+Memory Range: 0x47613000 - 0x47C00000. Type:4, Attributes: 0x0
+Memory Range: 0x47C00000 - 0x47C80000. Type:7, Attributes: 0x0
+Memory Range: 0x47C80000 - 0x48180000. Type:0, Attributes: 0x0
+Memory Range: 0x48180000 - 0x48400000. Type:7, Attributes: 0x0
+Memory Range: 0x48401000 - 0x48402000. Type:0, Attributes: 0x0
+Memory Range: 0x48402000 - 0x48800000. Type:7, Attributes: 0x0
+Memory Range: 0x48800000 - 0x48A00000. Type:0, Attributes: 0x0
+Memory Range: 0x48A00000 - 0x4B000000. Type:7, Attributes: 0x0
+Memory Range: 0x4B000000 - 0x4B001000. Type:0, Attributes: 0x0
+Memory Range: 0x4B001000 - 0x66F00000. Type:7, Attributes: 0x0
+Memory Range: 0x66F00000 - 0x6AF00000. Type:0, Attributes: 0x0
+Memory Range: 0x6AF00000 - 0x6FEFE000. Type:7, Attributes: 0x0
+Memory Range: 0x6FFFE000 - 0x6FFFF000. Type:0, Attributes: 0x0
+Memory Range: 0x6FFFF000 - 0x70000000. Type:7, Attributes: 0x0
+Memory Range: 0x70000000 - 0x75000000. Type:0, Attributes: 0x0
+Memory Range: 0x75000000 - 0x7C000000. Type:7, Attributes: 0x0
+Memory Range: 0x7C000000 - 0x7D230000. Type:0, Attributes: 0x0
+Memory Range: 0x7D230000 - 0x7E000000. Type:7, Attributes: 0x0
+Memory Range: 0x7E000000 - 0x7E800000. Type:0, Attributes: 0x0
+Memory Range: 0x7E800000 - 0x7EC00000. Type:7, Attributes: 0x0
+Memory Range: 0x7EC00000 - 0x7FE00000. Type:0, Attributes: 0x0
+Memory Range: 0x7FE00000 - 0x7FE70000. Type:7, Attributes: 0x0
+Memory Range: 0x7FE70000 - 0x7FFF0000. Type:0, Attributes: 0x0
+Memory Range: 0x7FFF0000 - 0x7FFFB000. Type:7, Attributes: 0x0
+Memory Range: 0x7FFFF000 - 0x80100000. Type:0, Attributes: 0x0
+Memory Range: 0x80100000 - 0x8CC00000. Type:7, Attributes: 0x0
+Memory Range: 0x8CC00000 - 0x8ED20000. Type:0, Attributes: 0x0
+Memory Range: 0x8ED20000 - 0x8ED50000. Type:7, Attributes: 0x0
+Memory Range: 0x8ED50000 - 0x8F898000. Type:0, Attributes: 0x0
+Memory Range: 0x8F898000 - 0x8F900000. Type:7, Attributes: 0x0
+Memory Range: 0x8F900000 - 0x90000000. Type:0, Attributes: 0x0
+Memory Range: 0x90000000 - 0x9F06F000. Type:7, Attributes: 0x0
+Memory Range: 0x9F06F000 - 0x9FFFF000. Type:0, Attributes: 0x0
+Memory Range: 0x9FFFF000 - 0xBEB00000. Type:7, Attributes: 0x0
+Memory Range: 0xBEB00000 - 0xC0000000. Type:0, Attributes: 0x0
+Memory Range: 0xC0000000 - 0xF8000000. Type:7, Attributes: 0x0
+Memory Range: 0xF8000000 - 0xF8530000. Type:0, Attributes: 0x0
+Memory Range: 0xF8530000 - 0xF9400000. Type:7, Attributes: 0x0
+Memory Range: 0xF9400000 - 0xF9700000. Type:0, Attributes: 0x0
+Memory Range: 0xF9700000 - 0xF9800000. Type:7, Attributes: 0x0
+Memory Range: 0xF9800000 - 0xF9A80000. Type:0, Attributes: 0x0
+Memory Range: 0xF9A80000 - 0xF9E00000. Type:7, Attributes: 0x0
+Memory Range: 0xF9E00000 - 0xFC000000. Type:0, Attributes: 0x0
+Memory Range: 0xFC000000 - 0xFC12F000. Type:7, Attributes: 0x0
+Memory Range: 0xFC12F000 - 0xFFFFF000. Type:0, Attributes: 0x0
+Memory Range: 0xFFFFF000 - 0x23BC00000. Type:7, Attributes: 0x0
+Memory Range: 0x23BC00000 - 0x240000000. Type:0, Attributes: 0x0
+---------------------------------------
+InitializePageAttributesForMemoryProtectionPolicy: applying strict permissions to active memory regions
+Loading driver DE371F7C-DEC4-4D21-ADF1-593ABCC15882
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47194140
+Loading driver at 0x0004708B000 EntryPoint=0x0004708C008 ArmGicDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47194698
+ProtectUefiImage - 0x47194140
+  - 0x000000004708B000 - 0x000000000000A000
+InstallProtocolInterface: 2890B3EA-053D-1643-AD0C-D64808DA3FF1 47092078
+InstallProtocolInterface: 32898322-2DA1-474A-BAAA-F3F7CF569470 47092100
+Loading driver 4C6E0267-C77D-410D-8100-1495911A989D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47192BC0
+Loading driver at 0x000470A5000 EntryPoint=0x000470A6008 MetronomeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47192A18
+ProtectUefiImage - 0x47192BC0
+  - 0x00000000470A5000 - 0x0000000000007000
+InstallProtocolInterface: 26BACCB2-6F42-11D4-BCE7-0080C73C8881 470A9000
+Loading driver 49EA041E-6752-42CA-B0B1-7344FE2546B7
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 471921C0
+Loading driver at 0x00047080000 EntryPoint=0x00047081008 ArmTimerDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47192618
+ProtectUefiImage - 0x471921C0
+  - 0x0000000047080000 - 0x0000000000007000
+InstallProtocolInterface: 26BACCB3-6F42-11D4-BCE7-0080C73C8881 47084048
+Loading driver 75CA63AD-FBAE-4A06-92A0-F937C671251D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4718F0C0
+Loading driver at 0x00047073000 EntryPoint=0x00047074008 UniXNURamDiskDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4718FA98
+ProtectUefiImage - 0x4718F0C0
+  - 0x0000000047073000 - 0x0000000000008000
+UNIXNURAMDISK: device tree at 0x47C80000, 613888 bytes
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47078050
+InstallProtocolInterface: 964E5B21-6459-11D2-8E39-00A0C969723B 47078068
+UNIXNURAMDISK: initrd block device 0x66F00000 size 0x4000000 Success
+Loading driver 6B38F7B4-AD98-40E9-9093-ACA2B5A253C4
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47120040
+Loading driver at 0x00047063000 EntryPoint=0x00047064008 DiskIoDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4718F598
+ProtectUefiImage - 0x47120040
+  - 0x0000000047063000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 4706A070
+Loading driver 1FA1F39E-FEFF-4AAE-BD7B-38A070A3B609
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47120340
+Loading driver at 0x00047051000 EntryPoint=0x00047052008 PartitionDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47120B18
+ProtectUefiImage - 0x47120340
+  - 0x0000000047051000 - 0x000000000000B000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 470590B8
+Loading driver 961578FE-B6B7-44C3-AF35-6BC705CD2B1F
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4711F040
+Loading driver at 0x00047036000 EntryPoint=0x00047037194 Fat.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4711FF18
+ProtectUefiImage - 0x4711F040
+  - 0x0000000047036000 - 0x000000000000F000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 47042138
+Loading driver CD3BAFB6-50FB-4FE8-8E4E-AB74D2C1A600
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4711F3C0
+Loading driver at 0x0004705C000 EntryPoint=0x0004705D008 EnglishDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4711FB98
+ProtectUefiImage - 0x4711F3C0
+  - 0x000000004705C000 - 0x0000000000007000
+InstallProtocolInterface: A4C751FC-23AE-4C3E-92E9-4964CF63F349 47060030
+Loading driver CBD2E4D5-7068-4FF5-B462-9822B4AD8D60
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470AE040
+Loading driver at 0x00046F90000 EntryPoint=0x00046FA0104 VariableRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470AEC18
+ProtectUefiImage - 0x470AE040
+  - 0x0000000046F90000 - 0x0000000000060000
+MemoryTypeInfoSecVarCheckLibConstructor()
+VarCheckLibRegisterSetVariableCheckHandler - 0x46FA15BC Success
+Variable driver will work at emulated non-volatile variable mode!
+Variable driver will work with auth variable format!
+InstallProtocolInterface: CD3D0A05-9E24-437C-A891-1EE053DB7638 46FC0178
+InstallProtocolInterface: AF23B340-97B4-4685-8D4F-A3F28169B21D 46FC02A8
+InstallProtocolInterface: 1E5668E2-8481-11D4-BCF1-0080C73C8881 0
+NOTICE - AuthVariableLibInitialize() returns Unsupported!
+Variable driver will continue to work without auth variable support!
+RecordSecureBootPolicyVarData GetVariable SecureBoot Status E
+InstallProtocolInterface: 6441F818-6362-4E44-B570-7DBA31DD2453 0
+VarCheckLibRegisterSetVariableCheckHandler - 0x46FA3AFC Success
+InstallProtocolInterface: 81D1675C-86F6-48DF-BD95-9A6E4F0925C3 46FC02F0
+Loading driver 4B28E4C7-FF36-4E10-93CF-A82159E777C5
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470ADCC0
+Loading driver at 0x00046F20000 EntryPoint=0x00046F30104 ResetSystemRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470AD898
+ProtectUefiImage - 0x470ADCC0
+  - 0x0000000046F20000 - 0x0000000000060000
+InstallProtocolInterface: 27CFAC88-46CC-11D4-9A38-0090273FC14D 0
+InstallProtocolInterface: 9DA34AE0-EAF9-4BBF-8EC3-FD60226C44BE 46F50068
+InstallProtocolInterface: 695D7835-8D47-4C11-AB22-FA8ACCE7AE7A 46F50090
+InstallProtocolInterface: 2DF6BA0B-7092-440D-BD04-FB091EC3F3C1 46F500B8
+Loading driver F099D67F-71AE-4C36-B2A3-DCEB0EB2B7D8
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470ACB40
+Loading driver at 0x0004704A000 EntryPoint=0x0004704B008 WatchdogTimer.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 470ACA18
+ProtectUefiImage - 0x470ACB40
+  - 0x000000004704A000 - 0x0000000000007000
+InstallProtocolInterface: 665E3FF5-46CC-11D4-9A38-0090273FC14D 4704E040
+Loading driver FCABE6A7-7953-4A84-B7EC-D29E89B62E87
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470AC240
+Loading driver at 0x00046EC0000 EntryPoint=0x00046ED0104 EmbeddedMonotonicCounter.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4707FF98
+ProtectUefiImage - 0x470AC240
+  - 0x0000000046EC0000 - 0x0000000000050000
+InstallProtocolInterface: 1DA97072-BDDC-4B30-99F1-72A0B56FFF2A 0
+Loading driver B336F62D-4135-4A55-AE4E-4971BBF0885D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4707F7C0
+Loading driver at 0x00046E60000 EntryPoint=0x00046E70104 RealTimeClock.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4707F198
+ProtectUefiImage - 0x4707F7C0
+  - 0x0000000046E60000 - 0x0000000000050000
+InitializeRealTimeClock: using default timezone/daylight settings
+InstallProtocolInterface: 27CFAC87-46CC-11D4-9A38-0090273FC14D 0
+OnRealTimeClockArchNotification: getting real time
+Loading driver 79E4A61C-ED73-4312-94FE-E3E7563362A9
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708AC40
+Loading driver at 0x0004702F000 EntryPoint=0x00047030008 PrintDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708A118
+ProtectUefiImage - 0x4708AC40
+  - 0x000000004702F000 - 0x0000000000007000
+InstallProtocolInterface: F05976EF-83F1-4F3D-8619-F7595D41E538 47032000
+InstallProtocolInterface: 0CC252D2-C106-4661-B5BD-3147A4F81F92 47032050
+Loading driver 9B680FCE-AD6B-4F3A-B60B-F59899003443
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4708A240
+Loading driver at 0x00047010000 EntryPoint=0x00047011008 DevicePathDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4708A598
+ProtectUefiImage - 0x4708A240
+  - 0x0000000047010000 - 0x0000000000011000
+InstallProtocolInterface: 0379BE4E-D706-437D-B037-EDB82FB772A4 4701A000
+InstallProtocolInterface: 8B843E20-8132-4852-90CC-551A4E4A7F1C 4701A040
+InstallProtocolInterface: 05C99A21-C70F-4AD2-8A5F-35DF3343F51E 4701A050
+Loading driver 42857F0A-13F2-4B21-8A23-53D3F714B840
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470897C0
+Loading driver at 0x00046E00000 EntryPoint=0x00046E10104 CapsuleRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47089498
+ProtectUefiImage - 0x470897C0
+  - 0x0000000046E00000 - 0x0000000000050000
+InstallProtocolInterface: 5053697E-2CBC-4819-90D9-0580DEEE5754 0
+Loading driver 348C4D62-BFBD-4882-9ECE-C80BB1C4783B
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47088140
+Loading driver at 0x00046DC5000 EntryPoint=0x00046DC6008 HiiDatabase.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47088E18
+ProtectUefiImage - 0x47088140
+  - 0x0000000046DC5000 - 0x000000000001F000
+InstallProtocolInterface: E9CA4775-8657-47FC-97E7-7ED65A084324 46DE11D8
+InstallProtocolInterface: 0FD96974-23AA-4CDC-B9CB-98D17750322A 46DE1250
+InstallProtocolInterface: EF9FC172-A1B2-4693-B327-6D32FC416042 46DE1278
+InstallProtocolInterface: 587E72D7-CC50-4F79-8209-CA291FC1A10F 46DE12D0
+InstallProtocolInterface: 0A8BADD5-03B8-4D19-B128-7B8F0EDAA596 46DE1300
+InstallProtocolInterface: 31A6406A-6BDF-4E46-B2A2-EBAA89C40920 46DE11F8
+InstallProtocolInterface: 1A1241E6-8F19-41A9-BC0E-E8EF39E06546 46DE1220
+Loading driver 6D33944A-EC75-4855-A54D-809C75241F6C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470870C0
+Loading driver at 0x00046D0A000 EntryPoint=0x00046D0B010 BdsDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47087A98
+ProtectUefiImage - 0x470870C0
+  - 0x0000000046D0A000 - 0x000000000005F000
+InstallProtocolInterface: 665E3FF6-46CC-11D4-9A38-0090273FC14D 46D661D8
+Loading driver DCFD1E6D-788D-4FFC-8E1B-CA2F75651A92
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4707EBC0
+Loading driver at 0x00047025000 EntryPoint=0x00047026008 SimpleFbDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4707EA98
+ProtectUefiImage - 0x4707EBC0
+  - 0x0000000047025000 - 0x000000000000A000
+0: shl:0 shr:0 mask:FF0000
+1: shl:0 shr:0 mask:FF00
+2: shl:0 shr:0 mask:FF
+Bytes per pixel: 4
+0: shl:0 shr:0 mask:FF0000
+1: shl:0 shr:0 mask:FF00
+2: shl:0 shr:0 mask:FF
+Bytes per pixel: 4
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4702C6C0
+InstallProtocolInterface: 9042A9DE-23DC-4A38-96FB-7ADED080516A 4702C6D8
+Loading driver 9A5163E7-5C29-453F-825C-837A46A81E15
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4707E240
+Loading driver at 0x00047009000 EntryPoint=0x0004700A008 SerialDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4707E598
+ProtectUefiImage - 0x4707E240
+  - 0x0000000047009000 - 0x0000000000007000
+InstallProtocolInterface: BB25CF6F-F1D4-11D2-9A0C-0090273FC1FD 4700D090
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4700D060
+Loading driver 6696936D-3637-467C-87CB-14EA8248948C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4706F0C0
+Loading driver at 0x00047002000 EntryPoint=0x00047003008 SimpleTextInOutSerial.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4706F918
+ProtectUefiImage - 0x4706F0C0
+  - 0x0000000047002000 - 0x0000000000007000
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 47006080
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 470060D0
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 47006098
+Loading driver 51CCF399-4FDF-4E55-A45B-E123F84D456A
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47072B40
+Loading driver at 0x00046DF0000 EntryPoint=0x00046DF1008 ConPlatformDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47072098
+ProtectUefiImage - 0x47072B40
+  - 0x0000000046DF0000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DF7170
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DF71A0
+Loading driver 408EDCEC-CF6D-477C-A5A8-B4844E3DE281
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470721C0
+Loading driver at 0x00046DB9000 EntryPoint=0x00046DBA008 ConSplitterDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47072518
+ProtectUefiImage - 0x470721C0
+  - 0x0000000046DB9000 - 0x000000000000C000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DC20F8
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DC2128
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DC2158
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DC2188
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DC21B8
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 46DC23C0
+InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 46DC23F0
+InstallProtocolInterface: 31878C87-0B75-11D5-9A4F-0090273FC14D 46DC2460
+InstallProtocolInterface: 8D59D32B-C655-4AE9-9B15-F25904992A43 46DC24B8
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46DC2200
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46DC22E0
+Loading driver CCCB0C28-4B24-11D5-9A5A-0090273FC14D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47049040
+Loading driver at 0x00046DAF000 EntryPoint=0x00046DB0008 GraphicsConsoleDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47049F18
+ProtectUefiImage - 0x47049040
+  - 0x0000000046DAF000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DB65B8
+Loading driver F5D8B2E6-27B7-4F5C-9E4F-7B5CC81DB3D3
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47049440
+Loading driver at 0x00046DE8000 EntryPoint=0x00046DE9008 KeypadDeviceDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47049798
+ProtectUefiImage - 0x47049440
+  - 0x0000000046DE8000 - 0x0000000000008000
+KPD: base 0x1C00E000
+InstallProtocolInterface: A412C1AC-0295-4AE3-B59F-52231F26554D 46DED6A0
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 46DED6E0
+Loading driver B112AD46-5986-4E5B-98EA-AF7451CF486E
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470480C0
+Loading driver at 0x00046DA5000 EntryPoint=0x00046DA6008 KeypadDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47048318
+ProtectUefiImage - 0x470480C0
+  - 0x0000000046DA5000 - 0x000000000000A000
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46DAC060
+Evaluate DXE DEPEX for FFS(F80697E9-7FD6-4665-8646-88E33EF71DFC)
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(8D4E7F50-3A2C-4C9A-9E1B-50C4C8472D41)
+  PUSH GUID(434F695C-EF26-4A12-9EBA-DDEF0097497C) = TRUE
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  AND
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(1B64AF87-8415-4B57-9B16-680D70913B9F)
+  All UEFI Services Available                     = FALSE
+  RESULT = FALSE
+Evaluate DXE DEPEX for FFS(F9D88642-0737-49BC-81B5-6889CD57D9EA)
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(50A15B6F-E3A9-4192-9640-369CB367C4DE)
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(FC097B3C-2EBD-4A75-A3DA-121DCAB365CC)
+  PUSH GUID(1E5668E2-8481-11D4-BCF1-0080C73C8881) = TRUE
+  PUSH GUID(6441F818-6362-4E44-B570-7DBA31DD2453) = TRUE
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  PUSH GUID(0FD96974-23AA-4CDC-B9CB-98D17750322A) = TRUE
+  PUSH GUID(EF9FC172-A1B2-4693-B327-6D32FC416042) = TRUE
+  PUSH GUID(587E72D7-CC50-4F79-8209-CA291FC1A10F) = TRUE
+  AND
+  AND
+  AND
+  AND
+  AND
+  END
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(B8E62775-BB0A-43F0-A843-5BE8B14F8CCD)
+  All UEFI Services Available                     = FALSE
+  RESULT = FALSE
+Evaluate DXE DEPEX for FFS(EBF342FE-B1D3-4EF8-957C-8048606FF671)
+  PUSH GUID(EF9FC172-A1B2-4693-B327-6D32FC416042) = TRUE
+  PUSH GUID(587E72D7-CC50-4F79-8209-CA291FC1A10F) = TRUE
+  PUSH GUID(13A3F0F6-264A-3EF0-F2E0-DEC512342F34) = TRUE
+  PUSH GUID(0FD96974-23AA-4CDC-B9CB-98D17750322A) = TRUE
+  AND
+  AND
+  AND
+  END
+  RESULT = TRUE
+Loading driver F80697E9-7FD6-4665-8646-88E33EF71DFC
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47045040
+Loading driver at 0x00046D91000 EntryPoint=0x00046D92008 SecurityStubDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47048618
+ProtectUefiImage - 0x47045040
+  - 0x0000000046D91000 - 0x000000000000C000
+InstallProtocolInterface: 94AB2F58-1438-4EF1-9152-18941A3A0E68 46D9A018
+InstallProtocolInterface: A46423E3-4617-49F1-B9FF-D1BFA9115839 46D9A010
+InstallProtocolInterface: 15853D7C-3DDF-43E0-A1CB-EBF85B8F872C 46D9A020
+Loading driver 8D4E7F50-3A2C-4C9A-9E1B-50C4C8472D41
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47045540
+Loading driver at 0x00046D7C000 EntryPoint=0x00046D7D008 AdvancedLogDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47022018
+ProtectUefiImage - 0x47045540
+  - 0x0000000046D7C000 - 0x000000000000C000
+Advanced Logger Info = 4731B000, Min = 4731B058, Max = 4741B000
+InstallProtocolInterface: 1A9B2C4D-5E6F-4789-ABCD-EF123456789A 46D85030
+Loading driver F9D88642-0737-49BC-81B5-6889CD57D9EA
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47022840
+Loading driver at 0x00046D72000 EntryPoint=0x00046D73008 SmbiosDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47022198
+ProtectUefiImage - 0x47022840
+  - 0x0000000046D72000 - 0x000000000000A000
+InstallProtocolInterface: 03583FF6-CB36-4940-947E-B9B39F4AFAF7 46D79130
+Loading driver 50A15B6F-E3A9-4192-9640-369CB367C4DE
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47021040
+Loading driver at 0x00046D88000 EntryPoint=0x00046D89008 SmBiosTableDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47021D18
+ProtectUefiImage - 0x47021040
+  - 0x0000000046D88000 - 0x0000000000009000
+SmbiosAdd: Smbios type 0 with size 0x3B is added to 32-bit table
+SmbiosAdd: Smbios type 0 with size 0x3B is added to 64-bit table
+SmbiosCreateTable: Initialize 32-bit entry point structure
+SmbiosCreateTable() re-allocate SMBIOS 32-bit table
+SmbiosCreateTable: Initialize 64-bit entry point structure
+SmbiosCreate64BitTable() re-allocate SMBIOS 64-bit table
+SmbiosAdd: Smbios type 1 with size 0x5E is added to 32-bit table
+SmbiosAdd: Smbios type 1 with size 0x5E is added to 64-bit table
+SmbiosAdd: Smbios type 2 with size 0x59 is added to 32-bit table
+SmbiosAdd: Smbios type 2 with size 0x59 is added to 64-bit table
+SmbiosAdd: Smbios type 3 with size 0x4A is added to 32-bit table
+SmbiosAdd: Smbios type 3 with size 0x4A is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x31 is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x31 is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x2A is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x2A is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 64-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 32-bit table
+SmbiosAdd: Smbios type 7 with size 0x2D is added to 64-bit table
+SmbiosAdd: Smbios type 4 with size 0xA9 is added to 32-bit table
+SmbiosAdd: Smbios type 4 with size 0xA9 is added to 64-bit table
+SmbiosAdd: Smbios type 16 with size 0x19 is added to 32-bit table
+SmbiosAdd: Smbios type 16 with size 0x19 is added to 64-bit table
+SmbiosAdd: Smbios type 17 with size 0xC7 is added to 32-bit table
+SmbiosAdd: Smbios type 17 with size 0xC7 is added to 64-bit table
+SmbiosAdd: Smbios type 19 with size 0x21 is added to 32-bit table
+SmbiosAdd: Smbios type 19 with size 0x21 is added to 64-bit table
+Loading driver FC097B3C-2EBD-4A75-A3DA-121DCAB365CC
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 470012C0
+Loading driver at 0x00046D9F000 EntryPoint=0x00046DA0008 DtPlatformDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 47001798
+ProtectUefiImage - 0x470012C0
+  - 0x0000000046D9F000 - 0x0000000000006000
+DtPlatformDxeEntryPoint: no DT/ACPI preference found, defaulting to DT
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 46DA30E0
+Loading driver EBF342FE-B1D3-4EF8-957C-8048606FF671
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DFDAC0
+Loading driver at 0x00046CD5000 EntryPoint=0x00046CD6008 SetupBrowser.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DFDE18
+ProtectUefiImage - 0x46DFDAC0
+  - 0x0000000046CD5000 - 0x000000000001C000
+InstallProtocolInterface: B9D4C360-BCFB-4F9B-9298-53C136982258 46CEE1D0
+InstallProtocolInterface: A770C357-B693-4E6D-A6CF-D21C728E550B 46CEE200
+InstallProtocolInterface: 1F73B18D-4630-43C1-A1DE-6F80855D7DA4 46CEE1E0
+Evaluate DXE DEPEX for FFS(1B64AF87-8415-4B57-9B16-680D70913B9F)
+  All UEFI Services Available                     = TRUE
+  RESULT = TRUE
+Evaluate DXE DEPEX for FFS(B8E62775-BB0A-43F0-A843-5BE8B14F8CCD)
+  All UEFI Services Available                     = TRUE
+  RESULT = TRUE
+Loading driver 1B64AF87-8415-4B57-9B16-680D70913B9F
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DFC340
+Loading driver at 0x00046CFF000 EntryPoint=0x00046D00008 DarwinBoot.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DFC698
+ProtectUefiImage - 0x46DFC340
+  - 0x0000000046CFF000 - 0x000000000000B000
+InstallProtocolInterface: 0F0A492E-5A6A-49F6-A1BF-743C87AB1CFE 46D07030
+Loading driver B8E62775-BB0A-43F0-A843-5BE8B14F8CCD
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DFB0C0
+Loading driver at 0x00046D6B000 EntryPoint=0x00046D6C008 BootGraphicsResourceTableDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DFBD98
+ProtectUefiImage - 0x46DFB0C0
+  - 0x0000000046D6B000 - 0x0000000000007000
+InstallProtocolInterface: CDEA2BD3-FC25-4C1C-B97C-B31186064990 46D6F000
+InstallProtocolInterface: 4B5DC1DF-1EAA-48B2-A7E9-EAC489A00B5C 46D6F008
+[Bds] Entry...
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46DFAB40
+Loading driver at 0x00046C89000 EntryPoint=0x00046C8A008 UniXNU.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46DFAA98
+ProtectUefiImage - 0x46DFAB40
+  - 0x0000000046C89000 - 0x000000000001C000
+[HAKIOS-UEFI] BDS: starting the UniXNU application
+UNIXNU: UniXNU 0.1.0 starting as application, firmware ? rev 0x0
+UNIXNU: UniXNU 0.1.0 starting as application, firmware ? rev 0x0
+InstallProtocolInterface: CE345171-BA0B-11D2-8E4F-00A0C969723B 46DFA920
+ BlockSize : 512 
+ LastBlock : 1FFFF 
+PartitionValidMbr: Bad MBR partition size EndingLBA(203CF) > LastLBA(1FFFF)
+InstallProtocolInterface: 964E5B22-6459-11D2-8E39-00A0C969723B 46CF2030
+Installed Fat filesystem on 4718F698
+GraphicsConsole video resolution 2944 x 1840
+Graphics - Mode 0, Column = 80, Row = 25
+Graphics - Mode 1, Column = 80, Row = 50
+Graphics - Mode 2, Column = 100, Row = 31
+Graphics - Mode 3, Column = 128, Row = 40
+Graphics - Mode 4, Column = 160, Row = 42
+Graphics - Mode 5, Column = 240, Row = 56
+Graphics - Mode 6, Column = 368, Row = 96
+Graphics Console Started, Mode: 0
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46DE6BA8
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 46DE4028
+InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 46DE4040
+FSOpen: Open '\EFI\UniXNU\unixnu.toml' Success
+UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+UNIXNU: config: 26 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+UNIXNU: config: 26 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+UNIXNU: ui: GOP lookup Success (ConsoleOutHandle 4706DF18)
+UNIXNU: ui: GOP lookup Success (ConsoleOutHandle 4706DF18)
+UNIXNU: ui: GOP mode 0 of 1: 2944x1840, 2944 pixels/line, pixel format 1, framebuffer 0xFC16F000 size 0x14AA000
+UNIXNU: ui: GOP mode 0 of 1: 2944x1840, 2944 pixels/line, pixel format 1, framebuffer 0xFC16F000 size 0x14AA000
+UNIXNU: ui: graphics 2944x1840, scale 3, landscape layout
+UNIXNU: ui: graphics 2944x1840, scale 3, landscape layout
+UNIXNU: menu: shown 26 entries, default 0 'm8g', timeout 5000 ms, input yes, rotate 0 ms
+UNIXNU: menu: shown 26 entries, default 0 'm8g', timeout 5000 ms, input yes, rotate 0 ms
+UNIXNU: menu: entry 0 id 'm8g' title 'HakiOS v68 (home-paging repro htsyn=150 htpg=20, K-gclk + K-glat, wake-up latency log, GPU thermal fallback): GPU compositing + GPU blit with buffer flip, render and blit in one CSF group (mq=1), mali-sched-wait=1, 
+UNIXNU: menu: entry 0 id 'm8g' title 'HakiOS v68 (home-paging repro htsyn=150 htpg=20, K-gclk + K-glat, wake-up latency log, GPU thermal fallback): GPU compositing + GPU blit with buffer flip, render and blit in one CSF group (mq=1), mali-sched-wait=1, 
+UNIXNU: menu: entry 1 id 'm8v' title 'HakiOS v48 = m8g with sheng-vsync=120 (refresh published and vsync ticks at 120 Hz) (back after ~315 s)'
+UNIXNU: menu: entry 1 id 'm8v' title 'HakiOS v48 = m8g with sheng-vsync=120 (refresh published and vsync ticks at 120 Hz) (back after ~315 s)'
+UNIXNU: menu: entry 2 id 'm8' title 'HakiOS v41 GPU COMPOSITING ON 8 CPUs, SPI IPIs (ArmCpu asm fixes A-D, K-xc idle snapshot): m2 with cpus=8 armcpu-edge=1 (back after ~615 s)'
+UNIXNU: menu: entry 2 id 'm8' title 'HakiOS v41 GPU COMPOSITING ON 8 CPUs, SPI IPIs (ArmCpu asm fixes A-D, K-xc idle snapshot): m2 with cpus=8 armcpu-edge=1 (back after ~615 s)'
+UNIXNU: menu: entry 3 id 'm7' title 'HakiOS v39 GPU COMPOSITING ON 7 CPUs (4 A510 + 3 A715, no prime core; = v38 m8): m2 with cpus=7 armcpu-edge=1 (back after ~615 s)'
+UNIXNU: menu: entry 3 id 'm7' title 'HakiOS v39 GPU COMPOSITING ON 7 CPUs (4 A510 + 3 A715, no prime core; = v38 m8): m2 with cpus=7 armcpu-edge=1 (back after ~615 s)'
+UNIXNU: menu: entry 4 id 'm8full' title 'HakiOS v39 GPU COMPOSITING ON 8 CPUs (= m8, kept for v38 run names) (back after ~615 s)'
+UNIXNU: menu: entry 4 id 'm8full' title 'HakiOS v39 GPU COMPOSITING ON 8 CPUs (= m8, kept for v38 run names) (back after ~615 s)'
+UNIXNU: menu: entry 5 id 's8' title 'HakiOS v39 SMP 8 CPUs, SPI IPIs, no GPU: s4 with cpus=8 armcpu-edge=1 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 5 id 's8' title 'HakiOS v39 SMP 8 CPUs, SPI IPIs, no GPU: s4 with cpus=8 armcpu-edge=1 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 6 id 'm2' title 'HakiOS v36b GPU COMPOSITING ON 2 CPUs: m + cpus=2 SPI IPIs hakios-smp=1, fewer thumbnails (hfb=385) and touch dumps (htdump=40) (back after ~615 s)'
+UNIXNU: menu: entry 6 id 'm2' title 'HakiOS v36b GPU COMPOSITING ON 2 CPUs: m + cpus=2 SPI IPIs hakios-smp=1, fewer thumbnails (hfb=385) and touch dumps (htdump=40) (back after ~615 s)'
+UNIXNU: menu: entry 7 id 's' title 'HakiOS v35i SMP 2 CPUs, SPI IPIs: o + cpus=2 sheng-smp=1 armcpu-self-ipi=1 armcpu-spi-ipi=1 armcpu-spi-ipi-base=984 + diagnostics (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 7 id 's' title 'HakiOS v35i SMP 2 CPUs, SPI IPIs: o + cpus=2 sheng-smp=1 armcpu-self-ipi=1 armcpu-spi-ipi=1 armcpu-spi-ipi-base=984 + diagnostics (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 8 id 's4' title 'HakiOS v36 SMP 4 CPUs, SPI IPIs: s with cpus=4 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 8 id 's4' title 'HakiOS v36 SMP 4 CPUs, SPI IPIs: s with cpus=4 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 9 id 'sg' title 'HakiOS v35i SMP 2 CPUs, SGI IPIs (= v35g s) + IPI diagnostics (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 9 id 'sg' title 'HakiOS v35i SMP 2 CPUs, SGI IPIs (= v35g s) + IPI diagnostics (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 10 id 'sk' title 'HakiOS v35i KERNEL+DIAG ONLY, DIAG FROM 20 s: o + hakios-smp=1 hakios-irqsample=1 hakios-diag-delay=20, cpus=1 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 10 id 'sk' title 'HakiOS v35i KERNEL+DIAG ONLY, DIAG FROM 20 s: o + hakios-smp=1 hakios-irqsample=1 hakios-diag-delay=20, cpus=1 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 11 id 's0' title 'HakiOS v35i BASELINE: o (stall 150, sheng-lite=2), cpus=1, no diagnostic argument (back after ~615 s)'
+UNIXNU: menu: entry 11 id 's0' title 'HakiOS v35i BASELINE: o (stall 150, sheng-lite=2), cpus=1, no diagnostic argument (back after ~615 s)'
+UNIXNU: menu: entry 12 id 'si' title 'HakiOS v35i SELF-SGI ONLY: o + cpus=1 armcpu-self-ipi=1 hakios-smp=1 hakios-irqsample=1 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 12 id 'si' title 'HakiOS v35i SELF-SGI ONLY: o + cpus=1 armcpu-self-ipi=1 hakios-smp=1 hakios-irqsample=1 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 13 id 'sj' title 'HakiOS v35i KERNEL+DIAG, SPINNING IDLE: sk with hakios-idle=0 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 13 id 'sj' title 'HakiOS v35i KERNEL+DIAG, SPINNING IDLE: sk with hakios-idle=0 (stall 150; back after ~615 s)'
+UNIXNU: menu: entry 14 id 'sm' title 'HakiOS v35i SMP 2 CPUs WITH GPU (= v35 s) + hakios-irqsample=1 (back after ~615 s)'
+UNIXNU: menu: entry 14 id 'sm' title 'HakiOS v35i SMP 2 CPUs WITH GPU (= v35 s) + hakios-irqsample=1 (back after ~615 s)'
+UNIXNU: menu: entry 15 id 'm' title 'HakiOS v34 GPU COMPOSITING: u + backboardd/SpringBoard on the Metal plug-in (mali=8, mali-metal=1, sheng-gpu-addon=1, mali-sched-wait=2, GPU active + hgpu-mhz=502; touch, swipe, fb thumbnails; back after ~615 s)'
+UNIXNU: menu: entry 15 id 'm' title 'HakiOS v34 GPU COMPOSITING: u + backboardd/SpringBoard on the Metal plug-in (mali=8, mali-metal=1, sheng-gpu-addon=1, mali-sched-wait=2, GPU active + hgpu-mhz=502; touch, swipe, fb thumbnails; back after ~615 s)'
+UNIXNU: menu: entry 16 id 'g' title 'HakiOS v32 GPU+METAL TEST: gpu-test + PanVK + Metal plug-in self-test (v11 env) as init (mali=7, mali-metal=1, sheng-gpu-addon=1, mali-diag=1, mali-oom=1, hakios-gpu-exec=1; no launchd; back after ~615 s)'
+UNIXNU: menu: entry 16 id 'g' title 'HakiOS v32 GPU+METAL TEST: gpu-test + PanVK + Metal plug-in self-test (v11 env) as init (mali=7, mali-metal=1, sheng-gpu-addon=1, mali-diag=1, mali-oom=1, hakios-gpu-exec=1; no launchd; back after ~615 s)'
+UNIXNU: menu: entry 17 id 'u' title 'HakiOS v26: touch + Mali (mali=2: CSF firmware + MCU) (hgpu=1: GPUEB IPI, GPU_ID) + synthetic swipe + fb thumbnails (back after ~615 s)'
+UNIXNU: menu: entry 17 id 'u' title 'HakiOS v26: touch + Mali (mali=2: CSF firmware + MCU) (hgpu=1: GPUEB IPI, GPU_ID) + synthetic swipe + fb thumbnails (back after ~615 s)'
+UNIXNU: menu: entry 18 id 't' title 'HakiOS v23t touch stage 0+1 (read-only SPI2/NT36532 diagnostics; posters off; back after ~315 s)'
+UNIXNU: menu: entry 18 id 't' title 'HakiOS v23t touch stage 0+1 (read-only SPI2/NT36532 diagnostics; posters off; back after ~315 s)'
+UNIXNU: menu: entry 19 id 'o' title 'HakiOS v22 (posters off, fixed battery; back after ~615 s)'
+UNIXNU: menu: entry 19 id 'o' title 'HakiOS v22 (posters off, fixed battery; back after ~615 s)'
+UNIXNU: menu: entry 20 id 'p' title 'HakiOS v22 with the wallpaper posters on (as v21; back after ~615 s)'
+UNIXNU: menu: entry 20 id 'p' title 'HakiOS v22 with the wallpaper posters on (as v21; back after ~615 s)'
+UNIXNU: menu: entry 21 id 'i2' title 'HakiOS v22 RESET DATA (sheng-data-reset=1: re-initialise the Data store from the seed; then use o; back after ~615 s)'
+UNIXNU: menu: entry 21 id 'i2' title 'HakiOS v22 RESET DATA (sheng-data-reset=1: re-initialise the Data store from the seed; then use o; back after ~615 s)'
+UNIXNU: menu: entry 22 id 'r' title 'HakiOS v17 diagnostics on v18 (hakios-ufs=6: window logs, then the root is refused -> panic -> Android)'
+UNIXNU: menu: entry 22 id 'r' title 'HakiOS v17 diagnostics on v18 (hakios-ufs=6: window logs, then the root is refused -> panic -> Android)'
+UNIXNU: menu: entry 23 id 'w' title 'HakiOS v12 idle run on v18 (no storage driver: ends with the root-wait panic -> Android)'
+UNIXNU: menu: entry 23 id 'w' title 'HakiOS v12 idle run on v18 (no storage driver: ends with the root-wait panic -> Android)'
+UNIXNU: menu: entry 24 id 'reset' title 'Restart'
+UNIXNU: menu: entry 24 id 'reset' title 'Restart'
+UNIXNU: menu: entry 25 id 'shutdown' title 'Power off'
+UNIXNU: menu: entry 25 id 'shutdown' title 'Power off'
+UNIXNU: menu: drawn (mode 0, 2944x1840)
+UNIXNU: menu: drawn (mode 0, 2944x1840)
+Connect ConIn in first WaitForKey in Lazy ConIn mode.
+UNIXNU: menu: timeout, booting default 0
+UNIXNU: menu: timeout, booting default 0
+UNIXNU: boot: entry 'm8g' (HakiOS v68 (home-paging repro htsyn=150 htpg=20, K-gclk + K-glat, wake-up latency log, GPU thermal fallback): GPU compositing + GPU blit with buffer flip, render and blit in one CSF group (mq=1), mali-sched-wait=1, persistent 
+UNIXNU: boot: entry 'm8g' (HakiOS v68 (home-paging repro htsyn=150 htpg=20, K-gclk + K-glat, wake-up latency log, GPU thermal fallback): GPU compositing + GPU blit with buffer flip, render and blit in one CSF group (mq=1), mali-sched-wait=1, persistent 
+FSOpen: Open '\EFI\UniXNU\Payloads\scratch-data.img' Success
+UNIXNU: xnu: handing off 0 staged kext(s) to loader
+UNIXNU: xnu: handing off 0 staged kext(s) to loader
+[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (boot request: a hang or a refusal from here resets to Android)
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho' Success
+FatDiskIo: Cache Page OutBound occurred! 
+FatDiskIo: Cache Page OutBound occurred! 
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho.adt' Success
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho.trustcache' Success
+FSOpen: Open '\EFI\UniXNU\Payloads\kernel.macho.gpuaddon' Success
+[HAKIOS-UEFI] DarwinBoot: XNU window 0x10007C000..0x23007C000 (0x130000000 bytes)
+[HAKIOS-UEFI] map  3 0x040000000..0x040800000
+[HAKIOS-UEFI] map  7 0x040840000..0x042A80000
+[HAKIOS-UEFI] map  4 0x042A80000..0x0467F6000
+[HAKIOS-UEFI] map  4 0x0467FF000..0x046C89000
+[HAKIOS-UEFI] map  5 0x046E00000..0x047000000
+[HAKIOS-UEFI] map  4 0x04718F000..0x04731B000
+[HAKIOS-UEFI] map  0 0x04731B000..0x04741B000
+[HAKIOS-UEFI] map  6 0x0474B9000..0x0475E5000
+[HAKIOS-UEFI] map  4 0x047613000..0x047C00000
+[HAKIOS-UEFI] map  7 0x048180000..0x048400000
+[HAKIOS-UEFI] map  7 0x048402000..0x048800000
+[HAKIOS-UEFI] map  7 0x048A00000..0x04B000000
+[HAKIOS-UEFI] map  7 0x04B001000..0x066F00000
+[HAKIOS-UEFI] map  7 0x06AF00000..0x06FEFE000
+[HAKIOS-UEFI] map  7 0x075000000..0x07C000000
+[HAKIOS-UEFI] map  7 0x07D230000..0x07E000000
+[HAKIOS-UEFI] map  7 0x07E800000..0x07EC00000
+[HAKIOS-UEFI] map  7 0x080100000..0x08CC00000
+[HAKIOS-UEFI] map  7 0x090000000..0x09F06F000
+[HAKIOS-UEFI] map  7 0x09FFFF000..0x0BEB00000
+[HAKIOS-UEFI] map  7 0x0C0000000..0x0F8000000
+[HAKIOS-UEFI] map  7 0x0F8530000..0x0F9400000
+[HAKIOS-UEFI] map  7 0x0F9700000..0x0F9800000
+[HAKIOS-UEFI] map  7 0x0F9A80000..0x0F9E00000
+[HAKIOS-UEFI] map  7 0x0FC000000..0x0FC12F000
+[HAKIOS-UEFI] map  1 0x10007C000..0x23007C000
+[HAKIOS-UEFI] map  7 0x23007C000..0x23BC00000
+[HAKIOS-UEFI] map  0 0x047C80000..0x048180000
+[HAKIOS-UEFI] map  0 0x048800000..0x048A00000
+[HAKIOS-UEFI] map  0 0x066F00000..0x06AF00000
+[HAKIOS-UEFI] map  0 0x070000000..0x075000000
+[HAKIOS-UEFI] map  0 0x07C000000..0x07D230000
+[HAKIOS-UEFI] map  0 0x07E000000..0x07E800000
+[HAKIOS-UEFI] map  0 0x07EC00000..0x07FE00000
+[HAKIOS-UEFI] map  0 0x07FE70000..0x07FFF0000
+[HAKIOS-UEFI] map  0 0x07FFFF000..0x080100000
+[HAKIOS-UEFI] map  0 0x08CC00000..0x08ED20000
+[HAKIOS-UEFI] map  0 0x08ED50000..0x08F898000
+[HAKIOS-UEFI] map  0 0x08F900000..0x090000000
+[HAKIOS-UEFI] map  0 0x09F06F000..0x09FFFF000
+[HAKIOS-UEFI] map  0 0x0BEB00000..0x0C0000000
+[HAKIOS-UEFI] map  0 0x0F8000000..0x0F8530000
+[HAKIOS-UEFI] map  0 0x0F9400000..0x0F9700000
+[HAKIOS-UEFI] map  0 0x0F9800000..0x0F9A80000
+[HAKIOS-UEFI] map  0 0x0F9E00000..0x0FC000000
+[HAKIOS-UEFI] map  0 0x0FC12F000..0x0FFFFF000
+[HAKIOS-UEFI] map  0 0x23BC00000..0x240000000
+[HAKIOS-UEFI] map: free (type 7) after the window 0xAD81C000 bytes
+DARWINBOOT: hand-off to the kernel
+
+kernel   va 0xFFFFFFF00427C000  pa 0x10007C000
+entry    pa 0x1032D3488
+args     pa 0x104300000  window 0x130000000 bytes
+video    base 0xFC16F000  2944x1840  row 11776 bytes  32 bpp
+entry words 14000001 10000090 10000051 140007DB
+CurrentEL 1  SCTLR_EL1 0x30D0180D  TCR_EL1 0x280803518
+ID_AA64MMFR0_EL1 0x22200101122  (PARange 2, 4 KiB granule supported)
+ID_AA64PFR0_EL1  0x1201111123111112
+
+Exiting boot services. A green bar across the top
+marks the loader handoff before the kernel branch.
+[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (before ExitBootServices; K1 re-arms it)
+SecurityLock::LockType: SOFTWARE_LOCK, Module: 42857F0A-13F2-4B21-8A23-53D3F714B840, Function: LockCapsuleInterface, Output: Lock Capsule Interface
+Capsule Interface Locked!!
+MU_CHANGE 161994
+[HAKIOS-DB] K0a DarwinEnter: window and own code cleaned to PoC; MMU off next
+[HAKIOS-DB] K0b DarwinEnter: MMU off; branching to the kernel entry
+
+[HAKIOS-XNU] K-entry: first kernel instruction (MMU off)
+
+[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+
+[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, every end (STOP, stall, panic) returns to Android: hold hakios-hold s, then PSCI SYSTEM_RESET
+[HAKIOS-XNU] TOPRGU mapped: markers until K11, then only the 1 s pulse kick the watchdog
+[HAKIOS-XNU] K0a and K0b found in the ring
+[HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
+[HAKIOS-XNU] K4 serial_init
+[HAKIOS-XNU] stage: kprintf
+[HAKIOS-XNU] K5 PE_create_console
+[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+[HAKIOS-XNU] K5c no panic region (none in the ADT)
+[HAKIOS-XNU] K5d initialize console: graphics mode
+[HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff15f281000
+(last line repeated 1 times)
+[HAKIOS-XNU] K6 PE_create_console returned
+[HAKIOS-XNU] K7 PE_init_printf returned
+[HAKIOS-XNU] K8 machine_startup
+[HAKIOS-XNU] K9 kernel_bootstrap
+Darwin Kernel Version 23.6.0: Fri Dec  4 20:17:53 JST 2026; root:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[HAKIOS-XNU] stage: vm_mem_bootstrap
+[HAKIOS-XNU] stage: pmap_steal
+pmap_startup() init/release time: 99639 microsec
+pmap_startup() delayed init/release of 0 pages
+vm_page_bootstrap: 1205284 free pages, 39900 wired pages, (up to 0 of which are delayed free)
+VM boostrap: 51 maps, 153 entries and 128 holes available
+[HAKIOS-XNU] stage: kmem
+Maximum number of VM swap files: 5
+gIOKitPageableFixed2    : 0xfffffff165000000 - 0xfffffff16b000000 (96M)
+mb                      : 0xfffffff16b000000 - 0xfffffff171000000 (96M)
+zones                   : 0xfffffff171000000 - 0xfffffff771000000 (24G)
+ipc_kernel_copy_map     : 0xfffffff771000000 - 0xfffffff771800000 (8M)
+compressor              : 0xfffffff771800000 - 0xfffffff8c9817000 (5G)
+bsd_pageable            : 0xfffffff8c9817000 - 0xfffffff8ca8d9000 (16M)
+bufferhdr               : 0xfffffff8ca8d9000 - 0xfffffff8cb05d000 (7M)
+gIOKitPageableFixed0    : 0xfffffff8cb05d000 - 0xfffffff8d105d000 (96M)
+gIOKitPageableFixed3    : 0xfffffff8d105d000 - 0xfffffff8d705d000 (96M)
+kmem_data_range         : 0xfffffff8d705d000 - 0xfffffffa94901000 (6G)
+ipc_kernel_map          : 0xfffffffa94901000 - 0xfffffffa96901000 (32M)
+io_submap               : 0xfffffffa96901000 - 0xfffffffa97101000 (8M)
+kmem_ptr_range          : 0xfffffffa97101000 - 0xfffffffb5d641000 (3173M)
+kmem_ptr_range_meta     : 0xfffffffb5d641000 - 0xfffffffb5d6d6000 (596K)
+gIOKitPageableFixed1    : 0xfffffffb5d6d6000 - 0xfffffffb636d6000 (96M)
+zone_meta               : 0xfffffffb636d6000 - 0xfffffffb6a4fc000 (110M)
+kmem_sprayqtn_range     : 0xfffffffb6a4fc000 - 0xfffffffbffdfc000 (2393M)
+kmem_large_ranges[1]    : 0 - 0 (0B)
+kmem_large_ranges[2]    : 0 - 0 (0B)
+kmem_large_ranges[3]    : 0 - 0 (0B)
+kmem_large_ranges[4]    : 0xfffffffb7d01c000 - 0xfffffffbffdfc000 (2093M)
+kmem_large_ranges[5]    : 0xfffffff90eb71800 - 0xfffffffa94901000 (6G)
+"vm_compressor_mode" is 8
+mapping deprecated VM_PAGER_FREEZER_DEFAULT to VM_PAGER_FREEZER_COMPRESSOR_NO_SWAP
+[HAKIOS-XNU] stage: zalloc
+Unable to find vm tag  for btlog
+zone_init: pgzalloc  0xfffffff171000000:0xfffffff171959000 (9M) [1196 slots]
+zone_init: map VM    0xfffffff171959000:0xfffffff257e58000 (3684M)
+zone_init: map RO    0xfffffff257e58000:0xfffffff2a4aad000 (1228M)
+zone_init: map GEN0  0xfffffff2a4aad000:0xfffffff38afac000 (3684M)
+zone_init: map GEN1  0xfffffff38afac000:0xfffffff4714ab000 (3684M)
+zone_init: map GEN2  0xfffffff4714ab000:0xfffffff5579aa000 (3684M)
+zone_init: map GEN3  0xfffffff5579aa000:0xfffffff63deaa000 (3685M)
+zone_init: map DATA  0xfffffff63deaa000:0xfffffff771000000 (4913M)
+zone_init: metadata  0xfffffffb636e6000:0xfffffffb696e6000 (96M)
+zone_init: metabits  0xfffffffb696e6000:0xfffffffb6a4ec000 (14M)
+zone_init: extra     0:0 (0B)
+VM bootstrap done: 39 maps, 112 entries and 116 holes left
+[HAKIOS-XNU] stage: atm_init
+[HAKIOS-XNU] stage: ktrace
+[HAKIOS-XNU] stage: percpu
+[HAKIOS-XNU] stage: event
+[HAKIOS-XNU] stage: codesigning
+[HAKIOS-XNU] stage: oslog
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+OSLog stream verification: 0
+Long logs support configured: size: 16384
+Log queues configured: slot count: 8, per-slot size: 32768, total size: 262144
+Firehose configured: 16 chunks, 8 io pages
+[HAKIOS-XNU] stage: UBSan minimal runtime init
+[HAKIOS-XNU] stage: telemetry_init
+[HAKIOS-XNU] stage: console_init
+[HAKIOS-XNU] stage: stackshot_init
+[HAKIOS-XNU] stage: sched_init
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+[HAKIOS-XNU] stage: mac_policy_init
+[HAKIOS-XNU] stage: mach_ipc
+mig_table_max_displ = 54 mach_kobj_count = 372
+[HAKIOS-XNU] stage: PMAP_ACTIVATE_KERNEL
+[HAKIOS-XNU] stage: mapping_free_prime
+[HAKIOS-XNU] stage: machine_init
+debug_log_init: Error!! gPanicBase is still not initialized
+[HAKIOS-XNU] stage: thread_machine_init_template
+[HAKIOS-XNU] stage: clock_init
+[HAKIOS-XNU] stage: thread_group_init
+[HAKIOS-XNU] stage: coalitions_init
+[HAKIOS-XNU] stage: code_signing_init
+[HAKIOS-XNU] stage: task_init
+[HAKIOS-XNU] stage: thread_init
+[HAKIOS-XNU] stage: restartable_init
+[HAKIOS-XNU] stage: workq_init
+[HAKIOS-XNU] stage: turnstiles_init
+[HAKIOS-XNU] stage: mach_init_activity_id
+[HAKIOS-XNU] stage: exception_init
+[HAKIOS-XNU] stage: kernel_thread_create
+[HAKIOS-XNU] stage: load_context - done
+[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+[HAKIOS-XNU] stage: idle_thread_create
+[HAKIOS-XNU] stage: sched_startup
+[HAKIOS-XNU] stage: thread_daemon_init
+[HAKIOS-XNU] stage: thread_call
+[HAKIOS-XNU] stage: thread_bind
+[HAKIOS-XNU] stage: mapping_adjust
+[HAKIOS-XNU] stage: clock_service_create
+[HAKIOS-XNU] stage: kdp_init
+debug_log_init: Error!! gPanicBase is still not initialized
+kdp_core zlib memory 0x7000
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[HAKIOS-XNU] stage: bootprofile_init
+[HAKIOS-XNU] stage: sysctl
+[HAKIOS-XNU] stage: PE_init_iokit
+[HAKIOS-XNU] pulse armed (1 s): deadlines first (stall, stop-after), then the watchdog kick; markers no longer kick
+[HAKIOS-XNU] K11 PE_init_iokit
+iBoot version: 
+iBoot Stage 2 version: 
+IONVRAM.cpp:initImageFormat:1433 - NVRAM size is 8192 bytes
+IONVRAM.cpp:getNVRAMProperties:1244 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+IONVRAMCHRPHandler.cpp:unserializeImage:479 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x800, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[HAKIOS-XNU] K12 PE_init_iokit returned
+[HAKIOS-XNU] stage: early_boot
+lockdown_mode: lockdown mode in nvram is off
+[HAKIOS-XNU] screen log on the framebuffer mapping 0xfffffff15f281000
+[HAKIOS-XNU] stage: mac_policy_initmach
+Darwin Image4 Validator Version 6.3.0: Fri Jul 11 17:30:14 PDT 2025; root:AppleImage4-257.140.2~280/AppleImage4/RELEASE_ARM64
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ep]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+AMFI: queried model name from device tree: iPad7,1
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+[HAKIOS-XNU] stage: vnguard_policy_init
+[HAKIOS-XNU] stage: dtrace_early_init
+[HAKIOS-XNU] stage: trust_cache_init
+attempting to load 3 external trust cache modules
+loaded external trust cache module: 0
+loaded external trust cache module: 1
+loaded external trust cache module: 2
+completed loading external trust cache modules
+[HAKIOS-XNU] stage: OSKextRemoveKextBootstrap
+[HAKIOS-XNU] stage: machine_lockdown
+No POST boot-arg set.
+[HAKIOS-XNU] stage: kernel_do_post - done
+[HAKIOS-XNU] stage: PE_lockdown_iokit
+K-ufs4: Mt6897Ufs (ShengUfs port) scheduled, owner root: SHNGROOT windows + Data store (v18)
+AppleARMBootPerf: Error: profile handoff region not found (1)
+AppleARMBootPerf: Error: failed to publish profile data (1)
+AppleARMSFRManifest: Starting
+AppleARMSFRManifest: Error: Failed to open reg-entry /chosen/secure-boot-hashes
+AppleARMSFRManifest: Error: Failed to find property boot-manifest-hash
+AppleARMSFRManifest: Error: Failed to find manifest hash
+AppleARMSFRManifest: Error: Failed to locate manifest information
+AppleARMSFRManifest: Error: Failed to find entry /chosen/iBoot
+AppleARMSFRManifest: Error: Failed to publish sfr manifest
+virtual bool CoreAnalyticsHub::start(IOService *)::139:CoreAnalyticsHub start
+Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::218:CoreAnalyticsHub start completed
+[HAKIOS-XNU] K13 bsd_init
+[HAKIOS-XNU] stage: bsd_init enter
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[HAKIOS-XNU] bsd_init: calling kauth_init
+
+[HAKIOS-XNU] bsd_init: calling process_name
+
+[HAKIOS-XNU] bsd_init: calling get_bsdthread_info
+
+MAC Framework successfully initialized
+[HAKIOS-XNU] bsd_init: calling chgproccnt
+
+[HAKIOS-XNU] bsd_init: calling kmem_suballoc
+
+[HAKIOS-XNU] bsd_init: calling bsd_bufferinit
+
+using 16384 buffer headers and 10240 cluster IO buffer headers
+[HAKIOS-XNU] bsd_init: calling IOKitInitializeTime
+
+[HAKIOS-XNU] bsd_init: calling vfsinit
+
+ktriage_register_subsystem_strings: set subsystem 8 strings
+[HAKIOS-XNU] bsd_init: calling proc_uuid_policy_init()
+
+[HAKIOS-XNU] bsd_init: calling mbinit
+
+mbinit: done [96 MB total pool size, (96/0) split]
+[HAKIOS-XNU] bsd_init: calling knote_init
+
+[HAKIOS-XNU] bsd_init: calling eventhandler_init
+
+[HAKIOS-XNU] bsd_init: calling aio_init
+
+[HAKIOS-XNU] bsd_init: calling pshm_cache_init
+
+[HAKIOS-XNU] bsd_init: calling psem_cache_init
+
+[HAKIOS-XNU] bsd_init: calling nwk_wq_init
+
+[HAKIOS-XNU] bsd_init: calling dlil_init
+
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[HAKIOS-XNU] bsd_init: calling socketinit
+
+[HAKIOS-XNU] bsd_init: calling domaininit
+
+[HAKIOS-XNU] bsd_init: calling skywalk_init
+
+[HAKIOS-XNU] bsd_init: calling memorystatus_freeze_init
+
+[HAKIOS-XNU] bsd_init: calling memorystatus_init
+
+[HAKIOS-XNU] bsd_init: calling sysctl_mib_init
+
+[HAKIOS-XNU] bsd_init: calling bsd_autoconf
+
+HakiOS battery: fixed power source published (100 %, external 1; gauge mode 0)
+mali: Mali-G615 (MT6897, HakiOS patches 1+2 (v30) on Ken-u/Mali 7167b67) bring-up, level 8
+K-gpu: HakiOS v26 MT6897 GPU power on for Mali (GPUEB IPI pin 1; keep 1)
+K-gpu: SPM_XPU_PWR_STATUS 00000003 2ND 00000003 SPM_MFG0_PWR_CON c200224d
+K-gpu: before: SPM_XPU_PWR_STATUS 00000003 (MFG0 1) MFG_RPC_PWR_STATUS 01ff8120 (MFG1 0) MFG1_PWR_CON 00003312
+K-gpu: GPR13 magic 02812969; mbox send 00000000 recv 00000000
+AMFI: Enabling developer mode since protected data is not available
+com.apple.AppleFSCompressionTypeZlib kmod start
+apfs_module_start:3232: load: com.apple.filesystems.apfs, v2236.140.6, apfs-2236.140.6, 2025/07/11
+ktriage_register_subsystem_strings: set subsystem 7 strings
+Couldn't alloc class "NativeRamBlock"
+IOCPUInterruptController: not registry member at registerService()
+K-gpu: cmd 0 reply after 43360 us: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+K-gpu: shared memory after INIT: +0 babadada +0x10 (opp_num) 00000000 +0xc4 (power_control) 00000001 +0xd0 (shader_present) 00130013
+[HAKIOS-XNU] K-diag: diagnostics start at t=1 s (hakios-diag-delay=0)
+[HAKIOS-XNU] K-gic diag-start: GICD pa 0xc400000 CTLR 0x12 TYPER 0x79051e IIDR 0x402143b PIDR2 0x3b | GICR0 pa 0xc440000 CTLR 0x2 TYPER 0x20 WAKER 0x0
+[HAKIOS-XNU] K-gic diag-start: SGI0 IGROUPR0 0x0 ISENABLER0 0x800dfff ISPENDR0 0x8000000 ISACTIVER0 0x0 IPRIORITYR0 0x80808080
+[HAKIOS-XNU] K-gic diag-start: core 0 ICC PMR 0xf0 IGRPEN1 0x1 SRE 0x7 CTLR 0x88400 RPR 0xff HPPIR1 0x1b BPR1 0x3
+[HAKIOS-XNU] K-smp: topology cpus=1 clusters=1 avail=1 sheng-smp=1 conduit=none-yet boot mpidr=0x81000000
+[HAKIOS-XNU] K-smp: boot GIC IGROUPR0=0x0 ISENABLER0=0x800dfff GICD_CTLR=0x0 GICD_TYPER=0x0 IGRPMODR0=0x0 PMR=0x0
+K-gpu: cmd 6 reply after 693 us: 00000000 00000006 00000000 00000000 00000001 00000000 00000000 00000000
+K-gpu: POWER_CONTROL(on) result 1 (ok)
+K-gpu: after power on: SPM_XPU_PWR_STATUS 00000003 (MFG0 1) MFG_RPC_PWR_STATUS 01ff8122 (MFG1 1) MFG1_PWR_CON c000220d
+K-gpu: MFG1 gate: status 01ff8122 2nd 01ff8122 SLP_PROT_EN_STA fff0fff0 PWR_CON c000220d -> up, reading the GPU
+K-gpu: MFG1 up and kept on
+K-gpu: mk set_clock next
+K-gpu: mk opp_status before: shmem reads
+K-gpu: opp before: cur_oppidx_gpu 64 opp_num_gpu 65 cur_fgpu 26000 kHz fmeter 0 kHz vgpu 60000 ceiling 0 floor 64 dvfs_state 0x20
+K-gpu: opp before: power_count 1 active_count 0 con1_fgpu 0 kHz regulator_vgpu 0 active_sleep_control 1
+[HAKIOS-XNU] K-ipi: spi-base 0 last 0x0 from cpu0 sent 0 taken 0 | cpu0 cfg 0x0 route 0x0 | cpu1 cfg 0x0 route 0x0
+[HAKIOS-XNU] K-ipi: SGI 1..15 taken 0 (last INTID 0) | core0 SGI0 first none | core1 SGI0 first none
+[HAKIOS-XNU] K-gicr: frame 0 aff 0x0 WAKER 0x0 ISENABLER0 0x800dfff ISPENDR0 0x8000000 ISACTIVER0 0x0
+K-gpu: cmd 1 reply after 277 us: 00000000 00000001 00000000 00000000 00155cc0 00000000 00000000 00000000
+K-gpu: opp table: 65 OPPs, OPP 0 1400000 kHz .. OPP 64 265000 kHz; sign-off OPP 16 1142000, 36 820000, 52 502000 kHz
+K-gpu: mk measure measured before: cmd 11 (mailbox) next
+K-gpu: cmd 11 reply after 133 us: 00000000 0000000b 00000000 00000000 00040b28 00000000 00000000 00000000
+com.apple.AppleFSCompressionTypeZlib load succeeded
+K-gpu: mk opp_status measured before: shmem reads
+K-gpu: opp measured before: cur_oppidx_gpu 64 opp_num_gpu 65 cur_fgpu 26000 kHz fmeter 264976 kHz vgpu 60000 ceiling 0 floor 64 dvfs_state 0x20
+K-gpu: opp measured before: power_count 1 active_count 0 con1_fgpu 265000 kHz regulator_vgpu 60000 active_sleep_control 1
+K-gpu: mk ACTIVE_SLEEP_CONTROL: mailbox send next
+K-gpu: cmd 7 reply after 131 us: 00000000 00000007 00000000 00000000 00000001 00000000 00000000 00000000
+K-gpu: opp: ACTIVE_SLEEP_CONTROL(on) result 1 (ok, active count)
+K-gpu: mk ACTIVE reply handled: watch next
+K-gpu: mk watch active +0 ms: shmem sample
+K-gpu: opp watch active +40 us: cur_oppidx_gpu 64 cur_fgpu 26000 kHz fmeter 264976 kHz dvfs_state 0
+Setting up notifier for CoreAnalyticsHub
+install_apfs_vfs_fs:8248: apfs: speculative telemetry feature ENABLED by boot-arg
+K-gpu: mk watch active +10 ms: shmem sample
+apfs_sysctl_register:1407: done registering sysctls.
+AppleImage4: magazine[cptx]: magazine data cannot be written: 30
+AppleImage4: magazine[zine]: magazine write failed; may be expected: 30
+[System Event] [397302280] [INFO] [Subsystem: nvram] [Event: sync] triggered
+IONVRAMCHRPHandler.cpp:serializeVariables:615 - No _nvramController
+IONVRAMCHRPHandler.cpp:sync:894 - serializeVariables failed, ret=0xe00002d8[System Event] [397304172] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=e00002d8
+K-gpu: mk watch active +20 ms: shmem sample
+K-gpu: opp watch active +22248 us: cur_oppidx_gpu 64 cur_fgpu 265000 kHz fmeter 264976 kHz dvfs_state 0
+Couldn't alloc class "NativeRamBlock"
+[HAKIOS-XNU] FIRST WFI now: k3=2 s. If the screen dies here, WFI is the cause
+[HAKIOS-XNU] K-idle: first WFI returned after 12605 us (woken by an interrupt)
+K-gpu: mk watch active +30 ms: shmem sample
+K-gpu: mk watch active +40 ms: shmem sample
+K-gpu: mk watch active +50 ms: shmem sample
+K-gpu: mk watch active +60 ms: shmem sample
+K-gpu: opp watch active: settled after 108608 us
+K-gpu: mk watch active done
+K-gpu: mk measure measured active: cmd 11 (mailbox) next
+K-gpu: cmd 11 reply after 125 us: 00000000 0000000b 00000000 00000000 00000001 00000000 00000000 00000000
+K-gpu: mk opp_status measured active: shmem reads
+K-gpu: opp measured active: cur_oppidx_gpu 64 opp_num_gpu 65 cur_fgpu 265000 kHz fmeter 265078 kHz vgpu 60000 ceiling 0 floor 64 dvfs_state 0
+K-gpu: opp measured active: power_count 1 active_count 1 con1_fgpu 265000 kHz regulator_vgpu 60000 active_sleep_control 1
+K-gpu: opp: active, fmeter 265078 kHz matches the PLL setting 265000 kHz
+K-gpu: opp: committing OPP 36 (820000 kHz) for hgpu-mhz=820
+K-gpu: cmd 8 reply after 374 us: 00000000 00000008 00000000 00000000 00000000 00000000 00000000 00000000
+K-gpu: opp: COMMIT result 0 (ok)
+K-gpu: mk COMMIT handled: watch next
+K-gpu: mk watch commit +0 ms: shmem sample
+K-gpu: opp watch commit +5253 us: cur_oppidx_gpu 36 cur_fgpu 820000 kHz fmeter 265078 kHz dvfs_state 0
+K-gpu: mk watch commit +10 ms: shmem sample
+K-gpu: mk watch commit +20 ms: shmem sample
+K-gpu: mk watch commit +30 ms: shmem sample
+K-gpu: mk watch commit +40 ms: shmem sample
+K-gpu: opp watch commit: settled after 81373 us
+K-gpu: mk opp_status after: shmem reads
+K-gpu: opp after: cur_oppidx_gpu 36 opp_num_gpu 65 cur_fgpu 820000 kHz fmeter 265078 kHz vgpu 76875 ceiling 0 floor 64 dvfs_state 0
+K-gpu: opp after: power_count 1 active_count 1 con1_fgpu 265000 kHz regulator_vgpu 60000 active_sleep_control 1
+K-gpu: mk measure measured after: cmd 11 (mailbox) next
+K-gpu: cmd 11 reply after 125 us: 00000000 0000000b 00000000 00000000 00000000 00000000 00000000 00000000
+K-gpu: mk opp_status measured after: shmem reads
+K-gpu: opp measured after: cur_oppidx_gpu 36 opp_num_gpu 65 cur_fgpu 820000 kHz fmeter 819914 kHz vgpu 76875 ceiling 0 floor 64 dvfs_state 0
+K-gpu: opp measured after: power_count 1 active_count 1 con1_fgpu 820000 kHz regulator_vgpu 76875 active_sleep_control 1
+K-gpu: cmd 13 reply after 126 us: 00000000 0000000d 00000000 00000000 00000000 00000000 00000000 00000000
+K-gpu: fix: FIX_TARGET_OPPIDX(36) result 0 (ok)
+K-gpu: mk FIX handled: watch next
+K-gpu: mk watch fix +0 ms: shmem sample
+K-gpu: opp watch fix +5180 us: cur_oppidx_gpu 36 cur_fgpu 820000 kHz fmeter 819914 kHz dvfs_state 0x4
+K-gpu: mk watch fix +10 ms: shmem sample
+K-gpu: mk watch fix +20 ms: shmem sample
+K-gpu: mk watch fix +30 ms: shmem sample
+K-gpu: mk watch fix +40 ms: shmem sample
+K-gpu: opp watch fix: settled after 80134 us
+K-gpu: mk opp_status after fix: shmem reads
+K-gpu: opp after fix: cur_oppidx_gpu 36 opp_num_gpu 65 cur_fgpu 820000 kHz fmeter 819914 kHz vgpu 76875 ceiling 0 floor 64 dvfs_state 0x4
+K-gpu: opp after fix: power_count 1 active_count 1 con1_fgpu 820000 kHz regulator_vgpu 76875 active_sleep_control 1
+K-gpu: mk measure measured fixed: cmd 11 (mailbox) next
+K-gpu: cmd 11 reply after 118 us: 00000000 0000000b 00000000 00000000 00000000 00000000 00000000 00000000
+K-gpu: mk opp_status measured fixed: shmem reads
+K-gpu: opp measured fixed: cur_oppidx_gpu 36 opp_num_gpu 65 cur_fgpu 820000 kHz fmeter 820015 kHz vgpu 76875 ceiling 0 floor 64 dvfs_state 0x4
+K-gpu: opp measured fixed: power_count 1 active_count 1 con1_fgpu 820000 kHz regulator_vgpu 76875 active_sleep_control 1
+K-gpu: mk set_clock returned: 50 ms quiet
+K-ufs4: t=0ms cold init: cap=0x55c7051f ver=0x400 hce=0x0 hcs=0x0 xoufs=0x102 refclk=0x3
+K-ufs4: t=6ms MTCMOS 0->1 sip=0x0/0x0
+K-ufs4: t=11ms host reset (pdn 0x48/0x4c bits 2..0)
+K-ufs4: t=17ms refclk on (ack) v=0x3 sip=0x0/0x0
+K-ufs4: t=38ms device reset sip=0x0/0x0
+K-gpu: mk MFG_RPC gate re-read
+K-gpu: before Mali: MFG status 01ff8122 SLP_PROT_EN_STA fff0fff0 PWR_CON c000220d dvfs_state 0x4
+K-gpu: mk handing over to Mali
+K-gpu: mk mali: mapping the GPU registers
+K-gpu: mk mali: GPU registers mapped
+K-gpu: mk mali: first GPU read (identify) next
+mali: GPU_ID 0xb8a31030 = arch 11.8.10 product 3 version 1.3 status 0 (NOT the expected Mali-G610 0xa867)
+mali: L2 features 0x7130306 core 0x4 tiler 0x809 mem 0x301 mmu 0x2830 (va 48 bits, pa 40 bits) as present 0xff csf id 0x4100412
+mali: present: shader 0x130012 tiler 0x1 l2 0x1 stack 0x33; threads 2048 features 0x4010000; coherency features 0x1
+mali: MCU control 0 status 0, GPU status 0, irq raw 0x100
+mali: shader cores: present 0:0x130012 ready 0:0 pwrtrans 0:0 pwractive 0:0; tiler ready 0 l2 ready 0 trans 0; stack present 0x33 ready 0 trans 0 (mcore0 mask 0)
+K-gpu: mk mali: identify done, soft reset next
+K-gpu: mk mali: soft reset done
+mali: soft reset done
+mali: GPU_ID 0xb8a31030 = arch 11.8.10 product 3 version 1.3 status 0 (NOT the expected Mali-G610 0xa867)
+mali: L2 features 0x7130306 core 0x4 tiler 0x809 mem 0x301 mmu 0x2830 (va 48 bits, pa 40 bits) as present 0xff csf id 0x4100412
+mali: present: shader 0x130012 tiler 0x1 l2 0x1 stack 0x33; threads 2048 features 0x4010000; coherency features 0x1
+mali: MCU control 0 status 0, GPU status 0, irq raw 0
+mali: shader cores: present 0:0x130012 ready 0:0 pwrtrans 0:0 pwractive 0:0; tiler ready 0 l2 ready 0 trans 0; stack present 0x33 ready 0 trans 0 (mcore0 mask 0)
+mali: coherency after reset: features 0x1, COHERENCY_ENABLE 0 (0 ACE-Lite, 1 ACE, 31 none; MT6897 DT system-coherency = 0), L2_CONFIG 0x130000, ASN_HASH 0 0 0
+mali: address spaces will get memattr 0x4c4c4c4c8c4c8f4c (Panthor mair_to_memattr() for a non-coherent GPU (index 1 0x8f, index 3 0x8c); COHERENCY_ENABLE 0)
+mali: L2 power-up worked (ready 0x1 trans 0, irq raw 0x600)
+mali: hakios regs (after the L2 power-up): shader present 0x130012 ready 0 trans 0 active 0 | stack present 0x33 ready 0 trans 0 | l2 ready 0x1 trans 0 active 0 | tiler ready 0
+mali: hakios regs (after the L2 power-up): coherency features 0x1 enable 0 | L2_CONFIG 0x130000 ASN_HASH 0 0 0 | GPU status 0 latest flush 0, gpu fault 0 at 000000000 | irq raw gpu 0x600 job 0 mmu 0 | MCU status 0
+mali: hakios regs (after the L2 power-up): AS0 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS1 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS2 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS3 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS4 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS5 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS6 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+mali: hakios regs (after the L2 power-up): AS7 memattr 000000000 transcfg 000000001 status 0 fault 0 at 000000000
+K-ufs4: t=356ms link up hcs=0xf post-link CG rc=0x0
+K-ufs4: t=361ms request list running: 16 slots, hcs=0xf
+K-ufs4: t=370ms NOP and fDeviceInit done
+mali: clock probe: 471762 GPU cycles in 21013 us = 22 MHz (timestamp register 018621243)
+mali: CPU memory: fill 68065 MB/s, copy 27637 MB/s (32 MiB, cached)
+mali: buffer pool: 32 granules of 2 MiB (64 MiB) of 2 MiB aligned physical memory
+mali: M0 done
+mali: firmware: header 0.3, 290816 bytes, entries end at 960
+mali: section  0: va 0x0400000-0x0401000 flags 0x00000009 (r-- cached) data 128 B -> pa 0x10effb000
+mali: section  1: va 0x0401000-0x0403000 flags 0x00000009 (r-- cached) data 5300 B -> pa 0x10f440000
+mali: section  2: va 000000000-0x0001000 flags 0x00000009 (r-- cached) data 128 B -> pa 0x10effc000
+mali: section  3: va 0x0800000-0x0820000 flags 0x0000000d (r-x cached) data 85044 B -> pa 0x10f442000
+mali: section  4: va 0x2000000-0x2040000 flags 0x8000000b (rw- cached) data 185144 B -> pa 0x10f462000
+mali: section  5: va 0x1000000-0x1040000 flags 0x80000009 (r-- cached) data 185144 B -> pa 0x10f4a2000
+mali: section 0x3000000-0x3040000 is protected-mode only, skipped
+mali: section  6: va 0x4000000-0x400c000 flags 0xc000001b (rw- nc shared) data 8192 B -> pa 0x10f4e2000
+mali: 7 sections loaded, 36864 bytes of page tables, root 0x10f400000
+mali: AS0 enabled: transtab 0x10f400000 transcfg 0x420001c6 memattr 0x4c4c4c4c8c4c8f4c
+mali: MCU booted: the global interface raised its interrupt (MCU status 1, job irq raw 0x80000000)
+mali: CSF interface v2.5.0, features 0x10, 8 groups (stride 0xa0), instrumentation features 0x71, input 0x4002000 output 0x4006000
+mali: group 0: 8 streams (stride 0xc), features 0, suspend buffer 0x6740
+mali: global interface config + ping ACKNOWLEDGED (req 0x10e ack 0x10e, job irq raw 0x80000000, MCU status 1)
+mali: service "MaliService" registered: userland can open it (IOServiceGetMatchingService); sandbox grant: gpu-test,backboardd,iconservicesagen,Preferences,SpringBoard,PosterBoard,WidgetRenderer_D,AegirPoster,KaleidoscopePost,CollectionsPoste,PhotosPostermali: metal: AGXAccelerator (an IOAcceleratorES) registered, plugin NativeMaliMetal class NativeMaliMetalDevice, sandbox grant backboardd,iconservicesagen,Preferences,SpringBoard,PosterBoard,WidgetRenderer_D,AegirPoster,KaleidoscopePost,CollectionsPoste,Pmali: mali-oom=1: tiler OOM requests are answered as Panthor does, looked for every 2 ms (HakiOS patch 2, v30)
+K-touch0: HakiOS v25 touch (stage 0/1 read-only; the report thread host-downloads the firmware to SRAM first)
+K-touch0: SPI2 0x11012000 CFG0 00000000 CFG1 00000000 CMD 00000000 STATUS0 00000000 PAD_SEL 00000000 CFG2 00000000 CFG3_IPM 00000000
+K-touch0: pericfg_ao PERAO0 STA 0x00000000: SPI2 bclk (bit14) open
+K-touch0: GPIO9 mode 0 dir 0 din 0
+K-touch0: GPIO11 mode 1 dir 0 din 0
+K-touch0: GPIO12 mode 1 dir 0 din 1
+K-touch0: GPIO13 mode 1 dir 0 din 0
+K-touch0: GPIO14 mode 1 dir 0 din 0
+K-touch0: GPIO60 mode 0 dir 1 din 0
+K-touch0: iocfg_tm IES80 ffffffff (GPIO9 b19) IES90 0003ffff (GPIO11..14 b12..15) DRV20 01248000 PU c0 619cf180
+K-touch0: EINT-n STA0 00000000 MASK0 ffffffff (EINT9 = instance 3 index 5)
+K-touch1: read 0x1fb104 len 6 raw rx: 00 3f 20 00 04 32 65 03
+K-touch1: trim id 20 00 04 32 65 03 -> NT36532 family
+K-touch1: read 0x1fb12c len 1 raw rx: 00 3f 02
+K-touch1: ENB_CASC 0x02 -> cascade map
+K-touch1: read 0x125800 len 8 raw rx: 00 24 06 1a 2b 4e 30 15 54 13
+K-touch1: event buffer 0x125800 first 8 bytes read (firmware state)
+K-touch1: done (spi errors 0)
+K-touch0: map swap 1 flipx 0 flipy 1; synth 150 s; fbshot 8
+K-cs probe mask=0x1fff
+virtual bool IOMobileFramebufferLegacy::start(IOService *)
+IOMFB: driver commit: 
+virtual bool IOMobileFramebufferLegacy::start(IOService *): provider was not AppleARMIODevice.
+K-flip: prepare: OVL0 L0_ADDR fc16f000 L1_ADDR fd647000 SRC_CON 00000001 L0_PITCH 00002e00 L1_PITCH 00002e00 | OVL1 L0_ADDR fc1706d4 L1_ADDR fd6486d4 SRC_CON 00000001 L0_PITCH 00002e00 L1_PITCH 00002e00 | fb 0xfc16f000 +0x14aa000, back buffer offset 0x14dTB375FC DISPLAY: GPU hand-off presenter attached with two LK buffers (flip offset 0x14d8000)
+TB375FC DISPLAY: GOP display registered (2944x1840 at 0xfc16f000, rowBytes 11776)
+[HAKIOS-XNU] bsd_init: calling loopattach
+
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[HAKIOS-XNU] bsd_init: calling ether_family_init
+
+[HAKIOS-XNU] bsd_init: calling net_init_run
+
+skip attaching fsw to lo0 using legacy TX model[HAKIOS-XNU] bsd_init: calling inittodr
+
+[HAKIOS-XNU] bsd_init: calling setconf
+
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">04769D26-2CA0-4825-B443-E2E5F88300F2</string></dict></dict>
+[HAKIOS-XNU] K-smp: cpu0 step 0 (-) mpidr 0x0 CPU_ON rc 0 (not issued) seen mpidr 0x0 fail 0 sgi 1 timer 629 t=2s
+[HAKIOS-XNU] K-smp: cpu0 first IPI taken (SGI 0 count 1, IPIs sent 1 taken 1)
+[HAKIOS-XNU] K-smp: core0 first idle: mpidr 0x81000000 EL1 cntvct-cntpct -1 ticks
+[HAKIOS-XNU] K-ipi: spi-base 0 last 0x1 from cpu0 sent 1 taken 1 | cpu0 cfg 0x0 route 0x0 | cpu1 cfg 0x0 route 0x0
+[HAKIOS-XNU] K-ipi: SGI 1..15 taken 0 (last INTID 0) | core0 SGI0 first before the probe | core1 SGI0 first none
+[HAKIOS-XNU] K-gicr: frame 0 aff 0x0 WAKER 0x0 ISENABLER0 0x800dfff ISPENDR0 0x0 ISACTIVER0 0x0
+K-touch2: v23v report thread (poll GPIO9 every 5 ms, read every 100 ms regardless; 24-byte chunks; swap 1 flipx 0 flipy 1)
+K-bd btn sink set
+TOUCH hid keyboard+touch device started on IOHIDResource (metaclass status 0)
+K-cs start mask=0x1fff dry=0 t=32065 ms
+K-cs R0 spm cfg=00000001 conn_pwr_con=c200000d ifr infra0_sta=01002898 conn0_sta=fffffffe
+K-cs R0 gpio mode480=00000000 mode490=11111000 dir060=00000000 do160=00000000 di260=41418000
+K-cs R0 iocfg_rt drv30=00008009 ies90=ffffffff iesa0=00003fff pupdd0=000003ff r0_100=000003ff r1_110=00000000 smt180=0000000f
+K-bd pmif init=00000001 inf=0007fbff arb=0005fbff sta=00008441,00008441,00008441,00008441
+K-touch4: FWINFO before: fw_ver 0xb5 check BAD x_num 154 y_num 41 abs_x_max 55442 abs_y_max 56187 fw_type 0x20 pid 0x6f2b
+K-touch4: firmware image 245760 bytes sha256 42c29a9c82735ad6559faeffc06d2bc17c8b656df94fc225573588bd29399305
+NativeHidInput:0x100000174 open by IOHIDEventDriver:0x100000177 (0x0)
+K-ufs4: t=999ms device descriptor len=89 manufacturer=0x1ce spec=0x310
+K-ufs4: t=999ms Samsung quirk PA_TACTIVATE=6 PA_HIBERN8TIME=10 rc=0x0
+K-touch4: parse rc 0: 16 partitions, cascade_2nd_header 1; ILM bin 0x200 sram 0x0 size 0x1d103 crc f2875e2b; DLM bin 0x22000 sram 0x100000 size 0x14177 crc d995bc7e
+K-cs R0 pmic id sid4=63 (want 63) sid5=68 (want 68) dcxo[9:7f4]=07 -> 52 MHz co-clock
+K-touch4: partition 2 Info-0 bin 0x352d0 sram 0x1132d0 size 0x0
+K-touch4: partition 3 Info-1 bin 0x22000 sram 0x100000 size 0x0
+K-ufs4: t=1030ms link now: pwrmode=0x11 gear tx/rx=4/4 lanes tx/rx=2/2 hcs=0x10f
+K-ufs4: t=1030ms VSx LPM off sip=0x0
+K-ufs4: t=1030ms LUN 2: 31240192 blocks of 4096 B; interrupt mode 1 (INTID 200)
+K-ufs4: NativeRamBlock class registered (late registration under IOBlockStorageDevice)
+K-touch4: partition 4 Info-2 bin 0x26400 sram 0x104400 size 0x0
+K-touch4: partition 5 Info-3 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 6 Info-4 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 7 Info-5 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 8 Info-6 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 9 Info-7 bin 0x0 sram 0x0 size 0x0
+K-cs rail VRFIO18 sid 4 en[1bcd]=00 swop[1bd4]=80 hwlp=00 vosel[1f2c]=0c vocal[1f2b]=02 -> 1820 mV
+K-touch4: partition 10 Info-8 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 11 Info-9 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 12 Info-0 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 13 Info-1 bin 0x0 sram 0x0 size 0x0
+K-touch4: partition 14 Header bin 0x0 sram 0x114178 size 0xff
+K-touch4: partition 15 Header bin 0x100 sram 0x114278 size 0xff
+K-cs rail VRFIO18 mon[1bd1]=00 (DA_EN 0) op_en[1bd2..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs rail VCN13 sid 4 en[1d07]=00 swop[1d16]=80 hwlp=00 vosel[1b3f]=04 vocal[1f88]=05 -> 1350 mV
+dev_init:303: disk0 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+K-touch4: identify rc 0: id 20 00 04 32 65 03 cascade 1 map NT36532-cascade bus errors 0
+K-cs rail VCN13 mon[1d0b]=00 (DA_EN 0) op_en[1d14..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+dev_init:306: disk0 device_handle block size 4096 block count 4194304 features 0 internal 
+K-cs rail VCN33_1 sid 5 en[1cc0]=00 swop[1cc7]=80 hwlp=-- vosel[1db1]=0d vocal[1db0]=00 -> 3300 mV
+K-cs rail VCN33_1 mon[1cc4]=00 (DA_EN 0) op_en[1cc5..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs rail VCN33_2 sid 5 en[1cce]=00 swop[1cd5]=80 hwlp=-- vosel[1db5]=0d vocal[1db4]=00 -> 3300 mV
+K-cs rail VCN33_2 mon[1cd2]=00 (DA_EN 0) op_en[1cd3..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs rail VANT18 sid 5 en[1c23]=00 swop[1c2a]=80 hwlp=-- vosel[1e09]=0c vocal[1e08]=00 -> 1800 mV
+K-cs rail VANT18 mon[1c27]=00 (DA_EN 0) op_en[1c28..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs R0 note: CONN domain already acked (c200000d)
+K-cs R0 decode pwr_con: on=1 on2=1 ack=1 ack2=1 rst_b=1 iso=0 clk_dis=0; bus prot infra0 conn=0 conn_2nd=0, connsys0 conn=1 conn_2nd=0
+K-cs R0 decode modes 192..202 = 00000000 000 (1 = CONN); drv 194=0 192/193/200=0 201/202=1 195..199=0
+K-cs R0 rc_central_cfg1=104014e5 (rc mode 1) topck clk_cfg_20=01000501 (ap2conn mux 1, vendor wants 1)
+K-cs step S0 init_atf_data t=32441 ms
+K-cs SIP init_atf_data(op 0, 0, 1)
+K-cs SIP init_atf_data returned -1 a1=0 (0 ms)
+K-cs SIP op 0 returned -1 (not supported): tolerated, as buntOS/vendor on TB375FC
+K-cs step S0 init_atf_data ok t=32441 ms
+K-cs step P1 core rails t=32441 ms
+K-cs rail VRFIO18 at 1820 mV, wants 1700 mV
+K-cs pmic VOSEL sid 4 1f2c 0c -> 0b (reads 0b)
+K-cs pmic VOCAL sid 4 1f2b 02 -> 00 (reads 00)
+K-cs rail VRFIO18 on
+K-cs pmic SW_OP_EN sid 4 1bd4 = 80 (unchanged)
+K-cs pmic EN sid 4 1bcd 00 -> 01 (reads 01)
+K-cs rail VRFIO18 sid 4 en[1bcd]=01 swop[1bd4]=80 hwlp=03 vosel[1f2c]=0b vocal[1f2b]=00 -> 1700 mV ON
+K-cs rail VRFIO18 mon[1bd1]=03 (DA_EN 1) op_en[1bd2..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs rail VCN13 on
+K-cs pmic SW_OP_EN sid 4 1d16 = 80 (unchanged)
+K-cs pmic EN sid 4 1d07 00 -> 01 (reads 01)
+K-cs rail VCN13 sid 4 en[1d07]=01 swop[1d16]=80 hwlp=03 vosel[1b3f]=04 vocal[1f88]=05 -> 1350 mV ON
+K-cs rail VCN13 mon[1d0b]=03 (DA_EN 1) op_en[1d14..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs step P1 core rails ok t=32986 ms
+K-cs step PAD conn pads t=32986 ms
+K-cs w MODE 192..199 10005480 = 11111111 (reads 11111111)
+K-cs w MODE 200..202 10005490 = 11111111 (reads 11111111)
+K-cs w DRV 4mA pins-bus 11b20030 = 00049009 (reads 00049009)
+K-cs w PUPD 202,193 11b200d0 = 000003f5 (reads 000003f5)
+K-cs step PAD conn pads ok t=32986 ms
+K-cs step PD conn domain t=32986 ms
+K-cs PD before c200000d
+K-cs PD domain already on (c200000d): switch writes skipped, control bits and bus protection still handled
+K-cs w CLK_DIS off 1c001e04 = c200000d (reads c200000d)
+K-cs w ISO off 1c001e04 = c200000d (reads c200000d)
+K-cs w RST_B 1c001e04 = c200000d (reads c200000d)
+K-cs mark about to release CONN bus protection
+K-cs w CONNSYS0 CLR bit0 1002c1c8 = 00000001
+K-cs poll CONNSYS0 STA bit0 ok: 1002c1cc = fffffffe after 0 tries 0 ms
+K-cs w INFRASYS0 CLR bit25 1002c008 = 02000000
+K-cs poll INFRASYS0 STA bit25 ok: 1002c00c = 01002898 after 0 tries 0 ms
+K-cs w INFRASYS0 CLR bit26 1002c008 = 04000000
+K-cs w CONNSYS0 CLR bit1 1002c1c8 = 00000002
+K-cs PD after pwr_con=c200000d infra0_sta=01002898 (bit25 0 bit26 0) conn0_sta=fffffffe (bit0 0, bit1 1 logged only)
+K-cs step PD conn domain ok t=33028 ms
+K-cs step S1 polling_chipid t=33028 ms
+K-cs mark about to SIP polling_chipid
+K-cs SIP polling_chipid(op 10, 0, 0)
+K-cs SIP polling_chipid returned 0 a1=0 (0 ms)
+K-cs step S1 polling_chipid ok t=33048 ms
+K-cs step S2 sip sequence t=33048 ms
+K-cs SIP emi_set_remapping_reg(op 70, 0, 0)
+K-cs SIP emi_set_remapping_reg returned 0 a1=0 (0 ms)
+K-cs SIP d_die_cfg(op 11, 0, 0)
+[HAKIOS-XNU] K-ipi: spi-base 0 last 0x1 from cpu0 sent 1 taken 1 | cpu0 cfg 0x0 route 0x0 | cpu1 cfg 0x0 route 0x0
+[HAKIOS-XNU] K-ipi: SGI 1..15 taken 0 (last INTID 0) | core0 SGI0 first before the probe | core1 SGI0 first none
+[HAKIOS-XNU] K-gicr: frame 0 aff 0x0 WAKER 0x0 ISENABLER0 0x800dfff ISPENDR0 0x0 ISACTIVER0 0x0
+K-cs SIP d_die_cfg returned 0 a1=0 (7 ms)
+K-cs SIP spi_master_cfg(op 12, 0, 8)
+K-cs SIP spi_master_cfg returned 0 a1=0 (0 ms)
+K-cs SIP a_die_cfg(op 13, 0, 8)
+TOUCH hid event driver IOHIDEventDriver published as the built-in touch screen
+K-cs SIP a_die_cfg returned 0 a1=66378a01 (15 ms)
+K-cs S2 A-die version 66378a01 (buntOS on this tablet: 0x66378a01)
+K-cs SIP afe_sw_patch(op 14, 0, 0)
+K-cs SIP afe_sw_patch returned -1 a1=0 (0 ms)
+K-cs SIP op 14 returned -1 (not supported): tolerated, as buntOS/vendor on TB375FC
+K-cs SIP afe_wbg_cal(op 15, 0, 0)
+K-cs SIP afe_wbg_cal returned 0 a1=0 (1 ms)
+K-cs SIP subsys_pll_initial(op 16, 0, 0)
+K-cs SIP subsys_pll_initial returned 0 a1=0 (0 ms)
+K-cs SIP subsys_status_update(op 24, 1, 3)
+K-cs SIP subsys_status_update returned 0 a1=0 (0 ms)
+K-cs SIP low_power_setting(op 17, 0, 8)
+K-cs SIP low_power_setting returned 0 a1=0 (0 ms)
+K-cs step S2 sip sequence ok t=33073 ms
+K-cs step P2 rf rails t=33073 ms
+K-cs rail VCN33_1 on
+K-cs pmic SW_OP_EN sid 5 1cc7 = 80 (unchanged)
+K-cs pmic EN sid 5 1cc0 00 -> 01 (reads 01)
+K-cs rail VCN33_1 sid 5 en[1cc0]=01 swop[1cc7]=80 hwlp=-- vosel[1db1]=0d vocal[1db0]=00 -> 3300 mV ON
+K-cs rail VCN33_1 mon[1cc4]=03 (DA_EN 1) op_en[1cc5..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs rail VCN33_2 on
+K-cs pmic SW_OP_EN sid 5 1cd5 = 80 (unchanged)
+K-cs pmic EN sid 5 1cce 00 -> 01 (reads 01)
+nx_mount:1275: disk0 initializing cache w/hash_size 4096 and cache size 10064
+K-cs rail VCN33_2 sid 5 en[1cce]=01 swop[1cd5]=80 hwlp=-- vosel[1db5]=0d vocal[1db4]=00 -> 3300 mV ON
+nx_mount:1617: disk0 checkpoint search: largest xid 5, best xid 5 @ 1
+K-cs rail VCN33_2 mon[1cd2]=03 (DA_EN 1) op_en[1cd3..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs rail VANT18 on
+nx_mount:1644: disk0 stable checkpoint indices: desc 0 data 0
+K-cs pmic SW_OP_EN sid 5 1c2a = 80 (unchanged)
+import_iboot_forwarded_roothash:3491: importing root hash (basesystem ? 0)...
+K-cs pmic EN sid 5 1c23 00 -> 01 (reads 01)
+apfs_extract_root_hash_arm:13275: could not retrieve system-volume-auth-blob from device tree
+K-cs rail VANT18 sid 5 en[1c23]=01 swop[1c2a]=80 hwlp=-- vosel[1e09]=0c vocal[1e08]=00 -> 1800 mV ON
+import_iboot_forwarded_roothash:3496: apfs_extract_root_hash_and_manifest failed with error: No such file or directory (2)
+K-cs rail VANT18 mon[1c27]=03 (DA_EN 1) op_en[1c28..]=00 00 80 (RC0-7, RC8-15, HW0-6|SW_OP)
+K-cs step P2 rf rails ok t=33322 ms
+K-cs step CI conninfra t=33322 ms
+K-cs mark about to first AP access to CONN (0x180601a4)
+K-cs w INFRA_WAKEUP_WF 180601a4 = 00000001 (reads 00000001)
+K-cs mark about to read conninfra IP version
+K-cs poll conninfra version ok: 18011000 = 02050400 after 0 tries 0 ms
+K-cs poll conninfra ready ok: 18001210 = 00010002 after 0 tries 0 ms
+K-cs step CI conninfra ok t=33368 ms
+K-cs step WF wf power on t=33373 ms
+K-cs WF: PTA clocks, CPU in reset, bus protection off
+K-cs w COEX_0_SET 18012064 = 01010101
+K-cs w COEX_1_SET 18012074 = 00000101
+K-cs WF PTA CKGEN_COEX_0=ffffffff CKGEN_COEX_1=0000ffff
+K-cs w WF CPU reset 18000120 = 00000000 (reads 00000000)
+K-cs w WF SLP_PROT_SW_EN off 18001440 = 00000000 (reads 00000000)
+K-cs mark about to WF top power on
+K-cs w WFSYS_ON_TOP_PWR_CTL 18000010 = 57460092 (reads 00000092)
+K-cs poll wfsys reset (HRST_B) ok: 18060a10 = fd09f6f0 after 0 tries 0 ms
+K-cs poll conninfra-wfsys protection ok: 18001444 = 00000000 after 0 tries 0 ms
+K-cs mark about to first read of the WF side (0x184c300c)
+K-cs poll WFDMA TX protection ok: 184c300c = 00003a07 after 0 tries 0 ms
+K-cs poll WFDMA RX protection ok: 184c300c = 00003a07 after 0 tries 0 ms
+K-cs poll wfsys version ok: 184b0010 = 02040200 after 0 tries 0 ms
+K-cs step WF wf power on ok t=33492 ms
+K-cs step ROM wf rom t=33497 ms
+K-cs ROM: bus timeouts
+K-cs w BUSHANGCR limit 184f0440 = 00000003 (reads 00000003)
+K-cs w BUSHANGCR en 184f0440 = 90000003 (reads 90000003)
+K-cs w AP2WF_REMAP_1 18400120 = 810f0000 (reads 810f0000)
+K-cs w DBG CKEN 18500000 = 000000c8 (reads 00000008)
+K-cs w DBG TIMEOUT_CLR 18500000 = 00000208 (reads 00000208)
+K-cs w DBG TIMEOUT_CLR off 18500000 = 00000008 (reads 00000008)
+K-cs w DBG THRES 18500000 = 04f50008 (reads 04f50008)
+K-cs w DBG MASK_BUSY 1850000c = 00000100 (reads 00000100)
+K-cs w DBG EN 18500000 = 04f5001c (reads 04f5001c)
+K-cs w MONFLG_EN 18060b00 = 00000001 (reads 00000001)
+K-cs w MONFLG_SEL mailbox 18060b04 = 0000000c (reads 0000000c)
+K-cs mark about to WF CPU out of reset (mask ROM runs)
+K-cs w WF CPU run 18000120 = 00000001 (reads 00000001)
+K-ufs8: RamBlock instance started (bsd=see below, size=17179869184, store=data-persist 2)
+K-ufs8: RamBlock at start: instance started, ready=1 bytes=17179869184; store state=0 (0 off 1 blank 2 resumed 3 fresh 4 refused 5 degraded 6 ro 7 kept) header=9 first_lba=0 pages=0 loaded=0 writes=0
+K-ufs8:   media Native Owned RAM block storage Media bsd=disk0 size=17179869184 uuid=- content=
+K-ufs8: the Data mount looks for volume UUID 04FE87A1-4392-4238-8CB3-B37A004EC5D7: raw APFS container on disk0 (no per-volume IOMedia; APFS checks the volume UUID at mount)
+K-ufs4: block device published: MT6897 UFS LU2 (read-only), LU2 0..31240191 (31240192 blocks of 4096 B), write-protected
+K-ufs6: SHNGROOT: partition hakios LBA 18587392..31170551 (GPT entries 83), first block magic 474e4853 544f4f52, manifest status 0 (0 ok, 1 none, 2 version/count, 3 hash, 4 bounds, 5 names, 6 overlap, 7 attributes), image 9382658048 bytes, 2 windows 0 objK-ufs6: Data store (16 GiB seed): LU2 LBA 26714104..30908407, image ends at LBA 20878079, data-persist=2
+K-ufs6: window 0 OS offset 1048576 size 6077580800 sha256 e5634d04a8ac35f0...
+K-ufs6: window 1 SystemOS offset 6079643648 size 3303014400 sha256 b4908cde41d23e6b...
+K-ufs6: window device published: SHNGROOT SystemOS at LU2 byte 82213601280 (LBA 20071680), 3303014400 bytes, read-only, 512-byte blocks
+K-cs poll WF ROM ok: 18060b10 = 00001d1e after 63 tries 221 ms
+K-cs ROM idle: MONFLG_OUT 00001d1e ROM code index 00001d1e
+K-cs step ROM wf rom ok t=33822 ms
+K-cs w INFRA_WAKEUP_WF release 180601a4 = 00000000 (reads 00000000)
+K-cs firmware stage (hcs 0x1000)
+K-wf start mask=0x8f dry=0 t=33822 ms
+K-wf calibration data 6146 bytes, list 4784, MAC present
+K-wf step OWN t=33822 ms
+K-wf w LPCTL SET_OWN 18060010 = 00000001
+K-wf poll fw own ok 00000004 (0 ms)
+K-wf w PCCIF RST WF 10001bf0 = 00070000
+K-wf w INFRA_WAKEUP_WF 180601a4 = 00000001
+K-wf poll conninfra version ok 02050400 (0 ms)
+K-wf poll conninfra ready ok 00010002 (0 ms)
+K-wf w HOST_CSR_IRQ_EN 18001600 = 000003ff
+K-wf w INFRA_WAKEUP_WF release 180601a4 = 00000000
+K-wf w LPCTL CLR_OWN 18060010 = 00000002
+K-ufs6: window device published: SHNGROOT OS at LU2 byte 76135006208 (LBA 18587648), 6077580800 bytes, read-only, 512-byte blocks
+K-wf poll driver own ok 00000000 (11 ms)
+K-wf step OWN ok
+K-wf step RING t=33845 ms
+K-wf mark about to first WFDMA read (ring dump)
+K-ufs7: windows published for the owner root (root-matching OS 04769D26-..., unverified=1, data-persist=2)
+K-wf before rx0 00000000 00000200 00000000 00000000
+K-wf before rx1 00000000 00000200 00000000 00000000
+K-wf before rx2 00000000 00000200 00000000 00000000
+K-wf before rx3 00000000 00000200 00000000 00000000
+K-wf before rx4 00000000 00000200 00000000 00000000
+K-wf before rx5 00000000 00000200 00000000 00000000
+K-wf before rx6 00000000 00000200 00000000 00000000
+K-wf before rx7 00000000 00000200 00000000 00000000
+K-wf before tx0 00000000 00000200 00000000 00000000
+K-wf before tx1 00000000 00000200 00000000 00000000
+K-wf before tx2 00000000 00000200 00000000 00000000
+K-wf before tx3 00000000 00000200 00000000 00000000
+K-wf before tx4 00000000 00000200 00000000 00000000
+K-wf before tx5 00000000 00000200 00000000 00000000
+K-wf before tx6 00000000 00000200 00000000 00000000
+K-wf before tx7 00000000 00000200 00000000 00000000
+K-wf before tx8 00000000 00000200 00000000 00000000
+K-wf before tx9 00000000 00000200 00000000 00000000
+K-wf before tx10 00000000 00000200 00000000 00000000
+K-wf before tx11 00000000 00000200 00000000 00000000
+K-wf before tx12 00000000 00000200 00000000 00000000
+K-wf before tx13 00000000 00000200 00000000 00000000
+K-wf before tx14 00000000 00000200 00000000 00000000
+K-wf before tx15 00000000 00000200 00000000 00000000
+K-wf before tx16 00000000 00000200 00000000 00000000
+K-wf w host int ena 18024204 = 00000000
+K-wf mark about to WFDMA disable + reset
+K-wf w GLO_CFG off 18024208 = 00103870
+K-wf poll WFDMA idle ok 00103870 (0 ms)
+K-wf w DMASHDL off 180242b0 = 28c0049f
+K-wf w DMASHDL bypass 18026004 = 10000000
+K-wf w WFDMA RST clr 18024100 = 00000000
+K-wf w WFDMA RST set 18024100 = 00000030
+K-wf ring tx-data0 hw 0 at 8d900000 x1024: regs 8d900000 00000400 00000000 00000000
+K-wf ring tx-mcu hw 15 at 8d904000 x256: regs 8d904000 00000100 00000000 00000000
+K-wf ring tx-fwdl hw 16 at 8d905000 x128: regs 8d905000 00000080 00000000 00000000
+K-wf ring rx-data0 hw 0 at 8d906000 x1024: regs 8d906000 00000400 00000000 00000000
+K-wf ring rx-event hw 2 at 8d90a000 x512: regs 8d90a000 00000200 00000000 00000000
+K-wf ring rx-txfree hw 3 at 8d90c000 x128: regs 8d90c000 00000080 00000000 00000000
+K-wf w TX_RING0_EXT_CTRL 18024600 = 00000004
+K-wf w rx cpu_idx 18024508 = 000003ff
+K-wf w rx cpu_idx 18024528 = 000001ff
+K-wf w rx cpu_idx 18024538 = 0000007f
+K-wf w INT_RX_PRI 18024298 = 000000f0
+K-wf w RST_DRX_PTR 18024280 = ffffffff
+K-wf w RST_DTX_PTR 1802420c = ffffffff
+K-wf w unused rx cpu_idx 18024518 = 00000000
+K-wf w unused rx cpu_idx 18024548 = 00000000
+K-wf w unused rx cpu_idx 18024558 = 00000000
+K-wf w unused rx cpu_idx 18024568 = 00000000
+K-wf w unused rx cpu_idx 18024578 = 00000000
+K-wf w unused tx cpu_idx 18024318 = 00000000
+K-wf w unused tx cpu_idx 18024328 = 00000000
+K-wf w unused tx cpu_idx 18024338 = 00000000
+K-wf w unused tx cpu_idx 18024348 = 00000000
+K-wf w unused tx cpu_idx 18024358 = 00000000
+K-wf w unused tx cpu_idx 18024368 = 00000000
+K-wf w unused tx cpu_idx 18024378 = 00000000
+K-wf w unused tx cpu_idx 18024388 = 00000000
+K-wf w unused tx cpu_idx 18024398 = 00000000
+K-wf w unused tx cpu_idx 180243a8 = 00000000
+K-wf w unused tx cpu_idx 180243b8 = 00000000
+K-wf w unused tx cpu_idx 180243c8 = 00000000
+K-wf w unused tx cpu_idx 180243d8 = 00000000
+K-wf w unused tx cpu_idx 180243e8 = 00000000
+K-wf w PRI_DLY_INT_CFG0 180242f0 = 00000000
+K-wf w GLO_CFG cfg 18024208 = 5030b870
+K-wf mark about to WFDMA TX/RX DMA on
+dev_init:303: disk3 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+K-wf w GLO_CFG DMA on 18024208 = 5030b875
+K-wf w DUMMY_CR NEED_REINIT 18402120 = ffff0002
+K-wf w MCU2HOST_SW_INT_ENA 180241f4 = 00000001
+K-wf after rx0 8d906000 00000400 000003ff 00000000
+K-wf after rx1 00000000 00000200 00000000 00000000
+K-wf after rx2 8d90a000 00000200 000001ff 00000000
+K-wf after rx3 8d90c000 00000080 0000007f 00000000
+K-wf after rx4 00000000 00000200 00000000 00000000
+K-wf after rx5 00000000 00000200 00000000 00000000
+K-wf after rx6 00000000 00000200 00000000 00000000
+K-wf after rx7 00000000 00000200 00000000 00000000
+K-wf after tx0 8d900000 00000400 00000000 00000000
+K-wf after tx1 00000000 00000200 00000000 00000000
+K-wf after tx2 00000000 00000200 00000000 00000000
+K-wf after tx3 00000000 00000200 00000000 00000000
+K-wf after tx4 00000000 00000200 00000000 00000000
+K-wf after tx5 00000000 00000200 00000000 00000000
+K-wf after tx6 00000000 00000200 00000000 00000000
+K-wf after tx7 00000000 00000200 00000000 00000000
+K-wf after tx8 00000000 00000200 00000000 00000000
+K-wf after tx9 00000000 00000200 00000000 00000000
+K-wf after tx10 00000000 00000200 00000000 00000000
+K-wf after tx11 00000000 00000200 00000000 00000000
+K-wf after tx12 00000000 00000200 00000000 00000000
+K-wf after tx13 00000000 00000200 00000000 00000000
+K-wf after tx14 00000000 00000200 00000000 00000000
+K-wf after tx15 8d904000 00000100 00000000 00000000
+K-wf after tx16 8d905000 00000080 00000000 00000000
+K-wf step RING ok
+K-wf step TS t=34268 ms
+K-wf w DMASHDL bypass clear 18026004 = 00000000
+K-wf DMASHDL status 00000000
+K-wf mark about to first ROM command (INIT 0x09 time sync)
+dev_init:306: disk3 device_handle block size 4096 block count 806400 features 0 internal 
+K-wf sent cid 09 kind 0 len 328 seq 1 slot 0
+nx_mount:1275: disk3 initializing cache w/hash_size 4096 and cache size 10064
+K-wf rx slot 0 len 36 type 7 eid 01 seq 1 ext 00
+K-wf ROM answered time sync: 4 bytes, first 00 00 00 00
+K-wf step TS ok
+K-wf step PHY t=34283 ms
+K-wf cal tag 7 len 50
+K-wf cal tag 8 len 64
+K-wf cal tag 9 len 88
+K-wf cal tag 21 len 64
+K-wf PHY action: calibrate, 280 bytes of data, FEM 0
+K-wf mark about to ROM command INIT 0x08 PHY action
+K-wf sent cid 08 kind 0 len 452 seq 2 slot 1
+dev_init:303: disk4s1 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk4s1 device_handle block size 4096 block count 1483776 features 0 internal 
+nx_mount:1275: disk4s1 initializing cache w/hash_size 4096 and cache size 10064
+nx_mount:1617: disk3 checkpoint search: largest xid 14, best xid 14 @ 9
+nx_mount:1644: disk3 stable checkpoint indices: desc 8 data 16
+nx_mount:1617: disk4s1 checkpoint search: largest xid 418, best xid 418 @ 3
+nx_mount:1644: disk4s1 stable checkpoint indices: desc 2 data 4
+Got boot device = IOService:/Mt6897UfsRootWindow/IOBlockStorageDriver/TB375FC SHNGROOT OS Media/IOGUIDPartitionScheme/Untitled 1@1/AppleAPFSContainerScheme/AppleAPFSMedia/AppleAPFSContainer/DawnUpdate21H461.J120J121J207J208OS@1
+BSD root: disk6s1, major 1, minor 45
+[HAKIOS-XNU] bsd_init: vfs_mountroot
+
+[HAKIOS-XNU] stage: vfs_mountroot enter
+spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x50), isssd is (1)
+disk6s1: device is not readable.
+mockfs_mountroot failed: 13
+apfs_vfsop_mountroot:2965: apfs: mountroot called!
+spec_open : si_devbsdunit initialized to (4), throttle_mask is (0x50), isssd is (1)
+dev_init:303: disk6 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk6 device_handle block size 4096 block count 1483776 features 0 internal solidstate
+nx_mount:1275: disk6 initializing cache w/hash_size 4096 and cache size 10064
+nx_mount:1617: disk6 checkpoint search: largest xid 418, best xid 418 @ 3
+nx_mount:1644: disk6 stable checkpoint indices: desc 2 data 4
+apfs_vfsop_mount:2675: disk6 Promoter has been locked 
+apfs_log_op_with_proc:3091: disk6s1 mounting volume DawnUpdate21H461.J120J121J207J208OS, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+handle_mount:817: disk6s1 vol-uuid: 04769D26-2CA0-4825-B443-E2E5F88300F2 block size: 4096 block count: 1483776 (unencrypted; flags: 0x1; features: 8.0.12)
+handle_mount:830: disk6s1 setting dev block size to 4096 from 512
+apfs_log_op_with_proc:3091: disk6s1 mount-complete volume DawnUpdate21H461.J120J121J207J208OS, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[HAKIOS-XNU] stage: vfs_mountroot mounted; authentication pending
+[HAKIOS-XNU] bsd_init: calling VFS_ROOT
+
+is_root_hash_authentication_required_ios:472: disk6s1 Release kext, booting xid: 0
+is_root_hash_authentication_required:555: disk6s1 Root Volume, root hash authentication is required
+K-ufs7: owner-root query: window OS volume 04769D26-2CA0-4825-B443-E2E5F88300F2 -> AUTHENTICATED (UUID only, unverified)
+[HAKIOS-XNU] stage: root authentication decision recorded
+[HAKIOS-XNU] bsd_init: calling devfs_kernel_mount
+
+[HAKIOS-XNU] bsd_init: calling siginit
+
+[HAKIOS-XNU] bsd_init: calling bsd_utaskbootstrap
+
+[HAKIOS-XNU] bsd_init: calling mountroot_post_hook
+
+[HAKIOS-XNU] bsd_init: done
+
+VM Swap Subsystem is ON
+Failed to open swap file 30
+vm_swap_create_file failed @ 34 secs
+No POST boot-arg set.
+[HAKIOS-XNU] bsd_init: bsd_do_post - done
+[HAKIOS-XNU] stage: load_init_program enter
+K-perf: start, hperf=7
+K-perf: marker: about to map the CSRAM page 0x11b000
+K-perf: marker: about to read dom0 @0x11bc10 (first access of this domain)
+K-perf: before cpufreq-hw dom0 @0x11bc10 ENABLE 00000301 PERF_STATE 9 HW_STATE 00000003 LATENCY 0 -> expected 1300 MHz; LUT (row:MHz) 0:2200 1:2100 2:2000 3:1900 4:1800 5:1700 6:1600 7:1500 8:1400 9:1300 10:1200 11:1100 12:1000 13:900 14:800 15:700 16:600K-perf: marker: about to read dom1 @0x11bd30 (first access of this domain)
+K-perf: before cpufreq-hw dom1 @0x11bd30 ENABLE 00000000 PERF_STATE 20 HW_STATE 00000003 LATENCY 0 -> expected 1300 MHz; LUT (row:MHz) 0:3200 1:3100 2:3000 3:2900 4:2850 5:2800 6:2660 7:2600 8:2500 9:2400 10:2300 11:2200 12:2100 13:2000 14:1900 15:1800 16K-perf: marker: about to read dom2 @0x11be50 (first access of this domain)
+K-perf: before cpufreq-hw dom2 @0x11be50 ENABLE 00000000 PERF_STATE 22 HW_STATE 00000003 LATENCY 0 -> expected 1200 MHz; LUT (row:MHz) 0:3350 1:3200 2:3100 3:3050 4:3000 5:2900 6:2800 7:2700 8:2600 9:2500 10:2400 11:2300 12:2200 13:2100 14:2000 15:1900 16K-perf: before cpu speed MHz (dependent adds; bound core in brackets) c0 1299[0] c1 0[0] c2 0[0] c3 0[0] c4 0[0] c5 0[0] c6 0[0] c7 0[0]
+[HAKIOS-XNU] stage: SystemOS mount enter
+K-ufs7: owner-root query: window OS volume 04769D26-2CA0-4825-B443-E2E5F88300F2 -> AUTHENTICATED (UUID only, unverified)
+K-ufs7: owner-root query: window SystemOS volume 8846FE78-2910-4297-AF97-D59BB6F8FC16 -> AUTHENTICATED (UUID only, unverified)
+spec_open : si_devbsdunit initialized to (3), throttle_mask is (0x28), isssd is (1)
+(last line repeated 1 times)
+K-touch4: download OK in 3253 ms (attempt 1): reset state a0 04 00 32 20 after 3 polls; bus errors 0
+dev_init:303: disk5 device accelerated crypto: 0 (compiled @ Jul 11 2025 17:34:16)
+dev_init:306: disk5 device_handle block size 4096 block count 806400 features 0 internal solidstate
+nx_mount:1275: disk5 initializing cache w/hash_size 4096 and cache size 10064
+nx_mount:1617: disk5 checkpoint search: largest xid 14, best xid 14 @ 9
+nx_mount:1644: disk5 stable checkpoint indices: desc 8 data 16
+apfs_log_op_with_proc:3091: disk5s1 mounting volume DawnUpdate21H461.J120J121J207J208SystemCryptex, requested by: init (pid 1); parent: kernel_task (pid 0)
+K-touch4: FWINFO after download: fw_ver 0x09 check ok x_num 60 y_num 40 abs_x_max 18400 abs_y_max 29440 fw_type 0x01 pid 0x607e
+K-touch4: firmware RUNNING; report thread continues either way (raw log)
+K-touch4: SPI transfer retries 0 (recovered 0)
+K-touch2: FWINFO +0x78: 09 f6 3c 28 47 e0 73 00 00 0a 00 01 f1 01 00 3c 28 00 80 0b 30 07 06 28 00 0c 01 00 00 00 00 00 00 03 7e 60 0c 08
+K-touch2: FWINFO fw_ver 0x09 check ok x_num 60 y_num 40 abs_x_max 18400 abs_y_max 29440 fw_type 0x01 pid 0x607e
+K-touch2: rep 1 t=35537 irq 1 thp c0 t0 invalid | 00: ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00
+K-touch2: rep 1 60: ff ff 00 00 0a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b1 00 00 00 a1 62 00 32 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-touch2: rep 1 thp+0x100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-touch3: reports 1 irq 1 contacts 0 frames 0 hid 0 spi-err 0 (recovered 0 failed 0) fw-ev 0 dumped 3 dropped 0 status[0..7] 0 0 0 0 0 0 0 10 thp valid 0 moves 0
+handle_mount:817: disk5s1 vol-uuid: 8846FE78-2910-4297-AF97-D59BB6F8FC16 block size: 4096 block count: 806400 (unencrypted; flags: 0x1; features: 28.0.2)
+K-touch2: rep 2 t=35546 irq 1 thp c0 t0 invalid | 00: ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00
+K-touch2: rep 2 60: ff ff 00 00 0a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b1 00 00 00 a1 62 00 32 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-touch2: rep 2 thp+0x100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-touch2: rep 3 t=35555 irq 1 thp c0 t0 invalid | 00: ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00
+K-touch2: rep 3 60: ff ff 00 00 0a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b1 00 00 00 a1 62 00 32 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-touch2: rep 3 thp+0x100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+handle_mount:830: disk5s1 setting dev block size to 4096 from 512
+K-touch2: rep 4 t=35564 irq 1 thp c0 t0 invalid | 00: ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00 00 00 00
+K-touch2: rep 4 60: ff ff 00 00 0a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b1 00 00 00 a1 0a 00 32 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-touch2: rep 4 thp+0x100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+K-mem: marker: about to map the DVFSRC page 0x1c00f000
+K-mem: marker: about to read the DVFSRC registers (+0x0, +0x8, +0x18, +0x80, +0x5f0)
+K-mem: t=35 s boot dvfsrc +0x0 00000008 +0x8 00000000 SW_REQ 00000000 +0x80 00000000 LEVEL 00000000 -> OPP 0: vcore 800 mV, DRAM 8533 Mbit/s
+K-temp: marker: about to map the first page of the LK device tree (0x47c80000)
+K-temp: marker: about to read the device tree header
+K-temp: marker: about to map the whole device tree (614400 bytes)
+
+[HAKIOS-XNU] panic; frames 0xfffffff0074d3934 0xfffffff007b189f4 0xfffffff007411cdc 0xfffffff0074cd80c 0xfffffff007acf894 0xfffffff0074d5604
+[HAKIOS-XNU] pages=0x0000000000126424 free=0x0000000000120ad3
+[HAKIOS-XNU] K-smp: panic: cpu0 step 0 (-) CPU_ON rc 0 seen mpidr 0x0 fail 0 sgi 1 avail 1 panic core 0
+[HAKIOS-XNU] (end of K-smp panic lines)
+[HAKIOS-XNU] panic: kmem_alloc(0xfffffff171962ec0, 614400, 0x100021): failed with 3 @vm_kern.c:180
+[HAKIOS-XNU] STOP: kernel panic (message in the right column); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop armed (hold + 10 s)
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (kernel panic (message in the right column)); TOPRGU backstop armed

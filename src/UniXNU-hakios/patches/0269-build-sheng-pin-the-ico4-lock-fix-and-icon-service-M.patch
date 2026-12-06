@@ -1,0 +1,48 @@
+From 4897398b28148ae2a632183c995bc64c9b3de190 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 5 Nov 2026 01:09:18 +0800
+Subject: [PATCH 269/319] build(sheng): pin the ico4 lock fix and icon service
+ Metal diagnostics
+
+---
+ components.toml     | 2 +-
+ devices.toml        | 2 +-
+ drivers/AdrenoMetal | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/components.toml b/components.toml
+index 8be2d33..0b87ed6 100644
+--- a/components.toml
++++ b/components.toml
+@@ -105,7 +105,7 @@ kind = "driver"
+ function = "Metal frontend through metal2vulkan and Turnip"
+ scope = "graphics"
+ repository = "https://github.com/UniXNU/AdrenoMetal.git"
+-revision = "243d63cf43305a85c8119b66b49cb7df4b30b019"
++revision = "6416a76e0a287d85afbcddda21192388460e155c"
+ path = "drivers/AdrenoMetal"
+ hardware = ["Turnip Darwin backend", "kernel GPU user-client ABI"]
+ os_abi = ["ipados-17.7.11-21H461"]
+diff --git a/devices.toml b/devices.toml
+index b5291a5..679a9f6 100644
+--- a/devices.toml
++++ b/devices.toml
+@@ -10,7 +10,7 @@ legacy_page = "preserve"
+ soc = "SM8550"
+ summary = "[Implementation and evidence by area](/devices/sheng)"
+ repository_id = 1425469865
+-revision = "b37f0bf05062bc306b438c51e7ab6fd502d64a3c"
++revision = "fd6b870e8ca60a6951a5dc54791c7a48638cbcb4"
+ board = "sheng"
+ os_profile = "ipados-27.0.1-24A446"
+ components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index 243d63c..6416a76 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit 243d63cf43305a85c8119b66b49cb7df4b30b019
++Subproject commit 6416a76e0a287d85afbcddda21192388460e155c
+-- 
+2.43.0
+

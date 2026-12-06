@@ -1,0 +1,126 @@
+From b6ae99c17194e6a18fd819d3148e69fe405e91fc Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Wed, 21 Oct 2026 20:43:47 +0800
+Subject: [PATCH 083/319] docs: remove the deploy and badge sections from the
+ contribution guide
+
+---
+ docs/contributing/documentation.md    | 45 ---------------------------
+ docs/zh/contributing/documentation.md | 45 ---------------------------
+ 2 files changed, 90 deletions(-)
+
+diff --git a/docs/contributing/documentation.md b/docs/contributing/documentation.md
+index e68988a..b7b2149 100644
+--- a/docs/contributing/documentation.md
++++ b/docs/contributing/documentation.md
+@@ -72,51 +72,6 @@ Both editions carry the same pages. A change to one page updates both editions i
+ - Put device-specific values in the device page.
+ - Put a concrete command in every procedure.
+ 
+-## Deploy
+-
+-The workflow `.github/workflows/docs.yml` builds the site on every push to `main` that touches `docs/` and deploys it with GitHub Pages.
+-
+-The site needs:
+-
+-1. GitHub Pages enabled with `GitHub Actions` as the source.
+-2. The custom domain `unixnu.com` in the repository Pages settings.
+-3. DNS records for the domain.
+-
+-`docs/public/CNAME` contains:
+-
+-```
+-unixnu.com
+-```
+-
+-DNS for an apex domain:
+-
+-| Type | Name | Value |
+-| --- | --- | --- |
+-| A | `@` | `185.199.108.153` |
+-| A | `@` | `185.199.109.153` |
+-| A | `@` | `185.199.110.153` |
+-| A | `@` | `185.199.111.153` |
+-| CNAME | `www` | `unixnu.github.io` |
+-
+-GitHub Pages also serves the site over IPv6:
+-
+-| Type | Name | Value |
+-| --- | --- | --- |
+-| AAAA | `@` | `2606:50c0:8000::153` |
+-| AAAA | `@` | `2606:50c0:8001::153` |
+-| AAAA | `@` | `2606:50c0:8002::153` |
+-| AAAA | `@` | `2606:50c0:8003::153` |
+-
+-Enable `Enforce HTTPS` after the certificate is issued.
+-
+-## Badge
+-
+-The README uses:
+-
+-```markdown
+-[![Documentation](https://img.shields.io/badge/docs-unixnu.com-2A5BD7?logo=readthedocs&logoColor=white)](https://unixnu.com)
+-```
+-
+ ## Link check
+ 
+ ```sh
+diff --git a/docs/zh/contributing/documentation.md b/docs/zh/contributing/documentation.md
+index 885ed7f..f9667b1 100644
+--- a/docs/zh/contributing/documentation.md
++++ b/docs/zh/contributing/documentation.md
+@@ -70,51 +70,6 @@ docs/
+ - 设备相关数值放在设备页面。
+ - 每个操作步骤给出具体命令。
+ 
+-## 部署
+-
+-`.github/workflows/docs.yml` 在 `docs/` 变化时构建并部署到 GitHub Pages。
+-
+-需要：
+-
+-1. 在仓库 Pages 设置中选择 `GitHub Actions` 作为来源。
+-2. 在 Pages 设置中填写自定义域名 `unixnu.com`。
+-3. 配置域名的 DNS 记录。
+-
+-`docs/public/CNAME` 内容：
+-
+-```
+-unixnu.com
+-```
+-
+-apex 域名的 DNS：
+-
+-| 类型 | 名称 | 值 |
+-| --- | --- | --- |
+-| A | `@` | `185.199.108.153` |
+-| A | `@` | `185.199.109.153` |
+-| A | `@` | `185.199.110.153` |
+-| A | `@` | `185.199.111.153` |
+-| CNAME | `www` | `unixnu.github.io` |
+-
+-IPv6：
+-
+-| 类型 | 名称 | 值 |
+-| --- | --- | --- |
+-| AAAA | `@` | `2606:50c0:8000::153` |
+-| AAAA | `@` | `2606:50c0:8001::153` |
+-| AAAA | `@` | `2606:50c0:8002::153` |
+-| AAAA | `@` | `2606:50c0:8003::153` |
+-
+-证书签发后启用 `Enforce HTTPS`。
+-
+-## 徽章
+-
+-README 使用：
+-
+-```markdown
+-[![Documentation](https://img.shields.io/badge/docs-unixnu.com-2A5BD7?logo=readthedocs&logoColor=white)](https://unixnu.com)
+-```
+-
+ ## 链接检查
+ 
+ ```sh
+-- 
+2.43.0
+

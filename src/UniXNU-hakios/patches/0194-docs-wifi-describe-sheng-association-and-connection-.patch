@@ -1,0 +1,73 @@
+From 4c9faeff07a19619d667fc7906f85393a104cff3 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Mon, 2 Nov 2026 04:28:10 +0800
+Subject: [PATCH 194/319] docs(wifi): describe sheng association and connection
+ state
+
+---
+ docs/drivers/ath12k-wifi.md    | 20 +++++++++++++++++---
+ docs/zh/drivers/ath12k-wifi.md | 17 ++++++++++++++---
+ 2 files changed, 31 insertions(+), 6 deletions(-)
+
+diff --git a/docs/drivers/ath12k-wifi.md b/docs/drivers/ath12k-wifi.md
+index 3c781d4..a07a2a6 100644
+--- a/docs/drivers/ath12k-wifi.md
++++ b/docs/drivers/ath12k-wifi.md
+@@ -40,9 +40,23 @@ this device-tree condition.
+ 
+ The 27 payload defaults include `sheng-wifi=5`. After changing the DTS,
+ rebuild the payload and boot image, then inspect the ADT inside the image.
+-Host checks confirm the node satisfies the startup condition; starting
+-wifid, enabling the Settings switch and scanning still require a device
+-test. Remove `sheng-autoreset` from a manual test image's boot arguments.
++Settings on sheng can toggle Wi-Fi and list SSIDs. Manual test images
++should omit `sheng-autoreset`.
++
++WifiNet supports both 592-byte legacy and 656-byte 24A446 association
++requests and validates credentials before authentication. Manual WPA2
++association and DHCP have device confirmation.
++
++Power-off and disconnect publish link-down notifications and hide stale
++connection state. Repeated joins preserve completion; switching networks
++waits for teardown before queuing a new join. Authentication queries report
++WPA2 personal as 0x10. Host regression with AddressSanitizer and
++UndefinedBehaviorSanitizer, the kernel/payload build and packed-image
++checks pass. The current image awaits device validation of joining,
++network switching, the Wi-Fi icon and password-sheet dismissal.
++
++Throughput is low and remains under investigation. Use `log-wifi=1` for
++join diagnostics and `sheng-wifi-aj=0` to disable driver auto-join.
+ 
+ ### Facts
+ 
+diff --git a/docs/zh/drivers/ath12k-wifi.md b/docs/zh/drivers/ath12k-wifi.md
+index 6e2e485..5765c34 100644
+--- a/docs/zh/drivers/ath12k-wifi.md
++++ b/docs/zh/drivers/ath12k-wifi.md
+@@ -36,9 +36,20 @@ sheng 的板级 DTS 通过 `unixnu,adt-name = "wlan"` 将 WCN7850 导出为
+ 这个设备树条件。
+ 
+ 27 的默认 payload 参数包含 `sheng-wifi=5`。修改 DTS 后需要重新生成
+-payload 和 boot 镜像，并检查镜像内的 ADT。主机检查确认节点满足启动条件；
+-wifid 启动、设置开关和扫描功能仍需上机验证。手动测试镜像的启动参数应移除
+-`sheng-autoreset`。
++payload 和 boot 镜像，并检查镜像内的 ADT。sheng 的设置页面可以切换
++Wi-Fi 开关并显示 SSID 列表。手动测试镜像应移除 `sheng-autoreset`。
++
++WifiNet 支持 592 字节的旧版关联请求和 656 字节的 24A446 请求，
++并在认证前校验凭据。手动 WPA2 关联和 DHCP 已获上机确认。
++
++关闭 Wi-Fi 或断开连接会发布链路断开通知，并隐藏旧连接状态。
++重复加入当前网络会回报完成；切换网络会等待旧连接断开后再提交新请求。
++认证查询将 WPA2 个人网络报告为 0x10。AddressSanitizer 和
++UndefinedBehaviorSanitizer 主机回归测试、内核与 payload 编译、镜像校验
++均已通过。当前镜像的加入网络、网络切换、Wi-Fi 图标和密码弹窗行为待上机验证。
++
++吞吐量偏低，仍待排查。使用 `log-wifi=1` 记录加入日志，
++使用 `sheng-wifi-aj=0` 关闭驱动自动连接。
+ 
+ ### 事实
+ 
+-- 
+2.43.0
+

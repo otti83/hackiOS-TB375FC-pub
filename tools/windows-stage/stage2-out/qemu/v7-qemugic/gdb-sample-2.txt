@@ -1,0 +1,13 @@
+The target architecture is set to "aarch64".
+"/mnt/c/Users/<user>/Desktop/HakiOS/stage2-out/kernel-v7/mach.development.bcm2837.unstripped.noctf": not in executable format: file format not recognized
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0xfffffff0079a3d50 in ?? ()
+pc             0xfffffff0079a3d50  0xfffffff0079a3d50
+lr             0xfffffff0079a3d4c  -68591927988
+sp             0xfffffff6431fbcf0  0xfffffff6431fbcf0
+cpsr           0x604003c4          1614808004
+0xfffffff007ad0190:	0x0000000000002212	0x0000000000000000
+#0  0xfffffff0079a3d50 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+[Inferior 1 (process 1) detached]

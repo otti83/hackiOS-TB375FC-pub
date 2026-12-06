@@ -1,0 +1,47 @@
+From dd6ffd66f759585014751d70d21bd37486b56517 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Thu, 22 Oct 2026 02:05:45 +0800
+Subject: [PATCH 094/319] fix(ci): add a pre-build hook to the macOS runner
+
+---
+ .github/workflows/macos.yml | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/macos.yml b/.github/workflows/macos.yml
+index b98bb61..aedc067 100644
+--- a/.github/workflows/macos.yml
++++ b/.github/workflows/macos.yml
+@@ -27,6 +27,10 @@ on:
+         description: IPSW URL (empty uses board.toml)
+         required: false
+         default: ""
++      pre_build:
++        description: Optional shell commands run in the UniXNU checkout before the kernel build
++        required: false
++        default: ""
+       trust_cache_url:
+         description: Trust cache bundle URL (optional)
+         required: false
+@@ -132,6 +136,12 @@ jobs:
+             exit 1
+           fi
+ 
++      - name: Run pre-build steps
++        if: inputs.pre_build != ''
++        env:
++          PRE_BUILD: ${{ inputs.pre_build }}
++        run: bash -euo pipefail -c "$PRE_BUILD"
++
+       - name: Build kernel
+         env:
+           IPSW_URL: ${{ inputs.ipsw_url }}
+@@ -192,5 +202,5 @@ jobs:
+       - name: Remove proprietary inputs
+         if: always()
+         run: |
+-          rm -rf out/ipsw out/feeds device/.cache/firmware
++          rm -rf out/ipsw out/feeds device/.cache/firmware out/*/tree/.cache/firmware
+           rm -f "$RUNNER_TEMP/trustcache" "$RUNNER_TEMP/data.dbr" "$RUNNER_TEMP/data-grow.dbr"
+-- 
+2.43.0
+

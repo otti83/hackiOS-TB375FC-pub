@@ -1,0 +1,52 @@
+From fa4ab8ac00a8c7bba657adde382a228334b8e979 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 18:22:33 +0800
+Subject: [PATCH 044/319] chore(gpu): update module pointers after authorship
+ split
+
+---
+ drivers/NativeAdreno        | 2 +-
+ drivers/NativeMetal         | 2 +-
+ drivers/NativeMobileDisplay | 2 +-
+ drivers/NativeUfs           | 2 +-
+ kits/ArmSmmu4K              | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/NativeAdreno b/drivers/NativeAdreno
+index 7b26d0a..5e1eaeb 160000
+--- a/drivers/NativeAdreno
++++ b/drivers/NativeAdreno
+@@ -1 +1 @@
+-Subproject commit 7b26d0aa2b28f4e3358706abe08e32bdf12fc1f4
++Subproject commit 5e1eaeb72945d9e2e7747ff709d00ee7c6feb946
+diff --git a/drivers/NativeMetal b/drivers/NativeMetal
+index cae8745..e02b196 160000
+--- a/drivers/NativeMetal
++++ b/drivers/NativeMetal
+@@ -1 +1 @@
+-Subproject commit cae8745bf71c3de6814dbe65888371083cd8178c
++Subproject commit e02b196e5f9a52954864485f58ef2befbcb02bc5
+diff --git a/drivers/NativeMobileDisplay b/drivers/NativeMobileDisplay
+index e65eff9..5068a2a 160000
+--- a/drivers/NativeMobileDisplay
++++ b/drivers/NativeMobileDisplay
+@@ -1 +1 @@
+-Subproject commit e65eff98fc4f243b260c6d9a87b0272951b98643
++Subproject commit 5068a2a6bbec947ecdfde1aad561438338887278
+diff --git a/drivers/NativeUfs b/drivers/NativeUfs
+index 70c008b..9b83fc0 160000
+--- a/drivers/NativeUfs
++++ b/drivers/NativeUfs
+@@ -1 +1 @@
+-Subproject commit 70c008b08d5f24f341f655b93cc52cc65455449b
++Subproject commit 9b83fc0b3e93c730b4c2d6270cf996620270d813
+diff --git a/kits/ArmSmmu4K b/kits/ArmSmmu4K
+index 3ffdca4..e3d5c4b 160000
+--- a/kits/ArmSmmu4K
++++ b/kits/ArmSmmu4K
+@@ -1 +1 @@
+-Subproject commit 3ffdca452ece1d44ebacfea4debe1826ea3b71cd
++Subproject commit e3d5c4b5599e25a0de7ec2d030b611fc56b6c033
+-- 
+2.43.0
+

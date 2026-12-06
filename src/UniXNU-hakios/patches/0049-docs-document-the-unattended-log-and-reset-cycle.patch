@@ -1,0 +1,193 @@
+From 5725f11e7cc47bf8a163f24f7194cc4c0526826f Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Tue, 20 Oct 2026 19:01:16 +0800
+Subject: [PATCH 049/319] docs: document the unattended log and reset cycle
+
+Add the sheng test flow for sheng-log, sheng-autoreset, the Linux log
+reader and the one-command runner. The arguments stay off by default.
+---
+ docs/.vitepress/config.mts               |  2 +
+ docs/devices/sheng-unattended-test.md    | 60 ++++++++++++++++++++++++
+ docs/devices/sheng.md                    |  1 +
+ docs/zh/devices/sheng-unattended-test.md | 60 ++++++++++++++++++++++++
+ docs/zh/devices/sheng.md                 |  1 +
+ 5 files changed, 124 insertions(+)
+ create mode 100644 docs/devices/sheng-unattended-test.md
+ create mode 100644 docs/zh/devices/sheng-unattended-test.md
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 21401c6..a327882 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -128,6 +128,7 @@ export default withMermaid(defineConfig({
+           items: [
+             { text: 'Supported devices', link: '/devices/' },
+             { text: 'Xiaomi Pad 6S Pro (sheng)', link: '/devices/sheng' },
++            { text: 'Unattended test cycle', link: '/devices/sheng-unattended-test' },
+           ],
+         },
+       ],
+@@ -289,6 +290,7 @@ export default withMermaid(defineConfig({
+               items: [
+                 { text: '支持的设备', link: '/zh/devices/' },
+                 { text: '小米平板 6S Pro（sheng）', link: '/zh/devices/sheng' },
++                { text: '无人值守测试', link: '/zh/devices/sheng-unattended-test' },
+               ],
+             },
+           ],
+diff --git a/docs/devices/sheng-unattended-test.md b/docs/devices/sheng-unattended-test.md
+new file mode 100644
+index 0000000..e6d98d6
+--- /dev/null
++++ b/docs/devices/sheng-unattended-test.md
+@@ -0,0 +1,60 @@
++# Unattended test cycle
++
++Two boot arguments make a sheng hardware run unattended. Neither is enabled by default.
++
++| Argument | Effect |
++| --- | --- |
++| `sheng-log=1` | Starts `BootLog` from the board monitor. It writes the diagnostic page, banner, GPU rows and kernel message buffer to the last 32 MiB of `userdata`. |
++| `sheng-autoreset=<seconds>` | After that many seconds of log time, writes the PMIC reboot-reason cell and resets into fastboot. It runs only with `sheng-log=1`. |
++
++Build the test image with both arguments:
++
++```sh
++./unixnu build payload --unique-chip-id <hex> --trust-cache <bundle> --data-ramdisk <seed> \
++  --kernel-arg=sheng-log=1 --kernel-arg=sheng-autoreset=120
++```
++
++The log writer opens the window only after NativeUfs has read the root layout. The reset happens once, after that round's log is on the medium.
++
++## Log reader
++
++The reader is a fastboot-boot-only Linux image. It copies the log window into RAM, offers a USB CDC ACM shell and mounts nothing. Build it from the pinned Linux release inputs:
++
++```sh
++python3 package/linux-log/build-linux-log-boot.py \
++  --boot boot_sheng_singleboot.img --busybox busybox \
++  --rebootbl rebootbl --module nvmem-reboot-mode.ko \
++  --out out/sheng/boot/sheng-linux-log.img
++```
++
++`rebootbl` is the static aarch64 Linux program in `package/linux-log/rebootbl.cpp`. It calls `reboot(RESTART2, "bootloader")` through the device tree's `nvmem-reboot-mode` cell.
++
++## Run
++
++```sh
++fastboot boot out/sheng/boot/boot.img
++# Wait for the tablet to return to fastboot by itself.
++fastboot boot out/sheng/boot/sheng-linux-log.img
++python3 scripts/read-sheng-log.py --wait 240
++```
++
++`read-sheng-log.py` fetches the window over `/dev/cu.usbmodem*`, writes `build/sheng-logs/<tag>-<boot id>/` and then runs `rebootbl`. The tablet returns to fastboot for the next image.
++
++The one-command form runs the same cycle:
++
++```sh
++SERIAL=<serial> READER=out/sheng/boot/sheng-linux-log.img \
++  scripts/run-sheng-unattended.sh out/sheng/boot/boot.img 420
++```
++
++If the tablet does not return within the limit, the script says so and waits for a manual fastboot entry.
++
++## Default off
++
++- `board.toml` and the default kernel arguments do not set `sheng-log` or `sheng-autoreset`.
++- `BootLog.c` and `BootReset.c` are compiled into the kernel, but they do nothing without those arguments.
++- The build scripts do not add the arguments to any image.
++
++## Offline check
++
++`package/linux-log/check-linux-log-qemu.py` boots the reader in QEMU virt with a GPT disk that holds a synthetic log window. It checks partition lookup, the copy, the transfer and the decoder. It does not cover USB, UFS or the XNU writer.
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 38dcafa..f24875c 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -324,4 +324,5 @@ The touch driver is documented in [Novatek touch driver](/drivers/native-novatek
+ - [Porting](/porting/)
+ - [Adreno 740 driver](/drivers/native-adreno)
+ - [Novatek touch driver](/drivers/native-novatek-touch)
++- [Unattended test cycle](/devices/sheng-unattended-test)
+ - [Troubleshooting](/reference/troubleshooting)
+diff --git a/docs/zh/devices/sheng-unattended-test.md b/docs/zh/devices/sheng-unattended-test.md
+new file mode 100644
+index 0000000..aea04a1
+--- /dev/null
++++ b/docs/zh/devices/sheng-unattended-test.md
+@@ -0,0 +1,60 @@
++# 无人值守测试流程
++
++两个启动参数让 sheng 的硬件测试无人值守。两者默认都不开启。
++
++| 参数 | 作用 |
++| --- | --- |
++| `sheng-log=1` | 从板级监控启动 `BootLog`，把诊断页、banner、GPU 行和内核消息缓冲写入 `userdata` 最后 32 MiB。 |
++| `sheng-autoreset=<秒>` | 日志时间达到该秒数后，写入 PMIC reboot-reason cell 并重启到 fastboot。只在 `sheng-log=1` 时运行。 |
++
++构建同时带两个参数的测试镜像：
++
++```sh
++./unixnu build payload --unique-chip-id <hex> --trust-cache <bundle> --data-ramdisk <seed> \
++  --kernel-arg=sheng-log=1 --kernel-arg=sheng-autoreset=120
++```
++
++日志写入器在 NativeUfs 读取根布局后才打开窗口。reset 只执行一次，且在该轮日志落盘之后。
++
++## 日志读取器
++
++读取器是只通过 fastboot 启动的 Linux 镜像。它把日志窗口复制到 RAM，提供 USB CDC ACM shell，不挂载任何分区。用固定的 Linux release 输入构建：
++
++```sh
++python3 package/linux-log/build-linux-log-boot.py \
++  --boot boot_sheng_singleboot.img --busybox busybox \
++  --rebootbl rebootbl --module nvmem-reboot-mode.ko \
++  --out out/sheng/boot/sheng-linux-log.img
++```
++
++`rebootbl` 是 `package/linux-log/rebootbl.cpp` 中的静态 aarch64 Linux 程序。它通过设备树的 `nvmem-reboot-mode` cell 调用 `reboot(RESTART2, "bootloader")`。
++
++## 运行
++
++```sh
++fastboot boot out/sheng/boot/boot.img
++# 等待平板自行回到 fastboot。
++fastboot boot out/sheng/boot/sheng-linux-log.img
++python3 scripts/read-sheng-log.py --wait 240
++```
++
++`read-sheng-log.py` 通过 `/dev/cu.usbmodem*` 取回窗口，写入 `build/sheng-logs/<tag>-<boot id>/`，然后运行 `rebootbl`。平板回到 fastboot，可以启动下一个镜像。
++
++一条命令跑完整轮：
++
++```sh
++SERIAL=<serial> READER=out/sheng/boot/sheng-linux-log.img \
++  scripts/run-sheng-unattended.sh out/sheng/boot/boot.img 420
++```
++
++如果平板没有在时限内返回，脚本会提示并等待手动进入 fastboot。
++
++## 默认关闭
++
++- `board.toml` 和默认内核参数不设置 `sheng-log` 或 `sheng-autoreset`。
++- `BootLog.c` 和 `BootReset.c` 会编译进内核，但没有上述参数时不执行。
++- 构建脚本不会把参数加入任何镜像。
++
++## 离线检查
++
++`package/linux-log/check-linux-log-qemu.py` 在 QEMU virt 中启动读取器，使用带合成日志窗口的 GPT 磁盘，检查分区查找、复制、传输和解码。它不覆盖 USB、UFS 或 XNU 写入器。
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index fc43009..5a516a5 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -324,5 +324,6 @@ fastboot boot out/sheng/boot/boot.img
+ - [移植](/zh/porting/)
+ - [Adreno 740 驱动](/zh/drivers/native-adreno)
+ - [Novatek 触控驱动](/zh/drivers/native-novatek-touch)
++- [无人值守测试](/zh/devices/sheng-unattended-test)
+ - [调试与日志](/zh/guide/debugging)
+ - [故障排查](/zh/reference/troubleshooting)
+-- 
+2.43.0
+

@@ -1,0 +1,10 @@
+﻿13:05:24 adb reboot bootloader
+13:05:50 fastboot connected, slot a
+13:05:50 unlocked: yes
+13:05:50 fastboot boot stock-boot-plain.img
+13:06:41   Sending 'boot.img' (16048 KB)                      OKAY [ 50.006s]
+13:06:41   Booting                                            FAILED (remote: 'unknown command')
+13:06:41   fastboot: error: Command failed
+13:07:27 ANDROID UP
+13:07:27 verifiedbootstate=orange
+13:07:27 uptime: 22.13 97.93

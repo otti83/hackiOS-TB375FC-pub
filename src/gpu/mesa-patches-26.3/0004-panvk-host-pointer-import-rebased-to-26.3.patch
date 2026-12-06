@@ -1,0 +1,240 @@
+From e93853ecbea4ccfb37041149554a03b618b8676b Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:55:58 +0900
+Subject: panvk-host-pointer-import (rebased to 26.3)
+
+MaliMetal mesa-patches/0004-panvk-host-pointer-import.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+
+Port notes: conflict in the kmod layer. In 26.3 pan_kmod_ops.bo_import takes a
+dma-buf fd and the GEM-handle import (panthor_kmod_bo_import_handle) is static
+in the panthor backend, so pan_kmod_bo_import_host() can no longer call
+ops->bo_import(dev, handle, size). Added an __APPLE__-only optional op
+pan_kmod_ops.bo_import_handle, set to panthor_kmod_bo_import_handle by the
+panthor backend; pan_kmod_bo_import_host() calls it (same locking/slot logic as
+the original). The minImportedHostPointerAlignment hunk landed in the wrong
+place with fuzz 3 and was moved back next to minMemoryMapAlignment.
+---
+ src/panfrost/lib/kmod/pan_kmod.c              | 39 +++++++++++++
+ src/panfrost/lib/kmod/pan_kmod.h              | 15 +++++
+ src/panfrost/lib/kmod/panthor_kmod.c          |  3 +
+ src/panfrost/vulkan/panvk_device_memory.c     | 56 +++++++++++++++++++
+ src/panfrost/vulkan/panvk_instance.c          | 11 ++++
+ .../vulkan/panvk_vX_physical_device.c         |  5 ++
+ 6 files changed, 129 insertions(+)
+
+diff --git a/src/panfrost/lib/kmod/pan_kmod.c b/src/panfrost/lib/kmod/pan_kmod.c
+index 141bb49..b930f89 100644
+--- a/src/panfrost/lib/kmod/pan_kmod.c
++++ b/src/panfrost/lib/kmod/pan_kmod.c
+@@ -174,6 +174,45 @@ pan_kmod_bo_import(struct pan_kmod_dev *dev, int fd)
+    return bo;
+ }
+ 
++#ifdef __APPLE__
++struct pan_kmod_bo *
++pan_kmod_bo_import_host(struct pan_kmod_dev *dev, void *ptr, size_t size)
++{
++   struct pan_kmod_bo *bo = NULL;
++   struct pan_kmod_bo **slot;
++
++   /* In 26.3 the handle-based import is private to the backend
++    * (ops->bo_import takes a dma-buf fd); use its handle hook. */
++   if (!dev->ops->bo_import_handle)
++      return NULL;
++
++   simple_mtx_lock(&dev->handle_to_bo.lock);
++
++   uint32_t handle;
++   if (drm_darwin_bo_create_host(dev->fd, ptr, size, &handle))
++      goto err_unlock;
++
++   slot = util_sparse_array_get(&dev->handle_to_bo.array, handle);
++   if (!slot || *slot)
++      goto err_close_handle;
++
++   bo = dev->ops->bo_import_handle(dev, handle, size);
++   if (!bo)
++      goto err_close_handle;
++
++   *slot = bo;
++   simple_mtx_unlock(&dev->handle_to_bo.lock);
++   return bo;
++
++err_close_handle:
++   drmCloseBufferHandle(dev->fd, handle);
++
++err_unlock:
++   simple_mtx_unlock(&dev->handle_to_bo.lock);
++   return NULL;
++}
++#endif
++
+ void
+ pan_kmod_flush_bo_map_syncs_locked(struct pan_kmod_dev *dev)
+ {
+diff --git a/src/panfrost/lib/kmod/pan_kmod.h b/src/panfrost/lib/kmod/pan_kmod.h
+index 31ddc32..468647f 100644
+--- a/src/panfrost/lib/kmod/pan_kmod.h
++++ b/src/panfrost/lib/kmod/pan_kmod.h
+@@ -486,6 +486,15 @@ struct pan_kmod_ops {
+     */
+    struct pan_kmod_bo *(*bo_import)(struct pan_kmod_dev *dev, int fd);
+ 
++#ifdef __APPLE__
++   /* Wrap a GEM handle the caller already holds (a host-pointer BO made by the
++    * darwin-drm shim) in a pan_kmod_bo. The handle_to_bo lock is held and the
++    * caller fills the slot. Optional: NULL if the backend has no such import.
++    */
++   struct pan_kmod_bo *(*bo_import_handle)(struct pan_kmod_dev *dev,
++                                           uint32_t handle, uint64_t size);
++#endif
++
+    /* Export buffer object. */
+    int (*bo_export)(struct pan_kmod_bo *bo);
+ 
+@@ -701,6 +710,12 @@ pan_kmod_bo_get_user_priv(const struct pan_kmod_bo *bo)
+ 
+ struct pan_kmod_bo *pan_kmod_bo_import(struct pan_kmod_dev *dev, int fd);
+ 
++#ifdef __APPLE__
++/* A BO over the caller's own pages (VK_EXT_external_memory_host); ptr and size are whole 4 KiB pages. */
++struct pan_kmod_bo *pan_kmod_bo_import_host(struct pan_kmod_dev *dev, void *ptr,
++                                            size_t size);
++#endif
++
+ static inline int
+ pan_kmod_bo_export(struct pan_kmod_bo *bo)
+ {
+diff --git a/src/panfrost/lib/kmod/panthor_kmod.c b/src/panfrost/lib/kmod/panthor_kmod.c
+index 4011b55..960f911 100644
+--- a/src/panfrost/lib/kmod/panthor_kmod.c
++++ b/src/panfrost/lib/kmod/panthor_kmod.c
+@@ -1487,6 +1487,9 @@ const struct pan_kmod_ops panthor_kmod_ops = {
+    .bo_alloc = panthor_kmod_bo_alloc,
+    .bo_free = panthor_kmod_bo_free,
+    .bo_import = panthor_kmod_bo_import,
++#ifdef __APPLE__
++   .bo_import_handle = panthor_kmod_bo_import_handle,
++#endif
+    .bo_export = panthor_kmod_bo_export,
+    .bo_mmap = panthor_kmod_bo_mmap,
+    .bo_wait = panthor_kmod_bo_wait,
+diff --git a/src/panfrost/vulkan/panvk_device_memory.c b/src/panfrost/vulkan/panvk_device_memory.c
+index 3e302ef..dd7663c 100644
+--- a/src/panfrost/vulkan/panvk_device_memory.c
++++ b/src/panfrost/vulkan/panvk_device_memory.c
+@@ -95,6 +95,33 @@ panvk_AllocateMemory(VkDevice _device,
+    if (fd_info && !fd_info->handleType)
+       fd_info = NULL;
+ 
++#ifdef __APPLE__
++   /* VK_EXT_external_memory_host: a BO over the caller's own pages. */
++   const VkImportMemoryHostPointerInfoEXT *host_info =
++      vk_find_struct_const(pAllocateInfo->pNext,
++                           IMPORT_MEMORY_HOST_POINTER_INFO_EXT);
++
++   if (host_info && !host_info->handleType)
++      host_info = NULL;
++
++   if (host_info) {
++      if (host_info->handleType !=
++             VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT ||
++          (((uintptr_t)host_info->pHostPointer | pAllocateInfo->allocationSize) &
++           4095)) {
++         result = panvk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
++         goto err_destroy_mem;
++      }
++
++      mem->bo = pan_kmod_bo_import_host(device->kmod.dev,
++                                        (void *)host_info->pHostPointer,
++                                        pAllocateInfo->allocationSize);
++      if (!mem->bo) {
++         result = panvk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
++         goto err_destroy_mem;
++      }
++   } else
++#endif
+    if (fd_info) {
+       assert(
+          fd_info->handleType == VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT ||
+@@ -448,6 +475,35 @@ panvk_GetMemoryFdKHR(VkDevice _device, const VkMemoryGetFdInfoKHR *pGetFdInfo,
+    return VK_SUCCESS;
+ }
+ 
++#ifdef __APPLE__
++VKAPI_ATTR VkResult VKAPI_CALL
++panvk_GetMemoryHostPointerPropertiesEXT(
++   VkDevice _device, VkExternalMemoryHandleTypeFlagBits handleType,
++   const void *pHostPointer,
++   VkMemoryHostPointerPropertiesEXT *pMemoryHostPointerProperties)
++{
++   VK_FROM_HANDLE(panvk_device, device, _device);
++   const struct panvk_physical_device *phys_dev =
++      to_panvk_physical_device(device->vk.physical);
++
++   if (handleType != VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT ||
++       ((uintptr_t)pHostPointer & 4095))
++      return panvk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
++
++   /* The imported pages keep the owner's CPU mapping; the importer cleans and
++    * invalidates its own caches around the GPU's use (as an IOSurface's owner
++    * does), so they are offered as the host-visible coherent types. */
++   pMemoryHostPointerProperties->memoryTypeBits = 0;
++   for (uint32_t i = 0; i < phys_dev->memory.type_count; i++) {
++      const VkMemoryPropertyFlags want = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
++                                         VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
++      if ((phys_dev->memory.types[i].propertyFlags & want) == want)
++         pMemoryHostPointerProperties->memoryTypeBits |= 1u << i;
++   }
++   return VK_SUCCESS;
++}
++#endif
++
+ VKAPI_ATTR VkResult VKAPI_CALL
+ panvk_GetMemoryFdPropertiesKHR(VkDevice _device,
+                                VkExternalMemoryHandleTypeFlagBits handleType,
+diff --git a/src/panfrost/vulkan/panvk_instance.c b/src/panfrost/vulkan/panvk_instance.c
+index f7f7db0..8e69b6f 100644
+--- a/src/panfrost/vulkan/panvk_instance.c
++++ b/src/panfrost/vulkan/panvk_instance.c
+@@ -330,3 +330,14 @@ vk_icdGetInstanceProcAddr(VkInstance instance, const char *pName)
+ {
+    return panvk_GetInstanceProcAddr(instance, pName);
+ }
++
++#ifdef __APPLE__
++/* There is no Khronos loader on iOS: a consumer that opens a Vulkan library by path (the metal2vulkan runtime behind the native Metal
++ * device) opens this one and looks up the loader's entry point. PanVK is the only driver there, so the loader's entry is its own. */
++PUBLIC
++VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL
++vkGetInstanceProcAddr(VkInstance instance, const char *pName)
++{
++   return panvk_GetInstanceProcAddr(instance, pName);
++}
++#endif
+diff --git a/src/panfrost/vulkan/panvk_vX_physical_device.c b/src/panfrost/vulkan/panvk_vX_physical_device.c
+index 3203156..76dcdd5 100644
+--- a/src/panfrost/vulkan/panvk_vX_physical_device.c
++++ b/src/panfrost/vulkan/panvk_vX_physical_device.c
+@@ -168,6 +168,9 @@ panvk_per_arch(get_physical_device_extensions)(
+       .EXT_extended_dynamic_state3 = true,
+       .EXT_external_memory_acquire_unmodified = true,
+       .EXT_external_memory_dma_buf = true,
++#ifdef __APPLE__
++      .EXT_external_memory_host = true,
++#endif
+       .EXT_global_priority = true,
+       .EXT_global_priority_query = true,
+       .EXT_graphics_pipeline_library = true,
+@@ -986,6 +989,8 @@ panvk_per_arch(get_physical_device_properties)(
+       .viewportSubPixelBits = 0,
+       /* Align on a page. */
+       .minMemoryMapAlignment = os_page_size,
++      /* VK_EXT_external_memory_host: whole 4 KiB pages. */
++      .minImportedHostPointerAlignment = 4096,
+       /* The largest buffer texture format is 16B */
+       .minTexelBufferOffsetAlignment = 16,
+       /* Always aligned on a uniform slot (vec4). */
+-- 
+2.43.0
+

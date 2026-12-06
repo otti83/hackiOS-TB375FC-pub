@@ -1,0 +1,65 @@
+From f8eacb08aa342d67d9ac9d825e762a800dfb6c4f Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Fri, 6 Nov 2026 23:38:39 +0800
+Subject: [PATCH 303/319] docs: link the QcomDwc3 repository
+
+---
+ docs/drivers/qcom-dwc3.md       | 2 +-
+ docs/drivers/repositories.md    | 1 +
+ docs/zh/drivers/qcom-dwc3.md    | 2 +-
+ docs/zh/drivers/repositories.md | 1 +
+ 4 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/docs/drivers/qcom-dwc3.md b/docs/drivers/qcom-dwc3.md
+index 00a9c9a..b43d487 100644
+--- a/docs/drivers/qcom-dwc3.md
++++ b/docs/drivers/qcom-dwc3.md
+@@ -2,7 +2,7 @@
+ 
+ QcomDwc3 runs Apple's USB device and host stacks on a Qualcomm DWC3 controller.
+ 
+-[Source](https://github.com/UniXNU/UniXNU-sheng/tree/main/drivers/QcomDwc3).
++[Source repository](https://github.com/UniXNU/QcomDwc3).
+ 
+ ## Status
+ 
+diff --git a/docs/drivers/repositories.md b/docs/drivers/repositories.md
+index 3e96703..db62cf1 100644
+--- a/docs/drivers/repositories.md
++++ b/docs/drivers/repositories.md
+@@ -24,6 +24,7 @@ These repositories are maintained in the UniXNU organization.
+ | XnuPrelink | [UniXNU/XnuPrelink](https://github.com/UniXNU/XnuPrelink) | Kernel tooling | [XnuPrelink](/drivers/xnu-prelink) |
+ | Ath12kWifi | [UniXNU/Ath12kWifi](https://github.com/UniXNU/Ath12kWifi) | XNU Wi-Fi | [Ath12kWifi](/drivers/ath12k-wifi) |
+ | QcaBluetooth | [UniXNU/QcaBluetooth](https://github.com/UniXNU/QcaBluetooth) | XNU Bluetooth | [QcaBluetooth](/drivers/qca-bluetooth) |
++| QcomDwc3 | [UniXNU/QcomDwc3](https://github.com/UniXNU/QcomDwc3) | XNU USB | [QcomDwc3](/drivers/qcom-dwc3) |
+ | ArmCpu | [UniXNU/ArmCpu](https://github.com/UniXNU/ArmCpu) | XNU CPU and GIC | [ArmCpu](/drivers/arm-cpu) |
+ | ArmDTPlatform | [UniXNU/ArmDTPlatform](https://github.com/UniXNU/ArmDTPlatform) | XNU platform expert | [ArmDTPlatform](/drivers/arm-dt-platform) |
+ | ArmVirtPlatform | [UniXNU/ArmVirtPlatform](https://github.com/UniXNU/ArmVirtPlatform) | XNU platform | [ArmVirtPlatform](/drivers/arm-virt-platform) |
+diff --git a/docs/zh/drivers/qcom-dwc3.md b/docs/zh/drivers/qcom-dwc3.md
+index c1f4114..6df0ea3 100644
+--- a/docs/zh/drivers/qcom-dwc3.md
++++ b/docs/zh/drivers/qcom-dwc3.md
+@@ -2,7 +2,7 @@
+ 
+ QcomDwc3 让苹果的 USB 设备栈和主机栈运行在高通 DWC3 控制器上。
+ 
+-[源码](https://github.com/UniXNU/UniXNU-sheng/tree/main/drivers/QcomDwc3)。
++[源码仓库](https://github.com/UniXNU/QcomDwc3)。
+ 
+ ## 状态
+ 
+diff --git a/docs/zh/drivers/repositories.md b/docs/zh/drivers/repositories.md
+index 955c1b4..722a6b6 100644
+--- a/docs/zh/drivers/repositories.md
++++ b/docs/zh/drivers/repositories.md
+@@ -24,6 +24,7 @@
+ | XnuPrelink | [UniXNU/XnuPrelink](https://github.com/UniXNU/XnuPrelink) | 内核工具 | [XnuPrelink](/zh/drivers/xnu-prelink) |
+ | Ath12kWifi | [UniXNU/Ath12kWifi](https://github.com/UniXNU/Ath12kWifi) | XNU Wi-Fi | [Ath12kWifi](/zh/drivers/ath12k-wifi) |
+ | QcaBluetooth | [UniXNU/QcaBluetooth](https://github.com/UniXNU/QcaBluetooth) | XNU Bluetooth | [QcaBluetooth](/zh/drivers/qca-bluetooth) |
++| QcomDwc3 | [UniXNU/QcomDwc3](https://github.com/UniXNU/QcomDwc3) | XNU USB | [QcomDwc3](/zh/drivers/qcom-dwc3) |
+ | ArmCpu | [UniXNU/ArmCpu](https://github.com/UniXNU/ArmCpu) | XNU CPU 和 GIC | [ArmCpu](/zh/drivers/arm-cpu) |
+ | ArmDTPlatform | [UniXNU/ArmDTPlatform](https://github.com/UniXNU/ArmDTPlatform) | XNU 平台专家 | [ArmDTPlatform](/zh/drivers/arm-dt-platform) |
+ | ArmVirtPlatform | [UniXNU/ArmVirtPlatform](https://github.com/UniXNU/ArmVirtPlatform) | XNU 平台 | [ArmVirtPlatform](/zh/drivers/arm-virt-platform) |
+-- 
+2.43.0
+

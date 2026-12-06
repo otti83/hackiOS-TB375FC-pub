@@ -1,0 +1,55 @@
+== a-empty: PC=00000000470a4038 after 20s
+header: sig=0x43474244 start=0x5158 size=0x5158 cap=0x7fff4 linux_valid=True
+live bytes: 20824
+-- HAKIOS lines:
+[HAKIOS-UEFI] SEC: _ModuleEntryPoint reached (first instruction, MMU off)
+[HAKIOS-UEFI] boot #1 -- TB375FC UEFI logging FD (stage 1c), DEBUG build Sep 13 2026 14:18:09
+[HAKIOS-UEFI] SEC: PlatformInitialize (vectors set), disabling watchdog at 0x1c00a000
+[HAKIOS-UEFI] SEC: watchdog disabled, entering SecMain
+[HAKIOS-UEFI] SEC: InitializeMemory (HOB list, MemoryPeim = MMU on)
+MMU In[HAKIOS-UEFI] SEC: memory map and MMU ready
+[HAKIOS-UEFI] SEC: constructors done, decompressing FVMAIN
+[HAKIOS-UEFI] SEC: FVMAIN decompressed, loading DXE core
+
+== b-seeded: PC=00000000470a5a70 after 20s
+header: sig=0x43474244 start=0x51f7 size=0x51f7 cap=0x7fff4 linux_valid=True
+live bytes: 20983
+-- HAKIOS lines:
+[HAKIOS-UEFI] boot #4 -- an older run of the logging FD
+[HAKIOS-UEFI] SEC: ...old...
+[HAKIOS-UEFI] SEC: _ModuleEntryPoint reached (first instruction, MMU off)
+[HAKIOS-UEFI] boot #5 -- TB375FC UEFI logging FD (stage 1c), DEBUG build Sep 13 2026 14:18:09
+[HAKIOS-UEFI] SEC: PlatformInitialize (vectors set), disabling watchdog at 0x1c00a000
+[HAKIOS-UEFI] SEC: watchdog disabled, entering SecMain
+[HAKIOS-UEFI] SEC: InitializeMemory (HOB list, MemoryPeim = MMU on)
+MMU In[HAKIOS-UEFI] SEC: memory map and MMU ready
+[HAKIOS-UEFI] SEC: constructors done, decompressing FVMAIN
+[HAKIOS-UEFI] SEC: FVMAIN decompressed, loading DXE core
+
+== c-wrapend: PC=00000000470a5a70 after 20s
+header: sig=0x43474244 start=0x5130 size=0x7fff4 cap=0x7fff4 linux_valid=True
+live bytes: 524276
+-- HAKIOS lines:
+[HAKIOS-UEFI] SEC: _ModuleEntryPoint reached (first instruction, MMU off)
+[HAKIOS-UEFI] boot #1 -- TB375FC UEFI logging FD (stage 1c), DEBUG build Sep 13 2026 14:18:09
+[HAKIOS-UEFI] SEC: PlatformInitialize (vectors set), disabling watchdog at 0x1c00a000
+[HAKIOS-UEFI] SEC: watchdog disabled, entering SecMain
+[HAKIOS-UEFI] SEC: InitializeMemory (HOB list, MemoryPeim = MMU on)
+MMU In[HAKIOS-UEFI] SEC: memory map and MMU ready
+[HAKIOS-UEFI] SEC: constructors done, decompressing FVMAIN
+[HAKIOS-UEFI] SEC: FVMAIN decompressed, loading DXE core
+
+== d-straddle: PC=00000000470a5a6c after 20s
+header: sig=0x43474244 start=0x5541 size=0x7fff4 cap=0x7fff4 linux_valid=True
+live bytes: 524276
+-- HAKIOS lines:
+[HAKIOS-UEFI] boot #41 -- old run, banner split across the ring end
+[HAKIOS-UEFI] SEC: _ModuleEntryPoint reached (first instruction, MMU off)
+[HAKIOS-UEFI] boot #42 -- TB375FC UEFI logging FD (stage 1c), DEBUG build Sep 13 2026 14:18:09
+[HAKIOS-UEFI] SEC: PlatformInitialize (vectors set), disabling watchdog at 0x1c00a000
+[HAKIOS-UEFI] SEC: watchdog disabled, entering SecMain
+[HAKIOS-UEFI] SEC: InitializeMemory (HOB list, MemoryPeim = MMU on)
+MMU In[HAKIOS-UEFI] SEC: memory map and MMU ready
+[HAKIOS-UEFI] SEC: constructors done, decompressing FVMAIN
+[HAKIOS-UEFI] SEC: FVMAIN decompressed, loading DXE core
+

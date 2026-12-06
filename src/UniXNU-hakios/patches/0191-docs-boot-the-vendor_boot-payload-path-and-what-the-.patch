@@ -1,0 +1,157 @@
+From 6b3be867fe2618582ad7229b143d23ac2f0573f5 Mon Sep 17 00:00:00 2001
+From: xwsjjctz <xwsjjctz@icloud.com>
+Date: Sun, 1 Nov 2026 13:30:49 +0200
+Subject: [PATCH 191/319] docs(boot): the vendor_boot payload path and what the
+ panel reports
+
+A payload larger than a few megabytes cannot live in boot on a GKI device: the
+field is empty by design and the ABL rejects one. Record the three limits that
+decide whether a vendor_boot image is accepted, that the AVB footer is retargeted
+rather than removed, and that mformat needs an explicit FAT16 geometry.
+
+Add what the framebuffer reports when there is no serial console: the loader's
+green band, the entry probe's blue and magenta stage bands, the reset probe that
+turns a stage into a reboot, the panic screen sharing the padding after _start
+with a stage-four probe, and the need to hold a failing loader's own diagnostics
+on screen before the menu redraws them.
+
+Document [bootimg.image] kernel_compression in both locales.
+---
+ docs/guide/boot.md                 | 46 ++++++++++++++++++++++++++++++
+ docs/reference/configuration.md    |  1 +
+ docs/zh/guide/boot.md              | 37 ++++++++++++++++++++++++
+ docs/zh/reference/configuration.md |  1 +
+ 4 files changed, 85 insertions(+)
+
+diff --git a/docs/guide/boot.md b/docs/guide/boot.md
+index 6d2f890..c34e1a4 100644
+--- a/docs/guide/boot.md
++++ b/docs/guide/boot.md
+@@ -99,6 +99,52 @@ Useful logs:
+ | DarwinBoot | Serial console, lines with `DARWINBOOT:` |
+ | XNU | Serial console, kernel output |
+ 
++## Payload in vendor_boot {#vendor-boot-payload}
++
++A payload larger than a few megabytes does not fit in `boot`. On a GKI device
++`boot` carries no ramdisk at all (`ramdisk_size` is 0) and a vendor ABL rejects
++one, so the payload belongs in the `vendor_ramdisk` field of `vendor_boot` and
++`./unixnu bootimg` is run with `--ramdisk none`.
++
++Three limits decide whether the image is accepted:
++
++- **Window.** A stock `vendor_boot` header places the ramdisk at `0x01000000`
++  and the device tree at `0x01f00000`, which leaves 15 MiB. Relocate the ramdisk
++  with `--ramdisk-addr` before the payload passes that size, or it overwrites the
++  device tree.
++- **Partition.** The rebuilt image has to stay inside the partition. The AVB
++  footer in the last 64 bytes is retargeted at the vbmeta blob, so no footer has
++  to be removed.
++- **Filesystem.** The firmware mounts the ramdisk as FAT. `mformat -F` can
++  produce a volume it cannot read; `mformat -T 8192 -h 64 -s 32` produces a FAT16
++  volume that mounts.
++
++The menu reports what it found as `payload: initrd <start>-<end> [<id>] fs <n>`.
++`fs 0` means the block device exists but carries no readable filesystem, and a
++missing payload line means the ramdisk never reached the loader.
++
++## When the panel is the only output {#panel-diagnostics}
++
++A board without a serial console reports progress on the framebuffer, and the
++loader and the kernel each have their own signal:
++
++- DarwinBoot paints the top sixteenth of the framebuffer green immediately
++  before the branch to the kernel. A green band means every stage before the
++  kernel succeeded.
++- The optional entry probe paints one band per stage below the green one: blue at
++  the kernel entry with the MMU off, magenta just before the MMU is enabled, and
++  with `entry_probe_reset_delay` a reset through PSCI some seconds after the MMU
++  is on, which turns "the CPU got that far" into a reboot.
++- `payload.panic_screen = true` patches the panic path so the format string is
++  drawn on the kernel's own framebuffer mapping. It shares the zero padding after
++  `_start` with a stage-four probe, so the two cannot be enabled together.
++- `entry_probe_reset_after` bisects `_arm_init`: a reset after the named call
++  means the kernel returned from it.
++
++A loader that fails after drawing its own diagnostics has them overwritten as
++soon as the menu redraws. Hold the screen for a few seconds on the failure path
++when a photograph is the only record.
++
+ ## Recovery
+ 
+ Use the device's hardware reset sequence to return to its bootloader. Once fastboot responds, the following command restarts that bootloader:
+diff --git a/docs/reference/configuration.md b/docs/reference/configuration.md
+index d9a0402..bd32a90 100644
+--- a/docs/reference/configuration.md
++++ b/docs/reference/configuration.md
+@@ -141,6 +141,7 @@ The selected defconfig applies after `config_fragments`. File prefixes are
+ | `tags_offset` | integer | Tags offset |
+ | `pagesize` | integer | Image page size |
+ | `header_version` | integer | Android boot image header version |
++| `kernel_compression` | string | `gzip` (default) or `none`; selects how the kernel is stored in the boot image |
+ 
+ ### [[bootimg.dtb_node]]
+ 
+diff --git a/docs/zh/guide/boot.md b/docs/zh/guide/boot.md
+index 5162fa8..86c965f 100644
+--- a/docs/zh/guide/boot.md
++++ b/docs/zh/guide/boot.md
+@@ -97,6 +97,43 @@ DarwinBoot 把内核段复制到连续物理窗口，构造 `boot_args`，把 AD
+ | DarwinBoot | 串口，`DARWINBOOT:` 行 |
+ | XNU | 串口内核输出 |
+ 
++## 把 payload 放进 vendor_boot {#vendor-boot-负载}
++
++超过几 MB 的 payload 放不进 `boot`。GKI 设备的 `boot` 本身没有 ramdisk
++（`ramdisk_size` 为 0），厂商 ABL 也会拒绝带 ramdisk 的 boot 镜像，因此 payload
++属于 `vendor_boot` 的 `vendor_ramdisk` 字段，`./unixnu bootimg` 用 `--ramdisk none`
++运行。
++
++三个上限决定镜像能否被接受：
++
++- **窗口**。原厂 `vendor_boot` header 把 ramdisk 放在 `0x01000000`、设备树放在
++  `0x01f00000`，只剩 15 MiB。payload 超过这个大小前要用 `--ramdisk-addr` 重新定位，
++  否则会覆盖设备树。
++- **分区**。重建后的镜像必须放得进分区。末尾 64 字节的 AVB footer 会被重新指向
++  vbmeta blob，因此不需要删掉 footer。
++- **文件系统**。固件按 FAT 挂载 ramdisk。`mformat -F` 可能生成固件读不了的卷；
++  `mformat -T 8192 -h 64 -s 32` 生成的 FAT16 卷可以挂载。
++
++菜单会以 `payload: initrd <起>-<止> [<id>] fs <n>` 报告结果。`fs 0` 表示块设备存在但
++没有可读文件系统；完全没有 payload 行则表示 ramdisk 没到达加载器。
++
++## 只有屏幕可用时 {#屏幕诊断}
++
++没有串口的板子只能在帧缓冲上报告进度，加载器和内核各有自己的信号：
++
++- DarwinBoot 在跳转内核前把帧缓冲顶部十六分之一刷成绿色。出现绿带表示内核之前的
++  所有阶段都已通过。
++- 可选的入口探针在绿带下方按阶段各画一条：蓝色是内核入口（MMU 关闭），品红色是
++  即将开启 MMU 之前；配合 `entry_probe_reset_delay` 会在 MMU 开启后若干秒通过 PSCI
++  复位，把"CPU 走到了这一步"变成一次重启。
++- `payload.panic_screen = true` 会打补丁，让 panic 把格式串画到内核自己的帧缓冲映射上。
++  它与第四阶段探针共用 `_start` 之后的零填充，二者不能同时启用。
++- `entry_probe_reset_after` 用来二分 `_arm_init`：在指定调用之后复位，说明内核已从该
++  调用返回。
++
++加载器失败前画出的诊断会在菜单重绘时被立即覆盖。只能靠拍照留证时，应在失败路径上
++让屏幕停留数秒。
++
+ ## 恢复
+ 
+ 使用设备硬件复位方式返回 bootloader。fastboot 响应后，以下命令可重启 bootloader：
+diff --git a/docs/zh/reference/configuration.md b/docs/zh/reference/configuration.md
+index d084b2a..cf3913a 100644
+--- a/docs/zh/reference/configuration.md
++++ b/docs/zh/reference/configuration.md
+@@ -140,6 +140,7 @@ kernel_args = ["-v", "serial=3", "debug=0x14e"]
+ | `tags_offset` | 整数 | tags 偏移 |
+ | `pagesize` | 整数 | 镜像页大小 |
+ | `header_version` | 整数 | Android 启动镜像 header 版本 |
++| `kernel_compression` | 字符串 | `gzip`（默认）或 `none`，决定内核在启动镜像中的存储方式 |
+ 
+ ### [[bootimg.dtb_node]]
+ 
+-- 
+2.43.0
+

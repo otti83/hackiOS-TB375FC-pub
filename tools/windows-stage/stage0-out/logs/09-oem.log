@@ -1,0 +1,5 @@
+Submodule 'Common/Mu_OEM_Sample' (https://github.com/microsoft/mu_oem_sample.git) registered for path 'Common/Mu_OEM_Sample'
+Cloning into '/root/stage0/src/Mu-Silicium/Common/Mu_OEM_Sample'...
+Submodule path 'Common/Mu_OEM_Sample': checked out '841317731fb907cd366222d831a96ab0974b4101'
+841317731fb907cd366222d831a96ab0974b4101 Wed Aug 5 11:48:07 2026 -0700 Repo File Sync: Add 7 day cooldown to dependabot (#370)
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1

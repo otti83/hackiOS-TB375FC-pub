@@ -1,0 +1,15 @@
+UNIXNU: ui: graphics 2944x1840, scale 3, landscape layout
+UNIXNU: menu: shown 4 entries, default 0 'n', timeout 5000 ms, input yes, rotate 0 ms
+UNIXNU: menu: entry 0 id 'n' title 'HakiOS v10 (normal, back to Android after ~25 s)' (default)
+UNIXNU: menu: entry 1 id 'b' title 'B: hakios-wdt=0 (watchdog expiry test)'
+UNIXNU: menu: entry 2 id 'reset' title 'Restart'
+UNIXNU: menu: entry 3 id 'shutdown' title 'Power off'
+UNIXNU: menu: drawn (mode 0, 2944x1840)
+UNIXNU: menu: timeout, booting default 0
+UNIXNU: boot: entry 'n' (HakiOS v10 (normal, back to Android after ~25 s))
+[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (boot request: a hang or a refusal from here resets to Android)
+DARWINBOOT: hand-off to the kernel
+[HAKIOS-UEFI] DarwinBoot: TOPRGU watchdog armed, 31 s (before ExitBootServices; K1 re-arms it)
+[HAKIOS-XNU] reset: PSCI SYSTEM_RESET (observation limit, 20 s after the pulse start (K11)); TOPRGU backstop armed
+[HAKIOS-XNU] reset: the PSCI SMC already ran and did not reset (it trapped?); spinning without a kick (backstop): a second exit while the first one was running
+== qemu -d int lines: 2

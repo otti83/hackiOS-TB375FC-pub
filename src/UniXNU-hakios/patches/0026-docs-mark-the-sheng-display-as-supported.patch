@@ -1,0 +1,67 @@
+From b5f96b8791336f41c9d19b3a76148a2d77e3ab50 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:42:38 +0800
+Subject: [PATCH 026/319] docs: mark the sheng display as supported
+
+---
+ docs/devices/index.md    | 2 +-
+ docs/devices/sheng.md    | 2 +-
+ docs/zh/devices/index.md | 2 +-
+ docs/zh/devices/sheng.md | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 15d5c53..1fcc404 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -4,7 +4,7 @@ A device entry is a pair of repositories and the values that make the generic st
+ 
+ | Device | SoC | Support | Device repository | Firmware |
+ | --- | --- | --- | --- | --- |
+-| Xiaomi Pad 6S Pro (sheng) | SM8550 | Touch | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| Xiaomi Pad 6S Pro (sheng) | SM8550 | Display, Touch | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## What a device page records
+ 
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 606d399..b4bfe3c 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -262,7 +262,7 @@ The boot chain reaches XNU. This table records user-facing device support from t
+ | Feature | State | Notes |
+ | --- | --- | --- |
+ | Touch | ✅ | Novatek NT36532E |
+-| Display | ❌ | |
++| Display | ✅ | |
+ | Wi-Fi | ❌ | |
+ | Bluetooth | ❌ | |
+ | Camera | ❌ | |
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index a73b5fe..34e39cd 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -4,7 +4,7 @@
+ 
+ | 设备 | SoC | 支持功能 | 设备仓库 | 固件 |
+ | --- | --- | --- | --- | --- |
+-| 小米平板 6S Pro（sheng） | SM8550 | 触控 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
++| 小米平板 6S Pro（sheng） | SM8550 | 显示、触控 | [UniXNU-sheng](https://github.com/UniXNU/UniXNU-sheng) | [uefi-sheng](https://github.com/UniXNU/uefi-sheng) |
+ 
+ ## 设备页面记录什么
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index f781cd2..d851690 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -262,7 +262,7 @@ fastboot boot out/sheng/boot/boot.img
+ | 功能 | 状态 | 说明 |
+ | --- | --- | --- |
+ | 触控 | ✅ | Novatek NT36532E |
+-| 显示 | ❌ | |
++| 显示 | ✅ | |
+ | Wi-Fi | ❌ | |
+ | 蓝牙 | ❌ | |
+ | 相机 | ❌ | |
+-- 
+2.43.0
+

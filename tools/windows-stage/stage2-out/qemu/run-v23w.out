@@ -1,0 +1,23 @@
+﻿== v23w s0: == QEMU RESET (PSCI SYSTEM_RESET) at +61s: the VM paused on its reset request
++   10s DARWINBOOT: hand-off to the kernel
++   14s [HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
++   14s [HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, every end (STOP, stall, panic) returns to Android: hold hakios-hold s, then PSCI S
++   14s [HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
++   14s [HAKIOS-XNU] K5c no panic region (none in the ADT)
++   17s skip attaching fsw to lo0 using legacy TX model[HAKIOS-XNU] bsd_init: calling inittodr
++   17s [HAKIOS-XNU] K-idle: first WFI returned after 98991 us (woken by an interrupt)
++   24s [HAKIOS-XNU] idle: wfi=12 idle=99% irq=24 pulse=10
++   24s [HAKIOS-XNU] mem: span phys=0x10007c000 max_mem=0x130000000 pages=1208192 (4 KiB)
++   25s [HAKIOS-XNU] mem: t=10s free=1203718 active=0 inactive=0 wire=41461 avail=1203718 crit=49807 compressed=0 jetsam=0 execs=0
++   35s [HAKIOS-XNU] idle: wfi=24 idle=99% irq=37 pulse=20
++   35s [HAKIOS-XNU] mem: t=20s free=1203718 active=0 inactive=0 wire=41461 avail=1203718 crit=49807 compressed=0 jetsam=0 execs=0
++   49s [HAKIOS-XNU] idle: wfi=36 idle=99% irq=49 pulse=30
++   49s [HAKIOS-XNU] mem: t=30s free=1203718 active=0 inactive=0 wire=41461 avail=1203718 crit=49807 compressed=0 jetsam=0 execs=0
++   56s [HAKIOS-XNU] idle: wfi=48 idle=99% irq=61 pulse=40
++   56s [HAKIOS-XNU] mem: t=40s free=1203718 active=0 inactive=0 wire=41461 avail=1203718 crit=49807 compressed=0 jetsam=0 execs=0
++   56s [HAKIOS-XNU] STOP: observation limit, 40 s after the pulse start (K11); returning to Android: PSCI SYSTEM_RESET after hakios-hold s, TOPRGU backstop armed (hold
++   60s [HAKIOS-XNU] reset: PSCI SYSTEM_RESET (observation limit, 40 s after the pulse start (K11)); TOPRGU backstop armed
+837:[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+840:[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, every end (STOP, stall, panic) returns to Android: hold hakios-hold s, then PSCI SYSTEM_RESET
+847:[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+848:[HAKIOS-XNU] K5c no panic region (none in the ADT)

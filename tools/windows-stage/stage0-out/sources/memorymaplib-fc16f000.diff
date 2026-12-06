@@ -1,0 +1,40 @@
+--- /root/stage0/work/MemoryMapLib.c.fd619000	2026-11-28 16:50:22.229730744 +0900
++++ /root/stage0/work/Mu-Silicium/Platforms/Lenovo/tb375fcPkg/Library/MemoryMapLib/MemoryMapLib.c	2026-11-28 16:50:22.270457869 +0900
+@@ -201,7 +201,16 @@
+   //
+   // SimpleFbDxe and FrameBufferSerialPortLib both find this region by the
+   // literal name "Display Reserved", so both draw from frame 1.
+-  {"Display Frame 0",    0xFC16F000, 0x014AA000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},
++  //
++  // HakiOS stage 0b (2026-11-28): OUR unit scans frame 0 at the LK-reported base
++  // 0xFC16F000 (our loader drew there and was visible over the LK logo), not
++  // frame 1 as on liimagination's unit. "Display Reserved" therefore starts at
++  // 0xFC16F000 and covers the whole LK window 0x3E90000 (one descriptor, no gap,
++  // console cursor state stays in the unscanned tail). The former
++  // "Display Frame 0" / "Display Reserved"@0xFD619000 pair was:
++  //   {"Display Frame 0",  0xFC16F000, 0x014AA000, ...}
++  //   {"Display Reserved", 0xFD619000, 0x029E6000, ...}
++  //
+   //
+   // The name here must stay "Display Reserved": FrameBufferSerialPortLib looks
+   // its console surface up by that literal string, and if the lookup fails the
+@@ -214,7 +223,7 @@
+   // it and by logging before drawing rather than after (see UniXNULogYieldPanel
+   // in Main.c and the ordering in Menu.c).
+   //
+-  {"Display Reserved",   0xFD619000, 0x029E6000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},
++  {"Display Reserved",   0xFC16F000, 0x03E90000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN}, // TB375FC_FB_BASE (stage 0b)
+ 
+   //
+   // --- Register windows ---------------------------------------------------
+--- /root/stage0/work/Tb375fcMarks.h.fd619000	2026-11-28 16:50:22.232436082 +0900
++++ /root/stage0/work/Mu-Silicium/Platforms/Lenovo/tb375fcPkg/Include/Tb375fcMarks.h	2026-11-28 16:50:22.270669805 +0900
+@@ -29,7 +29,7 @@
+ #define TB375FC_MARK_ROWS   92
+ #define TB375FC_MARK_WIDTH  2944
+ 
+-#define TB375FC_FB_BASE     0xFD619000ULL
++#define TB375FC_FB_BASE     0xFC16F000ULL   /* stage 0b: was 0xFD619000 */
+ #define TB375FC_FB_PITCH    11776ULL
+ 
+ STATIC

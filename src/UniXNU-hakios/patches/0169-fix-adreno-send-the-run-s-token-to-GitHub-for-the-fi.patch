@@ -1,0 +1,51 @@
+From 34576e7397a168dea9b76e2924b61dddeb86093d Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Sun, 1 Nov 2026 09:55:06 +0800
+Subject: [PATCH 169/319] fix(adreno): send the run's token to GitHub for the
+ firmware blobs
+
+The firmware pins are fetched from api.github.com, whose anonymous quota a
+hosted runner shares and exhausts (HTTP 403); GITHUB_TOKEN or GH_TOKEN goes to
+GitHub hosts only, as prepare-xnu-source.py already does.
+---
+ scripts/fetch-adreno-inputs.py | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/fetch-adreno-inputs.py b/scripts/fetch-adreno-inputs.py
+index be9d5f9..68ed355 100644
+--- a/scripts/fetch-adreno-inputs.py
++++ b/scripts/fetch-adreno-inputs.py
+@@ -4,19 +4,29 @@ import base64
+ import concurrent.futures
+ import hashlib
+ import json
++import os
+ from pathlib import Path
++import urllib.parse
+ import urllib.request
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ pins = json.loads((ROOT / 'scripts/data/adreno-inputs.json').read_text())
+ 
+ 
++# Anonymous GitHub API calls share a small per-address quota that hosted CI runners exhaust
++# (HTTP 403); a token in GITHUB_TOKEN or GH_TOKEN is sent to GitHub hosts only.
++TOKEN = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
++
++
+ def fetch(item):
+     path, url, expected, blob, encoding = item
+     if path.exists():
+         data = path.read_bytes()
+     else:
+-        request = urllib.request.Request(url, headers={'User-Agent': 'sheng-offline-adreno-audit'})
++        headers = {'User-Agent': 'sheng-offline-adreno-audit'}
++        if TOKEN and urllib.parse.urlsplit(url).hostname in ('api.github.com', 'raw.githubusercontent.com'):
++            headers['Authorization'] = f'Bearer {TOKEN}'
++        request = urllib.request.Request(url, headers=headers)
+         with urllib.request.urlopen(request, timeout=30) as response:
+             data = response.read()
+         if blob:
+-- 
+2.43.0
+

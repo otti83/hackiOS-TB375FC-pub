@@ -1,0 +1,25 @@
+From 0766a9c9ac4ddd5108389e91a740b2eced48dd14 Mon Sep 17 00:00:00 2001
+From: xVanTuring <xVanTuring@foxmail.com>
+Date: Wed, 21 Oct 2026 10:15:29 +0800
+Subject: [PATCH 080/319] fix(scripts): name the command that stops the XNU
+ build
+
+---
+ scripts/build-xnu-4k-baseline.sh | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
+index 7cbc8af..d994020 100755
+--- a/scripts/build-xnu-4k-baseline.sh
++++ b/scripts/build-xnu-4k-baseline.sh
+@@ -1,5 +1,7 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
++# Many checks are bare `test -f`; name the one that stops the build.
++trap 'echo "build-xnu-4k-baseline.sh: line $LINENO: $BASH_COMMAND failed" >&2' ERR
+ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+ cd "$ROOT"
+ # Source versions come from feeds.toml through the unixnu driver; the defaults are the qualified ones.
+-- 
+2.43.0
+

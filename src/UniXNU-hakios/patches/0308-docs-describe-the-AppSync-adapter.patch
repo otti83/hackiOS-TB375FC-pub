@@ -1,0 +1,169 @@
+From 68ff0795465647a6a61aecbdd032f67dce9234c7 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Sat, 7 Nov 2026 03:02:26 +0800
+Subject: [PATCH 308/319] docs: describe the AppSync adapter
+
+---
+ docs/concepts/security.md          | 57 ++++++++++++++++++++++++++++++
+ docs/reference/configuration.md    |  4 +++
+ docs/zh/concepts/security.md       | 45 +++++++++++++++++++++++
+ docs/zh/reference/configuration.md |  4 +++
+ 4 files changed, 110 insertions(+)
+
+diff --git a/docs/concepts/security.md b/docs/concepts/security.md
+index 68cb111..ee5c5a9 100644
+--- a/docs/concepts/security.md
++++ b/docs/concepts/security.md
+@@ -48,6 +48,63 @@ The kernel patches `offline-owner-root-*` add the owner root checks used by the
+ | `offline-owner-systemos-mount` | Mounts the SystemOS cryptex |
+ | `offline-owner-z-air-init` | Initializes the Z air path for the owner root |
+ 
++## User application installation
++
++The sheng iPadOS 27.0.1 (24A446) runtime adapts
++[AppSync Unified](https://github.com/akemin-dayo/AppSync)'s installation and
++FrontBoard launch handling for all user application bundles. There is no
++application list, bundle-ID policy or build-time executable hash enrollment.
++New applications and updates do not require rebuilding the boot image.
++
++Build once with the preserved Data seed and usual firmware inputs:
++
++```sh
++./unixnu build kernel payload -D ../UniXNU-sheng
++./unixnu bootimg -D ../UniXNU-sheng
++```
++
++After booting this image, transfer an IPA to the device and install it through
++MobileInstallation, for example:
++
++```sh
++/usr/libexec/unixnu-appinst /path/on/device/Example.ipa
++```
++
++Unsigned, fakesigned and expired packages are handled on device. The installation
++hook first uses the original validator; on rejection, it repairs signatures in
++the installation copy with the bundled ldid, preserves entitlements, regenerates
++resource seals and removes stale provisioning profiles, then validates again.
++The original IPA is retained.
++
++The installation hook selects the native ad-hoc path, disables the requirement
++for a preloaded trust hash and online authorization, and skips provisioning
++profile ID validation. FrontBoard trusts user bundles. User bundles are `.app`
++trees on Data, under `/private/var/` or `/var/`, including installation staging,
++embedded frameworks and app extensions. System paths retain their native handling.
++
++`sheng-appsync-user-trust.patch` registers the CodeDirectory hash when XNU loads
++a signature for code in those trees. Registration occurs after structural
++validation and before the original AMFI signature callback. It uses the same
++engineering trust-cache interface as the owner boot modules, deduplicates
++under the runtime lock, and retains registered hashes until reboot. On the next
++boot, mapping the app registers its code again. The signed runtime copies are
++still trusted by the boot payload; individual user apps are not build inputs.
++
++`payload.runtime.appsync = true` selects the runtime. `--kernel-arg appsync=0`
++disables both its mounts and automatic trust registration. The implementation
++bounds dynamically allocated modules to 65536 per boot and reports registration
++failures. Signature structure, resource validation and executable page hashes
++remain checked after automatic signing. FairPlay decryption and App Store account
++authorization are not provided. All apps still need a compatible iOS executable.
++
++`runtime/appsync-service.json` records `scope = "all-user-bundles"` and the
++runtime file hashes. Host tests cover unknown apps, updates, nested bundles,
++concurrent registration, disabled behavior and failure cleanup. Signing tests
++include unsigned nested code, fakesigned and expired identities, resource/profile
++repair, and preservation of entitlements. Device
++installation, launch and reboot persistence remain unverified. See
++`scripts/appsync/README.md` for source and test details.
++
+ ## GPU client grant
+ 
+ Adreno740 publishes `NativeSandboxGrantProcess` on its accelerator service. The patch `zzw-native-adreno-sandbox-grant` compares the opening process name with that property. The named process opens the user client past `mac_iokit_check_open_service` and `mac_iokit_check_open`. The render server is the named process.
+diff --git a/docs/reference/configuration.md b/docs/reference/configuration.md
+index a134699..8002bb2 100644
+--- a/docs/reference/configuration.md
++++ b/docs/reference/configuration.md
+@@ -37,6 +37,10 @@ Supported path keys are `device`, `out`, `uefi`, `edk2`, `kernelcache`, `kernel`
+ 
+ `status` reports the selected file as `build_config`. Build inputs use `unixnu.local.toml`; module source overrides use the device repository's `local.toml`.
+ 
++The device enables the [AppSync adapter](/concepts/security#user-application-installation)
++with `[payload.runtime] appsync = true` and the matching kernel patches. It
++applies to all user application bundles without per-app build inputs.
++
+ ## Profile fields
+ 
+ | Table | Key | Meaning |
+diff --git a/docs/zh/concepts/security.md b/docs/zh/concepts/security.md
+index 92a7e4d..2ef1364 100644
+--- a/docs/zh/concepts/security.md
++++ b/docs/zh/concepts/security.md
+@@ -48,6 +48,51 @@ ADT 属性 `/chosen/amfi-only-platform-code` 让 AMFI 保持在平台代码策
+ | `offline-owner-systemos-mount` | 挂载 SystemOS cryptex |
+ | `offline-owner-z-air-init` | 初始化 owner root 的 Z air 路径 |
+ 
++## 用户应用安装
++
++sheng 的 iPadOS 27.0.1（24A446）运行环境将
++[AppSync Unified](https://github.com/akemin-dayo/AppSync) 的安装验证与
++FrontBoard 启动处理机制应用于所有用户应用包。没有应用名单、bundle ID 白名单或
++构建时的可执行文件哈希登记；新增应用和更新版本均无需重新构建启动镜像。
++
++保留当前 Data seed 和固件输入，从 UniXNU 目录构建一次：
++
++```sh
++./unixnu build kernel payload -D ../UniXNU-sheng
++./unixnu bootimg -D ../UniXNU-sheng
++```
++
++启动此镜像后，将 IPA 传入设备，通过 MobileInstallation 安装，例如：
++
++```sh
++/usr/libexec/unixnu-appinst /path/on/device/Example.ipa
++```
++
++无签名、伪签名和证书过期的包均在设备端处理。安装 hook 先调用原始验证器；
++验证拒绝时，用内置 ldid 在安装副本中自动修复签名，保留 entitlements，重建资源封套、
++移除过期 provisioning profile，再次验证。原始 IPA 保持不变。
++
++安装 hook 启用原生 ad-hoc 路径，关闭预加载 trust cache 哈希和在线授权要求，
++并跳过 provisioning profile ID 验证。FrontBoard 信任用户应用包。范围按位置判断：
++Data 上 `/private/var/` 或 `/var/` 下的 `.app` 目录树，覆盖安装暂存目录、嵌套框架和
++应用扩展。系统路径沿用原生处理。
++
++`sheng-appsync-user-trust.patch` 在 XNU 加载这些目录内代码的签名时自动登记
++CodeDirectory 哈希，时机在签名结构验证之后、原始 AMFI 签名回调之前。
++它使用 owner 启动模块已有的 engineering trust cache 接口，在运行时锁下去重，
++信任条目保留到本次启动结束。重启后，应用映射代码时会重新登记。
++启动 payload 仍包含运行库和系统程序副本的信任哈希，用户应用不再是构建输入。
++
++`payload.runtime.appsync = true` 选择此功能；`--kernel-arg appsync=0` 同时禁用
++挂载和自动信任登记。每次启动最多分配 65536 个动态模块，登记失败会报错。
++自动签名后仍会校验签名结构、资源和可执行页面哈希。不提供 FairPlay 解密或
++App Store 账户授权；应用仍须兼容目标 iOS 环境。
++
++`runtime/appsync-service.json` 记录 `scope = "all-user-bundles"` 及运行库文件哈希。
++主机测试覆盖未登记应用、版本更新、嵌套包、并发登记、关闭功能和失败后的资源释放，
++并验证无签名代码、伪签名及过期证书、资源与 profile 修复和 entitlements 保留。
++真机安装、启动及重启后的持久性仍待验证。源码和测试说明见 `scripts/appsync/README.md`。
++
+ ## GPU client 授权
+ 
+ Adreno740 在加速器服务上发布 `NativeSandboxGrantProcess`。补丁 `zzw-native-adreno-sandbox-grant` 把打开进程的名称与该属性比较，指定进程可以绕过 `mac_iokit_check_open_service` 和 `mac_iokit_check_open` 打开 user client。render server 就是该指定进程。
+diff --git a/docs/zh/reference/configuration.md b/docs/zh/reference/configuration.md
+index 5ed418e..3c741ff 100644
+--- a/docs/zh/reference/configuration.md
++++ b/docs/zh/reference/configuration.md
+@@ -36,6 +36,10 @@ kernel_args = ["-v", "serial=3", "debug=0x14e"]
+ 
+ `status` 的 `build_config` 字段显示选中的文件。`unixnu.local.toml` 保存构建输入，设备仓库的 `local.toml` 保存组件源码覆盖路径。
+ 
++设备通过 `[payload.runtime] appsync = true` 和匹配的内核补丁启用
++[AppSync 适配层](/zh/concepts/security#用户应用安装)，对所有用户应用包生效，
++不需要逐个应用提供构建输入。
++
+ ## 配置字段
+ 
+ | 表 | 键 | 含义 |
+-- 
+2.43.0
+

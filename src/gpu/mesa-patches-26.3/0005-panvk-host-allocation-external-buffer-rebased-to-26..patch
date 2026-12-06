@@ -1,0 +1,41 @@
+From e091de34dce66ca903211b4d39d7b50677306f40 Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:56:28 +0900
+Subject: panvk-host-allocation-external-buffer (rebased to 26.3)
+
+MaliMetal mesa-patches/0005-panvk-host-allocation-external-buffer.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+---
+ src/panfrost/vulkan/panvk_physical_device.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/src/panfrost/vulkan/panvk_physical_device.c b/src/panfrost/vulkan/panvk_physical_device.c
+index b0c43de..9d8ee9f 100644
+--- a/src/panfrost/vulkan/panvk_physical_device.c
++++ b/src/panfrost/vulkan/panvk_physical_device.c
+@@ -1894,6 +1894,23 @@ panvk_GetPhysicalDeviceExternalBufferProperties(
+       return;
+    }
+ 
++#ifdef __APPLE__
++   /* VK_EXT_external_memory_host: a buffer can be bound to the caller's own pages (the
++    * Metal front end's newBufferWithBytesNoCopy:). Import only; the handle type has no
++    * export, and it is compatible with nothing but itself. */
++   if (pExternalBufferInfo->handleType ==
++       VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT) {
++      pExternalBufferProperties->externalMemoryProperties =
++         (VkExternalMemoryProperties){
++            .externalMemoryFeatures = VK_EXTERNAL_MEMORY_FEATURE_IMPORTABLE_BIT,
++            .exportFromImportedHandleTypes = 0,
++            .compatibleHandleTypes =
++               VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT,
++         };
++      return;
++   }
++#endif
++
+    const VkExternalMemoryHandleTypeFlags supported_handle_types =
+       VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT |
+       VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
+-- 
+2.43.0
+

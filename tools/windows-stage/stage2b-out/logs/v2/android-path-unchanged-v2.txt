@@ -1,0 +1,67 @@
+== reference ff0468c (ff0468c) vs the working tree (f0426eb + changes), flags: -Os 
+same  chain_android: 268 bytes of code, 18 relocations
+--    boot_choice: not a section of its own (inlined)
+--    pmsg_requests: not a section of its own (inlined)
+--    pmsg_touched: not a section of its own (inlined)
+--    marker_get: not a section of its own (inlined)
+--    marker_set: not a section of its own (inlined)
+same  rescue_log: 1372 bytes of code, 87 relocations
+--    display_find: not a section of its own (inlined)
+--    fbcon_init: not a section of its own (inlined)
+--    plog_reset: not a section of its own (inlined)
+--    uart_putc: not a section of its own (inlined)
+--    out_putc: not a section of its own (inlined)
+same  out: 52 bytes of code, 1 relocations
+same  dbg_putc: 448 bytes of code, 25 relocations
+--    fbcon_putc: not a section of its own (inlined)
+same  fb_rect: 168 bytes of code, 10 relocations
+DIFF  mtkloader_main: 5860 vs 4064 bytes
+== 5 functions identical, 1 differ
+== start.S: 18 symbols identical (bytes and relocations), 0 differ; new symbols: copy_range16, crc32_range
+
+== reference ff0468c (ff0468c) vs the working tree (f0426eb + changes), flags: -Os -fno-inline
+same  chain_android: 216 bytes of code, 17 relocations
+same  boot_choice: 244 bytes of code, 26 relocations
+same  pmsg_requests: 72 bytes of code, 2 relocations
+same  pmsg_touched: 8 bytes of code, 1 relocations
+same  marker_get: 96 bytes of code, 3 relocations
+same  marker_set: 68 bytes of code, 1 relocations
+same  rescue_log: 428 bytes of code, 46 relocations
+same  display_find: 144 bytes of code, 8 relocations
+same  fbcon_init: 92 bytes of code, 20 relocations
+same  plog_reset: 32 bytes of code, 0 relocations
+--    uart_putc: not a section of its own (inlined)
+same  out_putc: 4 bytes of code, 1 relocations
+same  out: 52 bytes of code, 1 relocations
+same  dbg_putc: 36 bytes of code, 2 relocations
+same  fbcon_putc: 328 bytes of code, 24 relocations
+same  fb_rect: 208 bytes of code, 9 relocations
+same  mtkloader_main: 356 bytes of code, 51 relocations
+DIFF  boot_uefi: 1068 vs 948 bytes
+DIFF  uefi_find: 56 vs 156 bytes
+== 16 functions identical, 2 differ
+== start.S: 18 symbols identical (bytes and relocations), 0 differ; new symbols: copy_range16, crc32_range
+
+== reference f0426eb (f0426eb) vs the working tree (f0426eb + changes), flags: -Os -fno-inline
+same  chain_android: 216 bytes of code, 17 relocations
+same  boot_choice: 244 bytes of code, 26 relocations
+same  pmsg_requests: 72 bytes of code, 2 relocations
+same  pmsg_touched: 8 bytes of code, 1 relocations
+same  marker_get: 96 bytes of code, 3 relocations
+same  marker_set: 68 bytes of code, 1 relocations
+same  rescue_log: 428 bytes of code, 46 relocations
+same  display_find: 144 bytes of code, 8 relocations
+same  fbcon_init: 92 bytes of code, 20 relocations
+same  plog_reset: 32 bytes of code, 0 relocations
+--    uart_putc: not a section of its own (inlined)
+same  out_putc: 4 bytes of code, 1 relocations
+same  out: 52 bytes of code, 1 relocations
+same  dbg_putc: 36 bytes of code, 2 relocations
+same  fbcon_putc: 328 bytes of code, 24 relocations
+same  fb_rect: 208 bytes of code, 9 relocations
+same  mtkloader_main: 356 bytes of code, 51 relocations
+DIFF  boot_uefi: 1068 vs 1068 bytes
+DIFF  uefi_find: 56 vs 156 bytes
+== 16 functions identical, 2 differ
+DIFF  start.S mtk_vectors (1984 bytes, at 0x800 -> 0x800)
+== start.S: 19 symbols identical (bytes and relocations), 1 differ; new symbols: 

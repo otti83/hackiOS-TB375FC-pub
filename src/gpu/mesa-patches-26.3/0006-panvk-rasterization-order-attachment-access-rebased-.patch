@@ -1,0 +1,17 @@
+From cd158f96fbc23ff44e8ce47853081c967d2d0239 Mon Sep 17 00:00:00 2001
+From: HakiOS port <hakios@localhost>
+Date: Tue, 1 Dec 2026 15:56:28 +0900
+Subject: panvk-rasterization-order-attachment-access (rebased to 26.3)
+
+MaliMetal mesa-patches/0006-panvk-rasterization-order-attachment-access.patch (MaliMetal ed4d549), rebased from 26.1-devel (AOSP external/mesa3d) to mesa-26.3.1.
+
+Port notes: SUPERSEDED UPSTREAM, no code change. Mesa 26.3 already exposes
+VK_EXT_rasterization_order_attachment_access (and the ARM alias) for
+PAN_ARCH >= 10 with color, depth and stencil all true, and implements it in
+csf/panvk_vX_cmd_draw.c (rasterization_order_access disables FPK for color
+and forces ZS tile-buffer read NO_OPT for depth/stencil). Re-adding the
+MaliMetal hunks would create duplicate designated initializers. This commit is
+kept empty so the series numbering stays 1:1 with MaliMetal.
+-- 
+2.43.0
+

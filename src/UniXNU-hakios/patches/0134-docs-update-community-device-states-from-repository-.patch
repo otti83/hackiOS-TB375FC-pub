@@ -1,0 +1,440 @@
+From dbe7e34fd12f39286a88795918a49d8af9557771 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 21:31:49 +0800
+Subject: [PATCH 134/319] docs: update community device states from repository
+ changes
+
+---
+ docs/devices/amethyst.md    |  4 ++--
+ docs/devices/droidvm.md     |  2 +-
+ docs/devices/erhai.md       |  2 +-
+ docs/devices/fuxi.md        |  4 ++--
+ docs/devices/index.md       | 14 +++++++-------
+ docs/devices/phy120.md      |  4 ++--
+ docs/devices/pipa.md        |  4 ++--
+ docs/devices/uke.md         | 10 ++++++----
+ docs/devices/zeta.md        |  4 ++--
+ docs/zh/devices/amethyst.md |  4 ++--
+ docs/zh/devices/droidvm.md  |  2 +-
+ docs/zh/devices/erhai.md    |  2 +-
+ docs/zh/devices/fuxi.md     |  4 ++--
+ docs/zh/devices/index.md    | 14 +++++++-------
+ docs/zh/devices/phy120.md   |  4 ++--
+ docs/zh/devices/pipa.md     |  4 ++--
+ docs/zh/devices/uke.md      | 10 ++++++----
+ docs/zh/devices/zeta.md     |  4 ++--
+ 18 files changed, 50 insertions(+), 46 deletions(-)
+
+diff --git a/docs/devices/amethyst.md b/docs/devices/amethyst.md
+index 4dcd178..7b4b53f 100644
+--- a/docs/devices/amethyst.md
++++ b/docs/devices/amethyst.md
+@@ -4,11 +4,11 @@ amethyst is the Redmi Note 14 Pro+ 5G with the SM7635 SoC. The port below is an
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) | Work in progress; status not documented |
++| [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) | Board file and kernel config; no hardware run documented |
+ 
+ ## State
+ 
+-The repository is present. Its README is a short work-in-progress description and does not record a bring-up stage. Check the repository for the current board values and progress.
++The repository contains `board.toml`, `configs/amethyst_defconfig` and `scripts/check-amethyst.py`. The README is a short work-in-progress description. It does not record a hardware run.
+ 
+ ## Maintenance
+ 
+diff --git a/docs/devices/droidvm.md b/docs/devices/droidvm.md
+index 3f24c4b..377b95a 100644
+--- a/docs/devices/droidvm.md
++++ b/docs/devices/droidvm.md
+@@ -17,7 +17,7 @@ The DroidVM target runs UniXNU as a guest under crosvm on the Gunyah hypervisor
+ | Data | persistent through the store disk on SM8650 |
+ | Input | touch screen and Home over virtio-input |
+ | Network | en0 over virtio-net on virtio-mmio, bridged to the phone's Wi-Fi; DHCP IPv4 and IPv6 (SM8650) |
+-| GPU | missing; a VM needs a virtio-gpu native-context path |
++| GPU | NativeAdreno over the host phone's KGSL through crosvm `--droidvm-gpu`; the widget renderer and icon services draw through the Metal plugin; full GPU apps not qualified |
+ 
+ `BigfootACA/unixnu-droidvm-ci` provides CI builds for the QEMU/KVM and DroidVM targets.
+ 
+diff --git a/docs/devices/erhai.md b/docs/devices/erhai.md
+index e3b5c84..58011c4 100644
+--- a/docs/devices/erhai.md
++++ b/docs/devices/erhai.md
+@@ -12,7 +12,7 @@ erhai is the OnePlus Pad 2 Pro (OPD2413) with the SM8750 SoC. The port below is
+ | --- | --- |
+ | Board values | measured on the device: FD base `0xA7000000`, GIC, timebase, panel, touch and boot partition |
+ | UEFI and payload | `embed_payload` puts the payload in the kernel field because the OnePlus ABL replaces the ramdisk field during `fastboot boot` |
+-| Kernel | source-only kernel built in GitHub Actions |
++| Kernel | source-only kernel built in GitHub Actions; the bring-up profile runs on the boot CPU with AMFI removed from the prelink |
+ | Screen checkpoints | green bar plus S1 to S6 |
+ | Root, UFS and GPU | not enabled in this profile |
+ | Hardware result | the repository records the measured values and the expected S1 to S6 sequence |
+diff --git a/docs/devices/fuxi.md b/docs/devices/fuxi.md
+index e0ae86d..10a825b 100644
+--- a/docs/devices/fuxi.md
++++ b/docs/devices/fuxi.md
+@@ -5,7 +5,7 @@ fuxi is the Xiaomi 13 with the SM8550 SoC. The repositories below are independen
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+ | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | Device repository, work in progress |
+-| [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi), [uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) | Device and firmware repositories, status not documented |
++| [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi), [uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) | Stage A and stage B build inputs; no hardware run documented |
+ 
+ ## UniXNU-fuxi
+ 
+@@ -13,7 +13,7 @@ UniXNU-fuxi is a fork of UniXNU-sheng with fuxi board data. It targets the same
+ 
+ ## hanzi123-bilp repositories
+ 
+-The `hanzi123-bilp` repositories are a separate device and firmware port. Their README uses the sheng template and does not document a current state.
++The `hanzi123-bilp` repositories are a separate device and firmware port. The device repository has a stage A minimal kernel that links before any prelink exists, and a stage B full configuration with 19 archives. The storage audit runs headers-only until live metadata exists. The firmware repository maps the SM8550 register apertures. No hardware run is documented.
+ 
+ ## Maintenance
+ 
+diff --git a/docs/devices/index.md b/docs/devices/index.md
+index 26a768f..f8fa009 100644
+--- a/docs/devices/index.md
++++ b/docs/devices/index.md
+@@ -12,31 +12,31 @@ The ports listed here are independent. Their maintainers own the repositories; t
+ 
+ | Device | SoC | State | Maintainer |
+ | --- | --- | --- | --- |
+-| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Device repositories, work in progress | matejkoo217, hanzi123-bilp |
+-| [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | XNU entry reached; root device pending | Allenwdk |
++| [Xiaomi 13 (fuxi)](/devices/fuxi) | SM8550 | Device repositories; stage A and B build inputs | matejkoo217, hanzi123-bilp |
++| [Xiaomi Pad 7 / POCO Pad X1 (uke)](/devices/uke) | SM7675 | Root mounted and launchd starts; display surface pending | Allenwdk |
+ | [Redmi Note 10 Pro (sweet)](/devices/sweet) | SM7150 | Platform and loader bring-up; no bootable image | dipa-studio |
+ | [OnePlus Ace 5 Pro (hummer)](/devices/hummer) | SM8750 | UEFI layer works; XNU CI trial | 2426120557 |
+ | [Xiaomi Mi 6 (sagit)](/devices/sagit) | MSM8998 | Device repository; status not documented | dmnakzkahziamnk-a11y |
+ | [Xiaomi Pad 8 Pro (piano)](/devices/piano) | SM8750 | Kernel builds and prelinks in CI; not run on the tablet | code002-2 |
+-| [Redmi Note 14 Pro+ 5G (amethyst)](/devices/amethyst) | SM7635 | Work in progress; status not documented | andr0d1v |
++| [Redmi Note 14 Pro+ 5G (amethyst)](/devices/amethyst) | SM7635 | Board file and kernel config; no hardware run documented | andr0d1v |
+ | [Redmi K70 (vermeer)](/devices/vermeer) | SM8550 | Source build baseline and sheng-derived device repository | mansar1337, yyx2025 |
+-| [DroidVM guest (crosvm on Gunyah)](/devices/droidvm) | crosvm-gunyah | iPadOS 17 lock screen and home screen; CPU-rendered; virtio-net works | Droid-VM |
++| [DroidVM guest (crosvm on Gunyah)](/devices/droidvm) | crosvm-gunyah | iPadOS 17 home screen; CPU presentation; Metal widgets and icons; virtio-net works | Droid-VM |
+ | [QEMU virt](/devices/qemu) | QEMU virt | iPadOS 17 home screen and Settings; CPU-rendered | xVanTuring |
+ | [Redmi 9A (dandelion)](/devices/dandelion) | MT6765 | Early bring-up; UEFI port in progress | licg89 |
+ | [Galaxy Z Fold3 (q2q)](/devices/q2q) | SM8350 | Source kernel build harness only | agcarbajo |
+ | [Xiaomi 15 (dada)](/devices/dada) | SM8750 | UEFI firmware works; UniXNU and XNU not run | 7Night-kqx |
+-| [Xiaomi Pad 6 (pipa)](/devices/pipa) | SM8250 | Prepared without the tablet | xVanTuring |
++| [Xiaomi Pad 6 (pipa)](/devices/pipa) | SM8250 | Board and userdata values measured; not run on the tablet | xVanTuring |
+ | [Redmi K40 Pro (haydn)](/devices/haydn) | SM8350 | Firmware, payload and boot image built; haydn4 imported from guacamole | xiaomi-haydn-dev |
+ | [Xiaomi Pad 5 (nabu)](/devices/nabu) | SM8150 | XNU executes; PMGR and userspace next | Lux12138 |
+ | [Galaxy Tab A7 10.4 (gta4l)](/devices/gta4l) | SM6115 | Board, ADT and firmware build; kernel not built | NoNameBuilder |
+ | [OnePlus 13T (oneplus13t)](/devices/oneplus13t) | SM8750 | XNU S1 to S6 reached; root device search panics | IssacL04 |
+ | [OnePlus Pad 2 Pro (erhai)](/devices/erhai) | SM8750 | XNU entry bring-up; root and userland not configured | wally001012-cyber |
+-| [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; payload and XNU pending | peiyuesheng666 |
++| [OPPO Find X7 Ultra (PHY120)](/devices/phy120) | SM8650 | Boot manager menu works; kernel builds in CI | peiyuesheng666 |
+ | [OnePlus 7 Pro (guacamole)](/devices/guacamole) | SM8150 | iOS 16.7.16 userland reached; GPU pending | wochgn |
+ | [Redmi K30 5G (picasso)](/devices/picasso) | SM7250 | Early skeleton; firmware not built | YinCQL |
+ | [OnePlus Ace 5 (giulia)](/devices/giulia) | SM8650 | Hello/Setup and GUI progress reached; touch and installation pending | jasper2863, tycykp |
+ | [OnePlus 5 (cheeseburger)](/devices/cheeseburger) | MSM8998 | XNU entry bar observed; MMU and root unverified | DinnerABC |
+-| [Microsoft Surface Duo 2 (zeta)](/devices/zeta) | SM8350 | UEFI, menu and payload work; kernel step blocked | none24smu |
++| [Microsoft Surface Duo 2 (zeta)](/devices/zeta) | SM8350 | UEFI, menu and payload work; kernel builds, not booted | none24smu |
+ | [Redmi K20 Pro / Mi 9T Pro (raphael)](/devices/raphael) | SM8150 | New repository; kernel build not passing | penYo22 |
+ | [OnePlus 6T (fajita)](/devices/fajita) | SDM845 | XNU reaches root mount; no storage driver | johnpanos |
+ | [Xiaomi 13 Pro (nuwa)](/devices/nuwa) | SM8550 | Source kernel builds; platform archives and prelink pending | wh1stl3 |
+diff --git a/docs/devices/phy120.md b/docs/devices/phy120.md
+index 52d720f..b52fd90 100644
+--- a/docs/devices/phy120.md
++++ b/docs/devices/phy120.md
+@@ -4,7 +4,7 @@ PHY120 is the OPPO Find X7 Ultra with the SM8650 SoC. The port below is an indep
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-PHY120](https://github.com/peiyuesheng666/UniXNU-PHY120) | [peiyuesheng666](https://github.com/peiyuesheng666) | Boot manager menu works; payload and XNU pending |
++| [UniXNU-PHY120](https://github.com/peiyuesheng666/UniXNU-PHY120) | [peiyuesheng666](https://github.com/peiyuesheng666) | Boot manager menu works; kernel builds in CI |
+ 
+ ## State
+ 
+@@ -13,7 +13,7 @@ PHY120 is the OPPO Find X7 Ultra with the SM8650 SoC. The port below is an indep
+ | UEFI firmware and menu | works; 1440x3168 panel |
+ | Payload volume | not discovered |
+ | Vendor DXE stack | stops at `EnvDxeEnhanced`, `SmemDxe`, `DALSYSDxe` or `RamManagerDxe` |
+-| `kernel.macho` | not built; needs macOS and Xcode |
++| `kernel.macho` | builds in CI with stub display archives; prelink and device boot pending |
+ | userdata geometry | `first_lba` measured; `last_lba` still 0 |
+ | defconfig | derived from sheng; PHY120 values pending |
+ 
+diff --git a/docs/devices/pipa.md b/docs/devices/pipa.md
+index d31ef70..cf2ae74 100644
+--- a/docs/devices/pipa.md
++++ b/docs/devices/pipa.md
+@@ -4,12 +4,12 @@ pipa is the Xiaomi Pad 6 with the SM8250 SoC. The port below is an independent c
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa) | [xVanTuring](https://github.com/xVanTuring) | Prepared without the tablet |
++| [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa) | [xVanTuring](https://github.com/xVanTuring) | Board and userdata values measured; not run on the tablet |
+ | [uefi-pipa](https://github.com/xVanTuring/uefi-pipa) | [xVanTuring](https://github.com/xVanTuring) | UEFI port, not run on hardware |
+ 
+ ## State
+ 
+-The device repository is laid out like sheng. Static checks pass and every hardware value cites a public source. Nothing has run on a pipa. The README documents stage 1 to 3 (firmware, menu, payload volume) and stage 4 to 5 (kernel entry). A storage driver is not present, so the kernel stops at the root device.
++The device repository is laid out like sheng. Static checks pass and every hardware value cites a public source. The memory banks, userdata geometry and hardware values were read from the tablet. Nothing has run on a pipa. The README documents stage 1 to 3 (firmware, menu, payload volume) and stage 4 to 5 (kernel entry). A storage driver is not present, so the kernel stops at the root device.
+ 
+ ## Maintenance
+ 
+diff --git a/docs/devices/uke.md b/docs/devices/uke.md
+index 6034144..4bfe5f2 100644
+--- a/docs/devices/uke.md
++++ b/docs/devices/uke.md
+@@ -4,14 +4,14 @@ uke is the Xiaomi Pad 7 and POCO Pad X1 with the SM7675 SoC. The port below is a
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke) | [Allenwdk](https://github.com/Allenwdk) | Device repository, stages 1 to 5 reached |
++| [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke) | [Allenwdk](https://github.com/Allenwdk) | Device repository; root mounted and launchd starts; display pending |
+ | [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) | Mu-Silicium UEFI port |
+ 
+ ## State
+ 
+-The stock ABL reaches stages 1 to 5: UEFI firmware, UniXNU menu, payload, DarwinBoot and the XNU entry. The green bar means the kernel entry code ran. After the green bar XNU waits for the root device.
++The stock ABL reaches stages 1 to 5: UEFI firmware, UniXNU menu, payload, DarwinBoot and the XNU entry. The green bar means the kernel entry code ran. On hardware, UFS root mounts and launchd starts. The display stays on the Apple logo because IOMFB finds no default framebuffer surface.
+ 
+-The stage 6 full kernel compiles and prelinks with `uke-full_defconfig`. The UFS block class binds to the pinned original candidate. Storage and root runtime are untested.
++The stage 6 full kernel compiles and prelinks with `uke-full_defconfig`. The UFS block class binds to the pinned original candidate. On hardware, the root volume mounts and launchd runs; display and GPU remain the blockers.
+ 
+ | Area | State |
+ | --- | --- |
+@@ -19,7 +19,9 @@ The stage 6 full kernel compiles and prelinks with `uke-full_defconfig`. The UFS
+ | UniXNU menu | works |
+ | Payload and DarwinBoot | works |
+ | XNU entry | works, green bar |
+-| Root device | pending |
++| Root device | mounted; launchd starts |
++| Display | Apple logo; no default framebuffer surface |
++| Watchdog | partial; watchdogd still hits SIGTRAP |
+ | Touch | probe only, firmware object empty |
+ | GPU | Adreno 732 values recorded, driver pending |
+ | USB, audio, Wi-Fi, sensors | not part of the current pass |
+diff --git a/docs/devices/zeta.md b/docs/devices/zeta.md
+index 0d9d8bd..46e7bd4 100644
+--- a/docs/devices/zeta.md
++++ b/docs/devices/zeta.md
+@@ -4,7 +4,7 @@ zeta is the Microsoft Surface Duo 2 with the SM8350 SoC. The port below is an in
+ 
+ | Repository | Maintainer | State |
+ | --- | --- | --- |
+-| [UniXNU-zeta](https://github.com/none24smu/UniXNU-zeta) | [none24smu](https://github.com/none24smu) | UEFI, menu and payload volume work; kernel step blocked |
++| [UniXNU-zeta](https://github.com/none24smu/UniXNU-zeta) | [none24smu](https://github.com/none24smu) | UEFI, menu and payload volume work; kernel builds, not booted |
+ 
+ ## State
+ 
+@@ -14,7 +14,7 @@ zeta is the Microsoft Surface Duo 2 with the SM8350 SoC. The port below is an in
+ | Device repository | this repository |
+ | IPSW identity | iPhone18,2 26.5.2 23F84 |
+ | ADT | zeta hardware values with the iPhone18,2 identity from the IPSW device tree |
+-| Payload and boot image | blocked on the kernel: the kernel step targets xnu-10063 (iOS 17), while 23F84 uses xnu-12377 |
++| Payload and boot image | kernel builds: xnu-12377.121.6 (iOS 26.5) from the UniXNU `ios26` branch; not prelinked with the 23F84 kexts (arm64e) and not booted |
+ | Root and userland | not started |
+ 
+ The firmware half is [uefi-zeta](https://github.com/none24smu/uefi-zeta), a Mu-Silicium tree with `Platforms/Microsoft/zetaPkg`.
+diff --git a/docs/zh/devices/amethyst.md b/docs/zh/devices/amethyst.md
+index d7ccb8c..24668bb 100644
+--- a/docs/zh/devices/amethyst.md
++++ b/docs/zh/devices/amethyst.md
+@@ -4,11 +4,11 @@ amethyst 是搭载 SM7635 的 Redmi Note 14 Pro+ 5G。下面的移植是独立
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) | 进行中，状态未记录 |
++| [UniXNU-amethyst](https://github.com/andr0d1v/UniXNU-amethyst) | [andr0d1v](https://github.com/andr0d1v) | 板级文件和内核配置，未记录真机运行 |
+ 
+ ## 状态
+ 
+-仓库存在。README 只有简短的进行中说明，没有记录 bring-up 阶段。板级数值和进度以仓库为准。
++仓库包含 `board.toml`、`configs/amethyst_defconfig` 和 `scripts/check-amethyst.py`。README 只有简短的进行中说明，没有记录真机运行。
+ 
+ ## 维护
+ 
+diff --git a/docs/zh/devices/droidvm.md b/docs/zh/devices/droidvm.md
+index 6b4bed6..11e07f9 100644
+--- a/docs/zh/devices/droidvm.md
++++ b/docs/zh/devices/droidvm.md
+@@ -17,7 +17,7 @@ DroidVM 目标把 UniXNU 作为客户机运行在高通手机 Gunyah hypervisor
+ | Data | SM8650 上通过 store 磁盘持久化 |
+ | 输入 | 触控屏和 Home 通过 virtio-input |
+ | 网络 | en0 通过 virtio-mmio 上的 virtio-net，桥接到手机 Wi-Fi；SM8650 上 DHCP IPv4 和 IPv6 工作 |
+-| GPU | 缺失，虚拟机需要 virtio-gpu native context 路径 |
++| GPU | 通过 crosvm `--droidvm-gpu` 在手机主机的 KGSL 上运行 NativeAdreno；widget 渲染器和图标服务通过 Metal 插件绘制，完整 GPU 应用尚未验证 |
+ 
+ `BigfootACA/unixnu-droidvm-ci` 为 QEMU/KVM 和 DroidVM 目标提供 CI 构建。
+ 
+diff --git a/docs/zh/devices/erhai.md b/docs/zh/devices/erhai.md
+index 287fd62..915f92b 100644
+--- a/docs/zh/devices/erhai.md
++++ b/docs/zh/devices/erhai.md
+@@ -12,7 +12,7 @@ erhai 是搭载 SM8750 的一加平板 2 Pro（OPD2413）。下面的移植是
+ | --- | --- |
+ | 板级数值 | 已在设备上测量：FD 基址 `0xA7000000`、GIC、时钟、面板、触控和 boot 分区 |
+ | UEFI 和负载 | `embed_payload` 把负载放在 kernel 字段，因为一加 ABL 在 `fastboot boot` 时会替换 ramdisk 字段 |
+-| 内核 | source-only 内核，在 GitHub Actions 构建 |
++| 内核 | source-only 内核，在 GitHub Actions 构建；bring-up 配置只在启动 CPU 上运行，预链接中移除了 AMFI |
+ | 屏幕检查点 | 绿色条加 S1 到 S6 |
+ | 根、UFS 和 GPU | 当前配置未启用 |
+ | 硬件结果 | 仓库记录了测量值和预期的 S1 到 S6 顺序 |
+diff --git a/docs/zh/devices/fuxi.md b/docs/zh/devices/fuxi.md
+index 136fe7f..0360cac 100644
+--- a/docs/zh/devices/fuxi.md
++++ b/docs/zh/devices/fuxi.md
+@@ -5,7 +5,7 @@ fuxi 是搭载 SM8550 的小米 13。下面的仓库是独立的社区移植，U
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+ | [UniXNU-fuxi](https://github.com/matejkoo217/UniXNU-fuxi) | [matejkoo217](https://github.com/matejkoo217) | 设备仓库，进行中 |
+-| [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi)、[uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) | 设备和固件仓库，状态未记录 |
++| [unixnu-fuxi](https://github.com/hanzi123-bilp/unixnu-fuxi)、[uefi-fuxi](https://github.com/hanzi123-bilp/uefi-fuxi) | [hanzi123-bilp](https://github.com/hanzi123-bilp) | 阶段 A 和 B 构建输入，未记录真机运行 |
+ 
+ ## UniXNU-fuxi
+ 
+@@ -13,7 +13,7 @@ UniXNU-fuxi 是基于 UniXNU-sheng 的 fuxi 板级数据分支。它沿用 iPad7
+ 
+ ## hanzi123-bilp 仓库
+ 
+-`hanzi123-bilp` 的仓库是另一套设备和固件移植。README 使用 sheng 模板，没有记录当前状态。
++`hanzi123-bilp` 的仓库是另一套设备和固件移植。设备仓库有阶段 A 的最小内核，可在预链接候选存在前完成链接；阶段 B 使用 19 个 archive 的完整配置。存储审计在拿到实机元数据前只生成头文件。固件仓库映射 SM8550 寄存器窗口。未记录真机运行。
+ 
+ ## 维护
+ 
+diff --git a/docs/zh/devices/index.md b/docs/zh/devices/index.md
+index 4a82e61..637e434 100644
+--- a/docs/zh/devices/index.md
++++ b/docs/zh/devices/index.md
+@@ -12,31 +12,31 @@
+ 
+ | 设备 | SoC | 状态 | 维护者 |
+ | --- | --- | --- | --- |
+-| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 设备仓库，进行中 | matejkoo217、hanzi123-bilp |
+-| [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 已到 XNU 入口，等待根设备 | Allenwdk |
++| [小米 13（fuxi）](/zh/devices/fuxi) | SM8550 | 设备仓库，阶段 A 和 B 构建输入 | matejkoo217、hanzi123-bilp |
++| [小米平板 7 / POCO Pad X1（uke）](/zh/devices/uke) | SM7675 | 根已挂载，launchd 启动；显示 surface 待完成 | Allenwdk |
+ | [Redmi Note 10 Pro（sweet）](/zh/devices/sweet) | SM7150 | 平台和加载器 bring-up，无可启动镜像 | dipa-studio |
+ | [一加 Ace 5 Pro（hummer）](/zh/devices/hummer) | SM8750 | UEFI 层工作，XNU 在 CI 试水 | 2426120557 |
+ | [小米 6（sagit）](/zh/devices/sagit) | MSM8998 | 设备仓库，状态未记录 | dmnakzkahziamnk-a11y |
+ | [小米平板 8 Pro（piano）](/zh/devices/piano) | SM8750 | 内核在 CI 编译并预链接，未在平板上运行 | code002-2 |
+-| [Redmi Note 14 Pro+ 5G（amethyst）](/zh/devices/amethyst) | SM7635 | 进行中，状态未记录 | andr0d1v |
++| [Redmi Note 14 Pro+ 5G（amethyst）](/zh/devices/amethyst) | SM7635 | 板级文件和内核配置，未记录真机运行 | andr0d1v |
+ | [Redmi K70（vermeer）](/zh/devices/vermeer) | SM8550 | 源码构建基线和从 sheng 派生的设备仓库 | mansar1337、yyx2025 |
+-| [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/droidvm) | crosvm-gunyah | iPadOS 17 锁屏和主屏幕，CPU 渲染，virtio-net 工作 | Droid-VM |
++| [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/droidvm) | crosvm-gunyah | iPadOS 17 主屏幕，CPU 呈现，Metal widget 和图标，virtio-net 工作 | Droid-VM |
+ | [QEMU virt](/zh/devices/qemu) | QEMU virt | iPadOS 17 主屏幕和 Settings，CPU 渲染 | xVanTuring |
+ | [Redmi 9A（dandelion）](/zh/devices/dandelion) | MT6765 | 早期 bring-up，UEFI 移植进行中 | licg89 |
+ | [Galaxy Z Fold3（q2q）](/zh/devices/q2q) | SM8350 | 仅源码内核构建工具 | agcarbajo |
+ | [小米 15（dada）](/zh/devices/dada) | SM8750 | UEFI 固件工作，UniXNU 和 XNU 未运行 | 7Night-kqx |
+-| [小米平板 6（pipa）](/zh/devices/pipa) | SM8250 | 无平板时准备 | xVanTuring |
++| [小米平板 6（pipa）](/zh/devices/pipa) | SM8250 | 已读取板级和 userdata 数值，未在平板运行 | xVanTuring |
+ | [Redmi K40 Pro（haydn）](/zh/devices/haydn) | SM8350 | 固件、负载和启动镜像已构建，haydn4 从 guacamole 导入 | xiaomi-haydn-dev |
+ | [小米平板 5（nabu）](/zh/devices/nabu) | SM8150 | XNU 已执行，下一步 PMGR 和用户态 | Lux12138 |
+ | [Galaxy Tab A7 10.4（gta4l）](/zh/devices/gta4l) | SM6115 | 板级、ADT 和固件可构建，内核未构建 | NoNameBuilder |
+ | [一加 13T（oneplus13t）](/zh/devices/oneplus13t) | SM8750 | 已到 XNU S1 到 S6，根设备查找 panic | IssacL04 |
+ | [一加平板 2 Pro（erhai）](/zh/devices/erhai) | SM8750 | XNU 入口 bring-up，根和用户态未配置 | wally001012-cyber |
+-| [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，负载和 XNU 待完成 | peiyuesheng666 |
++| [OPPO Find X7 Ultra（PHY120）](/zh/devices/phy120) | SM8650 | 启动管理器菜单工作，内核在 CI 构建 | peiyuesheng666 |
+ | [一加 7 Pro（guacamole）](/zh/devices/guacamole) | SM8150 | 已到达 iOS 16.7.16 用户态，GPU 待完成 | wochgn |
+ | [Redmi K30 5G（picasso）](/zh/devices/picasso) | SM7250 | 早期骨架，固件未构建 | YinCQL |
+ | [一加 Ace 5（giulia）](/zh/devices/giulia) | SM8650 | 已到 Hello/Setup 和 GUI 进度条，触控和安装待完成 | jasper2863、tycykp |
+ | [一加 5（cheeseburger）](/zh/devices/cheeseburger) | MSM8998 | 已观察到 XNU 入口色条，MMU 和根未验证 | DinnerABC |
+-| [Microsoft Surface Duo 2（zeta）](/zh/devices/zeta) | SM8350 | UEFI、菜单和负载工作，内核步骤受阻 | none24smu |
++| [Microsoft Surface Duo 2（zeta）](/zh/devices/zeta) | SM8350 | UEFI、菜单和负载工作，内核已构建，未启动 | none24smu |
+ | [Redmi K20 Pro / Mi 9T Pro（raphael）](/zh/devices/raphael) | SM8150 | 新仓库，内核构建未通过 | penYo22 |
+ | [一加 6T（fajita）](/zh/devices/fajita) | SDM845 | XNU 已到根挂载，无存储驱动 | johnpanos |
+ | [小米 13 Pro（nuwa）](/zh/devices/nuwa) | SM8550 | 源内核可编译，平台静态库和预链接待完成 | wh1stl3 |
+diff --git a/docs/zh/devices/phy120.md b/docs/zh/devices/phy120.md
+index 1b60261..48e7df6 100644
+--- a/docs/zh/devices/phy120.md
++++ b/docs/zh/devices/phy120.md
+@@ -4,7 +4,7 @@ PHY120 是搭载 SM8650 的 OPPO Find X7 Ultra。下面的移植是独立的社
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-PHY120](https://github.com/peiyuesheng666/UniXNU-PHY120) | [peiyuesheng666](https://github.com/peiyuesheng666) | 启动管理器菜单工作，负载和 XNU 待完成 |
++| [UniXNU-PHY120](https://github.com/peiyuesheng666/UniXNU-PHY120) | [peiyuesheng666](https://github.com/peiyuesheng666) | 启动管理器菜单工作，内核在 CI 构建 |
+ 
+ ## 状态
+ 
+@@ -13,7 +13,7 @@ PHY120 是搭载 SM8650 的 OPPO Find X7 Ultra。下面的移植是独立的社
+ | UEFI 固件和菜单 | 工作，1440x3168 面板 |
+ | 负载卷 | 未被发现 |
+ | 厂商 DXE 栈 | 停在 `EnvDxeEnhanced`、`SmemDxe`、`DALSYSDxe` 或 `RamManagerDxe` |
+-| `kernel.macho` | 未构建，需要 macOS 和 Xcode |
++| `kernel.macho` | 在 CI 中用 stub display archive 构建；预链接和真机启动待完成 |
+ | userdata 几何 | 已测 `first_lba`，`last_lba` 仍为 0 |
+ | defconfig | 从 sheng 派生，PHY120 数值待补 |
+ 
+diff --git a/docs/zh/devices/pipa.md b/docs/zh/devices/pipa.md
+index 62d0d66..fe681ea 100644
+--- a/docs/zh/devices/pipa.md
++++ b/docs/zh/devices/pipa.md
+@@ -4,12 +4,12 @@ pipa 是搭载 SM8250 的小米平板 6。下面的移植是独立的社区项
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa) | [xVanTuring](https://github.com/xVanTuring) | 无平板时准备 |
++| [UniXNU-pipa](https://github.com/xVanTuring/UniXNU-pipa) | [xVanTuring](https://github.com/xVanTuring) | 已读取板级和 userdata 数值，未在平板运行 |
+ | [uefi-pipa](https://github.com/xVanTuring/uefi-pipa) | [xVanTuring](https://github.com/xVanTuring) | UEFI 移植，未在真机运行 |
+ 
+ ## 状态
+ 
+-设备仓库采用 sheng 布局。静态检查通过，每个硬件数值都标注公开来源。尚未在 pipa 上运行。README 记录了阶段 1 到 3（固件、菜单、负载卷）和阶段 4 到 5（内核入口）。当前没有存储驱动，内核停在根设备。
++设备仓库采用 sheng 布局。静态检查通过，每个硬件数值都标注公开来源。内存分区、userdata 几何和硬件数值已从平板读取。尚未在 pipa 上运行。README 记录了阶段 1 到 3（固件、菜单、负载卷）和阶段 4 到 5（内核入口）。当前没有存储驱动，内核停在根设备。
+ 
+ ## 维护
+ 
+diff --git a/docs/zh/devices/uke.md b/docs/zh/devices/uke.md
+index 63c111e..941a898 100644
+--- a/docs/zh/devices/uke.md
++++ b/docs/zh/devices/uke.md
+@@ -4,14 +4,14 @@ uke 是搭载 SM7675 的小米平板 7 和 POCO Pad X1。下面的移植是独
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke) | [Allenwdk](https://github.com/Allenwdk) | 设备仓库，已到阶段 1 到 5 |
++| [UniXNU-uke](https://github.com/Allenwdk/UniXNU-uke) | [Allenwdk](https://github.com/Allenwdk) | 设备仓库，根已挂载，launchd 启动；显示待完成 |
+ | [uefi-uke](https://github.com/Allenwdk/uefi-uke) | [Allenwdk](https://github.com/Allenwdk) | Mu-Silicium UEFI 移植 |
+ 
+ ## 状态
+ 
+-原厂 ABL 已到阶段 1 到 5：UEFI 固件、UniXNU 菜单、负载、DarwinBoot 和 XNU 入口。绿色条表示内核入口代码已执行。绿色条之后，XNU 等待根设备。
++原厂 ABL 已到阶段 1 到 5：UEFI 固件、UniXNU 菜单、负载、DarwinBoot 和 XNU 入口。绿色条表示内核入口代码已执行。真机上 UFS 根已挂载，launchd 启动。屏幕停在 Apple 标志，因为 IOMFB 找不到默认 framebuffer surface。
+ 
+-阶段 6 的完整内核用 `uke-full_defconfig` 编译并预链接。UFS 块类绑定到固定的原始候选。存储和根运行时尚未验证。
++阶段 6 的完整内核用 `uke-full_defconfig` 编译并预链接。UFS 块类绑定到固定的原始候选。真机上根卷已挂载，launchd 已运行；显示和 GPU 仍是阻塞点。
+ 
+ | 区域 | 状态 |
+ | --- | --- |
+@@ -19,7 +19,9 @@ uke 是搭载 SM7675 的小米平板 7 和 POCO Pad X1。下面的移植是独
+ | UniXNU 菜单 | 工作 |
+ | 负载和 DarwinBoot | 工作 |
+ | XNU 入口 | 工作，绿色条 |
+-| 根设备 | 待完成 |
++| 根设备 | 已挂载，launchd 启动 |
++| 显示 | Apple 标志，无默认 framebuffer surface |
++| watchdog | 部分生效，watchdogd 仍触发 SIGTRAP |
+ | 触控 | 仅探针，固件对象为空 |
+ | GPU | 已记录 Adreno 732 数值，驱动待完成 |
+ | USB、音频、Wi-Fi、传感器 | 不在当前阶段 |
+diff --git a/docs/zh/devices/zeta.md b/docs/zh/devices/zeta.md
+index 57cc025..bb28be2 100644
+--- a/docs/zh/devices/zeta.md
++++ b/docs/zh/devices/zeta.md
+@@ -4,7 +4,7 @@ zeta 是搭载 SM8350 的 Microsoft Surface Duo 2。下面的移植是独立的
+ 
+ | 仓库 | 维护者 | 状态 |
+ | --- | --- | --- |
+-| [UniXNU-zeta](https://github.com/none24smu/UniXNU-zeta) | [none24smu](https://github.com/none24smu) | UEFI、菜单和负载卷工作，内核步骤受阻 |
++| [UniXNU-zeta](https://github.com/none24smu/UniXNU-zeta) | [none24smu](https://github.com/none24smu) | UEFI、菜单和负载卷工作，内核已构建，未启动 |
+ 
+ ## 状态
+ 
+@@ -14,7 +14,7 @@ zeta 是搭载 SM8350 的 Microsoft Surface Duo 2。下面的移植是独立的
+ | 设备仓库 | 本仓库 |
+ | IPSW 身份 | iPhone18,2 26.5.2 23F84 |
+ | ADT | zeta 硬件数值加 IPSW 设备树中的 iPhone18,2 身份 |
+-| 负载和启动镜像 | 内核步骤受阻：当前目标为 xnu-10063（iOS 17），23F84 使用 xnu-12377 |
++| 负载和启动镜像 | 内核已构建：来自 UniXNU `ios26` 分支的 xnu-12377.121.6（iOS 26.5）；尚未与 23F84 的 arm64e kext 预链接，也未启动 |
+ | 根和用户态 | 未开始 |
+ 
+ 固件部分见 [uefi-zeta](https://github.com/none24smu/uefi-zeta)，带 `Platforms/Microsoft/zetaPkg` 的 Mu-Silicium 树。
+-- 
+2.43.0
+

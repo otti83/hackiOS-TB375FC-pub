@@ -1,0 +1,21 @@
+## @file
+#  TB375FC (HakiOS stage 1c): SerialPortLib that appends to the Linux ramoops PMSG ring
+#  at 0x480F0000 (DXE, UEFI driver and application instance; no banner).
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = RamoopsSerialPortLib
+  FILE_GUID                      = 5D0C3A71-8E24-4B9F-A6D3-1F7E2C9B4A60
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = SerialPortLib
+
+[Sources]
+  RamoopsSerialPortLib.c
+  Tb375fcRamoops.h
+
+[Packages]
+  MdePkg/MdePkg.dec

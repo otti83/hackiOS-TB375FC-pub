@@ -1,0 +1,12 @@
+MaliMetal ed4d549635fe993e3a24c85a63727399521c3ef6 (ICD=panvk: /root/stage2/gpu-user/mesa-build/build/mesa-ios-a11/src/panfrost/vulkan/libvulkan_panfrost.dylib, ICD_IN_KERNEL=0, PLUGIN_EXE=/root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/NativeMaliMetal), compiler clang version 20.1.8, link sysroot /root/stage2/gpu-user/sdk/iPhoneOS.sdk
+/root/stage2/gpu-test-out/gpu-test cdhash 9c6cf69ef88038baddbc0d2e0bc652ffa799a0fb slot 0 version 0x20400 flags 0x20002 ident gpu-test code slots 34 (page shift 12, hash type 2, limit 137744)
+/root/stage2/gpu-test-out/libtiny.dylib cdhash 9f2bf2ec6a2f1cb9ee2553c3e5aa9f465c37a496 slot 0 version 0x20400 flags 0x20002 ident libtiny.dylib code slots 9 (page shift 12, hash type 2, limit 32912)
+/root/stage2/gpu-test-out/libvulkan_panfrost.dylib cdhash 2b1f2d3f7990270a99e39f31c71e9c0c1dff4274 slot 0 version 0x20400 flags 0x20002 ident libvulkan_panfrost.dylib code slots 3723 (page shift 12, hash type 2, limit 15245792)
+/root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/NativeMaliMetal cdhash e4f058d4c1907ff965bda6dde3ca18893762966b slot 0 version 0x20400 flags 0x20002 ident NativeMaliMetal code slots 3860 (page shift 12, hash type 2, limit 15807232)
+9ebb3864b3d1aeb47d33e208306e592129174fec7b6c9859e43683dc9b390517  /root/stage2/gpu-test-out/gpu-test
+998de8682c130cdccaae26b8a5b8168d1178f221143013bfb2b01bcd95155a21  /root/stage2/gpu-test-out/libtiny.dylib
+edf062445dbb07f46fa1397e86f1efa2cc692be6e28704f4e4512ecd3a2e5c8b  /root/stage2/gpu-test-out/libvulkan_panfrost.dylib
+cb96826edabbb48724a92a8a249ae6ca7d2a4be6a3cb857c95b92d5b887f7972  /root/stage2/metal-plugin-out/src/metal-plugin/out/NativeMaliMetal.bundle/NativeMaliMetal
+b306b3cc534f05f0c5d35c7431ab4e37355621ca02ce92e0319dfbb8bd4de4aa  /root/stage2/gpu-test-out/gpu_files.inc
+95e77db84e8773b6213ca3cc4a635cd965f5ae81cba848509bc57e8a3bc89db6  /root/stage2/gpu-test-out/gpu-owner-trust.bundle
+sha256 95e77db84e8773b6213ca3cc4a635cd965f5ae81cba848509bc57e8a3bc89db6

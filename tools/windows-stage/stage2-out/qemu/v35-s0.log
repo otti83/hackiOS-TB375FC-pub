@@ -1,0 +1,7 @@
+== FD 5908a4f16ce7a0e8f4fe13d76c6724fada374b9ed15b97f188d2918875eaf8bd
+== payload 6fd3d7af693050fa378acc9418155c0d88efa28f647b66f368fdd70d2e6c6f70
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
+== stopped after 226s (NO QEMU RESET seen)
+== qemu -d guest_errors,unimp lines: 0
+== ring: XNU lines
+808

@@ -1,0 +1,185 @@
+schema_version = 2
+
+# Lenovo TB375FC (Xiaoxin Pad Pro 12.7 2025, MediaTek MT6897 / Dimensity 8300), HakiOS stage 2.
+# Local device configuration for the UniXNU arm64 profile ipados-17.7.11-21H461 (xnu-10063, no PAC),
+# laid out like UniXNU-tb365fc (LittleStar-OuO, b13016b, MT6835, same Lenovo LK path, format 2).
+# NOT published: kept in HakiOS/stage2-out/device-tb375fc-17 only (no git push).
+#
+# Hardware values are from OUR unit (live FDT /sys/firmware/fdt = device-images/live-fdt.dts, our
+# xnu-kernel-mtk-helio soc/mt6897.toml + devices/tb375fc/board.toml, fbdiag) and agree with
+# billyham07/UniXNU-tb375fc soc/mt6897 (device-port-report.md 1.5).
+#
+# Root: a RAM disk only (mockfs on md0, rd=md0, the 17.7.11 profile's CONFIG_XNU_SOURCE_MOCKFS).
+# [userdata] (2026-11-30, R0): the SHNGROOT root image is built for the HakiOS-created GPT partition `hakios`
+# (LU2 entry #83, plan B, docs/PLAN_B_RUNBOOK.md), NOT Android's userdata. It is written from Android with dd to
+# /dev/block/by-name/hakios; never run a `fastboot flash userdata` line.
+
+[board]
+name = "tb375fc"
+soc = "MT6897"
+soc_source = "mt6897"
+os_profile = "ipados-17.7.11-21H461"
+description = "Lenovo TB375FC (MT6897 / Dimensity 8300), HakiOS stage-2 bootstrap, RAM-disk root"
+kit = "tb375fc"
+
+[components]
+# Bootstrap set, as UniXNU-tb365fc. The kernel draws its verbose console on the framebuffer that
+# DarwinBoot hands over from the UEFI GOP (boot_args video); no XNU display provider (GopFramebuffer)
+# yet. Storage, input, GPU, network and power components are not selected.
+include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState"]
+# v19: GopFramebuffer (UniXNU e47c1b8, the IOMobileFramebufferLegacy display on the UEFI GOP framebuffer) and AppleKeyStoreState
+# (UniXNU 58e5461, the AppleKeyStore stand-in), as UniXNU-sirius ac0c900 board.toml [components].
+# v18: RamBlock (UniXNU/RamBlock 4be2d7e, the NativeRamBlock Data disk + persistent overlay), as billyham07's board.
+
+[kernel]
+defconfig = "tb375fc_defconfig"
+config_fragments = ["arch:configs/common.config", "soc:configs/mt6897.config", "os:configs/ipados.config"]
+patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches/xnu/series", "device:patches/xnu/series"]
+# v15: arrays replace inherited arrays, so this is the arm64 profile's list (profiles/arch/arm64/profile.toml) unchanged, plus
+# the board's UFS driver (package/Mt6897Ufs, the ShengUfs port) into the CONFIG_XNU_NATIVE_UFS archive slot, last.
+archives = ["build-corecrypto-14.py", "build-corecrypto-14.py --namespace", "component:ArmDTPlatform", "component:ArmCpu",
+            "component:SoftwareAES", "build-software-aes-bindings.py", "build-mockfs-fixture.py", "build-libpthread-kernel.py",
+            "component:RamBlock", "build-mt6897-ufs.py", "component:AppleKeyStoreState", "build-tb375fc-legacy-display.py"]
+# v19: as UniXNU-sirius ac0c900 [kernel] archives: "component:AppleKeyStoreState" (a -Werror build of the keystore service; the framework
+# needs an archive entry for every selected component; not linked) and the late display archive build/native-legacy-display/
+# libNativeLegacyDisplay.late.a (scripts/build-tb375fc-legacy-display.py), which build-xnu-4k-baseline.sh force-loads for
+# CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y after checking its build-report.json.
+# v18b: "component:RamBlock" stays (the framework requires an archive entry for every selected component) but runs BEFORE
+# build-mt6897-ufs.py, which then rebuilds NativeRamBlock with late class registration and REPLACES the slot
+# build/ram-block/libRamBlock.a. The component build's early registration left the class unregistered on the device (v18).
+
+[device_tree]
+source = "device:dts/tb375fc.dts"
+include_dirs = ["soc:dts"]
+
+[firmware]
+# The FD is our own stage-1d build (candidate B, tb375fcPkg in the UniXNU-Build distro), built outside
+# the framework; these paths only document where it lives in that Mu-Silicium tree. "unixnu build
+# firmware" and "unixnu bootimg" are not used in stage 2 (no device image is produced here).
+config = "tb375fc"
+dsc = "Platforms/Lenovo/tb375fcPkg/tb375fc.dsc"
+fd = "Build/tb375fcPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+
+[firmware.defines]
+DEVICE_MODEL = "TB375FC"
+
+[payload]
+volume = "TB375FC"
+# Measured in stage 2: the files take < 40 MiB; 64 MiB leaves room and is the size that still fits
+# the LK "Boot Ramdisk" reservation of our UEFI memory map (0x66f00000 + 0x4000000).
+size_mib = 64
+# v100: the 963f0e64 plug-in (11.1 MB addon) brings the files to 61.7 MiB (96 % of the volume); the FAT of 7 files needs far less than 2 %.
+fill_ratio = 0.98
+loader = "firmware"
+title = "UniXNU (TB375FC, RAM root)"
+timeout = 5
+# v27: the trust bundles `unixnu build payload --trust-cache` accepts (the array replaces the profile's). 7416ca4f... = the IPSW bundle
+# (/root/stage2/rootfs-out/ipsw-trust.bundle, every payload up to v26); 670f671b... = gpu-owner-trust.bundle = that bundle's two modules
+# byte for byte + one owner module with the cdhashes of gpu-test 66a6c70d... and libtiny.dylib 6a6adc60... (scripts/build-gpu-test.sh,
+# UniXNU trust-append-module.py, as UniXNU-evb10 board.toml pins its owner bundle). A rebuilt gpu-test means a new pin here.
+# v28: e24bf9ce... = gpu-owner-trust-v28.bundle = the same two IPSW modules + one owner module with gpu-test 783a1eb8..., libtiny
+# 9f2bf2ec... (both rebuilt with clang-20) and libvulkan_panfrost.dylib f5287f1d... (Mesa 26.3.1 PanVK, ICD=panvk). Replaces 670f671b... (v27).
+# v31: 14a06cb5... = gpu-owner-trust-v31.bundle = the same two IPSW modules + one owner module with gpu-test, libtiny.dylib,
+# libvulkan_panfrost.dylib f5287f1d... and the Metal plug-in NativeMaliMetal (MaliMetal ed4d549 metal-plugin, scripts/build-metal-plugin.sh;
+# scripts/build-gpu-test.sh PLUGIN_EXE=... ICD_IN_KERNEL=0). Replaces c1969788... (v30).
+# v32: 1fc13cdd... = gpu-owner-trust-v32.bundle = as v31 with the rebuilt Metal plug-in (constructor sets
+# PAN_I_WANT_A_BROKEN_VULKAN_DRIVER=1; notes/gpu/v32-build.md). Replaces 14a06cb5... (v31).
+trust_cache_sha256 = ["7416ca4f8377146626bb284e2133c76bee6cb4e3ee0af5d648b186235a7323a7", "5099bc55743121718230f64a0405eddfd6bab3c5020a766bc6a3e4ff65b88cb3"]
+# The panel is the only output on this board (no UART): draw the panic string on the framebuffer.
+panic_screen = true
+# -v               verbose console on the GOP framebuffer
+# serial=3         harmless without a UART node; kept as every UniXNU board
+# debug=0x14e      as billyham07 on this board (kprintf to console, panic info on screen)
+# use_contiguous_hint=0  billyham07 devloop 20261108T163208Z: the arm_vm_init hint assertion on MT6897
+# rd=md0           root = the RAM disk DarwinBoot copies into /chosen/memory-map/RAMDisk (mockfs)
+# cpus=1           first bring-up on the boot core only (A510, MPIDR 0x000); drop to try SMP
+#                  (then the E+P topology also needs MAX_CPU_CLUSTERS 2, UniXNU-sheng zzyf-sheng-amp.patch)
+# v5 diagnostics (patches/xnu/hakios-ramoops-console.patch, scripts/xnu-panic-screen.c):
+# hakios-prz=0x480f0000 hakios-prz-size=0x80000  XNU's console appended to the ramoops PMSG zone, after the
+#                  UEFI's log (the loader resets the CONSOLE zone 0x480af000 on every boot, mtkloader.c:4309,
+#                  so it would be gone before Android reads it); Android: /sys/fs/pstore/pmsg-ramoops-0
+# hakios-panic-reset=15  the panic screen stays 15 s, the kernel logs the panic into the zone, then PSCI SYSTEM_RESET
+# v6: the kernel also arms the TOPRGU watchdog at its entry (31 s, never kicked; start.s, see the patch), so a hang
+#     ends in a watchdog reset -> AEE_LK kedump -> expdb, instead of a long press (cold reset, DRAM lost)
+# v7 (after the v6 run: no watchdog reset, dark screen, a power-only long press does nothing; the screen is the log):
+# wfi=0                    XNU's idle spins instead of WFI (xnu cpu.c TUNABLE "wfi"): tests whether the first WFI lets
+#                          MT6897's SPM/MCUPM take the SoC into a low-power state the kernel cannot leave (dark display,
+#                          no watchdog reset); costs power only
+# hakios-panic-reset=0     a panic no longer resets: the message is drawn into the screen log, the watchdog is switched
+#                          off and the screen stays frozen for the photograph (the pmsg ring still gets everything)
+# hakios-stall=45          stop with the screen frozen after 45 s without a new log line (only while the kernel still
+#                          schedules: the 1 s pulse does the check)
+# hakios-stop-after=150    stop with the screen frozen 150 s after K10 at the latest (observation limit)
+# (defaults kept: hakios-screen=1 the screen log on, hakios-wdt=1 the kernel kicks TOPRGU from every marker and the pulse)
+# v9: back to v7's working configuration (the normal entry). wfi=0 is kept only for identity with v7: with cpus=1
+# XNU never executes WFI anyway (SIGPdisabled, see stage2-v8-plan.md §0). scripts/v9-menu.sh turns the payload's
+# single entry into: n "HakiOS v9 (normal)" = these args (default), b = + hakios-wdt=0, c = + hakios-test-reset=60.
+# v18 (R3/R4): rd=md0 is gone; the root is chosen by /chosen/root-matching ([payload.adt] root_match_volume_uuid). The menu
+# script (scripts/v18-menu.sh) adds the per-entry arguments: hakios-ufs=7 hakios-root-unverified=1 data-persist=2,
+# wfi=1 hakios-idle=1 and the hold/stop/stall timings.
+kernel_args = ["-v", "serial=3", "debug=0x14e", "use_contiguous_hint=0", "cpus=1",
+               "hakios-prz=0x480f0000", "hakios-prz-size=0x80000", "hakios-panic-reset=0",
+               "wfi=0", "hakios-stall=45", "hakios-stop-after=150"]
+
+[payload.adt]
+# A software identity seed for this board, not an Apple chip ID (tb365fc uses 0x365FC).
+chip_id = "0x375FC"
+# The 64-bit platform seed is passed with --unique-chip-id (never stored in a repository).
+unique_chip_id = "required"
+# DarwinBoot's contiguous kernel window. v21: the FD map (fd-patches/v21/edit-v21.py) now describes all 8 GiB of DRAM from the
+# live device tree; the high bank 0x100000000..0x23bbfffff is one free run of 4.93 GiB with no reservation inside it. DarwinBoot
+# (first run that fits) places the window there: 0x130000000 = 4.75 GiB from 0x10007c000 (2 MiB aligned + the kernel's offset),
+# ending 0x23007c000, which leaves ~187 MiB of the run above it for the firmware's own allocations (EDK2 allocates top-down).
+# 4.75 GiB is the value UniXNU boards run with (sheng, uke-imposterissus13); asteroids needed a larger bootstrap table pool
+# above 6 GiB. Everything the kernel reaches by fixed address (the ramoops ring 0x480f0000, TOPRGU, the GOP framebuffer
+# 0xfc16f000, the loader marker 0x4b000000) stays outside the window, as before. v19 ran with 256 MiB and starved (313 jetsam
+# exits); v20 (368 MiB) was not run. The low DRAM (~1.9 GiB of free runs below 4 GiB) is not used yet: that needs UniXNU's
+# excluded-range window (DarwinBoot a2cfbe4 + the xnu-12377 window-memory-excluded-ranges.patch, not ported to xnu-10063).
+owned_memory_size = "0x130000000"
+psci_method = "smc"
+# v18: the Data seed (16 GiB logical, DBRDISK1 packed, 1 MiB) goes as PackedRAMDisk; persistent_data keeps the ADT free of
+# ephemeral-storage (billyham07 board.toml: datamigrator then skips migrations). The root: the OS volume of the SHNGROOT OS window.
+packed_data_ramdisk = true
+persistent_data = true
+root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
+
+[adt.defaults.u32]
+# No Apple PMGR/SEP on MT6897: report a virtual platform so AMFI does not wait for ApplePMGR
+# (billyham07: "AMFI: No PMGR?" at ConfigurationSettings, devloop 20261108T165326Z).
+"vmm-present" = 1
+# No suspend on this board (billyham07 / tb365fc "sleep-disabled defaults").
+"sleep-disabled" = 1
+
+[adt.chosen.u32]
+# No CTRR on MT6897 (billyham07: _unsafe_kernel_text_initialized at bsd_autoconf, devloop 20261108T170530Z).
+"kernel-ctrr-to-be-enabled" = 0
+
+# v18: AppleImage4 expects a product node, and the IPSW userland a buttons node (billyham07 board.toml, from UniXNU-sheng/j716f/uke).
+[adt.product.string]
+model = "lenovo,tb375fc"
+# v19: the display colour space the GOP display path expects (UniXNU display records: "Select GopFramebuffer; CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y; artwork-display-gamut = sRGB"; UniXNU-sirius ac0c900 board.toml).
+artwork-display-gamut = "sRGB"
+
+[adt.buttons.string]
+compatible = "buttons"
+device_type = "buttons"
+
+[adt.buttons.strings]
+button-names = ["hold", "voldown", "volup"]
+
+[adt.buttons.u32]
+home-button-type = 2
+
+[package]
+unixnu = "../UniXNU"
+
+[package.defconfig]
+"ipados-17.7.11-21H461" = "tb375fc_defconfig"
+
+[userdata]
+# The GPT partition `hakios` on LU2 (4 KiB blocks), created by plan B on 2026-11-30.
+partition = "hakios"
+lun = 2
+first_lba = 18587392
+last_lba = 31170551
+lba_bytes = 4096

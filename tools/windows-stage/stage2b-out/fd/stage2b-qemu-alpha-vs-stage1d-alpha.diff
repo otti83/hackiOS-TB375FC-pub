@@ -1,0 +1,127 @@
+--- stage1d-alpha/SiliciumPkg.dec
++++ stage2b-qemu-alpha/SiliciumPkg.dec
+@@ -9,6 +9,8 @@
+ 
+ [Guids]
+   gSiliciumPkgTokenSpaceGuid          = { 0x055720A6, 0xA739, 0x0047, { 0xBE, 0xC1, 0x67, 0xFC, 0x38, 0x34, 0x54, 0x53 } }
++  # HakiOS stage 2b: SEC keeps its entry x0 (the device tree) here as a UINT64 (UniXNURamDiskDxe reads it)
++  gSiliciumEntryArgHobGuid            = { 0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 } }
+ 
+ [Protocols]
+   gKeypadDeviceProtocolGuid           = { 0xA412C1AC, 0x0295, 0x4AE3, { 0xB5, 0x9F, 0x52, 0x23, 0x1F, 0x26, 0x55, 0x4D } }
+--- stage1d-alpha/Sec.inf
++++ stage2b-qemu-alpha/Sec.inf
+@@ -52,6 +52,7 @@
+ 
+ [Guids]
+   gArmMpCoreInfoGuid
++  gSiliciumEntryArgHobGuid
+ 
+ [Pcd]
+   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString
+--- stage1d-alpha/Sec.c
++++ stage2b-qemu-alpha/Sec.c
+@@ -93,8 +93,9 @@
+ STATIC
+ VOID
+ SecMain (
+-  IN UINTN StackBase,
+-  IN UINTN StackSize)
++  IN UINTN  StackBase,
++  IN UINTN  StackSize,
++  IN UINT64 EntryArg)
+ {
+   EFI_STATUS Status;
+ 
+@@ -122,6 +123,10 @@
+   }
+   DEBUG ((EFI_D_ERROR, "[HAKIOS-UEFI] SEC: memory map and MMU ready\n"));
+ 
++  // HakiOS stage 2b: the entry x0 (the device tree) for UniXNURamDiskDxe
++  BuildGuidDataHob (&gSiliciumEntryArgHobGuid, &EntryArg, sizeof (EntryArg));
++  DEBUG ((EFI_D_ERROR, "[HAKIOS-UEFI] SEC: entry x0 0x%lx kept in the entry-argument HOB\n", EntryArg));
++
+   // Build CPU HOB
+   BuildCpuHob (ArmGetPhysicalAddressBits (), PcdGet8 (PcdPrePiCpuIoSize));
+ 
+@@ -156,8 +161,9 @@
+ 
+ VOID
+ SecEntry (
+-  IN UINTN StackBase,
+-  IN UINTN StackSize)
++  IN UINTN  StackBase,
++  IN UINTN  StackSize,
++  IN UINT64 EntryArg)
+ {
+   // Disable Data Cache
+   ArmDisableDataCache ();
+@@ -182,7 +188,7 @@
+   PlatformInitialize ();
+ 
+   // Enter SEC Main Function
+-  SecMain (StackBase, StackSize);
++  SecMain (StackBase, StackSize, EntryArg);
+ 
+   // Something went Wrong
+   CpuDeadLoop ();
+--- stage1d-alpha/ModuleEntryPoint.S
++++ stage2b-qemu-alpha/ModuleEntryPoint.S
+@@ -13,6 +13,11 @@
+ .set CTRL_SPAN_BIT, BIT23
+ 
+ ASM_FUNC (_ModuleEntryPoint)
++  // HakiOS stage 2b: keep the entry x0 (the device tree LK or the loader passes) in x19.
++  // Nothing before SecEntry uses x19: PlatformAssemblyInitialize uses x4..x13, ArmEnableVFP x0..x2,
++  // SetupExceptionLevel1/2 x0, the stack setup x3..x6.
++  mov   x19, x0
++
+   // Do Platform Specific Initialization
+   bl    ASM_PFX (PlatformAssemblyInitialize)
+ 
+@@ -50,15 +55,16 @@
+   cmp   x3, x5
+   b.lt  0b
+ 
+-  // Pass Parameters
++  // Pass Parameters (x2: the entry x0, kept in x19)
+   mov   x0, x3
+   mov   x1, x4
++  mov   x2, x19
+ 
+   // Set Jump Location
+-  ldr   x2, =ASM_PFX (SecEntry)
++  ldr   x9, =ASM_PFX (SecEntry)
+ 
+   // Clear Frame Pointer
+   mov   x29, xzr
+ 
+   // Jump to C Code
+-  blr   x2
++  blr   x9
+--- stage1d-alpha/MemoryMapLib.c
++++ stage2b-qemu-alpha/MemoryMapLib.c
+@@ -238,8 +238,8 @@
+   // Addresses and sizes are the reg properties of the corresponding /soc
+   // nodes in E2; the trailing comment names the node.
+   //
+-  {"GIC Distributor",    0x0C400000, 0x00040000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /interrupt-controller reg[0]
+-  {"GIC Redistributor",  0x0C440000, 0x00200000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /interrupt-controller reg[1]
++  {"GIC Distributor",    0x08000000, 0x00010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /interrupt-controller reg[0]
++  {"GIC Redistributor",  0x080A0000, 0x00F60000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /interrupt-controller reg[1]
+   {"Top Ck Gen",         0x10000000, 0x00001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /soc/topckgen@10000000
+   {"Infra Cfg AO",       0x10001000, 0x00001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /soc/infracfg-ao@10001000
+   {"Pinctrl",            0x10005000, 0x00001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE}, // /soc/pinctrl@10005000
+--- stage1d-alpha/MT6897Pkg.dsc.inc
++++ stage2b-qemu-alpha/MT6897Pkg.dsc.inc
+@@ -67,8 +67,8 @@
+   # i.e. distributor 0x0c400000 (256 KiB), redistributors 0x0c440000 (2 MiB).
+   # NOTE: this is NOT the MT6789 layout (0x0c000000 / 0x0c040000).
+   #
+-  gArmTokenSpaceGuid.PcdGicDistributorBase|0x0C400000
+-  gArmTokenSpaceGuid.PcdGicRedistributorsBase|0x0C440000
++  gArmTokenSpaceGuid.PcdGicDistributorBase|0x08000000
++  gArmTokenSpaceGuid.PcdGicRedistributorsBase|0x080A0000
+ 
+   #
+   # SMBIOS

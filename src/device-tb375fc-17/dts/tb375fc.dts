@@ -1,0 +1,54 @@
+/*
+ * Lenovo TB375FC (Xiaoxin Pad Pro 12.7 2025), MT6897. HakiOS stage 2.
+ *
+ * Shared MT6897 resources come from soc/mt6897/dts/mt6897.dtsi. This file owns the board
+ * memory map and documents the hand-over values that are not ADT hardware nodes.
+ */
+
+/dts-v1/;
+/include/ "mt6897.dtsi"
+
+/ {
+	model = "Lenovo TB375FC";
+	compatible = "lenovo,tb375fc", "mediatek,mt6897";
+
+	/*
+	 * a80211: exported before launchd evaluates wifid's device-tree condition (_LimitLoadToDeviceTree "wlan").
+	 * Mt6897WifiDrv.cpp owns the CONNSYS resources; HakiosWLAN.cpp sets local-mac-address at runtime.
+	 */
+	wlan {
+		compatible = "mediatek,mt6897-wifi";
+		unixnu,adt-name = "wlan";
+		status = "okay";
+	};
+
+	/*
+	 * 8 GiB at 0x40000000: live tree /memory reg = <0x00 0x40000000 0x02 0x00>
+	 * (0x40000000..0x23fffffff, as UniXNU-tb365fc for its 8 GiB unit). The ADT generator takes
+	 * one contiguous range and only reports it as /chosen dram-base/dram-size; the memory XNU
+	 * actually owns is DarwinBoot's window (board.toml owned_memory_size), allocated from the
+	 * EfiConventionalMemory of our UEFI map (tb375fcPkg MemoryMapLib), which already excludes
+	 * every LK/ATF/TEE/GPU reservation of the live tree.
+	 */
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x0 0x40000000 0x2 0x00000000>;
+	};
+
+	/*
+	 * Not exported to the ADT (no unixnu,adt-name, disabled): the framebuffer XNU draws on is
+	 * the one DarwinBoot copies from the UEFI GOP into boot_args. Our UEFI (stage 1d) publishes
+	 * LK's scan-out: 0xfc16f000, 2944 x 1840, 11776 bytes per line (2944 px), BGRX 8888, inside
+	 * LK's 0x3e90000 reservation (/reserved-memory mblock-14-framebuffer, /chosen
+	 * atag,videolfb-fb_base_l). Dual DSI: OVL1 scans the right half of the same buffer.
+	 */
+	framebuffer@fc16f000 {
+		compatible = "simple-framebuffer";
+		reg = <0x0 0xfc16f000 0x0 0x014aa000>;
+		width = <2944>;
+		height = <1840>;
+		stride = <11776>;
+		format = "a8r8g8b8";
+		status = "disabled";
+	};
+};

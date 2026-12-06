@@ -1,0 +1,40 @@
+From 79b83ea8a3f35cadb5e9bc2b452968c0199f32d0 Mon Sep 17 00:00:00 2001
+From: HakiOS <hakios@localhost>
+Date: Mon, 30 Nov 2026 21:44:00 +0900
+Subject: [PATCH 318/319] userdata: name the target partition ([userdata]
+ partition/lun) in the report; never suggest fastboot for a non-userdata
+ partition
+
+HakiOS local change for the TB375FC `hakios` partition.
+
+---
+ scripts/unixnu/userdata.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/unixnu/userdata.py b/scripts/unixnu/userdata.py
+index 9a4f34a..5c7db02 100644
+--- a/scripts/unixnu/userdata.py
++++ b/scripts/unixnu/userdata.py
+@@ -133,7 +133,7 @@ def build(ctx, dry_run=False):
+     total = cursor
+     log(f'userdata: image {total} bytes ({total / 2**30:.2f} GiB) in a partition of {capacity} bytes')
+     if total > capacity:
+-        raise Error('the image is larger than the userdata partition')
++        raise Error(f'the image is larger than the {spec.get("partition", "userdata")} partition')
+     for name, dmg in sources:
+         log(f'userdata: {name} from {dmg.name}')
+     out, image, report = paths(ctx)
+@@ -177,7 +177,9 @@ def build(ctx, dry_run=False):
+     data = {'image_bytes': total, 'image_sha256': sha256_file(image), 'manifest_sha256': hashlib.sha256(bytes(header)).hexdigest(),
+             'windows': [{'name': n, 'offset': o, 'size': s, 'sha256': d.hex()} for n, o, s, d in entries],
+             'objects': [{'name': n, 'offset': o, 'size': s, 'sha256': d.hex()} for n, o, s, d in object_entries],
+-            'userdata_bytes': capacity, 'flash_command': f'fastboot flash userdata {image}',
++            'userdata_bytes': capacity, 'partition': spec.get('partition', 'userdata'), 'lun': spec.get('lun', 0),
++            'flash_command': (f'fastboot flash userdata {image}' if spec.get('partition', 'userdata') == 'userdata' else
++                              f'dd from the running OS to /dev/block/by-name/{spec["partition"]} (do NOT fastboot flash userdata)'),
+             'source': 'remote' if source.remote else 'local', 'hardware_tested': False}
+     report.write_text(json.dumps(data, indent=2) + '\n')
+     log(f'userdata: {image}')
+-- 
+2.43.0
+

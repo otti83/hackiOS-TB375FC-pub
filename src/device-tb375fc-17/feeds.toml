@@ -1,0 +1,5 @@
+# The MT6897 shared layer is kept inside this directory (no separate feed), as billyham07/UniXNU-tb375fc.
+source
+name = "mt6897"
+kind = "soc"
+local = "soc/mt6897"

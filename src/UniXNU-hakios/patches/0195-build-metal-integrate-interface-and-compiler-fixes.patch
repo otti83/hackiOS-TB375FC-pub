@@ -1,0 +1,62 @@
+From a72c6b72ec9227db0abc6c5244e752dc38f9e352 Mon Sep 17 00:00:00 2001
+From: rponeawa <rponeawa@qq.com>
+Date: Mon, 2 Nov 2026 10:56:22 +0800
+Subject: [PATCH 195/319] build(metal): integrate interface and compiler fixes
+
+Advance AdrenoMetal, apply its recorded compiler patch, and run interface and single-sample pixel checks in the host frontend qualification.
+---
+ drivers/AdrenoMetal                         |  2 +-
+ scripts/build-adreno-metal-bridge.py        |  4 +++-
+ scripts/check-native-metal-frontend-host.py | 14 ++++++++++++++
+ 3 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/AdrenoMetal b/drivers/AdrenoMetal
+index a0f0287..a2e0753 160000
+--- a/drivers/AdrenoMetal
++++ b/drivers/AdrenoMetal
+@@ -1 +1 @@
+-Subproject commit a0f0287be80a5d8aef5c6b97a6cab62129e152bd
++Subproject commit a2e07533ecd751020f2989834357ad5f4aca24c3
+diff --git a/scripts/build-adreno-metal-bridge.py b/scripts/build-adreno-metal-bridge.py
+index c5ad36d..066e023 100644
+--- a/scripts/build-adreno-metal-bridge.py
++++ b/scripts/build-adreno-metal-bridge.py
+@@ -65,7 +65,9 @@ PATCHES = [ROOT / 'drivers/AdrenoMetal/bridge/patches' / name for name in [
+     '0023-quality-of-service-on-ios.patch',
+     # The host's diagnostics switch (SHENG_DIAG, from the boot argument sheng-diag=1): without it the stage ring and the allocation sites
+     # keep nothing. The stage ring also marks the steps inside a batch's submission (SubmitStep: placed, gathered, vkQueueSubmit, changes).
+-    '0024-diagnostics-switch-and-submit-steps.patch']]
++    '0024-diagnostics-switch-and-submit-steps.patch',
++    # Preserve specialized link names and source definitions; share large indexed constants and expose Vulkan allocation sizes.
++    '0025-specialized-links-shared-constants-and-allocation-size.patch']]
+ 
+ 
+ def git_tree(*steps):
+diff --git a/scripts/check-native-metal-frontend-host.py b/scripts/check-native-metal-frontend-host.py
+index 63fe21b..f4314f3 100644
+--- a/scripts/check-native-metal-frontend-host.py
++++ b/scripts/check-native-metal-frontend-host.py
+@@ -37,6 +37,20 @@ lines = [l for l in result.stdout.splitlines() if l.startswith(('PASS', 'FAIL',
+ print('\n'.join(lines))
+ if result.returncode or not any(l.startswith('PASS') for l in lines):
+     sys.exit('native Metal frontend host check failed (exit %d); see %s' % (result.returncode, OUT / 'frontend_host.log'))
++# Interface and single-sample behavior must preserve rendered pixels and queue completion.
++interfaces = OUT / 'interfaces_host'
++subprocess.run(['xcrun', 'clang++', *flags, KIT / 'NativeBridgeMetalFrontend.mm', KIT / 'bridge/interface_regressions_host.mm',
++                ROOT / 'build/adreno-metal-bridge/host/libadreno_metal_bridge.a', '-framework', 'Foundation', '-framework', 'Metal',
++                '-framework', 'IOSurface', '-o', interfaces], check=True)
++for mode in ['normal', 'single']:
++    with tempfile.TemporaryDirectory(prefix='interfaces-' + mode + '-', dir=OUT) as directory:
++        command = [str(interfaces), loader, directory, mode]
++        run = subprocess.run(command, capture_output=True, text=True, timeout=120)
++        log = OUT / ('interfaces-' + mode + '.log')
++        log.write_text(run.stdout + run.stderr)
++        if run.returncode or not any(line.startswith('PASS:') for line in run.stdout.splitlines()):
++            sys.exit('Metal interfaces %s failed; see %s' % (mode, log))
++        print(run.stdout, end='')
+ # Qualify compatible original UI descriptors, actual repeated blur pixels and
+ # independent cold archive versus driver-cache provisioning.
+ if QUARTZCORE.is_file():
+-- 
+2.43.0
+

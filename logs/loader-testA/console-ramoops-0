@@ -1,0 +1,1 @@
+/system/bin/sh: cat /sys/fs/pstore/console-ramoops-0: inaccessible or not found

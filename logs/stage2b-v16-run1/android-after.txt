@@ -1,0 +1,6 @@
+﻿== window nonzero lines (first 3):
+window ZERO
+== sha256 window:
+a6d72ac7690f53be6ae46ba88506bd97302a093f7108472bd9efc3cefda06484  -
+== sha256 super outside window:
+40c4885520601c1e5bf0565c10dc589c6b8204a596c407feb61abdd44ff027a5  -

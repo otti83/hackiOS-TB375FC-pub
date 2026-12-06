@@ -1,0 +1,79 @@
+From 814fc7e5d2e85b535527b88c5e43ad0aea648c81 Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Mon, 19 Oct 2026 22:15:56 +0800
+Subject: [PATCH 019/319] docs: remove the hero name and add GitHub links
+
+The logo carries the wordmark. Add a GitHub nav item and a homepage action.
+---
+ docs/.vitepress/config.mts | 2 ++
+ docs/index.md              | 4 +++-
+ docs/zh/index.md           | 4 +++-
+ 3 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/docs/.vitepress/config.mts b/docs/.vitepress/config.mts
+index 9e0c6d4..f1d0b11 100644
+--- a/docs/.vitepress/config.mts
++++ b/docs/.vitepress/config.mts
+@@ -39,6 +39,7 @@ export default defineConfig({
+       { text: 'Devices', link: '/devices/', activeMatch: '^/devices/' },
+       { text: 'Reference', link: '/reference/cli', activeMatch: '^/reference/' },
+       { text: 'Contributing', link: '/contributing/documentation', activeMatch: '^/contributing/' },
++      { text: 'GitHub', link: 'https://github.com/UniXNU/UniXNU', target: '_blank', rel: 'noopener' },
+     ],
+     sidebar: {
+       '/guide/': [
+@@ -190,6 +191,7 @@ export default defineConfig({
+           { text: '设备', link: '/zh/devices/', activeMatch: '^/zh/devices/' },
+           { text: '参考', link: '/zh/reference/cli', activeMatch: '^/zh/reference/' },
+           { text: '参与贡献', link: '/zh/contributing/documentation', activeMatch: '^/zh/contributing/' },
++          { text: 'GitHub', link: 'https://github.com/UniXNU/UniXNU', target: '_blank', rel: 'noopener' },
+         ],
+         sidebar: {
+           '/zh/guide/': [
+diff --git a/docs/index.md b/docs/index.md
+index 2504421..b3fb34b 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -1,7 +1,6 @@
+ ---
+ layout: home
+ hero:
+-  name: UniXNU
+   text: Darwin and XNU userland on non-Apple ARM64 hardware
+   tagline: A UEFI boot manager, a device tree platform, a patched XNU kernel and a complete boot image.
+   image:
+@@ -17,6 +16,9 @@ hero:
+     - theme: alt
+       text: Device notes
+       link: /devices/
++    - theme: alt
++      text: GitHub
++      link: https://github.com/UniXNU/UniXNU
+ ---
+ 
+ ::: warning Documentation status
+diff --git a/docs/zh/index.md b/docs/zh/index.md
+index 871c389..a961644 100644
+--- a/docs/zh/index.md
++++ b/docs/zh/index.md
+@@ -1,7 +1,6 @@
+ ---
+ layout: home
+ hero:
+-  name: UniXNU
+   text: 在非 Apple ARM64 硬件上运行 Darwin 与 XNU 用户态
+   tagline: UEFI 启动管理器、设备树平台、打过补丁的 XNU 内核和完整启动镜像。
+   image:
+@@ -17,6 +16,9 @@ hero:
+     - theme: alt
+       text: 设备说明
+       link: /zh/devices/
++    - theme: alt
++      text: GitHub
++      link: https://github.com/UniXNU/UniXNU
+ ---
+ 
+ ::: warning 文档状态
+-- 
+2.43.0
+

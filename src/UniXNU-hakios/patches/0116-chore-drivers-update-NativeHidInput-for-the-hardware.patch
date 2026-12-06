@@ -1,0 +1,22 @@
+From 832e494e9a7097e7bd42a9e3ae681186700ee5d3 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 12:29:44 +0800
+Subject: [PATCH 116/319] chore(drivers): update NativeHidInput for the
+ hardware buttons
+
+NativeHidInput feat/hardware-buttons reports Power, Volume Increment and
+Volume Decrement in report 2, fed by the board button driver.
+---
+ drivers/NativeHidInput | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/NativeHidInput b/drivers/NativeHidInput
+index 588c96f..fabfa5b 160000
+--- a/drivers/NativeHidInput
++++ b/drivers/NativeHidInput
+@@ -1 +1 @@
+-Subproject commit 588c96fe3b1bf079d4d9a9f1847456d2c9e76793
++Subproject commit fabfa5b651b5893bd4a9be580c4497d8069698bf
+-- 
+2.43.0
+

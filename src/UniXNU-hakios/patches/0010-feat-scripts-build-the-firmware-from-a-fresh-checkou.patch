@@ -1,0 +1,134 @@
+From 318ad41600e9a75a5e555f0d48a183a0d740e22e Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 20:11:04 +0800
+Subject: [PATCH 010/319] feat(scripts): build the firmware from a fresh
+ checkout
+
+Make the firmware step work on clean clones of the remote repositories:
+initialize the Mu-Silicium submodules the board lists, fetch the two
+extra edk2 submodules (brotli decompressor, libspdm), generate the
+CLANG_BIN directory the CLANGPDB tool chain needs from the Homebrew LLVM
+and lld, pin SOURCE_DATE_EPOCH to the commit time, and add
+--skip-preflight for the board preflight scripts.
+---
+ feeds.toml                 |  2 ++
+ scripts/unixnu/cli.py      |  1 +
+ scripts/unixnu/firmware.py | 12 +++++++++---
+ scripts/unixnu/package.py  |  5 ++---
+ scripts/unixnu/util.py     | 19 +++++++++++++++++++
+ 5 files changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/feeds.toml b/feeds.toml
+index b88d68a..5926550 100644
+--- a/feeds.toml
++++ b/feeds.toml
+@@ -41,4 +41,6 @@ submodules = [
+   "MdePkg/Library/BaseFdtLib/libfdt",
+   "MdePkg/Library/MipiSysTLib/mipisyst",
+   "BaseTools/Source/C/BrotliCompress/brotli",
++  "MdeModulePkg/Library/BrotliCustomDecompressLib/brotli",
++  "SecurityPkg/DeviceSecurity/SpdmLib/libspdm",
+ ]
+diff --git a/scripts/unixnu/cli.py b/scripts/unixnu/cli.py
+index 6950a42..22ea95f 100644
+--- a/scripts/unixnu/cli.py
++++ b/scripts/unixnu/cli.py
+@@ -23,6 +23,7 @@ def common():
+     p.add_argument('--uefi', metavar='DIR', help='Mu-Silicium checkout for the device (uefi-sheng); or UNIXNU_UEFI')
+     p.add_argument('--edk2', metavar='DIR', help='Mu_Basecore checkout; or UNIXNU_EDK2')
+     p.add_argument('--kernelcache', metavar='FILE', help='original decompressed kernelcache; or UNIXNU_KERNELCACHE')
++    p.add_argument('--skip-preflight', action='store_true', help='skip the board preflight scripts of the firmware step')
+     p.add_argument('--target', default='DEBUG', choices=('DEBUG', 'RELEASE'), help='EDK II build target')
+     return p
+ 
+diff --git a/scripts/unixnu/firmware.py b/scripts/unixnu/firmware.py
+index 299bcce..5388f78 100644
+--- a/scripts/unixnu/firmware.py
++++ b/scripts/unixnu/firmware.py
+@@ -4,7 +4,7 @@ import shutil
+ from pathlib import Path
+ 
+ from .config import load_toml
+-from .util import Error, git, log, run, tool
++from .util import Error, clang_bin, git, log, run, tool
+ 
+ 
+ def uefi_config(ctx, uefi):
+@@ -25,7 +25,11 @@ def build(ctx, modules, uefi, edk2, target='DEBUG'):
+     for name in ('clang', 'python3', 'make'):
+         tool(name)
+     base, size = config['uefi_fd']['base'], config['uefi_fd']['size']
+-    for script in fw.get('preflight', []):
++    if fw.get('submodules'):
++        # Upstream Mu-Silicium submodules the board needs (Mu_Basecore is provided separately).
++        log('firmware: initializing submodules of the Mu-Silicium checkout')
++        run(['git', '-C', uefi, 'submodule', 'update', '--init', '--depth', '1', '--', *fw['submodules']])
++    for script in [] if ctx.args.skip_preflight else fw.get('preflight', []):
+         run(['python3', ctx.tree / script], cwd=ctx.tree, log_file=ctx.logs / 'firmware-preflight.log')
+     defines = {'FD_BASE': hex(base), 'FD_SIZE': hex(size), 'FD_BLOCKS': str(size // 0x1000)}
+     defines.update({key: str(value) for key, value in fw.get('defines', {}).items()})
+@@ -43,7 +47,9 @@ def build(ctx, modules, uefi, edk2, target='DEBUG'):
+     env = dict(os.environ, WORKSPACE=str(uefi), EDK_TOOLS_PATH=str(tools), CONF_PATH=str(conf), PACKAGES_PATH=packages,
+                PYTHON_COMMAND='python3',
+                PATH=os.pathsep.join([str(tools / 'BinWrappers/PosixLike'), str(tools / 'Source/C/bin'), os.environ['PATH']]))
+-    env.setdefault('CLANG_BIN', os.path.dirname(shutil.which('clang')) + '/')
++    env.setdefault('CLANG_BIN', clang_bin(ctx.work / 'toolchain'))
++    # EDK II embeds the build time; pin it to the commit time so the same sources give the same firmware.
++    env.setdefault('SOURCE_DATE_EPOCH', git(uefi, 'log', '-1', '--format=%ct').strip())
+     applied = []
+     try:
+         # Board patches for the shared edk2 checkout: applied for the build, always reverted.
+diff --git a/scripts/unixnu/package.py b/scripts/unixnu/package.py
+index a87bad5..7ef865d 100644
+--- a/scripts/unixnu/package.py
++++ b/scripts/unixnu/package.py
+@@ -2,7 +2,7 @@
+ import os
+ import shutil
+ 
+-from .util import Error, expand, log, run, tool
++from .util import Error, clang_bin, expand, log, run, tool
+ 
+ 
+ def edk2_dir(ctx, modules):
+@@ -23,9 +23,8 @@ def build(ctx, modules, target='DEBUG', toolchain='CLANGPDB'):
+     edk2 = edk2_dir(ctx, modules)
+     tool('clang', 'brew install llvm')
+     env = dict(os.environ, CRABAPPLE_EDK2=str(edk2), UNIXNU_BUILD_DIR=str(ctx.work / 'package'), JOBS=str(ctx.jobs))
+-    clang = shutil.which('clang')
+     if toolchain == 'CLANGPDB' and 'CLANG_BIN' not in env:
+-        env['CLANG_BIN'] = os.path.dirname(clang) + '/'
++        env['CLANG_BIN'] = clang_bin(ctx.work / 'toolchain')
+     (ctx.work / 'package').mkdir(parents=True, exist_ok=True)
+     run(['bash', ctx.tree / 'package/build.sh', '-b', target, '-t', toolchain], cwd=ctx.tree / 'package', env=env,
+         log_file=ctx.logs / 'package.log')
+diff --git a/scripts/unixnu/util.py b/scripts/unixnu/util.py
+index becfb8c..e8318c2 100644
+--- a/scripts/unixnu/util.py
++++ b/scripts/unixnu/util.py
+@@ -65,3 +65,22 @@ def run(command, *, cwd=None, env=None, log_file=None, capture=False):
+ 
+ def git(repo, *args, capture=True):
+     return run(['git', '-C', repo, *args], capture=capture)
++
++
++CLANGPDB_TOOLS = ('clang', 'lld-link', 'llvm-lib', 'llvm-rc')
++
++
++def clang_bin(directory):
++    """A directory with the tools EDK II's CLANGPDB tool chain expects (CLANG_BIN), linked from wherever they are.
++
++    Apple's clang has no llvm-lib or lld-link, so the Homebrew LLVM and lld are used.
++    """
++    directory = Path(directory)
++    directory.mkdir(parents=True, exist_ok=True)
++    for name in CLANGPDB_TOOLS:
++        link = directory / name
++        target = tool(name, 'brew install llvm lld')
++        if link.is_symlink() or link.exists():
++            link.unlink()
++        link.symlink_to(target)
++    return str(directory) + '/'
+-- 
+2.43.0
+

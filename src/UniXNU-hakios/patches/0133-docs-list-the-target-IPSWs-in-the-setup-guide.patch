@@ -1,0 +1,85 @@
+From d704728a6df9d1eb113873dc1b57e87f6846e361 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Thu, 22 Oct 2026 20:59:06 +0800
+Subject: [PATCH 133/319] docs: list the target IPSWs in the setup guide
+
+---
+ docs/guide/mobilegestalt.md    |  2 ++
+ docs/guide/requirements.md     | 11 +++++++++++
+ docs/zh/guide/mobilegestalt.md |  2 ++
+ docs/zh/guide/requirements.md  | 11 +++++++++++
+ 4 files changed, 26 insertions(+)
+
+diff --git a/docs/guide/mobilegestalt.md b/docs/guide/mobilegestalt.md
+index f5082c6..6065748 100644
+--- a/docs/guide/mobilegestalt.md
++++ b/docs/guide/mobilegestalt.md
+@@ -45,6 +45,8 @@ The ADT identity and the userland image belong to the same device family. Use a
+ | iPadOS | `iPad7,1` | `J120` | `iPad Pro (12.9-inch) (2nd generation)` | `pad` |
+ | iOS | `iPhone10,3` | `D22` | `iPhone X` | `phone` |
+ 
++The restore images are listed in [Requirements](/guide/requirements#target-ipsw).
++
+ On a UniXNU board, `[payload.adt] ipad_identity = true` passes `--ipad-identity` to the board ADT tool, and the tool writes the iPad identity. For an iPhone target, write the phone values in the ADT tool or add a board option that selects them.
+ 
+ The identity describes the hardware to the userland. The installed system still comes from the IPSW, so an iPadOS root stays iPadOS and an iOS root stays iOS.
+diff --git a/docs/guide/requirements.md b/docs/guide/requirements.md
+index a543855..fb07dbe 100644
+--- a/docs/guide/requirements.md
++++ b/docs/guide/requirements.md
+@@ -40,6 +40,17 @@ These inputs live outside the UniXNU repositories.
+ | Prebuilt static archives | kernel | `--kernel FILE` for the payload, archives in the build tree | |
+ | edk2 or Mu_Basecore tree | package, firmware | `--edk2 DIR` | `UNIXNU_EDK2` |
+ 
++### Target IPSW
++
++The sheng board keeps iPadOS 17.7.11 as its default target. The iPhone X iOS 16.7.16 image is a second target and does not replace it.
++
++| Target | Version | Build | Restore image |
++| --- | --- | --- | --- |
++| iPadOS, sheng default | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
++| iOS, iPhone X | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
++
++`[ipsw] url` in the device repository is the default. `--ipsw` or `UNIXNU_IPSW` overrides it. Download the image outside the repository.
++
+ The device repository supplies the board description, the kernel defconfig and the archive builders listed in `[kernel] archives`.
+ 
+ ## Device
+diff --git a/docs/zh/guide/mobilegestalt.md b/docs/zh/guide/mobilegestalt.md
+index d90cfa7..f9e6919 100644
+--- a/docs/zh/guide/mobilegestalt.md
++++ b/docs/zh/guide/mobilegestalt.md
+@@ -45,6 +45,8 @@ ADT 身份和用户态镜像属于同一设备系列。iPadOS 根使用 pad 身
+ | iPadOS | `iPad7,1` | `J120` | `iPad Pro (12.9-inch) (2nd generation)` | `pad` |
+ | iOS | `iPhone10,3` | `D22` | `iPhone X` | `phone` |
+ 
++恢复镜像见[构建环境](/zh/guide/requirements#target-ipsw)。
++
+ 在 UniXNU 板级文件中，`[payload.adt] ipad_identity = true` 把 `--ipad-identity` 传给板级 ADT 工具，由工具写入 iPad 身份。目标为 iPhone 时，在 ADT 工具中写入 phone 值，或增加一个选择身份的板级选项。
+ 
+ 身份向用户态描述硬件。已安装的系统仍来自 IPSW，iPadOS 根保持 iPadOS，iOS 根保持 iOS。
+diff --git a/docs/zh/guide/requirements.md b/docs/zh/guide/requirements.md
+index 724c37e..1e644e0 100644
+--- a/docs/zh/guide/requirements.md
++++ b/docs/zh/guide/requirements.md
+@@ -40,6 +40,17 @@
+ | 预编译静态库 | 内核 | 负载可用 `--kernel FILE` | |
+ | edk2 或 Mu_Basecore 树 | package、固件 | `--edk2 DIR` | `UNIXNU_EDK2` |
+ 
++### 目标 IPSW
++
++sheng 板级文件仍以 iPadOS 17.7.11 为默认目标。iPhone X iOS 16.7.16 镜像是第二个目标，不替换默认。
++
++| 目标 | 版本 | Build | 恢复镜像 |
++| --- | --- | --- | --- |
++| iPadOS，sheng 默认 | 17.7.11 | 21H461 | [iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw](https://updates.cdn-apple.com/2025SpringFCS/fullrestores/122-77166/DCA6CFE8-90E9-4B92-880D-3DE171798E40/iPad_Pro_HFR_17.7.11_21H461_Restore.ipsw) |
++| iOS，iPhone X | 16.7.16 | 20H392 | [iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw) |
++
++设备仓库的 `[ipsw] url` 是默认来源，`--ipsw` 或 `UNIXNU_IPSW` 覆盖它。镜像下载到仓库外。
++
+ 设备仓库提供板级描述、内核 defconfig 和 `[kernel] archives` 中列出的静态库脚本。
+ 
+ ## 设备
+-- 
+2.43.0
+

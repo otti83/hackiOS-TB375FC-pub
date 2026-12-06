@@ -1,0 +1,71 @@
+From 2954e67db81054a73666d97400211f4ab2fce80b Mon Sep 17 00:00:00 2001
+From: rpone <rponeawa@qq.com>
+Date: Tue, 20 Oct 2026 18:25:40 +0800
+Subject: [PATCH 045/319] docs: restore the sheng support table
+
+---
+ docs/devices/sheng.md    | 18 +++++++++++++++++-
+ docs/zh/devices/sheng.md | 18 +++++++++++++++++-
+ 2 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/docs/devices/sheng.md b/docs/devices/sheng.md
+index 65d87a4..d89285e 100644
+--- a/docs/devices/sheng.md
++++ b/docs/devices/sheng.md
+@@ -278,7 +278,23 @@ The board file points at an iPadOS restore image. To boot macOS on the same boar
+ 
+ ## Device support
+ 
+-The current support table is in the [UniXNU-sheng README](https://github.com/UniXNU/UniXNU-sheng#device-support).
++| Feature | State | Notes |
++| --- | --- | --- |
++| Touch | ✅ | Novatek NT36532E |
++| Display | ✅ | |
++| UFS | ✅ | Native UFS root |
++| Wi-Fi | ❌ | |
++| Bluetooth | ❌ | |
++| Camera | ❌ | |
++| GPU | ⚠️ | Commands, native 4 KiB SMMU and scanout copy work. Shader compilation is slow and no complete precompiled UI pack exists. |
++| USB | ❌ | |
++| Audio | ❌ | |
++| Sensors | ❌ | |
++| Battery driver | ❌ | |
++| MiPPS | ❌ | |
++| Suspend and resume | ❌ | |
++
++✅ available, ⚠️ partial, ❌ not available. The same table is in the [UniXNU-sheng README](https://github.com/UniXNU/UniXNU-sheng#device-support).
+ 
+ ## Observed state
+ 
+diff --git a/docs/zh/devices/sheng.md b/docs/zh/devices/sheng.md
+index cc4526b..8722bf1 100644
+--- a/docs/zh/devices/sheng.md
++++ b/docs/zh/devices/sheng.md
+@@ -278,7 +278,23 @@ fastboot boot out/sheng/boot/boot.img
+ 
+ ## 设备支持
+ 
+-当前支持列表见 [UniXNU-sheng README](https://github.com/UniXNU/UniXNU-sheng#device-support)。
++| 功能 | 状态 | 说明 |
++| --- | --- | --- |
++| 触控 | ✅ | Novatek NT36532E |
++| 显示 | ✅ | |
++| UFS | ✅ | 原生 UFS 根 |
++| Wi-Fi | ❌ | |
++| 蓝牙 | ❌ | |
++| 摄像头 | ❌ | |
++| GPU | ⚠️ | 命令、原生 4 KiB SMMU 和 scanout 复制工作；shader 编译慢，且没有完整的预编译 UI pack |
++| USB | ❌ | |
++| 音频 | ❌ | |
++| 传感器 | ❌ | |
++| 电池驱动 | ❌ | |
++| MiPPS | ❌ | |
++| 休眠与唤醒 | ❌ | |
++
++✅ 可用，⚠️ 部分可用，❌ 不可用。同一张表见 [UniXNU-sheng README](https://github.com/UniXNU/UniXNU-sheng#device-support)。
+ 
+ ## 观察状态
+ 
+-- 
+2.43.0
+

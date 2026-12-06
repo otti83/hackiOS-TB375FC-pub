@@ -1,0 +1,87 @@
+#!/bin/bash
+# HakiOS v23w (UniXNU-Build): as v23v (entry u default = o + hakios-touch=3 sheng-touch-hid=1, STOP 600) with the v23w touch kernel (firmware host download,
+#   NT36532 point reports decoded, published to ShengHidInput NativeHidInput through native_touch_*; SiriusHidProbe starts the
+#   combined keyboard+touch device), STOP 600 as o. Axis overrides: EXTRA="hakios-touch-swap=0 hakios-touch-flipx=1 ...".
+# HakiOS v23t (UniXNU-Build): v22 + entry t (default) = o + hakios-touch=1 (touch stage 0+1 read-only diagnostics,
+#   package/Tb375fcTouchDiag.cpp) with hakios-stop-after=300. Entries o/p/i2/r/w as v22.
+# HakiOS v22 (UniXNU-Build; v21 + the wallpaper posters off by launchd label (UniXNU alioth precedent: sheng-lite there disables
+# AegirPoster/KaleidoscopePoster), entry p keeps them on; the fixed battery is in the kernel, hakios-battery=0 turns it off).
+# v21: v19 was: v18d plus the GOP display, the AppleKeyStore stand-in, crash visibility and the
+# in-kernel skip-setup/launch policy. Only unixnu.toml changes.
+#   v19-menu.sh PAYLOAD.img                  (the device menu, default entry o = resume the persistent Data store)
+# UI args (o and i2; UniXNU-sirius ac0c900 / UniXNU-qemu 97b75b1 board.toml kernel_args): exception_log_max_pid=400 (DEVELOPMENT
+#   exception lines), offline-mobile-graphics-load/-client, offline-legacy-* (GopFramebuffer on the GOP: register, phase 4 under
+#   /arm-io, gop, unit-scale 2, pm, validate, transfer, cpu-present), sheng-vsync=60, offline-key-events=1 sheng-aks=1 sheng-aks-sls=3
+#   (AppleKeyStoreState), sirius-skip-setup=1 (BootWatchdogPolicy.c writes the purplebuddy/SpringBoard prefs before launchd),
+#   validation_disables=0x10, kt_fixed_zones=120, ml-timeout-lock-panic-scale=40, -no_slto_panic. JOBS="a,b" adds
+#   sheng-disable-jobs=a,b (empty by default: only jobs proven harmful on this board go there).
+# v18d: entry i = o + sheng-data-reset=1 ("Install and boot": RamBlock makes the blank Data store Fresh and read-write; without it a
+#   blank store stays state 1 and every Data write is refused, the v18c flood). Boot i ONCE; later boots use o (resume the store).
+#   i and o carry hakios-ufs-fail-stop=1: the first I/O or Data-store failure ends the boot 5 s later (panic -> PSCI).
+#   DEFAULT=i|o|r|w UFS=7|6|0 EXTRA="..." STOP=300 HOLD=15 STALL=45 v18-menu.sh PAYLOAD.img   (QEMU copies; UFS applies to o)
+# The board's args (... cpus=1 ... hakios-panic-reset=0 wfi=0 hakios-stall=45 hakios-stop-after=150; no rd=md0 since v18) become
+#   o: ... wfi=1 hakios-stall=45 hakios-stop-after=300 hakios-hold=15 hakios-idle=1 hakios-ufs=7 hakios-root-unverified=1
+#      data-persist=2 sheng-no-lc=1
+#      The root is /chosen/root-matching (OS 04769D26-...): Mt6897Ufs publishes the SHNGROOT windows first; the OS and SystemOS
+#      volumes authenticate by UUID only (R3 development stage); SystemOS is union-mounted over /, the Data seed (NativeRamBlock,
+#      persistent store window at the end of `hakios`, the only writable range) goes on /private/var, then the IPSW's launchd.
+#      sheng-no-lc=1: launch constraints off (zzyc-owner-skip-launch-constraints), as the reference boards.
+#   r: v17's R2 diagnostics (hakios-ufs=6). With the v18 kernel and ADT the root is still chosen by UUID, and mode 6 never
+#      authenticates a window, so this entry ends in "rootvp not authenticated after mounting" -> panic -> PSCI to Android after its
+#      window logs. A real v17 fallback is the v17 image itself (loader-payload-boot_a-full-v17.bin).
+#   w: the v12 long idle run with no storage driver (no root appears: ends with the root wait panic -> PSCI).
+set -euo pipefail
+IMG=$1
+export MTOOLS_SKIP_CHECK=1
+W=$(mktemp -d)
+mcopy -n -i "$IMG" ::/EFI/UniXNU/unixnu.toml "$W/in.toml" < /dev/null
+python3 - "$W/in.toml" "$W/out.toml" "${EXTRA:-}" "${STOP:-600}" "${HOLD:-15}" "${STALL:-45}" "${UFS:-7}" "${JOBS-com.apple.WallpaperKit.CollectionsPoster,com.apple.WatchFacesWallpaperSupport.KaleidoscopePoster,com.apple.NanoUniverse.AegirProxyApp.AegirPoster,com.apple.UnityPoster.UnityPosterExtension}" <<'PY'
+import os, re, sys
+src, dst, extra, stop, hold, stall, ufs, jobs = sys.argv[1:9]
+t = open(src).read()
+m = re.search(r'\[\[entry\]\]\nid = "xnu"\ntitle = "[^"]*"\ntype = "xnu"\npath = "([^"]+)"\ninitrd = "([^"]+)"\nargs = "([^"]+)"\n', t)
+assert m, 'xnu entry not found'
+path, initrd, args = m.groups()
+assert 'hakios-ufs' not in args and 'rd=md0' not in args and 'hakios-hold' not in args and 'hakios-idle' not in args, args
+assert ' hakios-panic-reset=0' in args and ' hakios-stop-after=150' in args and ' hakios-stall=45' in args, args
+assert ' wfi=0' in args and ' cpus=1' in args, args
+base = args.replace(' hakios-panic-reset=0', '').replace(' hakios-stall=45', f' hakios-stall={stall}').replace(' wfi=0', ' wfi=1')
+run = lambda s: base.replace(' hakios-stop-after=150', f' hakios-stop-after={s} hakios-hold={hold}') + ' hakios-idle=1'
+o_args = run(stop) + f' hakios-ufs={ufs} hakios-root-unverified=1 data-persist=2 sheng-no-lc=1 hakios-ufs-fail-stop=1' + (' ' + extra if extra else '')
+ui = ('exception_log_max_pid=400 offline-mobile-graphics-load=1 offline-mobile-graphics-client=1 offline-legacy-register=1 '
+      'offline-legacy-phase=4 offline-legacy-gop=1 offline-legacy-unit-scale=2 offline-legacy-pm=1 offline-legacy-validate=1 '
+      'offline-legacy-transfer=1 offline-legacy-cpu-present=1 sheng-vsync=60 offline-key-events=1 sheng-aks=1 sheng-aks-sls=3 '
+      'sirius-skip-setup=1 sheng-lite=1 validation_disables=0x10 kt_fixed_zones=120 ml-timeout-lock-panic-scale=40 -no_slto_panic')
+p_args = o_args + ' ' + ui   # v22 entry p: the posters as in v21
+if jobs:
+    assert re.fullmatch(r'[A-Za-z0-9.,-]+', jobs) and len(jobs) < 200, jobs   # BootWatchdogPolicy.c jobs[200]
+    ui += ' sheng-disable-jobs=' + jobs
+o_args = o_args + ' ' + ui
+i_args = o_args + ' sheng-data-reset=1'
+u_args = o_args + ' hakios-touch=3 sheng-touch-hid=1'
+assert len(u_args) < 1000, len(u_args)
+t_args = o_args.replace(f' hakios-stop-after={stop} ', ' hakios-stop-after=300 ', 1) + ' hakios-touch=1'
+assert ' hakios-stop-after=300 ' in t_args and len(t_args) < 1000, len(t_args)
+assert len(i_args) < 1000, len(i_args)
+entry = lambda i, title, a: (f'entry\nid = "{i}"\ntitle = "{title}"\ntype = "xnu"\npath = "{path}"\n'
+                             f'initrd = "{initrd}"\nargs = "{a}"\n')
+back = int(stop) + int(hold)
+new = (entry('u', 'HakiOS v23w touch: NT36532 firmware download + reports -> ShengHidInput (posters off; back after ~615 s)', u_args)
+       + entry('t', 'HakiOS v23t touch stage 0+1 (read-only SPI2/NT36532 diagnostics; posters off; back after ~315 s)', t_args)
+       + entry('o', f'HakiOS v22 (posters off, fixed battery; back after ~{back} s)'
+             + (f' [ufs={ufs} {extra}]' if (extra or ufs != "7") else ''), o_args)
+       + entry('p', f'HakiOS v22 with the wallpaper posters on (as v21; back after ~{back} s)', p_args)
+       + entry('i2', f'HakiOS v22 RESET DATA (sheng-data-reset=1: re-initialise the Data store from the seed; then use o; back after ~{back} s)', i_args)
+       + entry('r', 'HakiOS v17 diagnostics on v18 (hakios-ufs=6: window logs, then the root is refused -> panic -> Android)', run(120) + ' hakios-ufs=6')
+       + entry('w', 'HakiOS v12 idle run on v18 (no storage driver: ends with the root-wait panic -> Android)', run(120)))
+t = t[:m.start()] + new + t[m.end():]
+dflt = os.environ.get('DEFAULT', 'u'); assert dflt in ('u', 't', 'o', 'p', 'i2', 'r', 'w'), dflt
+t = t.replace('default = "xnu"', f'default = "{dflt}"')
+assert f'default = "{dflt}"' in t
+open(dst, 'w').write(t)
+PY
+mdel -i "$IMG" ::/EFI/UniXNU/unixnu.toml < /dev/null
+mcopy -i "$IMG" "$W/out.toml" ::/EFI/UniXNU/unixnu.toml < /dev/null
+mtype -i "$IMG" ::/EFI/UniXNU/unixnu.toml < /dev/null
+fsck.fat -n "$IMG" | tail -1
+rm -rf "$W"

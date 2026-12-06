@@ -1,0 +1,39 @@
+From 8af997c17063271bb1414b293dd89af63272c149 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Tue, 3 Nov 2026 10:30:32 +0800
+Subject: [PATCH 240/319] docs: describe GPU support by hardware in the README
+
+---
+ README.md       | 2 +-
+ README.zh-CN.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index f6e6f88..66d39e2 100644
+--- a/README.md
++++ b/README.md
+@@ -25,7 +25,7 @@ An independent project to run iOS and macOS on non-Apple ARM64 hardware through
+ 
+ UniXNU provides shared build tools, ARM64 support, OS profiles and reusable components for ports across SoCs and devices. SoC repositories supply common platform support, and device repositories supply board configuration and hardware integration.
+ 
+-**🎉 News:** Adreno740 and AdrenoMetal provide GPU acceleration on sheng. See the [Adreno 740 driver documentation](https://unixnu.com/drivers/adreno740).
++**🎉 News:** Adreno740 and AdrenoMetal implement GPU acceleration for A740/SM8550. See the [Adreno 740 driver documentation](https://unixnu.com/drivers/adreno740).
+ 
+ Documentation: [unixnu.com](https://unixnu.com). Start with [Port a device](https://unixnu.com/porting/) or [Build and boot](https://unixnu.com/building).
+ 
+diff --git a/README.zh-CN.md b/README.zh-CN.md
+index 1021b9f..790e387 100644
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -25,7 +25,7 @@
+ 
+ UniXNU 为不同 SoC 和设备的移植提供共享构建工具、ARM64 支持、OS 配置和可复用组件。SoC 仓库提供公共平台支持，设备仓库提供板级配置和硬件集成。
+ 
+-**🎉 News:** Adreno740 和 AdrenoMetal 在 sheng 上提供 GPU 加速。详见 [Adreno 740 驱动文档](https://unixnu.com/zh/drivers/adreno740)。
++**🎉 News:** Adreno740 和 AdrenoMetal 实现 A740/SM8550 GPU 加速。详见 [Adreno 740 驱动文档](https://unixnu.com/zh/drivers/adreno740)。
+ 
+ 文档：[unixnu.com](https://unixnu.com/zh/)。从[移植设备](https://unixnu.com/zh/porting/)或[构建与启动](https://unixnu.com/zh/building)开始。
+ 
+-- 
+2.43.0
+

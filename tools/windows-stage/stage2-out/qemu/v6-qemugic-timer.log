@@ -1,0 +1,45 @@
+== FD cabdbcc47d5ee6df18de0ce2f9ec887d19f226fe10c98ac96e6b4bfe2cd7ca94
+== payload 66bb909c78eb9a203b31bbcf40ca8da68cdbddd720a7df26ed10ee23793d08ab
+== gdb rc 0 (FD, tree, payload, ring placed; resumed)
++    8s DARWINBOOT: hand-off to the kernel
++    8s [HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
++    8s [HAKIOS-XNU] K2 boot CPU: MMU and caches on next
++    8s [HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
++    8s [HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
++    8s [HAKIOS-XNU] K4 serial_init
++    8s [HAKIOS-XNU] K5 PE_create_console
++    8s [HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
++    8s [HAKIOS-XNU] K5c no panic region (none in the ADT)
++    8s [HAKIOS-XNU] K5d initialize console: graphics mode
++    8s [HAKIOS-XNU] K6 PE_create_console returned
++    8s [HAKIOS-XNU] K7 PE_init_printf returned
++    8s [HAKIOS-XNU] K8 machine_startup
++    8s [HAKIOS-XNU] K9 kernel_bootstrap
++    8s [HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
++    8s [HAKIOS-XNU] K11 PE_init_iokit
++    8s [HAKIOS-XNU] K12 PE_init_iokit returned
++    8s [HAKIOS-XNU] K13 bsd_init
+== stopped after 97s
+qemu-system-aarch64: terminating on signal 15 from pid 1163 (bash)
+== qemu -d guest_errors,unimp lines: 2
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+Invalid read at addr 0x3FFFFFFC, size 4, region '(null)', reason: rejected
+== ring: XNU lines
+816
+742:[HAKIOS-XNU] K1 kernel entry (start_first_cpu, MMU off); TOPRGU watchdog armed: reset in 31 s
+743:[HAKIOS-XNU] K2 boot CPU: MMU and caches on next
+745:[HAKIOS-XNU] console -> ramoops zone 0x00000000480f0000 + 0x0000000000080000, the panic screen resets after hakios-panic-reset s
+746:[HAKIOS-XNU] K3 arm_init: arm_vm_init returned, MMU on, ring mapped
+747:[HAKIOS-XNU] K4 serial_init
+748:[HAKIOS-XNU] K5 PE_create_console
+749:[HAKIOS-XNU] K5b PE_create_console: panic-region lookup (CONFIG_XNU_DT_PANIC_REGION: ADT /pram only)
+750:[HAKIOS-XNU] K5c no panic region (none in the ADT)
+751:[HAKIOS-XNU] K5d initialize console: graphics mode
+752:[HAKIOS-XNU] K6 PE_create_console returned
+753:[HAKIOS-XNU] K7 PE_init_printf returned
+754:[HAKIOS-XNU] K8 machine_startup
+755:[HAKIOS-XNU] K9 kernel_bootstrap
+808:[HAKIOS-XNU] K10 kernel_bootstrap_thread (the first thread; v4 stopped here)
+812:[HAKIOS-XNU] K11 PE_init_iokit
+818:[HAKIOS-XNU] K12 PE_init_iokit returned
+820:[HAKIOS-XNU] K13 bsd_init

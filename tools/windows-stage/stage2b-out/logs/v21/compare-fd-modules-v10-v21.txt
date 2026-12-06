@@ -1,0 +1,6 @@
+SEC/PEI: 1 files; 0 identical, 0 differ only in RSDS debug IDs, 1 changed
+  CHANGED 9affb503-e643-4141-8b90-17e8588b1d35 type 0x3 Sec: 1258 of 65440 bytes differ
+FVMAIN: 50 files; 6 identical, 41 differ only in RSDS debug IDs, 3 changed
+  CHANGED 1b64af87-8415-4b57-9b16-680d70913b9f type 0x7 DarwinBoot: size 28702 -> 29214
+  CHANGED dcfd1e6d-788d-4ffc-8e1b-ca2f75651a92 type 0x7 SimpleFbDxe: size 21560 -> 23096
+  CHANGED f5d8b2e6-27b7-4f5c-9e4f-7b5cc81db3d3 type 0x7 KeypadDeviceDxe: size 16960 -> 18496

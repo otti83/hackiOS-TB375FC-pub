@@ -1,0 +1,28 @@
+From e2d2483c504f910560e3270b68551bd817150fd7 Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 02:41:33 +0800
+Subject: [PATCH 151/319] fix(payload): keep Restart and Power off in the
+ payload's boot menu
+
+The payload's unixnu.toml replaces the built-in menu, which held the only Restart and Power off entries; the generated configuration now ends with both.
+---
+ scripts/unixnu/payload.py | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/scripts/unixnu/payload.py b/scripts/unixnu/payload.py
+index 9aacce8..8c0eaf3 100644
+--- a/scripts/unixnu/payload.py
++++ b/scripts/unixnu/payload.py
+@@ -185,6 +185,9 @@ def build(ctx, kernel=None):
+         config += (f'entry\nid = "install"\ntitle = {json.dumps(install.get("title", "Install and boot"))}\n'
+                    f'confirm = {json.dumps(install["confirm"])}\nconfirm_titles = {json.dumps(titles)}\nconfirm_args = {json.dumps(extra)}\n'
+                    f'type = "xnu"\npath = "Payloads/kernel.macho"\n{initrd}args = "{line}"\n')
++    # A loaded configuration replaces the built-in menu (UniXNULib Config.c) and with it that menu's Restart and Power off.
++    config += ('entry\nid = "reset"\ntitle = "Restart"\ntype = "action"\naction = "reset"\n'
++               'entry\nid = "shutdown"\ntitle = "Power off"\ntype = "action"\naction = "shutdown"\n')
+     (stage / 'EFI/UniXNU/unixnu.toml').write_text(config)
+     for path in [stage, *stage.rglob('*')]:
+         os.utime(path, (EPOCH, EPOCH))
+-- 
+2.43.0
+

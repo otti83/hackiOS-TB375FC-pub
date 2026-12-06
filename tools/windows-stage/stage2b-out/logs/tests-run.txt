@@ -1,0 +1,139 @@
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 1.575s
+
+OK
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.160s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 1.395s
+
+OK
+tests: the loader compiles for the stand-in phone
+tests: the loader compiles for a stand-in phone without eMMC (a UFS chip)
+loader relocation: 119 relocations applied, delta 0x2280000; 486 bytes differ; sizes 67260 67260
+loader relocation: 119 relocations applied, delta 0x2280000; 486 bytes differ; sizes 64364 64364
+tests: the loader runs from anywhere (its relocations, two stand-in phones)
+pmsgreq_test: ok (live bytes, wrap, duplicates, nonces, the record)
+uefipl_test: ok (UEFD/UEFT, UEPL as is and LZMA, /chosen initrd patch)
+== input_queue_test
+in_order                       ok
+nobody_reads                   ok
+written_samples                ok
+five_fingers_end_the_run       ok
+lifted_in_time                 ok
+written_fingers_do_not_count   ok
+latency_lines_on               ok
+== station_test
+scan               ok
+too_many_heard     ok
+too_many_channels  ok
+join_and_leave     ok
+standing_network   ok
+wrong_passphrase   ok
+lost               ok
+radio_goes         ok
+== apple80211_test
+In file included from /home/<user>/hakios/xnu-kernel-mtk-helio/tests/apple80211_test.c:95:
+/home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c: In function ‘set_scan’:
+/home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c:509:35: warning: format ‘%llx’ expects argument of type ‘long long unsigned int’, but argument 10 has type ‘uint64_t’ {aka ‘long unsigned int’} [-Wformat=]
+  509 |         snprintf(said, said_size, " (a scan: type %u, %u channels of which %u are not the radio's, %u ms on each, a name of %u bytes, "
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  510 |             "%u more names, flags %#llx)", asked->scan_type, asked->channel_count, unknown, asked->dwell_ms, asked->ssid_length,
+  511 |             asked->name_count, asked->flags);
+      |                                ~~~~~~~~~~~~
+      |                                     |
+      |                                     uint64_t {aka long unsigned int}
+/home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c:510:39: note: format string is defined here
+  510 |             "%u more names, flags %#llx)", asked->scan_type, asked->channel_count, unknown, asked->dwell_ms, asked->ssid_length,
+      |                                   ~~~~^
+      |                                       |
+      |                                       long long unsigned int
+      |                                   %#lx
+In function ‘note’,
+    inlined from ‘hakios_apple80211_ioctl’ at /home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c:743:2:
+/home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c:705:58: warning: ‘error’ may be used uninitialized [-Wmaybe-uninitialized]
+  705 |                 kinds[i].last_error = error != 0 ? error : kinds[i].last_error;
+      |                                       ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c: In function ‘hakios_apple80211_ioctl’:
+/home/<user>/hakios/xnu-kernel-mtk-helio/kernel/overlay/bsd/dev/hakios_apple80211.c:535:13: note: ‘error’ was declared here
+  535 |         int error;
+      |             ^~~~~
+scan_results             ok
+radio_says_too_much      ok
+caller_room              ok
+short_buffer             ok
+join                     ok
+scan_request             ok
+refusals                 ok
+== sparse_driver_test
+served                   ok
+across_blocks            ok
+read_only                ok
+table_points_outside     ok
+does_not_fit:0           ok
+does_not_fit:1           ok
+does_not_fit:2           ok
+does_not_fit:3           ok
+does_not_fit:4           ok
+does_not_fit:5           ok
+does_not_fit:6           ok
+header_makes_no_sense:0  ok
+header_makes_no_sense:1  ok
+header_makes_no_sense:2  ok
+header_makes_no_sense:3  ok
+header_makes_no_sense:4  ok
+header_makes_no_sense:5  ok
+no_image_there           ok
+offset_past_the_disk:0   ok
+offset_past_the_disk:1   ok
+offset_past_the_disk:2   ok
+no_ram_disk              ok
+off_by_default           ok
+== guard_test
+ordinary_sound_passes          ok
+loud_tone_is_held              ok
+sustained_tone_is_turned_down  ok
+level_comes_back               ok
+amplifiers_off                 ok
+low_tones_are_taken_out        ok
+filter_off                     ok
+gain_is_limited_not_clipped    ok
+one_spike                      ok
+amplifiers_turned_down         ok
+monitor_is_obeyed              ok
+long_call                      ok
+decibels                       ok
+== audio_device_test
+played_and_said    ok
+sink_full          ok
+whole_frames       ok
+recording          ok
+many_small_writes  ok
+volume             ok
+== battery_driver_test
+android_percentage_then_counted  ok
+voltage_alone                    ok
+too_far_apart                    ok
+charging                         ok
+no_conversion                    ok
+wrapper_stuck                    ok
+off_by_default                   ok
+board_unknown                    ok
+== keys_driver_test
+volume_keys                      ok
+power_key                        ok
+bounce                           ok
+pmic_silent                      ok
+off_by_default                   ok
+board_without_keys               ok
+== example_pwrkey_test
+reads_the_key                    ok
+pmic_silent                      ok
+off_by_default                   ok
+board_unknown                    ok
+tests: ok

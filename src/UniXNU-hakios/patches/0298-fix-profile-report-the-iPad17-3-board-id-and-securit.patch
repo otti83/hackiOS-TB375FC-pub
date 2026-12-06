@@ -1,0 +1,31 @@
+From 6352f5cb0a666006f726bd515a817b7a0269d7ea Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 23:28:00 +0800
+Subject: [PATCH 298/319] fix(profile): report the iPad17,3 board id and
+ security domain
+
+A Mac reads these with chip-id over lockdown and looks them up in
+MobileDevice's device map. Without a match it treats the device as unknown and
+asks for a software update.
+---
+ profiles/os/ipados-27.0.1-24A446/profile.toml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/profiles/os/ipados-27.0.1-24A446/profile.toml b/profiles/os/ipados-27.0.1-24A446/profile.toml
+index 5e2c0c4..114db28 100644
+--- a/profiles/os/ipados-27.0.1-24A446/profile.toml
++++ b/profiles/os/ipados-27.0.1-24A446/profile.toml
+@@ -59,6 +59,10 @@ regression_policy = "scripts/policies/ipados-27.0.1-24A446/prelink-regression.js
+ 
+ 
+ ["adt"."chosen"."u32"]
++# A Mac reads these two and chip-id over lockdown and looks them up in MobileDevice's device map. No match leaves the device class unknown,
++# which it reports as "a software update is required". The chip-id is the board's [payload.adt] chip_id.
++"board-id" = 12
++"security-domain" = 1
+ "certificate-production-status" = 0
+ "effective-production-status-ap" = 0
+ "certificate-security-mode" = 1
+-- 
+2.43.0
+

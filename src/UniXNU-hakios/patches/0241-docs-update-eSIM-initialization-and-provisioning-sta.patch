@@ -1,0 +1,70 @@
+From 819357d24992be9d657019bf0dcd42db74660ea4 Mon Sep 17 00:00:00 2001
+From: UniXNU Docs <docs@unixnu.com>
+Date: Tue, 3 Nov 2026 14:57:18 +0800
+Subject: [PATCH 241/319] docs: update eSIM initialization and provisioning
+ status
+
+---
+ docs/drivers/qcom-baseband.md    | 2 +-
+ docs/porting/baseband.md         | 4 +++-
+ docs/zh/drivers/qcom-baseband.md | 2 +-
+ docs/zh/porting/baseband.md      | 4 +++-
+ 4 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/docs/drivers/qcom-baseband.md b/docs/drivers/qcom-baseband.md
+index cfd7e92..aa184d9 100644
+--- a/docs/drivers/qcom-baseband.md
++++ b/docs/drivers/qcom-baseband.md
+@@ -8,6 +8,6 @@ The component provides QMUX/QRTR and QMI CTL, a SAHARA endpoint, AppleBaseband I
+ 
+ `baseband/QcomBaseband.h` defines the transport hooks. `scripts/build-qcom-baseband.py` builds the bridge archive from the selected XNU compile records; `--coachz` adds the SC7180 IPA adapter. Output: `build/qcom-baseband/libQcomBaseband.a`.
+ 
+-The Coachz example displays IMEI/ICCID and registers a valid SIM on LTE roaming with CS/PS attached. Operator and signal bars appear after SIM reinsertion; data-port bindings succeed. `pdp_ip` delivery and a working cellular data session remain unfinished. The eSIM Tape/UIM bridge has failing host-model cases for card-status indications and legacy GetCsn; device provisioning remains unverified. Wi-Fi-only devices can skip this component.
++The Coachz example displays IMEI/ICCID and registers a valid SIM on LTE roaming with CS/PS attached. Operator and signal bars appear after SIM reinsertion; data-port bindings succeed. `pdp_ip` delivery and a working cellular data session remain unfinished. The eSIM Tape/UIM bridge preserves capabilities across card-status changes, answers legacy initialization and keeps the logical channel through download preparation. Host models pass. eSIM appears in Settings on Coachz with an incomplete page; profile provisioning remains unverified. Wi-Fi-only devices can skip this component.
+ 
+ [Component catalog](/reference/components)
+diff --git a/docs/porting/baseband.md b/docs/porting/baseband.md
+index afa09e9..5af962e 100644
+--- a/docs/porting/baseband.md
++++ b/docs/porting/baseband.md
+@@ -51,7 +51,9 @@ A modem's `kOnline` state means its radio is online. Check NAS registration, the
+ 
+ The Coachz example displays IMEI, ICCID and modem firmware with its factory FSG. A valid SIM registers on LTE roaming with CS/PS attached; the operator and signal bars appear after SIM reinsertion. DPM/WDA setup and WDS/QOS bindings succeed. Cold-boot SIM state, carrier settings, EFS write persistence and a working `pdp_ip` data session remain open.
+ 
+-`coachz_bb_esim.h` discovers real eUICC slots, adds UIM capability fields and carries VINYL Tape through ISD-R logical-channel APDUs. It handles request/result segmentation, timeouts and restoration of the original slot mapping. The host model currently fails card-status indication and legacy GetCsn cases. Device eSIM provisioning remains unverified.
++`coachz_bb_esim.h` discovers real eUICC slots and carries VINYL Tape through ISD-R logical-channel APDUs. Preserve capability TLV `0x21` in card-status replies and indications. Legacy GetCsn returns `0x204` to complete native driver initialization; EID/capability requests read TLV `0x01`, and Tape results use an 11-byte header.
++
++Challenge, authentication and download preparation retain the owning client's channel. Terminal operations, errors, disconnect and 180 seconds of inactivity close it and restore the original slot mapping. Recovery queries return an empty record set. The host models pass. Coachz shows eSIM in Settings with an incomplete page; profile provisioning remains unverified. Test cellular traffic with a SIM that has an active data plan.
+ 
+ ## 5. Build and record {#build}
+ 
+diff --git a/docs/zh/drivers/qcom-baseband.md b/docs/zh/drivers/qcom-baseband.md
+index df9d4f7..f35b521 100644
+--- a/docs/zh/drivers/qcom-baseband.md
++++ b/docs/zh/drivers/qcom-baseband.md
+@@ -8,6 +8,6 @@
+ 
+ `baseband/QcomBaseband.h` 定义传输挂钩。`scripts/build-qcom-baseband.py` 使用所选 XNU 的编译记录构建桥接归档；`--coachz` 加入 SC7180 IPA 接线。输出为 `build/qcom-baseband/libQcomBaseband.a`。
+ 
+-Coachz 示例能显示 IMEI、ICCID，有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着；重新插拔 SIM 后显示运营商和信号格，数据口绑定已成功。`pdp_ip` 收发和可用的蜂窝数据会话仍待完成。eSIM Tape/UIM 桥的卡状态指示和旧版 GetCsn 主机用例仍未通过，实机开通仍待验证。没有蜂窝基带的设备可跳过此组件。
++Coachz 示例能显示 IMEI、ICCID，有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着；重新插拔 SIM 后显示运营商和信号格，数据口绑定已成功。`pdp_ip` 收发和可用的蜂窝数据会话仍待完成。eSIM Tape/UIM 桥在卡状态变化后保留能力字段，回应旧版初始化，并在下载准备期间保持逻辑通道。主机模型已通过。Coachz 设置中已出现 eSIM，页面显示仍需完善，profile 开通仍待实机验证。没有蜂窝基带的设备可跳过此组件。
+ 
+ [组件目录](/zh/reference/components)
+diff --git a/docs/zh/porting/baseband.md b/docs/zh/porting/baseband.md
+index 866e829..40f05db 100644
+--- a/docs/zh/porting/baseband.md
++++ b/docs/zh/porting/baseband.md
+@@ -51,7 +51,9 @@ modem 的 `kOnline` 表示无线电已上线。网络注册需要检查 NAS 注
+ 
+ Coachz 使用原厂 FSG 后显示 IMEI、ICCID 和 modem 固件。有效 SIM 已完成 LTE 漫游注册与 CS/PS 附着，重新插拔 SIM 后状态栏显示运营商和信号格。DPM/WDA 配置与 WDS/QOS 绑定已成功。开机即显示 SIM 状态、运营商设置包、EFS 写入持久化和可用的 `pdp_ip` 数据会话仍待完成。
+ 
+-`coachz_bb_esim.h` 发现真实 eUICC 卡槽、补充 UIM 能力字段，将 VINYL Tape 请求转为 ISD-R 逻辑通道上的 APDU，处理请求与结果分片、超时和原卡槽映射恢复。主机模型中的卡状态指示和旧版 GetCsn 用例仍未通过，eSIM 开通仍待实机验证。
++`coachz_bb_esim.h` 发现真实 eUICC 卡槽，将 VINYL Tape 请求转为 ISD-R 逻辑通道上的 APDU。卡状态应答与指示都保留能力 TLV `0x21`；旧版 GetCsn 返回 `0x204`，完成原版驱动初始化。EID 与能力请求读取 TLV `0x01`，Tape 结果使用 11 字节头。
++
++挑战、认证与下载准备共用所属客户端的通道。终结操作、错误、客户端断开或空闲 180 秒后关闭通道并恢复原卡槽映射。会话恢复查询返回空记录集。主机模型已通过。Coachz 的设置中已出现 eSIM，页面显示仍需完善，profile 开通仍待实机验证。使用已开通数据套餐的 SIM 卡验证蜂窝数据收发。
+ 
+ ## 5. 构建与记录 {#build}
+ 
+-- 
+2.43.0
+

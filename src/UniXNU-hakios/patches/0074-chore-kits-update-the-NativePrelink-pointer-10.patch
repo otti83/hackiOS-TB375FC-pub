@@ -1,0 +1,20 @@
+From deada14e8b42d2ebc86ae0ff8278ef0065fa1c9d Mon Sep 17 00:00:00 2001
+From: bluseliu50 <265648257+bluseliu50@users.noreply.github.com>
+Date: Wed, 21 Oct 2026 19:23:33 +0800
+Subject: [PATCH 074/319] chore(kits): update the NativePrelink pointer (#10)
+
+Take the .gitignore for Python caches.
+---
+ kits/NativePrelink | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/kits/NativePrelink b/kits/NativePrelink
+index 3380d30..2b6ffb5 160000
+--- a/kits/NativePrelink
++++ b/kits/NativePrelink
+@@ -1 +1 @@
+-Subproject commit 3380d3006068cdaab69454b37668e6b532ed2584
++Subproject commit 2b6ffb50117eee820b98aca9bd51b5c7dfb2970e
+-- 
+2.43.0
+
